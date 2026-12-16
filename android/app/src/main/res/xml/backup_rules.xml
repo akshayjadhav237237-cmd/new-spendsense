@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SpendSense v2 - Backup Rules for Android < 12 (API 21-30)
+  Ensures unencrypted SQLite databases, private receipts, credentials, and shared preferences cannot be extracted via adb backup.
+-->
+<full-backup-content>
+    <!-- Exclude SQLite databases -->
+    <exclude domain="database" path="spendsense_v2" />
+    <exclude domain="database" path="spendsense_v2.db" />
+    <exclude domain="database" path="spendsense_v2-wal" />
+    <exclude domain="database" path="spendsense_v2-shm" />
+    <exclude domain="database" path="." />
+    <!-- Exclude private user receipts directory and logs -->
+    <exclude domain="file" path="receipts" />
+    <exclude domain="file" path="logs" />
+    <!-- Exclude shared preferences containing queues, tokens, and credentials -->
+    <exclude domain="sharedpref" path="SpendSensePrefs.xml" />
+    <exclude domain="sharedpref" path="SpendSensePrefs_de.xml" />
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>

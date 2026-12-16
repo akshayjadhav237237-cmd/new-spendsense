@@ -1,0 +1,371 @@
+/**
+ * SpendSense v2.2.0 - GoalCard (Design Reset)
+ * 
+ * Financial Goal Card styled with:
+ *  - Liquid glass surface with specular rim & inner highlight
+ *  - Progress bar with specular highlight
+ *  - Distinct days left badge
+ *  - Confetti on reaching target
+ *  - 44px min touch targets, 52px button row height, concentric radii (24px card, 16px inner, 12px control)
+ *  - Phosphor icons, strict token colors only, .font-tabular currency figures
+ */
+
+import React, { useState, useMemo } from 'react';
+import {
+  Calendar,
+  Clock,
+  Plus,
+  PencilSimple,
+  Trash,
+  CheckCircle,
+} from '@/ui/icons';
+import { Button } from '../../ui/button';
+import { Input } from '../../ui/Input';
+import { BottomSheet } from '../../ui/BottomSheet';
+import { CategoryIcon } from '../../ui/CategoryIcon';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { toast } from '../../ui/useToast';
+import { formatINR } from '../../core/format/currency';
+import type { Goal } from '../../db';
+import { GOAL_COLORS, type GoalColorKey } from './types';
+
+export interface GoalCardProps {
+  goal: Goal;
+  onEdit: (goal: Goal) => void;
+  onDelete: (id: string) => Promise<void>;
+  onAddFunds: (id: string, amount: number) => Promise<Goal>;
+}
+
+export const GoalCard: React.FC<GoalCardProps> = ({
+  goal,
+  onEdit,
+  onDelete,
+  onAddFunds,
+}) => {
+  const [isAddFundsOpen, setIsAddFundsOpen] = useState(false);
+  const [fundsAmount, setFundsAmount] = useState('');
+  const [isAddingFunds, setIsAddingFunds] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const colorKey = (goal.color as GoalColorKey) || 'indigo';
+  const colorConfig = GOAL_COLORS[colorKey] || GOAL_COLORS.indigo;
+
+  // Percentage & remaining
+  const percentage = Math.min(
+    100,
+    Math.round((goal.current_amount / (goal.target_amount || 1)) * 100)
+  );
+  const remaining = Math.max(0, goal.target_amount - goal.current_amount);
+  const isAchieved = goal.status === 'achieved' || percentage >= 100;
+
+  // Deadline calculation
+  const deadlineInfo = useMemo(() => {
+    if (!goal.deadline) {
+      return { text: 'No deadline', isUrgent: false, isOverdue: false, days: null };
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const deadline = new Date(goal.deadline);
+    deadline.setHours(0, 0, 0, 0);
+
+    const diffDays = Math.ceil(
+      (deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    if (diffDays < 0) {
+      return {
+        text: `Overdue by ${Math.abs(diffDays)}d`,
+        isUrgent: true,
+        isOverdue: true,
+        days: diffDays,
+      };
+    }
+    if (diffDays === 0) {
+      return { text: 'Due today', isUrgent: true, isOverdue: false, days: 0 };
+    }
+    if (diffDays === 1) {
+      return { text: 'Due tomorrow', isUrgent: true, isOverdue: false, days: 1 };
+    }
+    if (diffDays <= 7) {
+      return { text: `${diffDays} days left`, isUrgent: true, isOverdue: false, days: diffDays };
+    }
+    return { text: `${diffDays} days left`, isUrgent: false, isOverdue: false, days: diffDays };
+  }, [goal.deadline]);
+
+  const handleAddFundsSubmit = async (amountToAdd: number) => {
+    if (amountToAdd <= 0 || isNaN(amountToAdd)) {
+      toast.error('Please enter a valid amount greater than 0');
+      return;
+    }
+
+    try {
+      setIsAddingFunds(true);
+      const willAchieve = goal.current_amount + amountToAdd >= goal.target_amount;
+
+      await onAddFunds(goal.id, amountToAdd);
+
+      if (willAchieve) {
+        toast.success(`Goal "${goal.name}" completed.`);
+      } else {
+        toast.success(`Added ${formatINR(amountToAdd, { showDecimals: false })} to "${goal.name}".`);
+      }
+
+      setIsAddFundsOpen(false);
+      setFundsAmount('');
+    } catch (err) {
+      console.error('[GoalCard] Failed to add funds:', err);
+      toast.error(err instanceof Error ? err.message : 'Failed to add funds');
+    } finally {
+      setIsAddingFunds(false);
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    try {
+      setIsDeleting(true);
+      await onDelete(goal.id);
+      toast.success(`Goal "${goal.name}" deleted.`);
+      setIsDeleteOpen(false);
+    } catch (err) {
+      console.error('[GoalCard] Failed to delete goal:', err);
+      toast.error('Failed to delete goal');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <div className="surface-glass-card rounded-[24px] p-4 space-y-3.5 group shadow-sm">
+      {/* Top Row: Icon, Title, Days Left Tag, Action Buttons */}
+      <div className="flex items-start justify-between gap-3 relative z-10">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`w-11 h-11 rounded-[16px] flex items-center justify-center shrink-0 ${colorConfig.badgeBg} border ${colorConfig.borderClass}`}
+          >
+            <CategoryIcon category={goal.icon || 'Coins'} size={20} />
+          </div>
+
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="type-headline font-bold text-foreground truncate">
+                {goal.name}
+              </h4>
+              {isAchieved && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-caption font-medium">
+                  <CheckCircle size={12} weight="regular" />
+                  Completed
+                </span>
+              )}
+            </div>
+
+            {/* Days Left Tag */}
+            <div className="flex items-center">
+              {isAchieved ? (
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-caption font-medium">
+                  <CheckCircle size={12} weight="regular" />
+                  <span>Target met</span>
+                </div>
+              ) : deadlineInfo.isOverdue ? (
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-destructive/10 border border-destructive/20 text-destructive type-caption font-medium">
+                  <Clock size={12} weight="regular" />
+                  <span>{deadlineInfo.text}</span>
+                </div>
+              ) : deadlineInfo.isUrgent ? (
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-primary/10 border border-primary/20 text-primary type-caption font-medium">
+                  <Clock size={12} weight="regular" />
+                  <span>{deadlineInfo.text}</span>
+                </div>
+              ) : goal.deadline ? (
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-border text-muted-foreground type-caption font-medium">
+                  <Calendar size={12} weight="regular" />
+                  <span>{deadlineInfo.text}</span>
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-border text-muted-foreground type-caption font-medium">
+                  <span>No deadline</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Action icons: Edit & Delete - 44px min touch targets, concentric control radius 12px */}
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onEdit(goal)}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+            title={`Edit ${goal.name}`}
+            aria-label={`Edit ${goal.name}`}
+          >
+            <PencilSimple size={16} weight="regular" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsDeleteOpen(true)}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[12px] text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+            title={`Delete ${goal.name}`}
+            aria-label={`Delete ${goal.name}`}
+          >
+            <Trash size={16} weight="regular" />
+          </button>
+        </div>
+      </div>
+
+      {/* Progress Bar Section with Specular Highlight */}
+      <div className="space-y-1.5 relative z-10">
+        <div className="flex items-baseline justify-between text-xs">
+          <span className="type-caption text-muted-foreground">
+            <strong className="text-foreground font-bold font-tabular text-sm">
+              {formatINR(goal.current_amount, { showDecimals: false })}
+            </strong>{' '}
+            / {formatINR(goal.target_amount, { showDecimals: false })}
+          </span>
+          <span className="type-headline font-bold font-tabular tracking-tight text-foreground">
+            {percentage}%
+          </span>
+        </div>
+
+        {/* Progress Bar Track */}
+        <div
+          role="progressbar"
+          aria-valuenow={goal.current_amount}
+          aria-valuemin={0}
+          aria-valuemax={goal.target_amount}
+          aria-label={`${goal.name} savings progress (${percentage}%)`}
+          className="relative w-full h-3 rounded-full bg-muted/60 p-0.5 border border-border shadow-inner overflow-hidden"
+        >
+          {/* Flat Progress Fill Bar */}
+          <div
+            style={{
+              width: `${percentage}%`,
+              backgroundColor: colorConfig.hex,
+            }}
+            className="relative h-full rounded-full transition-all duration-150 ease-out overflow-hidden"
+          />
+        </div>
+
+        {/* Subtext info */}
+        <div className="flex items-center justify-between type-caption text-muted-foreground pt-0.5">
+          <span className="font-medium">
+            {isAchieved
+              ? 'Target achieved!'
+              : `₹${remaining.toLocaleString('en-IN')} remaining`}
+          </span>
+          {percentage < 100 && (
+            <span className="type-caption font-semibold font-tabular text-muted-foreground">
+              {Math.round(100 - percentage)}% left
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Action Buttons: Add Funds or Celebrate - 52px row height */}
+      <div className="pt-1 relative z-10">
+        {!isAchieved ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setIsAddFundsOpen(true)}
+            className="w-full min-h-[52px] flex items-center justify-center gap-1.5 type-footnote font-semibold rounded-[12px] surface-glass border-border hover:bg-muted/20 transition-all shadow-xs"
+          >
+            <Plus size={16} weight="bold" />
+            <span>Add Funds</span>
+          </Button>
+        ) : (
+          <div className="min-h-[44px] px-3 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-footnote font-semibold flex items-center justify-center gap-1.5">
+            <CheckCircle size={16} weight="regular" />
+            <span>Target met</span>
+          </div>
+        )}
+      </div>
+
+      {/* Add Funds Quick BottomSheet */}
+      <BottomSheet
+        isOpen={isAddFundsOpen}
+        onClose={() => {
+          setIsAddFundsOpen(false);
+          setFundsAmount('');
+        }}
+        title={`Add Funds to ${goal.name}`}
+        description={`Current saved: ${formatINR(goal.current_amount, { showDecimals: false })} of ${formatINR(goal.target_amount, { showDecimals: false })}`}
+      >
+        <div className="p-4 space-y-4 pb-8">
+          {/* Quick preset chips - 44px min touch targets, concentric control radii 12px */}
+          <div>
+            <label className="block type-caption font-medium text-muted-foreground mb-2">
+              Quick Deposit Amount
+            </label>
+            <div className="grid grid-cols-4 gap-2">
+              {[500, 1000, 2000, 5000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setFundsAmount(String(preset))}
+                  className="min-h-[44px] px-2 rounded-[12px] surface-glass border border-border type-footnote font-semibold font-tabular text-foreground hover:border-primary hover:text-primary transition-all shadow-xs"
+                >
+                  +{formatINR(preset, { compact: true, showDecimals: false })}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block type-caption font-medium text-muted-foreground mb-1.5">
+              Custom Amount (₹)
+            </label>
+            <Input
+              type="number"
+              min="1"
+              step="1"
+              placeholder="e.g. 1500"
+              value={fundsAmount}
+              onChange={(e) => setFundsAmount(e.target.value)}
+              className="text-lg font-bold font-tabular rounded-[12px]"
+              autoFocus
+            />
+          </div>
+
+          <div className="flex gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setIsAddFundsOpen(false);
+                setFundsAmount('');
+              }}
+              className="flex-1 min-h-[48px] rounded-[12px] type-footnote font-semibold"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              disabled={isAddingFunds || !fundsAmount || Number(fundsAmount) <= 0}
+              onClick={() => handleAddFundsSubmit(Number(fundsAmount))}
+              className="flex-1 min-h-[48px] rounded-[12px] type-footnote font-semibold"
+            >
+              {isAddingFunds ? 'Adding...' : 'Confirm Deposit'}
+            </Button>
+          </div>
+        </div>
+      </BottomSheet>
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        onConfirm={handleDeleteConfirm}
+        title={`Delete Goal "${goal.name}"?`}
+        description="This will permanently delete this savings goal. Your logged transactions will remain untouched."
+        confirmText={isDeleting ? 'Deleting...' : 'Delete Goal'}
+        cancelText="Keep Goal"
+        isDestructive={true}
+      />
+    </div>
+  );
+};

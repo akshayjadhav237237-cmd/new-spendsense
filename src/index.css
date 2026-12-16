@@ -1,0 +1,225 @@
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 5% 96%;
+    --foreground: 240 5% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 5% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 5% 12%;
+    --primary: 215 15% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 92%;
+    --secondary-foreground: 240 5% 12%;
+    --muted: 240 5% 92%;
+    --muted-foreground: 240 4% 36%;
+    --accent: 215 15% 40%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 25 80% 34%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 215 15% 40%;
+    --radius: 1rem;
+    --z-sheet: 70;
+    --z-confirm-dialog: 80;
+    --z-toast: 100;
+    --z-integrity-modal: 120;
+    --ss-inset-top: env(safe-area-inset-top, 0px);
+    --ss-inset-right: env(safe-area-inset-right, 0px);
+    --ss-inset-bottom: env(safe-area-inset-bottom, 0px);
+    --ss-inset-left: env(safe-area-inset-left, 0px);
+  }
+
+  .dark {
+    --background: 240 7% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 7% 6%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 7% 6%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 215 15% 65%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 240 5% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 5% 15%;
+    --muted-foreground: 240 5% 68%;
+    --accent: 215 15% 65%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 25 80% 64%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5% 16%;
+    --input: 240 5% 16%;
+    --ring: 215 15% 65%;
+  }
+
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body, #root {
+    font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* Tabular Numerals for Financial Data */
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum" 1;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Hairline Precision Borders */
+.hairline-b {
+  border-bottom-width: 0.5px;
+  border-bottom-color: var(--border-hairline, rgba(0, 0, 0, 0.06));
+}
+
+.hairline-t {
+  border-top-width: 0.5px;
+  border-top-color: var(--border-hairline, rgba(0, 0, 0, 0.06));
+}
+
+.hairline-border {
+  border-width: 0.5px;
+  border-color: var(--border-hairline, rgba(0, 0, 0, 0.06));
+}
+
+/* Flat Card Surfaces with Hairline Borders */
+.glass-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-hairline);
+}
+
+.glass-card-elevated {
+  background: var(--bg-glass-elevated);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Strict Type Scale */
+.type-large-title {
+  font-size: calc(32px * var(--ss-text-scale, 1));
+  font-weight: 700;
+  line-height: calc(38px * var(--ss-text-scale, 1));
+  letter-spacing: -0.02em;
+}
+
+.type-title {
+  font-size: calc(22px * var(--ss-text-scale, 1));
+  font-weight: 650;
+  line-height: calc(28px * var(--ss-text-scale, 1));
+  letter-spacing: -0.015em;
+}
+
+.type-headline {
+  font-size: calc(16px * var(--ss-text-scale, 1));
+  font-weight: 600;
+  line-height: calc(22px * var(--ss-text-scale, 1));
+  letter-spacing: -0.01em;
+}
+
+.type-body {
+  font-size: calc(16px * var(--ss-text-scale, 1));
+  font-weight: 400;
+  line-height: calc(22px * var(--ss-text-scale, 1));
+}
+
+.type-subhead {
+  font-size: calc(16px * var(--ss-text-scale, 1));
+  font-weight: 500;
+  line-height: calc(22px * var(--ss-text-scale, 1));
+}
+
+.type-footnote {
+  font-size: calc(13px * var(--ss-text-scale, 1));
+  font-weight: 400;
+  line-height: calc(18px * var(--ss-text-scale, 1));
+}
+
+.type-caption {
+  font-size: calc(12px * var(--ss-text-scale, 1));
+  font-weight: 500;
+  line-height: calc(16px * var(--ss-text-scale, 1));
+}
+
+/* Prevent WebView/mobile browser auto-zoom on form focus while permitting pinch-zoom */
+input:not([type="checkbox"]):not([type="radio"]),
+select:not([aria-hidden="true"]),
+textarea:not([aria-hidden="true"]) {
+  font-size: max(16px, 1em);
+}
+
+/* Hide scrollbars for clean iOS feel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe Area insets synced from native WindowInsets / env() */
+.pt-safe {
+  padding-top: var(--ss-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: var(--ss-inset-bottom, 0px);
+}
+.px-safe {
+  padding-left: var(--ss-inset-left, 0px);
+  padding-right: var(--ss-inset-right, 0px);
+}
+
+/* Native CSS scroll virtualization for large lists */
+.ss-list-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 76px;
+}
+.ss-list-row-lg {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 210px;
+}
+
+#root {
+  padding-left: var(--ss-inset-left, 0px);
+  padding-right: var(--ss-inset-right, 0px);
+  box-sizing: border-box;
+}
+
+/* Keep bottom navigation labels compact across system font scales so 5 tabs never collide on 320dp */
+nav[aria-label="App Navigation"] [role="tab"] span {
+  font-size: calc(12px * min(var(--ss-text-scale, 1), 1.05));
+  line-height: calc(16px * min(var(--ss-text-scale, 1), 1.05));
+}

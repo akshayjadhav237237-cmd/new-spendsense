@@ -1,0 +1,460 @@
+/**
+ * SpendSense v2 - BorrowerStatementModal Component
+ * Full-featured statement preview sheet with zoom/scroll, PNG/PDF format toggle,
+ * on-device generation, 44px touch targets, and native Share / Downloads integration.
+ */
+
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import {
+  FileText,
+  Image as ImageIcon,
+  ShareNetwork,
+  DownloadSimple,
+  MagnifyingGlassPlus,
+  MagnifyingGlassMinus,
+  ArrowCounterClockwise,
+  CheckCircle,
+  WarningCircle,
+  Clock,
+} from '@/ui/icons';
+import { BottomSheet } from '../../ui/BottomSheet';
+import { Button } from '../../ui/button';
+import { IconButton } from '../../ui/IconButton';
+import { Skeleton } from '../../ui/Skeleton';
+import { cn } from '../../ui/utils';
+import { useTheme } from '../../theme/useTheme';
+import { paymentsRepo } from '../../db/repositories/payments';
+import type { Lending, LendingWithDetails, Payment } from '../../db/types';
+import type {
+  StatementBorrower,
+  StatementFormat,
+  StatementDrawOptions,
+} from './types';
+import { useBorrowerStatement } from './useBorrowerStatement';
+import { formatCurrencyString } from './statementGenerator';
+
+export interface BorrowerStatementModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  borrower: StatementBorrower;
+  lendings: (Lending | LendingWithDetails)[];
+  payments?: Payment[];
+  className?: string;
+  defaultFormat?: StatementFormat;
+  customNote?: string;
+}
+
+export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
+  isOpen,
+  onClose,
+  borrower,
+  lendings,
+  payments: initialPayments,
+  className,
+  defaultFormat = 'png',
+  customNote,
+}) => {
+  // Theme awareness
+  let isDarkMode = false;
+  try {
+    const { theme } = useTheme();
+    isDarkMode = theme.resolvedMode === 'dark';
+  } catch {
+    if (typeof document !== 'undefined') {
+      isDarkMode = document.documentElement.classList.contains('dark');
+    }
+  }
+
+  // State for fetched payments if not supplied
+  const [fetchedPayments, setFetchedPayments] = useState<Payment[]>([]);
+  const [isFetchingPayments, setIsFetchingPayments] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Fetch payments for all loans if not provided as props
+  useEffect(() => {
+    if (initialPayments && initialPayments.length > 0) {
+      setFetchedPayments(initialPayments);
+      return;
+    }
+
+    if (!isOpen || lendings.length === 0) {
+      setFetchedPayments([]);
+      return;
+    }
+
+    let isMounted = true;
+    const fetchPayments = async () => {
+      try {
+        setIsFetchingPayments(true);
+        const paymentPromises = lendings.map((loan) =>
+          paymentsRepo.getByLendingId(loan.id).catch(() => [] as Payment[])
+        );
+        const results = await Promise.all(paymentPromises);
+        const combined = results.flat();
+        if (isMounted) {
+          setFetchedPayments(combined);
+        }
+      } catch (err) {
+        console.warn('[BorrowerStatementModal] Error loading payments:', err);
+      } finally {
+        if (isMounted) setIsFetchingPayments(false);
+      }
+    };
+
+    fetchPayments();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen, lendings, initialPayments]);
+
+  const activePayments = useMemo(() => {
+    return initialPayments && initialPayments.length > 0
+      ? initialPayments
+      : fetchedPayments;
+  }, [initialPayments, fetchedPayments]);
+
+  // Statement generator hook
+  const drawOptions = useMemo<StatementDrawOptions>(() => {
+    return {
+      mode: isDarkMode ? 'dark' : 'light',
+      scale: 2,
+      width: 800,
+      customNote,
+      currencySymbol: '₹',
+    };
+  }, [isDarkMode, customNote]);
+
+  const {
+    statementData,
+    activeFormat,
+    setActiveFormat,
+    isGenerating,
+    activeOutput,
+    generatedImage,
+    generatedPdf,
+    zoom,
+    zoomIn,
+    zoomOut,
+    resetZoom,
+    share,
+    saveToDownloads,
+  } = useBorrowerStatement({
+    borrower,
+    lendings,
+    payments: activePayments,
+    options: drawOptions,
+    autoGenerate: isOpen,
+  });
+
+  // Keep format synced with defaultFormat initially
+  useEffect(() => {
+    if (isOpen && defaultFormat) {
+      setActiveFormat(defaultFormat);
+    }
+  }, [isOpen, defaultFormat, setActiveFormat]);
+
+  // Actions
+  const handleShare = async () => {
+    try {
+      setIsSharing(true);
+      await share();
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      setIsSaving(true);
+      await saveToDownloads();
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const previewContainerRef = useRef<HTMLDivElement>(null);
+
+  const isOutstanding = statementData.summary.outstandingBalance > 0;
+  const isSettled = statementData.summary.settlementStatus === 'settled';
+
+  return (
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      maxHeight="94vh"
+      className={className}
+      title={
+        <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 text-primary">
+            <FileText className="w-4 h-4 stroke-[2.2]" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Lending Statement</h2>
+            <p className="text-xs text-muted-foreground font-normal">
+              {borrower.name} • {statementData.items.length} transactions
+            </p>
+          </div>
+        </div>
+      }
+      footer={
+        <div className="w-full flex items-center gap-3 pt-2 pb-safe">
+          {/* Save to Downloads Action */}
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1 min-h-[44px] h-11 text-sm font-medium border-border/80 hover:bg-muted/60"
+            onClick={handleSave}
+            disabled={isGenerating || isFetchingPayments || !activeOutput || isSaving}
+            isLoading={isSaving}
+            leftIcon={<DownloadSimple className="w-4 h-4" />}
+          >
+            Save to Downloads
+          </Button>
+
+          {/* Share Statement Action */}
+          <Button
+            type="button"
+            variant="primary"
+            className="flex-1 min-h-[44px] h-11 text-sm font-medium shadow-md shadow-primary/20"
+            onClick={handleShare}
+            disabled={isGenerating || isFetchingPayments || !activeOutput || isSharing}
+            isLoading={isSharing}
+            leftIcon={<ShareNetwork className="w-4 h-4" />}
+          >
+            Share Statement
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4 pt-1 pb-4">
+        {/* Format Selector & Zoom Controls Bar */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          {/* Segmented Format Toggle */}
+          <div
+            role="tablist"
+            aria-label="Statement format"
+            className="inline-flex p-1 bg-muted/60 rounded-xl border border-border/50"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeFormat === 'png'}
+              onClick={() => setActiveFormat('png')}
+              className={cn(
+                'inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] text-xs font-semibold rounded-lg transition-all',
+                activeFormat === 'png'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <ImageIcon className="w-4 h-4 stroke-[2]" />
+              Image (PNG)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeFormat === 'pdf'}
+              onClick={() => setActiveFormat('pdf')}
+              className={cn(
+                'inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] text-xs font-semibold rounded-lg transition-all',
+                activeFormat === 'pdf'
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <FileText className="w-4 h-4 stroke-[2]" />
+              PDF Document
+            </button>
+          </div>
+
+          {/* Zoom Controls */}
+          <div className="flex items-center gap-0.5 bg-muted/40 p-1 rounded-xl border border-border/40">
+            <IconButton
+              aria-label="Zoom out"
+              size="sm"
+              variant="ghost"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={zoomOut}
+              disabled={zoom <= 0.5}
+            >
+              <MagnifyingGlassMinus className="w-4 h-4" />
+            </IconButton>
+
+            <button
+              type="button"
+              onClick={resetZoom}
+              aria-label="Reset zoom to 100%"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center px-2 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground tabular-nums select-none"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+
+            <IconButton
+              aria-label="Zoom in"
+              size="sm"
+              variant="ghost"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={zoomIn}
+              disabled={zoom >= 2.5}
+            >
+              <MagnifyingGlassPlus className="w-4 h-4" />
+            </IconButton>
+
+            {zoom !== 1.0 && (
+              <IconButton
+                aria-label="Reset zoom"
+                size="sm"
+                variant="ghost"
+                className="text-muted-foreground hover:text-foreground ml-0.5"
+                onClick={resetZoom}
+              >
+                <ArrowCounterClockwise className="w-4 h-4" />
+              </IconButton>
+            )}
+          </div>
+        </div>
+
+        {/* Financial Overview Card */}
+        <div className="grid grid-cols-3 gap-2 p-3 bg-muted/30 rounded-2xl border border-border/50">
+          <div>
+            <span className="text-[12px] font-semibold tracking-wider uppercase text-muted-foreground">
+              Total Lent
+            </span>
+            <div className="text-xs sm:text-sm font-bold text-lend mt-0.5 tabular-nums">
+              {formatCurrencyString(statementData.summary.totalLent)}
+            </div>
+          </div>
+          <div>
+            <span className="text-[12px] font-semibold tracking-wider uppercase text-muted-foreground">
+              Total Paid
+            </span>
+            <div className="text-xs sm:text-sm font-bold text-income mt-0.5 tabular-nums">
+              {formatCurrencyString(statementData.summary.totalPaid)}
+            </div>
+          </div>
+          <div>
+            <span className="text-[12px] font-semibold tracking-wider uppercase text-muted-foreground">
+              Balance
+            </span>
+            <div
+              className={cn(
+                'text-xs sm:text-sm font-bold mt-0.5 tabular-nums',
+                isOutstanding ? 'text-borrow' : 'text-income'
+              )}
+            >
+              {formatCurrencyString(statementData.summary.outstandingBalance)}
+            </div>
+          </div>
+        </div>
+
+        {/* Statement Preview Sheet with Zoom & Scroll */}
+        <div
+          ref={previewContainerRef}
+          tabIndex={0}
+          aria-label="Statement document preview"
+          className="relative w-full h-[52vh] sm:h-[58vh] overflow-auto rounded-2xl bg-muted/20 border border-border/60 p-3 sm:p-4 focus:outline-none focus:ring-1 focus:ring-primary/40"
+        >
+          {isGenerating || isFetchingPayments ? (
+            <div className="flex flex-col items-center justify-center h-full space-y-3 py-12">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                <Clock size={24} />
+              </div>
+              <p className="text-sm font-medium text-foreground">Rendering Statement...</p>
+              <p className="text-xs text-muted-foreground">
+                Preparing ledger
+              </p>
+              <div className="w-48 space-y-2 pt-2">
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-3/4 mx-auto" />
+              </div>
+            </div>
+          ) : activeFormat === 'png' && generatedImage ? (
+            <div
+              className="flex justify-center transition-transform duration-150 ease-out"
+              style={{
+                transform: `scale(${zoom})`,
+                transformOrigin: 'top center',
+              }}
+            >
+              <img
+                src={generatedImage.dataUrl}
+                alt={`Statement for ${borrower.name}`}
+                className="w-full max-w-[760px] rounded-xl border border-border/60 select-none"
+              />
+            </div>
+          ) : activeFormat === 'pdf' && generatedPdf ? (
+            <div
+              className="flex flex-col items-center transition-transform duration-150 ease-out space-y-3"
+              style={{
+                transform: `scale(${zoom})`,
+                transformOrigin: 'top center',
+              }}
+            >
+              {/* PDF Preview container */}
+              {generatedImage ? (
+                // Use crisp 2x rendering of the statement for the PDF visual preview
+                <div className="relative w-full max-w-[760px] rounded-xl border border-border/60 overflow-hidden bg-background">
+                  <div className="bg-primary/10 text-primary text-[12px] font-semibold px-3 py-1.5 flex items-center justify-between border-b border-primary/20">
+                    <span className="flex items-center gap-1.5">
+                      <FileText size={20} />
+                      PDF Format Ready
+                    </span>
+                    <span className="text-[12px] font-mono text-muted-foreground tabular-nums">
+                      {generatedPdf.filename}
+                    </span>
+                  </div>
+                  <img
+                    src={generatedImage.dataUrl}
+                    alt={`PDF Statement preview for ${borrower.name}`}
+                    className="w-full select-none"
+                  />
+                </div>
+              ) : (
+                <div className="w-full max-w-[760px] h-[480px] bg-card rounded-xl border border-border flex flex-col items-center justify-center p-6 text-center space-y-3">
+                  <FileText size={24} className="text-primary" />
+                  <div className="text-sm font-semibold text-foreground">
+                    {generatedPdf.filename}
+                  </div>
+                  <div className="text-xs text-muted-foreground max-w-sm">
+                    PDF ready. Tap Share or Save below to export.
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-2">
+              <WarningCircle className="w-8 h-8 text-muted-foreground" />
+              <p className="text-sm font-medium text-foreground">No Statement Available</p>
+              <p className="text-xs text-muted-foreground">
+                Could not load statement for this borrower.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Settlement Status Note */}
+        <div
+          className={cn(
+            'flex items-start gap-2.5 p-3 rounded-xl border text-xs',
+            isSettled
+              ? 'bg-income/10 border-income/20 text-income-dark dark:text-income'
+              : isOutstanding
+              ? 'bg-borrow/10 border-borrow/20 text-borrow-dark dark:text-borrow'
+              : 'bg-muted/40 border-border text-muted-foreground'
+          )}
+        >
+          {isSettled ? (
+            <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          ) : (
+            <Clock className="w-4 h-4 shrink-0 mt-0.5" />
+          )}
+          <p className="leading-relaxed">
+            {statementData.settlementNote}
+          </p>
+        </div>
+      </div>
+    </BottomSheet>
+  );
+};

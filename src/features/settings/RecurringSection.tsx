@@ -1,0 +1,387 @@
+/**
+ * SpendSense v2 - Recurring Expenses Management Section
+ * Displays recurring rules list, status toggles, due badges, add/edit sheet, and confirm deletion dialog.
+ */
+
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Calendar,
+  Plus,
+  Clock,
+  Trash2,
+  Edit2,
+  Play,
+  Pause,
+  AlertCircle,
+  Repeat,
+  CheckCircle2,
+  AlertTriangle,
+} from '../../ui/icons';
+import { Button, ConfirmDialog, CategoryIcon } from '../../ui';
+import { useRecurring } from '../../core/data/useRecurring';
+import { useAccounts } from '../../core/data/useAccounts';
+import { categoriesRepo, type Category, type RecurringTransaction } from '../../db';
+import { formatIndianDate } from '../../core/format/date';
+import { RecurringFormSheet } from './RecurringFormSheet';
+import { toast } from '../../ui/useToast';
+
+export interface RecurringSectionProps {
+  currencySymbol?: string;
+}
+
+export function getDueBadge(dueDate: number): {
+  label: string;
+  variant: 'today' | 'upcoming' | 'overdue';
+} {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const due = new Date(dueDate);
+  due.setHours(0, 0, 0, 0);
+
+  const diffMs = due.getTime() - today.getTime();
+  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) {
+    return { label: 'Due today', variant: 'today' };
+  } else if (diffDays < 0) {
+    const abs = Math.abs(diffDays);
+    return {
+      label: abs === 1 ? 'Overdue by 1 day' : `Overdue by ${abs} days`,
+      variant: 'overdue',
+    };
+  } else if (diffDays === 1) {
+    return { label: 'Due tomorrow', variant: 'upcoming' };
+  } else {
+    return { label: `Due in ${diffDays} days`, variant: 'upcoming' };
+  }
+}
+
+export const RecurringSection: React.FC<RecurringSectionProps> = ({
+  currencySymbol = '₹',
+}) => {
+  const {
+    recurring,
+    loading: recurringLoading,
+    addRecurring,
+    updateRecurring,
+    deleteRecurring,
+    toggleActive,
+  } = useRecurring();
+
+  const { accounts } = useAccounts();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isSheetOpen, setIsSheetOpen] = useState<boolean>(false);
+  const [editingItem, setEditingItem] = useState<RecurringTransaction | null>(null);
+
+  // Delete Confirmation Dialog State
+  const [itemToDelete, setItemToDelete] = useState<RecurringTransaction | null>(null);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+  // Load categories
+  useEffect(() => {
+    let mounted = true;
+    categoriesRepo
+      .getAll()
+      .then((data) => {
+        if (mounted) setCategories(data);
+      })
+      .catch((err) => {
+        console.error('[RecurringSection] Failed to load categories:', err);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const categoryMap = useMemo(() => {
+    const map = new Map<string, Category>();
+    for (const c of categories) {
+      map.set(c.id, c);
+    }
+    return map;
+  }, [categories]);
+
+  const accountMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const a of accounts) {
+      map.set(a.id, a.name);
+    }
+    return map;
+  }, [accounts]);
+
+  const handleOpenAdd = () => {
+    setEditingItem(null);
+    setIsSheetOpen(true);
+  };
+
+  const handleOpenEdit = (item: RecurringTransaction) => {
+    setEditingItem(item);
+    setIsSheetOpen(true);
+  };
+
+  const handleSaveItem = async (input: any) => {
+    if (editingItem) {
+      await updateRecurring(input);
+      toast.success('Recurring expense updated successfully');
+    } else {
+      await addRecurring(input);
+      toast.success('Recurring expense created successfully');
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteRecurring(itemToDelete.id);
+      toast.success('Recurring expense removed');
+      setItemToDelete(null);
+    } catch (err) {
+      console.error('[RecurringSection] Delete failed:', err);
+      toast.error('Failed to delete recurring expense');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleToggleActive = async (item: RecurringTransaction) => {
+    const willBeActive = item.is_active === 0;
+    try {
+      await toggleActive(item.id, willBeActive);
+      toast.info(willBeActive ? 'Recurring expense resumed' : 'Recurring expense paused');
+    } catch (err) {
+      console.error('[RecurringSection] Toggle failed:', err);
+      toast.error('Failed to update recurring status');
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-sm font-semibold tracking-wide uppercase text-muted-foreground flex items-center gap-2">
+            <Repeat className="w-4 h-4 stroke-[2] text-primary" />
+            <span>Recurring Expenses</span>
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Auto-generate expenses on due date without manual entry.
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          size="sm"
+          variant="primary"
+          leftIcon={<Plus className="w-4 h-4 stroke-[2]" />}
+          onClick={handleOpenAdd}
+        >
+          Add Rule
+        </Button>
+      </div>
+
+      {/* List or Loading or Empty State */}
+      {recurringLoading && recurring.length === 0 ? (
+        <div className="p-6 rounded-2xl bg-card border border-border text-center space-y-2">
+          <Clock className="w-6 h-6 stroke-[2] mx-auto text-muted-foreground animate-pulse" />
+          <p className="text-xs text-muted-foreground">Loading recurring expenses...</p>
+        </div>
+      ) : recurring.length === 0 ? (
+        <div className="p-8 rounded-2xl bg-card border border-dashed border-border text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary mx-auto flex items-center justify-center">
+            <Repeat className="w-6 h-6 stroke-[2]" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">No recurring expenses set</h3>
+            <p className="text-xs text-muted-foreground max-w-xs mx-auto mt-1">
+              Add subscriptions, rent, gym memberships, or utility bills to automate tracking.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleOpenAdd}
+            leftIcon={<Plus className="w-3.5 h-3.5 stroke-[2]" />}
+          >
+            Create First Rule
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {recurring.map((item) => {
+            const cat = categoryMap.get(item.category_id);
+            const accountName = accountMap.get(item.account_id) || 'Default Wallet';
+            const dueBadge = getDueBadge(item.next_due_date);
+            const isPaused = item.is_active === 0;
+
+            return (
+              <div
+                key={item.id}
+                className={`p-3.5 rounded-2xl border transition-all ${
+                  isPaused
+                    ? 'bg-muted/40 border-border opacity-70'
+                    : 'bg-card border-border shadow-sm hover:border-ring/50'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  {/* Left: Icon & Title */}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border"
+                      style={{
+                        backgroundColor: cat?.color ? `${cat.color}15` : 'var(--bg-elevated)',
+                        borderColor: cat?.color ? `${cat.color}30` : 'var(--border-subtle)',
+                      }}
+                    >
+                      <CategoryIcon category={cat?.name || cat?.icon || 'Coins'} size={20} />
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground truncate">
+                          {item.note || cat?.name || 'Recurring Expense'}
+                        </span>
+                        {isPaused && (
+                          <span className="text-[12px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0">
+                            Paused
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                        <span className="capitalize font-medium">{item.frequency}</span>
+                        <span>•</span>
+                        <span className="truncate">{accountName}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right: Amount */}
+                  <div className="text-right shrink-0">
+                    <div className="text-sm font-bold text-foreground">
+                      {currencySymbol}
+                      {item.amount.toLocaleString('en-IN')}
+                    </div>
+                    <div className="text-[12px] text-muted-foreground capitalize">
+                      per {item.frequency === 'daily' ? 'day' : item.frequency === 'weekly' ? 'week' : item.frequency === 'yearly' ? 'year' : 'month'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Row: Next Due Date & Controls */}
+                <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-xs">
+                  {/* Due Date & Badge */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[12px] text-muted-foreground flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 stroke-[2]" />
+                      <span>{formatIndianDate(item.next_due_date, 'medium')}</span>
+                    </span>
+
+                    {!isPaused && (
+                      <span
+                        className={`text-[12px] font-semibold px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
+                          dueBadge.variant === 'today'
+                            ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                            : dueBadge.variant === 'overdue'
+                            ? 'bg-destructive/15 text-destructive border-destructive/30'
+                            : 'bg-primary/10 text-primary border-primary/25'
+                        }`}
+                      >
+                        {dueBadge.variant === 'today' ? (
+                          <AlertTriangle className="w-3 h-3 stroke-[2.5]" />
+                        ) : dueBadge.variant === 'overdue' ? (
+                          <AlertCircle className="w-3 h-3 stroke-[2.5]" />
+                        ) : (
+                          <CheckCircle2 className="w-3 h-3 stroke-[2.5]" />
+                        )}
+                        <span>{dueBadge.label}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center gap-1">
+                    {/* Toggle Pause / Resume */}
+                    <button
+                      type="button"
+                      aria-label={isPaused ? 'Resume recurring rule' : 'Pause recurring rule'}
+                      title={isPaused ? 'Resume rule' : 'Pause rule'}
+                      onClick={() => handleToggleActive(item)}
+                      className={`p-1.5 rounded-lg border transition-colors ${
+                        isPaused
+                          ? 'border-border bg-card text-primary hover:bg-accent'
+                          : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
+                      }`}
+                    >
+                      {isPaused ? (
+                        <Play className="w-3.5 h-3.5 stroke-[2] fill-current" />
+                      ) : (
+                        <Pause className="w-3.5 h-3.5 stroke-[2]" />
+                      )}
+                    </button>
+
+                    {/* Edit */}
+                    <button
+                      type="button"
+                      aria-label="Edit recurring rule"
+                      title="Edit rule"
+                      onClick={() => handleOpenEdit(item)}
+                      className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                    >
+                      <Edit2 className="w-3.5 h-3.5 stroke-[2]" />
+                    </button>
+
+                    {/* Delete */}
+                    <button
+                      type="button"
+                      aria-label="Delete recurring rule"
+                      title="Delete rule"
+                      onClick={() => setItemToDelete(item)}
+                      className="p-1.5 rounded-lg border border-border bg-card text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 stroke-[2]" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add / Edit Sheet */}
+      <RecurringFormSheet
+        isOpen={isSheetOpen}
+        onClose={() => setIsSheetOpen(false)}
+        initialData={editingItem}
+        categories={categories}
+        accounts={accounts}
+        onSave={handleSaveItem}
+        currencySymbol={currencySymbol}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(itemToDelete)}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Recurring Expense?"
+        description={
+          itemToDelete ? (
+            <span>
+              Are you sure you want to delete{' '}
+              <strong>{itemToDelete.note || 'this recurring rule'}</strong>? Previously
+              generated transactions will remain intact.
+            </span>
+          ) : undefined
+        }
+        confirmText="Delete Rule"
+        cancelText="Cancel"
+        isDestructive={true}
+        isLoading={isDeleting}
+      />
+    </div>
+  );
+};
