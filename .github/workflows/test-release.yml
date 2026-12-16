@@ -1,0 +1,79 @@
+name: Test Release (debug APK)
+
+# Builds the debug APK (app id com.spendsense.app.dev) and publishes it as a
+# GitHub pre-release. Debug builds are signed with a throwaway debug key, so
+# they install next to the real app and cannot update a release install.
+# Run it from the Actions tab: "Test Release (debug APK)" -> "Run workflow".
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag'
+        required: true
+        default: 'v2.3.0-test'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build debug APK & publish pre-release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build web bundle & sync Android project
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Collect universal APK
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/*universal*.apk "out/spendsense-${VERSION}-test-universal.apk"
+          cd out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          cat > notes.md <<'NOTES'
+          **Test build: not the official signed release.**
+
+          - Installs as a separate app (`com.spendsense.app.dev`) next to any existing SpendSense install, and starts with empty data.
+          - It cannot update the signed app, and the signed app cannot update it.
+          - To move data across, use Settings → Data & Backups → export in one app, then import in the other.
+
+          Download `spendsense-*-test-universal.apk` (works on all Android phones), open it on your phone and allow installing from your browser or file manager if asked.
+
+          Changes in 2.3.0: see [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
+          NOTES
+          gh release create "$TAG" out/*.apk out/SHA256SUMS.txt \
+            --target "${{ github.sha }}" \
+            --title "SpendSense ${TAG#v} (test build)" \
+            --notes-file notes.md \
+            --prerelease
