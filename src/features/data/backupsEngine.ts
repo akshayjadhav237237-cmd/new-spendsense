@@ -1,0 +1,1560 @@
+/**
+ * SpendSense v2 - Backups Engine
+ * 
+ * Manages automated & manual SQLite snapshots, retention pruning (last 5 auto-backups),
+ * snapshot file storage across native Filesystem (`Directory.Data`, `Directory.Documents`)
+ * and web IndexedDB, SHA-256 payload checksum verification, scoped-storage device folder
+ * export/discovery, and atomic backup restoration.
+ */
+
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { backupsRepo } from '@/db/repositories/backups';
+import { getDb } from '@/db/connection';
+import type { Receipt } from '@/db/types';
+import {
+  saveFileToWebStore,
+  getFileFromWebStore,
+  deleteFileFromWebStore,
+  getAllFilesFromWebStore,
+  LOW_STORAGE_THRESHOLD_BYTES,
+  LOW_STORAGE_WARNING_MESSAGE,
+  checkFreeStorage,
+  getAvailableStorageBytes,
+  exportToDevice,
+} from '@/core/files';
+import { toast } from '@/ui/useToast';
+import {
+  generateBackupPayload,
+  generateManifestPayload,
+  validateBackupPayload,
+  importDataFromString,
+  formatBytes,
+} from './exportImport';
+import {
+  garbageCollectReceiptPool,
+  computeSha256,
+  getActiveReceiptBytes,
+  getReceiptFromPool,
+  uint8ArrayToBase64,
+  inferExtension,
+} from './receiptPool';
+import type {
+  BackupRecord,
+  ImportResult,
+  SpendSenseExportPayload,
+  ChecksumVerificationResult,
+  BackupProgress,
+  DeviceFolderBackupEntry,
+  DeviceFolderBackupsListResult,
+  ExportPayloadReceiptAttachment,
+} from './types';
+
+export { getReceiptPoolStorageSize } from './receiptPool';
+export {
+  cleanupOrphanReceipts,
+  garbageCollectBackupPool,
+  getStorageAudit,
+  runFullStorageCleanup,
+  STORAGE_BUDGET_BYTES,
+} from './receiptService';
+export type { CleanupOrphansResult, StorageAudit } from './receiptService';
+export {
+  LOW_STORAGE_THRESHOLD_BYTES,
+  LOW_STORAGE_WARNING_MESSAGE,
+  checkFreeStorage,
+  getAvailableStorageBytes,
+};
+
+export const MAX_AUTO_BACKUPS = 5;
+export const DEVICE_BACKUP_FOLDER = 'SpendSenseBackups';
+const DEVICE_FOLDER_WEBSTORE_PREFIX = 'bkp_devfolder_';
+
+const RESERVED_WINDOWS_FILENAMES = new Set([
+  'CON',
+  'PRN',
+  'AUX',
+  'NUL',
+  'COM1',
+  'COM2',
+  'COM3',
+  'COM4',
+  'COM5',
+  'COM6',
+  'COM7',
+  'COM8',
+  'COM9',
+  'LPT1',
+  'LPT2',
+  'LPT3',
+  'LPT4',
+  'LPT5',
+  'LPT6',
+  'LPT7',
+  'LPT8',
+  'LPT9',
+]);
+
+let hasAutoBackupRunInSession = false;
+
+/**
+ * Checks whether an error represents a storage exhaustion / quota exceeded error.
+ */
+export function isStorageExhaustedError(err: any): boolean {
+  if (!err) return false;
+  const name = String(err.name || '');
+  const msg = String(err.message || '').toLowerCase();
+  return (
+    name === 'QuotaExceededError' ||
+    name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    err.code === 22 ||
+    err.code === 1014 ||
+    msg.includes('quota') ||
+    msg.includes('storage full') ||
+    msg.includes('insufficient space') ||
+    msg.includes('no space left on device') ||
+    msg.includes('enospc')
+  );
+}
+
+/**
+ * Checks whether an error indicates Android Scoped Storage / permission restriction.
+ */
+export function isScopedStorageAccessError(err: any): boolean {
+  if (!err) return false;
+  const msg = String(err.message || err.code || '').toLowerCase();
+  return (
+    msg.includes('permission') ||
+    msg.includes('eacces') ||
+    msg.includes('eperm') ||
+    msg.includes('denied') ||
+    msg.includes('securityexception') ||
+    msg.includes('scoped storage')
+  );
+}
+
+/**
+ * Returns true if the path string contains directory traversal segments (`..`).
+ */
+export function hasPathTraversal(rawPath: string): boolean {
+  if (!rawPath) return false;
+  const normalized = rawPath.replace(/\\/g, '/');
+  return normalized.split('/').some((seg) => seg === '..');
+}
+
+/**
+ * Sanitizes a backup filename for safe cross-platform filesystem storage (Android FAT32/exFAT/ext4 & Web).
+ * Strips path traversal, replaces unsafe characters, avoids Windows reserved names, and enforces `.json`.
+ */
+export function sanitizeBackupFilename(rawName: string, defaultName: string = 'spendsense_backup.json'): string {
+  const input = String(rawName || '').trim();
+  if (!input) return defaultName;
+
+  // Strip known public Documents/SpendSenseBackups prefixes if supplied
+  const strippedPrefix = input
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '')
+    .replace(/^(?:documents\/)?spendsensebackups\//i, '');
+
+  // Remove traversal segments (`.`, `..`, empty) and flatten subpaths safely
+  const safeSegments = strippedPrefix
+    .split('/')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && s !== '.' && s !== '..');
+
+  let cleaned = safeSegments.join('_');
+
+  // Replace filesystem-unsafe characters and control characters with underscores
+  cleaned = cleaned
+    .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+    .replace(/\s+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^[._]+/, '')
+    .replace(/[._]+$/, '');
+
+  if (!cleaned) {
+    return defaultName;
+  }
+
+  // Ensure .json extension
+  const hasJsonExt = /\.json$/i.test(cleaned);
+  let stem = hasJsonExt ? cleaned.slice(0, -5) : cleaned;
+  stem = stem.replace(/[._]+$/, '');
+
+  if (!stem) {
+    return defaultName;
+  }
+
+  if (RESERVED_WINDOWS_FILENAMES.has(stem.toUpperCase())) {
+    stem = `backup_${stem}`;
+  }
+
+  // Limit stem length so full filename fits comfortably within 255-byte filesystem limits
+  if (stem.length > 160) {
+    stem = stem.slice(0, 160);
+  }
+
+  return `${stem}.json`;
+}
+
+/**
+ * Produces deterministic canonical JSON serialization (sorted object keys recursively, omitting undefined values).
+ * Ensures SHA-256 checksums remain identical regardless of whitespace formatting or property insertion order.
+ */
+export function canonicalJsonStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value);
+  }
+
+  if (Array.isArray(value)) {
+    const items = value.map((item) => (item === undefined ? 'null' : canonicalJsonStringify(item)));
+    return `[${items.join(',')}]`;
+  }
+
+  const obj = value as Record<string, unknown>;
+  const keys = Object.keys(obj)
+    .filter((k) => obj[k] !== undefined)
+    .sort();
+  const entries = keys.map((k) => `${JSON.stringify(k)}:${canonicalJsonStringify(obj[k])}`);
+  return `{${entries.join(',')}}`;
+}
+
+function stripChecksumFields(payload: SpendSenseExportPayload): Omit<SpendSenseExportPayload, 'checksum' | 'checksumAlgorithm'> {
+  const { checksum: _checksum, checksumAlgorithm: _alg, ...rest } = payload as SpendSenseExportPayload & Record<string, unknown>;
+  return rest;
+}
+
+/**
+ * Computes a deterministic SHA-256 hex digest over the canonical JSON of a SpendSense backup payload.
+ */
+export async function computePayloadChecksum(payload: SpendSenseExportPayload): Promise<string> {
+  const canonical = canonicalJsonStringify(stripChecksumFields(payload));
+  const bytes = new TextEncoder().encode(canonical);
+  return await computeSha256(bytes);
+}
+
+/**
+ * Attaches a SHA-256 verification checksum to a SpendSense backup payload.
+ */
+export async function attachBackupChecksum(
+  payload: SpendSenseExportPayload
+): Promise<SpendSenseExportPayload> {
+  const checksum = await computePayloadChecksum(payload);
+  return {
+    ...payload,
+    checksumAlgorithm: 'SHA-256',
+    checksum,
+  };
+}
+
+/**
+ * Verifies the SHA-256 checksum on a parsed backup payload object.
+ * Backwards compatible with legacy backups that lack a checksum unless `requireChecksum` is true.
+ */
+export async function verifyBackupChecksum(
+  rawPayload: unknown,
+  options?: { requireChecksum?: boolean }
+): Promise<ChecksumVerificationResult> {
+  if (!rawPayload || typeof rawPayload !== 'object' || Array.isArray(rawPayload)) {
+    return {
+      hasChecksum: false,
+      valid: false,
+      reason: 'Payload is not a valid JSON backup object.',
+    };
+  }
+
+  const payload = rawPayload as Partial<SpendSenseExportPayload>;
+  const rawChecksum = typeof payload.checksum === 'string' ? payload.checksum.trim().toLowerCase() : '';
+
+  if (!rawChecksum) {
+    if (options?.requireChecksum) {
+      return {
+        hasChecksum: false,
+        valid: false,
+        reason: 'Backup file is missing required SHA-256 checksum.',
+      };
+    }
+    return {
+      hasChecksum: false,
+      valid: true,
+    };
+  }
+
+  if (payload.checksumAlgorithm && payload.checksumAlgorithm !== 'SHA-256') {
+    return {
+      hasChecksum: true,
+      valid: false,
+      expected: rawChecksum,
+      reason: `Unsupported checksum algorithm "${payload.checksumAlgorithm}".`,
+    };
+  }
+
+  if (!/^[0-9a-f]{64}$/.test(rawChecksum)) {
+    return {
+      hasChecksum: true,
+      valid: false,
+      algorithm: 'SHA-256',
+      expected: rawChecksum,
+      reason: 'Malformed SHA-256 checksum in backup file.',
+    };
+  }
+
+  const actual = await computePayloadChecksum(payload as SpendSenseExportPayload);
+  if (actual !== rawChecksum) {
+    return {
+      hasChecksum: true,
+      valid: false,
+      algorithm: 'SHA-256',
+      expected: rawChecksum,
+      actual,
+      reason: 'Checksum mismatch: backup file may be corrupted or modified.',
+    };
+  }
+
+  return {
+    hasChecksum: true,
+    valid: true,
+    algorithm: 'SHA-256',
+    expected: rawChecksum,
+    actual,
+  };
+}
+
+/**
+ * Generates a lightweight manifest backup payload with a SHA-256 verification checksum.
+ */
+export async function generateChecksummedManifestPayload(): Promise<SpendSenseExportPayload> {
+  const manifest = await generateManifestPayload();
+  return await attachBackupChecksum(manifest);
+}
+
+/**
+ * Generates a backup payload ('manifest' or self-contained 'bundle') with a SHA-256 verification checksum.
+ */
+export async function generateChecksummedBackupPayload(options?: {
+  mode?: 'manifest' | 'bundle';
+}): Promise<SpendSenseExportPayload> {
+  const payload = await generateBackupPayload(options);
+  return await attachBackupChecksum(payload);
+}
+
+/**
+ * Checks device storage availability and returns structured readiness info for UI warnings (< 200 MB).
+ */
+export async function checkBackupStorageReadiness(emitToast: boolean = false): Promise<{
+  isLow: boolean;
+  freeBytes: number | null;
+  thresholdBytes: number;
+  warningMessage: string;
+}> {
+  const status = await checkFreeStorage(emitToast);
+  return {
+    ...status,
+    thresholdBytes: LOW_STORAGE_THRESHOLD_BYTES,
+    warningMessage: LOW_STORAGE_WARNING_MESSAGE,
+  };
+}
+
+function getDeviceFolderWebStoreId(safeFileName: string): string {
+  return `${DEVICE_FOLDER_WEBSTORE_PREFIX}${safeFileName}`;
+}
+
+function getBackupTimestampFromName(fileName: string): number | undefined {
+  const match = fileName.match(/(\d{13})/);
+  if (match) {
+    const num = Number(match[1]);
+    if (Number.isFinite(num)) return num;
+  }
+  return undefined;
+}
+
+/**
+ * Saves a backup snapshot JSON string to device storage (Native Filesystem or Web IndexedDB).
+ * Returns the stored file path identifier.
+ */
+export async function saveBackupSnapshot(fileName: string, jsonString: string): Promise<string> {
+  if (hasPathTraversal(fileName)) {
+    throw new Error('Invalid backup filename: directory traversal is not allowed.');
+  }
+  const safeName = sanitizeBackupFilename(fileName);
+  const isNative = Capacitor.isNativePlatform();
+
+  if (isNative) {
+    try {
+      const relativePath = `backups/${safeName}`;
+      await Filesystem.writeFile({
+        path: relativePath,
+        data: jsonString,
+        directory: Directory.Data,
+        encoding: Encoding.UTF8,
+        recursive: true,
+      });
+      return relativePath;
+    } catch (err) {
+      if (isStorageExhaustedError(err)) {
+        throw new Error('Storage quota exceeded: insufficient space to save backup snapshot.');
+      }
+      console.warn('[Backups Native] Filesystem save failed, falling back to web store:', err);
+    }
+  }
+
+  // Web Browser / Fallback: Persist in IndexedDB
+  try {
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    await saveFileToWebStore({
+      id: safeName,
+      name: safeName,
+      blob,
+      mimeType: 'application/json',
+      size: blob.size,
+      createdAt: Date.now(),
+    });
+
+    return `idb://backups/${safeName}`;
+  } catch (err) {
+    if (isStorageExhaustedError(err)) {
+      throw new Error('Storage quota exceeded: insufficient space to save backup snapshot.');
+    }
+    throw err;
+  }
+}
+
+/**
+ * Reads a backup snapshot JSON string from storage by its recorded file path.
+ */
+export async function readBackupSnapshot(filePath: string): Promise<string> {
+  if (!filePath) {
+    throw new Error('Empty backup file path specified.');
+  }
+  if (hasPathTraversal(filePath)) {
+    throw new Error('Invalid backup path: directory traversal is not allowed.');
+  }
+
+  // IndexedDB stored snapshot
+  if (filePath.startsWith('idb://backups/') || filePath.startsWith('idb://receipts/')) {
+    const fileId = filePath.replace(/^idb:\/\/(backups|receipts)\//, '');
+    const file = await getFileFromWebStore(fileId);
+    if (!file) {
+      throw new Error(`Backup snapshot "${fileId}" not found in web storage.`);
+    }
+    return await file.blob.text();
+  }
+
+  // Native Capacitor platform
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const baseName = filePath.startsWith('backups/')
+        ? filePath.slice('backups/'.length)
+        : filePath;
+      const relativePath = `backups/${sanitizeBackupFilename(baseName)}`;
+      const result = await Filesystem.readFile({
+        path: relativePath,
+        directory: Directory.Data,
+        encoding: Encoding.UTF8,
+      });
+
+      if (typeof result.data === 'string') {
+        return result.data;
+      } else if (result.data instanceof Blob) {
+        return await result.data.text();
+      }
+    } catch (err) {
+      console.warn('[Backups Native] Filesystem read error, trying web store fallback:', err);
+    }
+  }
+
+  // Fallback: check IndexedDB directly using filename
+  const cleanId = filePath.split('/').pop() || filePath;
+  const webFile = await getFileFromWebStore(cleanId);
+  if (webFile) {
+    return await webFile.blob.text();
+  }
+
+  throw new Error(`Unable to read backup snapshot from path: ${filePath}`);
+}
+
+/**
+ * Deletes a physical backup snapshot file from storage.
+ */
+export async function deleteBackupSnapshot(filePath: string): Promise<boolean> {
+  if (!filePath || hasPathTraversal(filePath)) return false;
+
+  // Web IndexedDB delete
+  if (filePath.startsWith('idb://')) {
+    const fileId = filePath.replace(/^idb:\/\/(backups|receipts)\//, '');
+    return await deleteFileFromWebStore(fileId);
+  }
+
+  // Native platform delete
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const baseName = filePath.startsWith('backups/')
+        ? filePath.slice('backups/'.length)
+        : filePath;
+      const relativePath = `backups/${sanitizeBackupFilename(baseName)}`;
+      await Filesystem.deleteFile({
+        path: relativePath,
+        directory: Directory.Data,
+      });
+      return true;
+    } catch (err) {
+      console.warn('[Backups Native] Delete file warning:', err);
+    }
+  }
+
+  // Fallback web store
+  try {
+    const cleanId = filePath.split('/').pop() || filePath;
+    return await deleteFileFromWebStore(cleanId);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Collects all SHA-256 hashes referenced across active backup manifests and current database,
+ * and garbage collects unreferenced receipt files from the receipt pool.
+ */
+export async function runReceiptPoolGarbageCollection(): Promise<{ deletedCount: number; freedBytes: number }> {
+  try {
+    const activeReferencedSha256s = new Set<string>();
+
+    // 1. Collect SHA-256 hashes referenced across all remaining backup manifests
+    const allBackups = await backupsRepo.getAll();
+    for (const bkp of allBackups) {
+      if (!bkp.file_path) continue;
+      try {
+        const jsonStr = await readBackupSnapshot(bkp.file_path);
+        const payload = JSON.parse(jsonStr);
+        if (Array.isArray(payload.receiptRefs)) {
+          for (const ref of payload.receiptRefs) {
+            if (ref.sha256) {
+              activeReferencedSha256s.add(ref.sha256);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn(`[Backups GC] Could not read manifest for ${bkp.id}:`, err);
+      }
+    }
+
+    // 2. Collect SHA-256 hashes from receipts in the current active database
+    try {
+      const db = await getDb();
+      const receiptsRes = await db.query('SELECT * FROM receipts;');
+      const activeReceipts = (receiptsRes.values || []) as Receipt[];
+      for (const rcpt of activeReceipts) {
+        if (rcpt.file_path) {
+          const bytesInfo = await getActiveReceiptBytes(rcpt.file_path);
+          if (bytesInfo) {
+            const hash = await computeSha256(bytesInfo.data);
+            activeReferencedSha256s.add(hash);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[Backups GC] Could not query active DB receipts:', err);
+    }
+
+    // 3. Run garbage collection on the receipt pool
+    return await garbageCollectReceiptPool(activeReferencedSha256s);
+  } catch (err) {
+    console.error('[Backups GC] Error during receipt pool garbage collection:', err);
+    return { deletedCount: 0, freedBytes: 0 };
+  }
+}
+
+/**
+ * Prunes older auto-backups beyond the retention limit (MAX_AUTO_BACKUPS = 5).
+ * Removes physical snapshots from storage, records from SQLite, and garbage-collects
+ * unreferenced receipts from the receipt pool.
+ */
+export async function pruneOldAutoBackups(): Promise<number> {
+  try {
+    const allBackups = await backupsRepo.getAll();
+    const autoBackups = allBackups
+      .filter((b) => b.status === 'auto' || b.id.startsWith('bkp_auto_'))
+      .sort((a, b) => b.created_at - a.created_at);
+
+    let prunedCount = 0;
+
+    if (autoBackups.length > MAX_AUTO_BACKUPS) {
+      const toPrune = autoBackups.slice(MAX_AUTO_BACKUPS);
+
+      for (const bkp of toPrune) {
+        try {
+          if (bkp.file_path) {
+            await deleteBackupSnapshot(bkp.file_path);
+          }
+          await backupsRepo.delete(bkp.id);
+          prunedCount++;
+        } catch (err) {
+          console.warn(`[Backups] Failed to prune auto-backup ${bkp.id}:`, err);
+        }
+      }
+    }
+
+    // Verify physical files on native storage to strictly guarantee at most MAX_AUTO_BACKUPS
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const listRes = await Filesystem.readdir({
+          path: 'backups',
+          directory: Directory.Data,
+        });
+        const autoFiles = (listRes.files || [])
+          .map((f) => (typeof f === 'string' ? f : (f as any).name))
+          .filter((name: string) => name && name.startsWith('bkp_auto_') && name.endsWith('.json'))
+          .sort()
+          .reverse();
+
+        if (autoFiles.length > MAX_AUTO_BACKUPS) {
+          const filesToDelete = autoFiles.slice(MAX_AUTO_BACKUPS);
+          for (const fname of filesToDelete) {
+            try {
+              await Filesystem.deleteFile({
+                path: `backups/${fname}`,
+                directory: Directory.Data,
+              });
+              prunedCount++;
+            } catch {}
+          }
+        }
+      } catch {
+        // readdir may fail if directory does not exist yet
+      }
+    }
+
+    if (prunedCount > 0) {
+      console.log(`[Backups] Pruned ${prunedCount} older auto-backup snapshot(s).`);
+      // Run garbage collection on the receipt pool to reclaim storage
+      await runReceiptPoolGarbageCollection();
+    }
+
+    return prunedCount;
+  } catch (err) {
+    console.error('[Backups] Pruning error:', err);
+    return 0;
+  }
+}
+
+/**
+ * W1-18: Auto-backup on app open.
+ * Creates an automated checksummed snapshot and applies the 5-snapshot pruning policy.
+ * Throttles to run at most once per app session unless force=true.
+ */
+export async function runAutoBackup(force: boolean = false): Promise<BackupRecord | null> {
+  if (hasAutoBackupRunInSession && !force) {
+    return null;
+  }
+
+  // Pre-backup storage space verification (<200MB warning)
+  await checkFreeStorage(true);
+
+  try {
+    hasAutoBackupRunInSession = true;
+    const timestamp = Date.now();
+    // Creates lightweight checksummed manifest snapshot; active receipts stored deduplicated in receipt pool
+    const payload = await generateChecksummedManifestPayload();
+    const jsonString = JSON.stringify(payload);
+    const sizeInBytes = new Blob([jsonString]).size;
+    const totalRecords = payload.metadata.totalRecords;
+
+    const fileName = `bkp_auto_${timestamp}.json`;
+    const snapshotPath = await saveBackupSnapshot(fileName, jsonString);
+
+    const record = await backupsRepo.recordBackup({
+      id: `bkp_auto_${timestamp}`,
+      file_path: snapshotPath,
+      size: sizeInBytes,
+      record_count: totalRecords,
+      status: 'auto',
+      created_at: timestamp,
+    });
+
+    // Enforce 5-snapshot pruning policy & GC pool
+    await pruneOldAutoBackups();
+
+    return record;
+  } catch (err) {
+    console.error('[Backups] Failed to create auto-backup:', err);
+    return null;
+  }
+}
+
+/**
+ * W1-18: Manual Backup.
+ * Generates an instant checksummed snapshot on user request and records an entry in the SQLite backups table.
+ */
+export async function createManualBackup(): Promise<BackupRecord> {
+  // Pre-backup storage space verification (<200MB warning)
+  await checkFreeStorage(true);
+
+  try {
+    const timestamp = Date.now();
+    // Creates lightweight checksummed manifest snapshot; active receipts stored deduplicated in receipt pool
+    const payload = await generateChecksummedManifestPayload();
+    const jsonString = JSON.stringify(payload);
+    const sizeInBytes = new Blob([jsonString]).size;
+    const totalRecords = payload.metadata.totalRecords;
+
+    const fileName = `bkp_manual_${timestamp}.json`;
+    const snapshotPath = await saveBackupSnapshot(fileName, jsonString);
+
+    const record = await backupsRepo.recordBackup({
+      id: `bkp_manual_${timestamp}`,
+      file_path: snapshotPath,
+      size: sizeInBytes,
+      record_count: totalRecords,
+      status: 'manual',
+      created_at: timestamp,
+    });
+
+    toast.success(`Manual backup created (${formatBytes(sizeInBytes)})`);
+
+    return record;
+  } catch (err: any) {
+    let errorMsg = err?.message || 'Failed to create manual backup.';
+    if (isStorageExhaustedError(err)) {
+      errorMsg = 'Storage quota exceeded. Please free up space on your device or delete older backups.';
+    }
+    toast.error(`Backup failed: ${errorMsg}`);
+    throw err;
+  }
+}
+
+/**
+ * Hydrates a manifest snapshot (converting any deduplicated receiptRefs from local pool
+ * into self-contained base64 attachments) and attaches a fresh SHA-256 checksum so the
+ * exported file remains portable across app uninstall/reinstall.
+ */
+export async function preparePortableBackupJson(
+  jsonString: string,
+  options?: { pretty?: boolean }
+): Promise<string> {
+  const parsed = JSON.parse(jsonString);
+  const checksumResult = await verifyBackupChecksum(parsed);
+  if (!checksumResult.valid) {
+    throw new Error(checksumResult.reason || 'Backup checksum verification failed.');
+  }
+
+  const validation = validateBackupPayload(parsed);
+  if (!validation.isValid || !validation.payload) {
+    throw new Error(validation.error || 'Invalid backup payload structure.');
+  }
+
+  const payload = validation.payload;
+  const existingAttachments = Array.isArray(payload.attachments?.receipts)
+    ? [...payload.attachments!.receipts]
+    : [];
+  const attachedIds = new Set(existingAttachments.map((a) => a.id));
+
+  if (Array.isArray(payload.receiptRefs) && payload.receiptRefs.length > 0) {
+    for (const ref of payload.receiptRefs) {
+      if (attachedIds.has(ref.id)) continue;
+      try {
+        const ext = inferExtension(ref.mime_type, ref.file_name || ref.file_path);
+        const poolEntry = await getReceiptFromPool(ref.sha256, ext);
+        if (poolEntry) {
+          const base64 = uint8ArrayToBase64(poolEntry.data);
+          const mime = ref.mime_type || poolEntry.mimeType || 'image/jpeg';
+          const attachment: ExportPayloadReceiptAttachment = {
+            id: ref.id,
+            expense_id: ref.expense_id,
+            file_path: ref.file_path,
+            mime_type: mime,
+            file_size: poolEntry.data.byteLength,
+            data: `data:${mime};base64,${base64}`,
+          };
+          existingAttachments.push(attachment);
+          attachedIds.add(ref.id);
+        }
+      } catch (err) {
+        console.warn(`[Backups Export] Could not hydrate receipt "${ref.id}" from pool:`, err);
+      }
+    }
+  }
+
+  const portablePayload: SpendSenseExportPayload = {
+    ...payload,
+    attachments: {
+      receipts: existingAttachments,
+    },
+  };
+
+  const checksummed = await attachBackupChecksum(portablePayload);
+  return options?.pretty ? JSON.stringify(checksummed, null, 2) : JSON.stringify(checksummed);
+}
+
+/**
+ * Shares a backup `.json` file via the OS Share sheet (`@capacitor/share`), writing a temporary
+ * copy in `Directory.Data/backups/` (configured in `file_paths.xml`) on native platforms.
+ */
+export async function shareBackupToDevice(fileName: string, jsonString: string): Promise<boolean> {
+  const safeName = sanitizeBackupFilename(fileName);
+
+  if (Capacitor.isNativePlatform()) {
+    const relativePath = `backups/share_${safeName}`;
+    const writeRes = await Filesystem.writeFile({
+      path: relativePath,
+      data: jsonString,
+      directory: Directory.Data,
+      encoding: Encoding.UTF8,
+      recursive: true,
+    });
+
+    const { Share } = await import('@capacitor/share');
+    const canShareRes = await Share.canShare();
+    if (!canShareRes.value) {
+      throw new Error('System Share sheet is unavailable on this device.');
+    }
+
+    await Share.share({
+      title: `SpendSense Backup (${safeName})`,
+      text: 'SpendSense JSON backup file',
+      files: [writeRes.uri],
+      dialogTitle: 'Save or Share SpendSense Backup',
+    });
+    return true;
+  }
+
+  // Web fallback: trigger browser download
+  await exportToDevice(safeName, jsonString, 'application/json');
+  return true;
+}
+
+/**
+ * Exports a backup snapshot directly to the accessible device folder (`Documents/SpendSenseBackups/`).
+ * On Android 11–15 (API 30–35), writes directly via `Directory.Documents` (which automatically
+ * triggers MediaScanner indexing so the file appears in the Android Files app) without needing
+ * `WRITE_EXTERNAL_STORAGE`. Generates a self-contained checksummed bundle when `payloadString` is omitted.
+ */
+export async function exportBackupToDeviceFolder(
+  fileName: string = 'test_backup.json',
+  payloadString?: string,
+  options?: {
+    onProgress?: (progress: BackupProgress) => void;
+    pretty?: boolean;
+    allowShareFallback?: boolean;
+  }
+): Promise<string> {
+  const onProgress = options?.onProgress;
+  onProgress?.({
+    stage: 'checking_storage',
+    percent: 10,
+    message: 'Checking available device storage...',
+  });
+
+  await checkFreeStorage(true);
+
+  const safeName = sanitizeBackupFilename(fileName);
+  const relativePath = `${DEVICE_BACKUP_FOLDER}/${safeName}`;
+
+  let jsonString: string;
+  if (payloadString !== undefined) {
+    jsonString = payloadString;
+  } else {
+    onProgress?.({
+      stage: 'preparing',
+      percent: 35,
+      message: 'Preparing self-contained backup bundle...',
+    });
+    const bundlePayload = await generateBackupPayload({ mode: 'bundle' });
+    onProgress?.({
+      stage: 'checksum',
+      percent: 55,
+      message: 'Computing SHA-256 verification checksum...',
+    });
+    const checksummed = await attachBackupChecksum(bundlePayload);
+    jsonString = options?.pretty ? JSON.stringify(checksummed, null, 2) : JSON.stringify(checksummed);
+  }
+
+  onProgress?.({
+    stage: 'writing',
+    percent: 78,
+    message: `Writing ${safeName} to Documents/${DEVICE_BACKUP_FOLDER}/...`,
+  });
+
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const writeResult = await Filesystem.writeFile({
+        path: relativePath,
+        data: jsonString,
+        directory: Directory.Documents,
+        encoding: Encoding.UTF8,
+        recursive: true,
+      });
+
+      onProgress?.({
+        stage: 'complete',
+        percent: 100,
+        message: `Saved to Documents/${relativePath}`,
+      });
+      return writeResult.uri;
+    } catch (err: any) {
+      if (isStorageExhaustedError(err)) {
+        throw new Error('Storage quota exceeded: insufficient space to save backup to Documents.');
+      }
+
+      if (options?.allowShareFallback) {
+        try {
+          await shareBackupToDevice(safeName, jsonString);
+          onProgress?.({
+            stage: 'complete',
+            percent: 100,
+            message: `Shared ${safeName} via system share sheet`,
+          });
+          return `shared://${safeName}`;
+        } catch (shareErr) {
+          console.warn('[Backups Native] Share fallback also failed:', shareErr);
+        }
+      }
+
+      const reason = isScopedStorageAccessError(err)
+        ? `Permission or scoped storage blocked writing to Documents/${relativePath}. Use Share Backup or system file picker instead.`
+        : err?.message || `Failed to write backup to Documents/${relativePath}.`;
+      throw new Error(reason);
+    }
+  }
+
+  // Web / Node fallback: persist in webStore (with bkp_ prefix so receipt GC ignores it)
+  // and trigger browser download when running inside a DOM.
+  try {
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    await saveFileToWebStore({
+      id: getDeviceFolderWebStoreId(safeName),
+      name: safeName,
+      blob,
+      mimeType: 'application/json',
+      size: blob.size,
+      createdAt: Date.now(),
+    });
+  } catch (err) {
+    if (isStorageExhaustedError(err)) {
+      throw new Error('Storage quota exceeded: insufficient space to save device backup.');
+    }
+    throw err;
+  }
+
+  if (typeof document !== 'undefined') {
+    await exportToDevice(safeName, jsonString, 'application/json');
+  }
+
+  onProgress?.({
+    stage: 'complete',
+    percent: 100,
+    message: `Saved ${safeName} to ${DEVICE_BACKUP_FOLDER}`,
+  });
+
+  return relativePath;
+}
+
+/**
+ * Exports a recorded SQLite backup snapshot as a self-contained, checksummed JSON file
+ * into `Documents/SpendSenseBackups/`.
+ */
+export async function exportBackupRecordToDeviceFolder(
+  backup: BackupRecord,
+  options?: {
+    onProgress?: (progress: BackupProgress) => void;
+  }
+): Promise<{ uri: string; fileName: string; size: number }> {
+  options?.onProgress?.({
+    stage: 'preparing',
+    percent: 20,
+    message: 'Reading snapshot and hydrating receipt attachments...',
+  });
+
+  const rawJson = await readBackupSnapshot(backup.file_path);
+  const portableJson = await preparePortableBackupJson(rawJson, { pretty: true });
+  const fileName = sanitizeBackupFilename(`spendsense_${backup.id}.json`);
+  const size = new Blob([portableJson]).size;
+
+  const uri = await exportBackupToDeviceFolder(fileName, portableJson, {
+    onProgress: options?.onProgress,
+    allowShareFallback: true,
+  });
+
+  return { uri, fileName, size };
+}
+
+/**
+ * Lists backup `.json` files discoverable in `Documents/SpendSenseBackups/` (for the current app UID
+ * on Android 11–15 scoped storage, or webStore on non-native platforms).
+ *
+ * Note: On Android 11+ (API 30–35), after an uninstall & reinstall, files created by a previous
+ * install UID are hidden from `Directory.Documents` listing by Scoped Storage. Users must use
+ * the system file picker (`<input type="file">`) to grant SAF read access to prior-install files.
+ */
+export async function listDeviceFolderBackups(): Promise<DeviceFolderBackupsListResult> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const res = await Filesystem.readdir({
+        path: DEVICE_BACKUP_FOLDER,
+        directory: Directory.Documents,
+      });
+
+      const files: DeviceFolderBackupEntry[] = [];
+      for (const entry of res.files || []) {
+        const name = typeof entry === 'string' ? entry : entry.name;
+        if (!name || !name.toLowerCase().endsWith('.json')) continue;
+        const size = typeof entry !== 'string' && typeof entry.size === 'number' ? entry.size : 0;
+        const mtime =
+          typeof entry !== 'string' && typeof entry.mtime === 'number'
+            ? entry.mtime
+            : getBackupTimestampFromName(name);
+        const uri = typeof entry !== 'string' ? entry.uri : undefined;
+        files.push({
+          fileName: name,
+          relativePath: `${DEVICE_BACKUP_FOLDER}/${name}`,
+          uri,
+          size,
+          modifiedAt: mtime,
+          source: 'documents',
+        });
+      }
+
+      files.sort((a, b) => (b.modifiedAt || 0) - (a.modifiedAt || 0) || b.fileName.localeCompare(a.fileName));
+      return {
+        accessible: true,
+        scopedStorageRestricted: false,
+        files,
+      };
+    } catch (err: any) {
+      const msg = String(err?.message || err || '');
+      const lower = msg.toLowerCase();
+      if (lower.includes('does not exist') || lower.includes('not exist') || lower.includes('enoent')) {
+        return {
+          accessible: true,
+          scopedStorageRestricted: false,
+          files: [],
+        };
+      }
+      if (isScopedStorageAccessError(err)) {
+        return {
+          accessible: false,
+          scopedStorageRestricted: true,
+          files: [],
+          error: msg,
+        };
+      }
+      return {
+        accessible: false,
+        scopedStorageRestricted: false,
+        files: [],
+        error: msg || 'Could not inspect Documents/SpendSenseBackups folder.',
+      };
+    }
+  }
+
+  // Non-native (Web / Node): return persisted device-folder exports from webStore
+  const allWebFiles = await getAllFilesFromWebStore();
+  const files: DeviceFolderBackupEntry[] = allWebFiles
+    .filter((f) => f.id.startsWith(DEVICE_FOLDER_WEBSTORE_PREFIX))
+    .map((f) => {
+      const fileName = f.name || f.id.slice(DEVICE_FOLDER_WEBSTORE_PREFIX.length);
+      return {
+        fileName,
+        relativePath: `${DEVICE_BACKUP_FOLDER}/${fileName}`,
+        uri: `idb://device-backups/${fileName}`,
+        size: f.size || 0,
+        modifiedAt: f.createdAt || getBackupTimestampFromName(fileName),
+        source: 'webstore' as const,
+      };
+    })
+    .sort((a, b) => (b.modifiedAt || 0) - (a.modifiedAt || 0) || b.fileName.localeCompare(a.fileName));
+
+  return {
+    accessible: true,
+    scopedStorageRestricted: false,
+    files,
+  };
+}
+
+/**
+ * Reads a backup JSON string from accessible device storage (`Documents/SpendSenseBackups/`),
+ * a SAF `content://` URI, or web fallback store.
+ */
+export async function readBackupFromDeviceFolder(filePathOrName: string): Promise<string> {
+  const raw = String(filePathOrName || '').trim();
+  if (!raw) {
+    throw new Error('Backup filename or path cannot be empty.');
+  }
+  if (hasPathTraversal(raw)) {
+    throw new Error('Invalid backup path: directory traversal is not allowed.');
+  }
+
+  if (raw.startsWith('idb://device-backups/')) {
+    const fileName = sanitizeBackupFilename(raw.slice('idb://device-backups/'.length));
+    const stored = await getFileFromWebStore(getDeviceFolderWebStoreId(fileName));
+    if (!stored) {
+      throw new Error(`Device backup "${fileName}" not found in web storage.`);
+    }
+    return await stored.blob.text();
+  }
+
+  const folderMarker = `${DEVICE_BACKUP_FOLDER}/`;
+  let extractedName = raw;
+  if (raw.includes(folderMarker)) {
+    extractedName = raw.slice(raw.indexOf(folderMarker) + folderMarker.length);
+  }
+  const safeName = sanitizeBackupFilename(extractedName);
+  const relativePath = `${DEVICE_BACKUP_FOLDER}/${safeName}`;
+
+  if (Capacitor.isNativePlatform()) {
+    // 1. Direct SAF content:// URI (returned by document/file pickers)
+    if (raw.startsWith('content://')) {
+      const res = await Filesystem.readFile({
+        path: raw,
+        encoding: Encoding.UTF8,
+      });
+      if (typeof res.data === 'string') return res.data;
+      if (res.data instanceof Blob) return await res.data.text();
+      throw new Error('Empty content returned from SAF backup URI.');
+    }
+
+    // 2. Public Documents/SpendSenseBackups/<file>
+    try {
+      const res = await Filesystem.readFile({
+        path: relativePath,
+        directory: Directory.Documents,
+        encoding: Encoding.UTF8,
+      });
+      if (typeof res.data === 'string') return res.data;
+      if (res.data instanceof Blob) return await res.data.text();
+    } catch (docErr: any) {
+      // 3. If caller supplied a full file:// URI outside SpendSenseBackups, try reading directly
+      if (raw.startsWith('file://')) {
+        try {
+          const directRes = await Filesystem.readFile({
+            path: raw,
+            encoding: Encoding.UTF8,
+          });
+          if (typeof directRes.data === 'string') return directRes.data;
+          if (directRes.data instanceof Blob) return await directRes.data.text();
+        } catch {
+          // fall through to scoped storage error / fallback
+        }
+      }
+
+      console.warn('[Backups Native] Error reading from Directory.Documents:', docErr);
+
+      // Check internal snapshot fallback only if it exists there
+      try {
+        return await readBackupSnapshot(safeName);
+      } catch {
+        const msg = isScopedStorageAccessError(docErr)
+          ? `Cannot directly read "${relativePath}" due to Android Scoped Storage restrictions (files from a previous install require picking via the system file picker).`
+          : `Could not read "${relativePath}" from Documents. If this backup was created before reinstalling the app, please select it using "Pick Backup File (.json)".`;
+        throw new Error(msg);
+      }
+    }
+  }
+
+  // Non-native: check device-folder webStore entry first, then internal backup snapshot fallback
+  const deviceStored = await getFileFromWebStore(getDeviceFolderWebStoreId(safeName));
+  if (deviceStored) {
+    return await deviceStored.blob.text();
+  }
+
+  return await readBackupSnapshot(raw);
+}
+
+/**
+ * Lists all recorded backups from SQLite ordered by creation time descending.
+ */
+export async function listBackups(): Promise<BackupRecord[]> {
+  return await backupsRepo.getAll();
+}
+
+/**
+ * Parses, validates schema & SHA-256 checksum, atomically merges into SQLite (via `runInTransaction`
+ * with automatic rollback on failure), and runs `PRAGMA quick_check` integrity verification.
+ */
+export async function restoreBackupFromJsonString(
+  jsonString: string,
+  options?: {
+    requireChecksum?: boolean;
+    onProgress?: (progress: BackupProgress) => void;
+    verifyIntegrity?: boolean;
+  }
+): Promise<ImportResult> {
+  const onProgress = options?.onProgress;
+
+  onProgress?.({
+    stage: 'parsing',
+    percent: 15,
+    message: 'Parsing backup JSON...',
+  });
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonString);
+  } catch {
+    throw new Error('Failed to parse JSON backup: Invalid file format.');
+  }
+
+  onProgress?.({
+    stage: 'validating',
+    percent: 35,
+    message: 'Validating backup schema and SHA-256 checksum...',
+  });
+
+  const validation = validateBackupPayload(parsed);
+  if (!validation.isValid || !validation.payload || !validation.summary) {
+    throw new Error(validation.error || 'Invalid backup payload format.');
+  }
+
+  const checksumResult = await verifyBackupChecksum(parsed, {
+    requireChecksum: options?.requireChecksum,
+  });
+  if (!checksumResult.valid) {
+    throw new Error(checksumResult.reason || 'Backup checksum verification failed.');
+  }
+
+  onProgress?.({
+    stage: 'restoring',
+    percent: 65,
+    message: `Restoring ${validation.summary.totalRecords} records into SQLite...`,
+  });
+
+  const result = await importDataFromString(jsonString);
+
+  if (options?.verifyIntegrity !== false) {
+    onProgress?.({
+      stage: 'verifying',
+      percent: 90,
+      message: 'Verifying SQLite database integrity...',
+    });
+    const { checkDatabaseIntegrity } = await import('@/db');
+    const integrity = await checkDatabaseIntegrity();
+    if (!integrity.ok) {
+      throw new Error(`Integrity check failed post-restoration: ${integrity.error}`);
+    }
+  }
+
+  onProgress?.({
+    stage: 'complete',
+    percent: 100,
+    message: `Restored ${result.summary.totalRecords} records successfully!`,
+  });
+
+  return result;
+}
+
+/**
+ * Restores a backup from a user-selected `File` (via `<input type="file">`, Android SAF picker).
+ * Works across uninstall/reinstall even when Scoped Storage blocks direct `Directory.Documents` access.
+ */
+export async function restoreBackupFromPickedFile(
+  file: File,
+  options?: {
+    requireChecksum?: boolean;
+    onProgress?: (progress: BackupProgress) => void;
+  }
+): Promise<ImportResult> {
+  if (!file) {
+    throw new Error('No backup file selected.');
+  }
+  const jsonString = await file.text();
+  return await restoreBackupFromJsonString(jsonString, options);
+}
+
+/**
+ * Restores a backup directly from a file path or filename in `Documents/SpendSenseBackups/`.
+ */
+export async function restoreBackupFromDeviceFolder(
+  filePathOrName: string,
+  options?: {
+    requireChecksum?: boolean;
+    onProgress?: (progress: BackupProgress) => void;
+  }
+): Promise<ImportResult> {
+  options?.onProgress?.({
+    stage: 'parsing',
+    percent: 5,
+    message: 'Reading backup from device folder...',
+  });
+  const jsonString = await readBackupFromDeviceFolder(filePathOrName);
+  return await restoreBackupFromJsonString(jsonString, options);
+}
+
+/**
+ * W1-18: Restores a backup by its ID.
+ * Reads the snapshot file, validates schema & SHA-256 checksum, merges records into SQLite,
+ * restores receipt image files from the deduplicated pool, and emits event bus notifications.
+ */
+export async function restoreBackup(
+  backupId: string,
+  options?: {
+    onProgress?: (progress: BackupProgress) => void;
+  }
+): Promise<ImportResult> {
+  const backup = await backupsRepo.getById(backupId);
+  if (!backup) {
+    const errorMsg = `Backup with ID "${backupId}" does not exist.`;
+    toast.error(errorMsg);
+    throw new Error(errorMsg);
+  }
+
+  try {
+    const jsonString = await readBackupSnapshot(backup.file_path);
+    return await restoreBackupFromJsonString(jsonString, {
+      onProgress: options?.onProgress,
+      verifyIntegrity: true,
+    });
+  } catch (err: any) {
+    const errorMsg = err?.message || 'Failed to restore backup snapshot.';
+    toast.error(`Restore failed: ${errorMsg}`);
+    throw err;
+  }
+}
+
+/**
+ * Deletes a backup from storage and removes its database record.
+ * Also triggers garbage collection to clean up receipts that are no longer referenced.
+ */
+export async function deleteBackup(backupId: string): Promise<boolean> {
+  const backup = await backupsRepo.getById(backupId);
+  if (!backup) {
+    return false;
+  }
+
+  try {
+    if (backup.file_path) {
+      await deleteBackupSnapshot(backup.file_path);
+    }
+    await backupsRepo.delete(backupId);
+    // Garbage-collect receipt pool to free any unreferenced files
+    await runReceiptPoolGarbageCollection();
+    toast.info('Backup removed successfully.');
+    return true;
+  } catch (err: any) {
+    const errorMsg = err?.message || 'Failed to delete backup.';
+    toast.error(errorMsg);
+    throw err;
+  }
+}
+
+/**
+ * Completely resets the local database to clean factory defaults.
+ * Deletes all transactions, loans, receipts, and user data in an atomic transaction,
+ * and re-seeds default categories, accounts, and settings.
+ */
+export async function factoryResetDatabase(): Promise<void> {
+  const { runInTransaction, seedDatabase } = await import('@/db');
+  await runInTransaction(async (txDb) => {
+    await txDb.run('DELETE FROM receipts;');
+    await txDb.run('DELETE FROM expenses;');
+    await txDb.run('DELETE FROM payments;');
+    await txDb.run('DELETE FROM lendings;');
+    await txDb.run('DELETE FROM borrowers;');
+    await txDb.run('DELETE FROM goals;');
+    await txDb.run('DELETE FROM recurring;');
+    await txDb.run('DELETE FROM chat;');
+    await txDb.run('DELETE FROM backups;');
+    await txDb.run('DELETE FROM accounts;');
+    await txDb.run('DELETE FROM categories;');
+    await txDb.run('DELETE FROM settings;');
+    await seedDatabase(txDb);
+  });
+
+  try {
+    sessionStorage.clear();
+    localStorage.removeItem('spendsense_has_onboarded');
+  } catch {
+    // Ignore in non-browser or sandbox environments
+  }
+}
+
+export interface LatestBackupSnapshotInfo {
+  id: string;
+  path: string;
+  jsonString: string;
+}
+
+export interface RecoveryResult {
+  success: boolean;
+  backupId: string;
+  recordCount: number;
+  integrityOk: boolean;
+  message?: string;
+}
+
+async function isValidVerifiedBackupJson(jsonString: string): Promise<boolean> {
+  try {
+    const parsed = JSON.parse(jsonString);
+    const validation = validateBackupPayload(parsed);
+    if (!validation.isValid) return false;
+    const checksum = await verifyBackupChecksum(parsed);
+    return checksum.valid;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Searches SQLite backups table, native files, web storage, and accessible device folder backups
+ * for the most recent schema-valid and checksum-verified backup snapshot.
+ */
+export async function findLatestBackupSnapshot(): Promise<LatestBackupSnapshotInfo | null> {
+  // 1. Try querying backupsRepo if DB is operational
+  try {
+    const records = await backupsRepo.getAll();
+    if (records && records.length > 0) {
+      const sorted = [...records].sort((a, b) => b.created_at - a.created_at);
+      for (const rec of sorted) {
+        if (!rec.file_path) continue;
+        try {
+          const jsonString = await readBackupSnapshot(rec.file_path);
+          if (await isValidVerifiedBackupJson(jsonString)) {
+            return {
+              id: rec.id,
+              path: rec.file_path,
+              jsonString,
+            };
+          }
+        } catch {
+          // ignore corrupted/missing record and continue search
+        }
+      }
+    }
+  } catch (dbErr) {
+    console.warn('[Backups] Could not read backups table, searching physical storage directly:', dbErr);
+  }
+
+  // 2. Search native filesystem backups directory directly
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const res = await Filesystem.readdir({
+        path: 'backups',
+        directory: Directory.Data,
+      });
+
+      const files = (res.files || [])
+        .map((f: any) => (typeof f === 'string' ? f : f.name))
+        .filter((name: string) => name && name.endsWith('.json'))
+        .sort()
+        .reverse();
+
+      for (const fn of files) {
+        try {
+          const content = await readBackupSnapshot(fn);
+          if (await isValidVerifiedBackupJson(content)) {
+            return {
+              id: fn.replace(/\.json$/, ''),
+              path: `backups/${fn}`,
+              jsonString: content,
+            };
+          }
+        } catch {
+          // skip invalid snapshot
+        }
+      }
+    } catch (fsErr) {
+      console.warn('[Backups] Could not read native backups directory:', fsErr);
+    }
+  } else {
+    // 3. Search webStore backup snapshots directly on Web/Node
+    try {
+      const allWebFiles = await getAllFilesFromWebStore();
+      const backupFiles = allWebFiles
+        .filter((f) => f.id.startsWith('bkp_') && !f.id.startsWith(DEVICE_FOLDER_WEBSTORE_PREFIX))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      for (const f of backupFiles) {
+        try {
+          const content = await f.blob.text();
+          if (await isValidVerifiedBackupJson(content)) {
+            return {
+              id: f.id.replace(/\.json$/, ''),
+              path: `idb://backups/${f.id}`,
+              jsonString: content,
+            };
+          }
+        } catch {
+          // skip invalid snapshot
+        }
+      }
+    } catch {
+      // ignore webStore read failure
+    }
+  }
+
+  // 4. Fallback: search accessible files in Documents/SpendSenseBackups/ (same-install UID)
+  try {
+    const deviceBackups = await listDeviceFolderBackups();
+    for (const entry of deviceBackups.files) {
+      try {
+        const content = await readBackupFromDeviceFolder(entry.relativePath);
+        if (await isValidVerifiedBackupJson(content)) {
+          return {
+            id: entry.fileName.replace(/\.json$/, ''),
+            path: entry.relativePath,
+            jsonString: content,
+          };
+        }
+      } catch {
+        // skip invalid or inaccessible entry
+      }
+    }
+  } catch {
+    // ignore device folder discovery failure
+  }
+
+  return null;
+}
+
+/**
+ * Recovers database from the latest verified backup snapshot.
+ * Validates schema & checksum BEFORE resetting the database connection, then cleanly resets,
+ * re-initializes schema, imports records inside an atomic transaction, and verifies integrity.
+ */
+export async function restoreFromLatestBackup(): Promise<RecoveryResult> {
+  const latest = await findLatestBackupSnapshot();
+  if (!latest) {
+    throw new Error('No verified backup snapshots found on device to restore from.');
+  }
+
+  // Validate JSON, schema, and checksum BEFORE wiping/resetting the database connection
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(latest.jsonString);
+  } catch {
+    throw new Error('Latest backup snapshot contains invalid JSON.');
+  }
+  const validation = validateBackupPayload(parsed);
+  if (!validation.isValid) {
+    throw new Error(validation.error || 'Latest backup snapshot has invalid schema.');
+  }
+  const checksum = await verifyBackupChecksum(parsed);
+  if (!checksum.valid) {
+    throw new Error(checksum.reason || 'Latest backup snapshot failed SHA-256 checksum verification.');
+  }
+
+  const { resetDatabaseConnection, initDatabase, checkDatabaseIntegrity } = await import('@/db');
+
+  // Safely close connection and wipe corrupted DB file
+  await resetDatabaseConnection();
+
+  // Re-initialize clean SQLite schema
+  await initDatabase();
+
+  // Import snapshot data into fresh SQLite database
+  const importResult = await importDataFromString(latest.jsonString);
+
+  // Run fast PRAGMA quick_check to verify integrity
+  const integrity = await checkDatabaseIntegrity();
+  if (!integrity.ok) {
+    throw new Error(`Integrity check failed post-restoration: ${integrity.error}`);
+  }
+
+  toast.success(`Restored database from ${latest.id} (${importResult.summary.totalRecords} items)`);
+
+  return {
+    success: true,
+    backupId: latest.id,
+    recordCount: importResult.summary.totalRecords,
+    integrityOk: integrity.ok,
+    message: `Database successfully restored from ${latest.id}`,
+  };
+}

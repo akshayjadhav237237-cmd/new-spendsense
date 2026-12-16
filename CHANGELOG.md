@@ -1,0 +1,128 @@
+# Changelog
+
+Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.3.0] — December 2026
+
+### Fixed
+- Status bar, navigation bar and keyboard no longer overlap content on Android 15 (targetSdk 35 edge-to-edge). Insets are applied natively and exposed to CSS as `--ss-inset-*`; bar icon contrast follows the app theme.
+- Expense rows no longer nest a `<button>` inside another button; borrower card accessible name matches its visible label (0 axe-core violations across 24 views).
+
+### Changed
+- Settings is now a full-screen page with a single scroll container instead of a draggable sheet. Bottom sheets only drag-to-dismiss from their handle.
+- Removed horizontal swipe gestures on rows in favour of a 3-dot menu (Edit / Delete).
+- Removed XP, levels, rewards and confetti. The daily logging streak stays.
+- Switched icons from Phosphor to bundled Material Symbols; removed emojis and filler copy; enforced a 5-step type scale (12/13/16/22/32 px). `npm run lint` now includes `check-no-fluff.ts`.
+
+### Performance
+- Removed backdrop blurs, glow shadows, animated background blobs and page transitions.
+- Added an SWR-style query cache, coalesced data-change reloads, 50-row pagination, lazy-loaded sheets and charts.
+- Largest JS chunk down 55% (956 KB → 429 KB); longest tab-switch task at 6x CPU throttle down from 1,948 ms to 293 ms.
+
+### Added
+- Import of legacy v1 and older v2 backups with a preview step (record counts, date range, duplicates, per-month and per-borrower totals) and a single atomic merge.
+
+## [2.2.10] — December 2026
+
+### Security
+- `FileProvider` is limited to five private subdirectories (`receipts`, `backups`, `statements`, `shares`, `share_cache`). All `external-path` and wildcard entries removed.
+- Log and backup shares go through private app storage instead of `Documents`.
+
+## [2.2.9] — December 2026
+
+### Fixed
+- `runInTransaction` now tells a transaction that was already committed apart from one that was lost when the native SQLite plugin reports "No transaction active", and surfaces real commit errors (`SQLITE_FULL`, `SQLITE_BUSY`).
+- Account transfers no longer swallow errors mid-transaction or update in-memory balances before commit.
+
+### Added
+- Native-path transaction tests using a `sql.js`-backed mock of `@capacitor-community/sqlite` (see `docs/NATIVE_TX_AUDIT.md`).
+
+## [2.2.8] — December 2026
+
+### Fixed
+- Bill splits were silently not saved on web: a store flush inside the transaction ended it early and the commit error was swallowed. Commits are now strict and flushes happen after commit.
+- Confirm dialogs render in a portal above bottom sheets, so they are never hidden or unclickable. Escape and hardware back close the dialog first.
+
+## [2.2.7] — December 2026
+
+### Fixed
+- Exported diagnostic logs report the real app version instead of a hardcoded one.
+
+### Performance
+- Expense list only mounts split badges for expenses that are actually split.
+
+## [2.2.6] — December 2026
+
+### Fixed
+- Closing a bottom sheet while switching themes could leave an invisible backdrop blocking taps.
+
+### Changed
+- CI also runs the literal-color and type-scale checks, JVM unit tests and Android lint.
+
+## [2.2.5] — December 2026
+
+### Fixed
+- Bottom sheets stack above the bottom navigation bar.
+- Chart axis labels and the `₹` input prefix meet WCAG AA contrast.
+- Pinch-zoom is no longer disabled; form inputs are at least 16 px to avoid auto-zoom.
+- Button and card accessible names start with their visible text.
+
+## [2.2.4] — December 2026
+
+### Fixed
+- Recording a partial loan repayment failed on native SQLite because a change event fired inside the transaction.
+- Fixes across SMS queue dedup, WhatsApp phone normalisation, receipt EXIF rotation, backup round-trips, PDF export and back-button handling.
+
+## [2.2.3] — November 2026
+
+### Added
+- Local rolling error log (3 × 500 KB) with PII redaction, plus Export and Clear in Settings.
+- Error boundary with Try Again and Restore from Last Backup.
+- `PRAGMA quick_check` at startup and automatic snapshots before each migration.
+- Auto-backup on open (keeps the latest 5) and a low-storage warning below 200 MB.
+- Receipt compression (max 1600 px, JPEG 80) and orphaned-receipt cleanup.
+- `FLAG_SECURE` privacy mode; Android backup rules exclude the database, receipts and preferences.
+
+## [2.2.2] — November 2026
+
+### Added
+- Atomic database migrations with rollback and recovery from an interrupted migration.
+- Upgrade path tested from v2.0.1 with no data loss (records and receipt file hashes compared).
+- Layout checked on small and large phones, tablets and foldables at font scales 1.0–1.5, plus `en-IN`, `hi-IN` and RTL locales.
+
+## [2.2.1] — November 2026
+
+### Changed
+- Restored labels, empty-state prompts and permission explanations that an earlier copy cut had removed.
+- Replaced `lucide-react` with Phosphor icons; all touch targets are at least 44 × 44.
+
+## [2.2.0] — November 2026
+
+### Changed
+- Design reset: two themes (Light, Dark) with a neutral palette, one accent hue, muted category colours and no hardcoded colour literals.
+- Geist variable font with tabular figures; central icon registry.
+- Older theme settings are migrated automatically.
+
+## [2.1.0] — November 2026
+
+### Added
+- Chroma guard (`scripts/check-chroma.ts`) and theme-matrix contrast tests.
+- Route code-splitting, locale resource stripping and removal of unused transitive permissions to shrink the APK.
+
+## [2.0.0] — November 2026
+
+Rewrite as a native Android app (Capacitor) with offline storage.
+
+### Added
+- SQLite storage (WAL mode) with relational integrity and a `sql.js` fallback for the browser.
+- Bank and UPI SMS parsing for 14 Indian banks and wallets, with OTP and promo rejection.
+- Receipt OCR with bundled Google ML Kit (on-device).
+- Voice expense entry in English, Hindi and Hinglish.
+- Peer lending with partial repayments, reliability score and SMS / WhatsApp reminders.
+- Deduplicated receipt storage, Home Screen widget and notification quick-add.
+- `android.permission.INTERNET` removed from the manifest.
+- Migration from v1 data (see `docs/MIGRATING_FROM_V1.md`).
+
+## [1.0.0]
+
+Original progressive web app (v1).

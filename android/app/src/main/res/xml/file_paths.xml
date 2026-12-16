@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="private_receipts" path="receipts" />
+    <files-path name="shared_exports" path="backups" />
+    <files-path name="shared_statements" path="statements" />
+    <files-path name="shared_shares" path="shares" />
+    <cache-path name="share_cache" path="share_cache" />
+</paths>

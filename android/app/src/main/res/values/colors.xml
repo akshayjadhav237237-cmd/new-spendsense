@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SpendSense v2.2.0 Light Palette -->
+    <color name="colorPrimary">#1D1D1F</color>
+    <color name="colorPrimaryDark">#ECECF0</color>
+    <color name="colorAccent">#4F6B92</color>
+    <color name="splashBackground">#F5F5F7</color>
+    <color name="windowBackground">#F5F5F7</color>
+
+    <!-- Widget Colors (Light) -->
+    <color name="widget_background">#F5F5F7</color>
+    <color name="widget_border">#1A000000</color>
+    <color name="widget_text_title">#6E6E73</color>
+    <color name="widget_text_secondary">#525258</color>
+    <color name="widget_text_spent">#1D1D1F</color>
+    <color name="widget_chip_bg">#E5E5EA</color>
+    <color name="widget_chip_text">#1D1D1F</color>
+    <color name="widget_chip_border">#12000000</color>
+</resources>

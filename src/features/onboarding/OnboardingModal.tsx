@@ -1,0 +1,153 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Check, User, Moon, Sun } from '@/ui/icons';
+import { useSettings } from '../../core/data/useSettings';
+import { useTheme } from '../../theme';
+import { Button, Input, SegmentedControl } from '../../ui';
+
+export interface OnboardingModalProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+  onComplete?: () => void;
+  forceOpen?: boolean;
+}
+
+const CURRENCY_OPTIONS = [
+  { symbol: '₹', label: 'INR (₹)' },
+  { symbol: '$', label: 'USD ($)' },
+  { symbol: '€', label: 'EUR (€)' },
+  { symbol: '£', label: 'GBP (£)' },
+  { symbol: '¥', label: 'JPY (¥)' },
+  { symbol: 'AED', label: 'AED' },
+];
+
+export const OnboardingModal: React.FC<OnboardingModalProps> = ({
+  isOpen: propIsOpen,
+  onClose,
+  onComplete,
+  forceOpen = false,
+}) => {
+  const { getSetting, setSetting, loading: settingsLoading } = useSettings();
+  const { theme, setMode } = useTheme();
+  const shouldReduceMotion = useReducedMotion();
+
+  const [profileName, setProfileName] = useState<string>('');
+  const [currency, setCurrency] = useState<string>('₹');
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+
+  const hasCompleted =
+    getSetting('has_completed_onboarding') === 'true' ||
+    (typeof window !== 'undefined' && localStorage.getItem('spendsense_onboarding_dismissed') === 'true');
+  const shouldShow = forceOpen || (propIsOpen !== undefined ? propIsOpen : !settingsLoading && !hasCompleted);
+
+  useEffect(() => {
+    if (!settingsLoading) {
+      const savedName = getSetting('user_name', '');
+      const savedCurr = getSetting('currency', '₹');
+      if (savedName) setProfileName(savedName);
+      if (savedCurr) setCurrency(savedCurr);
+    }
+  }, [settingsLoading, getSetting]);
+
+  if (!shouldShow) return null;
+
+  const handleFinishOnboarding = async () => {
+    setIsSaving(true);
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('spendsense_onboarding_dismissed', 'true');
+      }
+      await setSetting('has_completed_onboarding', 'true');
+      await setSetting('user_name', profileName.trim() || 'SpendSense');
+      await setSetting('currency', currency || '₹');
+      await setSetting('currency_symbol', currency || '₹');
+      await setSetting('appearance', theme.mode);
+      onComplete?.();
+      onClose?.();
+    } catch (e) {
+      console.error('[Onboarding] Error saving settings:', e);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45">
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.96 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
+          className="w-full max-w-[380px] rounded-[24px] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] p-6 shadow-[var(--shadow-elevated)] flex flex-col gap-5"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="onboarding-title"
+        >
+          <h1 id="onboarding-title" className="type-title font-bold text-[var(--text-primary)]">
+            Setup SpendSense
+          </h1>
+
+          <div className="space-y-4">
+            <Input
+              label="Display Name"
+              placeholder="e.g. Rahul Sharma"
+              value={profileName}
+              onChange={(e) => setProfileName(e.target.value)}
+              prefixIcon={<User size={20} />}
+            />
+
+            <div className="space-y-1.5">
+              <label className="type-caption font-semibold uppercase text-[var(--text-tertiary)]">
+                Currency
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {CURRENCY_OPTIONS.map((c) => (
+                  <button
+                    key={c.symbol}
+                    type="button"
+                    onClick={() => setCurrency(c.symbol)}
+                    className={`min-h-[44px] h-11 rounded-[12px] border type-subhead font-tabular font-medium transition-colors ${
+                      currency === c.symbol
+                        ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--text-primary)] font-bold'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="type-caption font-semibold uppercase text-[var(--text-tertiary)]">
+                Appearance
+              </label>
+              <SegmentedControl
+                options={[
+                  { value: 'light', label: 'Light', icon: <Sun size={20} /> },
+                  { value: 'dark', label: 'Dark', icon: <Moon size={20} /> },
+                ]}
+                value={theme.resolvedMode}
+                onChange={(m) => setMode(m as 'light' | 'dark')}
+              />
+            </div>
+          </div>
+
+          <Button
+            variant="primary"
+            size="md"
+            isLoading={isSaving}
+            onClick={handleFinishOnboarding}
+            rightIcon={<Check size={20} />}
+            className="w-full min-h-[44px]"
+          >
+            Get Started
+          </Button>
+        </motion.div>
+      </div>
+    </AnimatePresence>
+  );
+};
+
+export default OnboardingModal;
