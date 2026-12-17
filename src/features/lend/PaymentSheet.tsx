@@ -208,7 +208,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
         <div>
           <label
             htmlFor="payment-date-input"
-            className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none flex items-center gap-1.5 mb-1.5"
+            className="type-footnote font-medium text-[var(--text-secondary)] select-none flex items-center gap-1.5 mb-1.5"
           >
             <Calendar size={14} weight="regular" />
             <span>Payment Date *</span>
@@ -218,7 +218,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
             type="date"
             value={dateStr}
             onChange={(e) => setDateStr(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 py-2.5 type-body bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            className="w-full min-h-[44px] px-3.5 py-2.5 type-body glass-flat rounded-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
           />
         </div>
 
@@ -236,7 +236,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
 
         {/* Balance After Payment Preview */}
         {!isInvalid && (
-          <div className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] type-footnote flex items-center justify-between">
+          <div className="p-3.5 rounded-[16px] glass-flat type-footnote flex items-center justify-between">
             <span className="text-[var(--text-secondary)]">Remaining Balance After Payment:</span>
             <span className="font-semibold text-[var(--text-primary)] font-tabular">
               {formatINR(Math.max(0, remainingBalance - parsedAmount))}

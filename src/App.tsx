@@ -226,7 +226,7 @@ const AppContent: React.FC = () => {
   void showBlobs;
 
   return (
-    <div className="relative h-full w-full bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans select-none overflow-hidden">
+    <div className="relative h-full w-full ss-ambient text-[var(--text-primary)] antialiased font-sans select-none overflow-hidden">
       {/* Real offline event banner at top of viewport */}
       <OfflineBanner />
 

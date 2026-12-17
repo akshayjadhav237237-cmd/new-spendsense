@@ -312,12 +312,12 @@ function runTests() {
       assert.equal(rootEl.classList.contains('amoled'), false);
       assert.equal(rootEl.style.colorScheme, 'dark');
       assert.equal(rootEl.style.getPropertyValue('color-scheme'), 'dark');
-      assert.equal(rootEl.style.getPropertyValue('--bg-base'), '#0B0B0D');
+      assert.equal(rootEl.style.getPropertyValue('--bg-base'), '#0A0A0D');
 
       const colorSchemeMetaDark = headElements.find((e) => e.getAttribute('name') === 'color-scheme');
       const themeColorMetaDark = headElements.find((e) => e.getAttribute('name') === 'theme-color');
       assert.equal(colorSchemeMetaDark?.getAttribute('content'), 'dark');
-      assert.equal(themeColorMetaDark?.getAttribute('content'), '#0B0B0D');
+      assert.equal(themeColorMetaDark?.getAttribute('content'), '#0A0A0D');
 
       // Switch to Light and confirm full cleanup + parity
       const lightState: ThemeState = {
@@ -335,10 +335,10 @@ function runTests() {
       assert.equal(rootEl.classList.contains('dark'), false);
       assert.equal(rootEl.style.colorScheme, 'light');
       assert.equal(rootEl.style.getPropertyValue('color-scheme'), 'light');
-      assert.equal(rootEl.style.getPropertyValue('--bg-base'), '#F5F5F7');
+      assert.equal(rootEl.style.getPropertyValue('--bg-base'), '#F2F2F6');
 
       assert.equal(colorSchemeMetaDark?.getAttribute('content'), 'light');
-      assert.equal(themeColorMetaDark?.getAttribute('content'), '#F5F5F7');
+      assert.equal(themeColorMetaDark?.getAttribute('content'), '#F2F2F6');
     } finally {
       (globalThis as any).document = prevDocument;
     }

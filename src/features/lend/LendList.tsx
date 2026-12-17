@@ -11,8 +11,6 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   HandCoins,
   Bell,
-  ArrowDownLeft,
-  Users,
   CheckCircle,
   SlidersHorizontal,
   Plus,
@@ -88,26 +86,6 @@ export const LendList: React.FC<LendListProps> = ({
     };
   }, [lendings]);
 
-  // Tab counts
-  const tabCounts = useMemo(() => {
-    let pending = 0;
-    let returned = 0;
-
-    for (const item of lendings) {
-      if (!isLendingSettled(item)) {
-        pending++;
-      } else {
-        returned++;
-      }
-    }
-
-    return {
-      pending,
-      returned,
-      all: lendings.length,
-    };
-  }, [lendings]);
-
   // Filtered list based on active tab and type filter
   const displayedItems = useMemo(() => {
     return lendings.filter((item) => {
@@ -143,145 +121,89 @@ export const LendList: React.FC<LendListProps> = ({
     }
   };
 
+  const typeFilterActive = typeFilter !== 'all';
+
   return (
     <div className="space-y-4">
-      {/* 1. Flat Summary Card */}
-      <div className="relative overflow-hidden rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 space-y-2.5">
+      {/* Summary: money to collect, with remind-all and add */}
+      <div className="flex items-start justify-between gap-3 px-1 pt-1">
+        <div className="min-w-0">
+          <p className="type-footnote text-[var(--text-tertiary)]">To collect</p>
+          <p className="truncate type-large-title font-bold font-tabular text-[var(--text-primary)]">
+            {formatINR(bannerMetrics.pendingToCollect, { showDecimals: !Number.isInteger(bannerMetrics.pendingToCollect) })}
+          </p>
+          <p className="type-footnote text-[var(--text-tertiary)]">
+            {bannerMetrics.activeBorrowersCount} {bannerMetrics.activeBorrowersCount === 1 ? 'borrower' : 'borrowers'}
+          </p>
+        </div>
 
-        <div className="relative z-10 flex items-center justify-between gap-3 min-h-[44px]">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[12px] bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] type-caption font-semibold tracking-wide">
-            <HandCoins size={14} weight="regular" />
-            <span>To Collect</span>
-          </span>
-
-          {/* Remind All Action with 44px min touch target */}
+        <div className="flex shrink-0 items-center gap-2">
           {pendingLentLoans.length > 0 && (
             <button
               type="button"
               onClick={handleRemindAll}
               disabled={isRemindingAll}
               aria-label={`${isRemindingAll ? 'Sending...' : 'Remind All'} — Send reminders to ${pendingLentLoans.length} borrowers`}
-              className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-[var(--bg-glass-elevated)] hover:bg-[var(--bg-surface)] active:scale-95 text-[var(--text-primary)] border border-[var(--border-hairline)] flex items-center gap-1.5 type-caption font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-50 select-none shadow-sm"
               title="Remind all borrowers"
+              className="glass-flat flex h-11 w-11 min-h-[44px] min-w-[44px] select-none items-center justify-center rounded-full text-[var(--text-secondary)] outline-none transition-all hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 disabled:opacity-50"
             >
-              <Bell size={14} weight={isRemindingAll ? 'fill' : 'regular'} />
-              <span>{isRemindingAll ? 'Sending...' : 'Remind All'}</span>
+              <Bell size={20} weight={isRemindingAll ? 'fill' : 'regular'} />
             </button>
           )}
-        </div>
-
-        {/* Big formatted pending to collect */}
-        <div className="relative z-10 type-large-title font-bold tracking-tight text-[var(--text-primary)] font-tabular">
-          {formatINR(bannerMetrics.pendingToCollect)}
-        </div>
-
-        {/* Sub-metrics: Total Borrowed & Active Borrowers with concentric 16px inner radius */}
-        <div className="relative z-10 pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-[var(--text-secondary)] flex-wrap gap-2.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] type-footnote">
-            <Users size={14} weight="regular" className="text-[var(--text-secondary)]" />
-            <span>
-              <strong className="text-[var(--text-primary)] font-semibold font-tabular">
-                {bannerMetrics.activeBorrowersCount}
-              </strong>{' '}
-              Borrowers
-            </span>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] type-footnote">
-            <ArrowDownLeft size={14} weight="bold" className="text-[var(--semantic-warning)]" />
-            <span>
-              Borrowed:{' '}
-              <strong className="text-[var(--text-primary)] font-semibold font-tabular">
-                {formatINR(bannerMetrics.totalBorrowed)}
-              </strong>
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={onAddNew}
+            aria-label="Add New Loan"
+            className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_18px_-6px_var(--accent)] outline-none transition-transform focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:scale-95"
+          >
+            <Plus size={22} weight="regular" />
+          </button>
         </div>
       </div>
 
-      {/* 2. Filter Tabs: "Pending", "Returned", "All" with concentric radii & 44px min touch targets */}
-      <div className="flex items-center justify-between gap-2 flex-wrap min-w-0">
-        <div
-          role="tablist"
-          aria-label="Lending filters"
-          className="flex flex-wrap items-center gap-1 p-1 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] select-none max-w-full"
+      {/* Tabs + lent/borrowed filter */}
+      <div className="flex items-center gap-2">
+        <div role="tablist" aria-label="Lending filters" className="glass-flat flex min-w-0 flex-1 select-none items-center rounded-[18px] p-1">
+          {(
+            [
+              { id: 'pending', label: 'Pending' },
+              { id: 'returned', label: 'Returned' },
+              { id: 'all', label: 'All' },
+            ] as Array<{ id: LendTab; label: string }>
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-[14px] px-2 type-footnote transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                activeTab === tab.id
+                  ? 'bg-[var(--bg-glass-strong)] font-semibold text-[var(--text-primary)] shadow-[var(--glass-shadow)]'
+                  : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            setTypeFilter(typeFilter === 'all' ? 'lent' : typeFilter === 'lent' ? 'borrowed' : 'all')
+          }
+          aria-label={`Filter: ${typeFilter}`}
+          title="Filter by lent or borrowed"
+          className={`flex h-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+            typeFilterActive
+              ? 'bg-[var(--accent-subtle)] px-3 type-footnote font-semibold capitalize text-[var(--accent)]'
+              : 'glass-flat w-11 text-[var(--text-secondary)]'
+          }`}
         >
-          {/* Pending Tab */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'pending'}
-            onClick={() => setActiveTab('pending')}
-            className={`relative min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 py-2 type-caption font-semibold rounded-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-              activeTab === 'pending'
-                ? 'bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)]'
-                : 'border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <span className="relative z-10 flex items-center gap-1">
-              <span>Pending</span>
-              <span className="type-caption font-bold font-tabular px-1.5 py-0.5 rounded-full bg-[var(--semantic-warning-bg)] text-[var(--semantic-warning-fg)] border border-[var(--semantic-warning-border)]">
-                {tabCounts.pending}
-              </span>
-            </span>
-          </button>
-
-          {/* Returned Tab */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'returned'}
-            onClick={() => setActiveTab('returned')}
-            className={`relative min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 py-2 type-caption font-semibold rounded-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-              activeTab === 'returned'
-                ? 'bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)]'
-                : 'border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <span className="relative z-10 flex items-center gap-1">
-              <span>Returned</span>
-              <span className="type-caption font-bold font-tabular px-1.5 py-0.5 rounded-full bg-[var(--semantic-success-bg)] text-[var(--semantic-success-fg)] border border-[var(--semantic-success-border)]">
-                {tabCounts.returned}
-              </span>
-            </span>
-          </button>
-
-          {/* All Tab */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'all'}
-            onClick={() => setActiveTab('all')}
-            className={`relative min-h-[44px] min-w-[44px] px-2.5 sm:px-3.5 py-2 type-caption font-semibold rounded-[12px] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-              activeTab === 'all'
-                ? 'bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)]'
-                : 'border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <span className="relative z-10 flex items-center gap-1">
-              <span>All</span>
-              <span className="type-caption font-bold font-tabular px-1.5 py-0.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
-                {tabCounts.all}
-              </span>
-            </span>
-          </button>
-        </div>
-
-        {/* Secondary Type Filter: All / Lent / Borrowed with 44px touch target */}
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() =>
-              setTypeFilter(typeFilter === 'all' ? 'lent' : typeFilter === 'lent' ? 'borrowed' : 'all')
-            }
-            aria-label={`Filter: ${typeFilter}`}
-            className="min-h-[44px] px-3.5 py-2 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] flex items-center gap-1.5 type-caption font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            title="Filter by Lent or Borrowed"
-          >
-            <SlidersHorizontal size={14} weight="regular" className="text-[var(--text-secondary)]" />
-            <span className="capitalize">{typeFilter === 'all' ? 'Filter' : typeFilter}</span>
-          </button>
-        </div>
+          <SlidersHorizontal size={18} weight="regular" />
+          {typeFilterActive && <span>{typeFilter}</span>}
+        </button>
       </div>
 
       {/* 3. Empty States per Tab */}
@@ -349,9 +271,9 @@ export const LendList: React.FC<LendListProps> = ({
               <button
                 type="button"
                 onClick={() => setVisibleLimit((prev) => prev + 50)}
-                className="min-h-[44px] px-4 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] type-caption font-medium"
+                className="glass-flat min-h-[44px] rounded-full px-5 type-footnote font-medium text-[var(--text-primary)]"
               >
-                Show more ({displayedItems.length - visibleLimit} remaining)
+                Show more ({displayedItems.length - visibleLimit})
               </button>
             </div>
           )}

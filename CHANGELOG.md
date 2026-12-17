@@ -2,6 +2,27 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] — December 2026
+
+### Changed
+- Full visual redesign: minimalist layout with an iOS-style liquid glass look. Translucent surfaces sit over a neutral background, with one muted indigo accent and a graphite hero card.
+- Home now shows one hero card (safe to spend), two small tiles (to collect, you owe), an upcoming-bill row and the recent list. The quick-action grid, 30-day graph and duplicate cards are gone.
+- Expenses, Lend, Summary, Chat and Settings were rebuilt around single-line rows, short labels and one glass list per group. Counts, helper captions and repeated badges were removed.
+- Navigation is a floating glass bar; bottom sheets, menus, dialogs and toasts use the same glass style. The add button sits in the header instead of a floating button that covered row amounts.
+- Add-expense sheet: categories are wrapped chips (no clipped names), payment method is a segmented control, section headings removed.
+- Chat input placeholder shortened to "Ask anything" so it is no longer cut off.
+
+### Fixed
+- Floating action button no longer covers amounts and row menus.
+- Truncated merchant names, wrapped month titles, clipped tab labels in Subscriptions, and 2-line menu items.
+- Weekly Recap opened behind the navigation bar, hiding its buttons; it now renders above everything.
+- Weekly Recap daily bars were invisible (invalid colour class).
+- Switch "off" state looked disabled.
+
+### Developer
+- Added `scripts/ui-audit.ts` (Playwright screenshots and overflow/clipping checks) and `scripts/stage5/seedShowcaseData.ts`.
+- Showcase screenshots, mockups and demo GIF regenerated.
+
 ## [2.3.0] — December 2026
 
 ### Fixed

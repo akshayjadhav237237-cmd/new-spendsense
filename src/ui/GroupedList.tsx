@@ -27,7 +27,7 @@ export const GroupedList: React.FC<GroupedListProps> = ({
         {action}
       </div>
     )}
-    <div className="glass-card rounded-[24px] overflow-hidden divide-y divide-[var(--border-hairline)]">
+    <div className="glass-flat rounded-[24px] overflow-hidden divide-y divide-[var(--glass-border)]">
       {children}
     </div>
     {footer && (
@@ -51,7 +51,7 @@ export interface GroupedRowProps {
 
 export const GroupedRow: React.FC<GroupedRowProps> = ({
   icon,
-  iconBg = 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--border-hairline)]',
+  iconBg = 'bg-[var(--accent-subtle)] text-[var(--accent)]',
   title,
   subtitle,
   rightElement,
@@ -85,7 +85,7 @@ export const GroupedRow: React.FC<GroupedRowProps> = ({
       <div className="flex items-start gap-3 flex-1 min-w-0 py-2">
         {icon && (
           <div
-            className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 border border-[var(--border-hairline)] ${iconBg}`}
+            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}
           >
             {icon}
           </div>

@@ -27,14 +27,14 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div
       className={cn(
-        'w-full flex flex-col items-center justify-center text-center p-8 rounded-[24px]',
-        'glass-card border border-[var(--border-hairline)]',
+        'w-full flex flex-col items-center justify-center text-center p-8 rounded-[28px]',
+        'glass',
         className
       )}
       {...props}
     >
       {icon && (
-        <div className="w-12 h-12 rounded-[16px] bg-[rgba(0,0,0,0.03)] dark:bg-[rgba(255,255,255,0.06)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-tertiary)] mb-3 select-none [&>svg]:w-6 [&>svg]:h-6">
+        <div className="w-14 h-14 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent)] mb-3 select-none [&>svg]:w-6 [&>svg]:h-6">
           {icon}
         </div>
       )}

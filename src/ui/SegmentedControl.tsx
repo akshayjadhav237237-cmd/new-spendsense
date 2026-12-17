@@ -63,7 +63,7 @@ export function SegmentedControl<T extends string = string>({
     <div
       role="tablist"
       onKeyDown={handleKeyDown}
-      className={`relative inline-flex w-full items-center justify-between rounded-[14px] p-1 bg-[var(--color-surface-subtle,rgba(0,0,0,0.04))] dark:bg-[rgba(255,255,255,0.06)] border border-[var(--border-hairline)] select-none ${heightClass} ${className}`}
+      className={`relative inline-flex w-full items-center justify-between rounded-[18px] p-1 bg-[var(--bg-glass)] border border-[var(--glass-border)] select-none ${heightClass} ${className}`}
     >
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -75,9 +75,9 @@ export function SegmentedControl<T extends string = string>({
             aria-selected={isSelected}
             aria-label={option.ariaLabel || option.label}
             onClick={() => handleSelect(option.value)}
-            className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 h-full rounded-[10px] font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] min-h-[44px] min-w-[44px] ${
+            className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 h-full rounded-[14px] font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] min-h-[44px] min-w-[44px] ${
               isSelected
-                ? 'bg-[var(--bg-base)] border border-[var(--border-hairline)] text-[var(--text-primary)] font-semibold'
+                ? 'bg-[var(--bg-glass-strong)] shadow-[var(--glass-shadow)] text-[var(--text-primary)] font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >

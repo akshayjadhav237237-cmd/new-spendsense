@@ -51,7 +51,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
 
   if (loading) {
     return (
-      <div className={cn('p-3 space-y-2 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-hairline)]', className)}>
+      <div className={cn('p-3 space-y-2 rounded-[16px] glass-flat', className)}>
         <Skeleton className="h-4 w-28 rounded-[8px]" />
         <Skeleton className="h-10 w-full rounded-[12px]" />
         <Skeleton className="h-10 w-full rounded-[12px]" />
@@ -70,7 +70,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
 
   if (payments.length === 0) {
     return (
-      <div className={cn('p-3.5 text-center rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] type-caption text-[var(--text-secondary)]', className)}>
+      <div className={cn('p-3.5 text-center rounded-[16px] glass-flat type-caption text-[var(--text-secondary)]', className)}>
         <Receipt size={16} weight="regular" className="mx-auto mb-1 opacity-60 text-[var(--text-tertiary)]" />
         <span>No payments yet</span>
       </div>

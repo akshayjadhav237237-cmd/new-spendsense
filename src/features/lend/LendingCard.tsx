@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Clock,
   Check,
   Bell,
   Plus,
@@ -154,130 +153,63 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
     [item, isSettled, onDelete, onEdit, onOpenStatement, onScheduleReminder, onUndoReturned]
   );
 
-  const renderStatusBadge = () => {
-    let containerClass = '';
-    let dotClass = '';
+  const statusTextClass = {
+    [LENDING_UI_STATUS.RETURNED]: 'text-[var(--semantic-success-fg)]',
+    [LENDING_UI_STATUS.PARTIAL]: 'text-[var(--semantic-info-fg)]',
+    [LENDING_UI_STATUS.OVERDUE]: 'text-[var(--semantic-expense-fg)]',
+    [LENDING_UI_STATUS.PENDING]: 'text-[var(--semantic-warning-fg)]',
+  }[uiStatus] || 'text-[var(--semantic-warning-fg)]';
 
-    switch (uiStatus) {
-      case LENDING_UI_STATUS.RETURNED:
-        containerClass =
-          'bg-[var(--semantic-success-bg)] text-[var(--semantic-success-fg)] border-[var(--semantic-success-border)]';
-        dotClass = 'bg-[var(--semantic-success-fg)]';
-        break;
-      case LENDING_UI_STATUS.PARTIAL:
-        containerClass =
-          'bg-[var(--semantic-info-bg)] text-[var(--semantic-info-fg)] border-[var(--semantic-info-border)]';
-        dotClass = 'bg-[var(--semantic-info-fg)]';
-        break;
-      case LENDING_UI_STATUS.OVERDUE:
-        containerClass =
-          'bg-[var(--semantic-expense-bg)] text-[var(--semantic-expense-fg)] border-[var(--semantic-expense-border)]';
-        dotClass = 'bg-[var(--semantic-expense-fg)]';
-        break;
-      case LENDING_UI_STATUS.PENDING:
-      default:
-        containerClass =
-          'bg-[var(--semantic-warning-bg)] text-[var(--semantic-warning-fg)] border-[var(--semantic-warning-border)]';
-        dotClass = 'bg-[var(--semantic-warning-fg)]';
-        break;
-    }
-
-    return (
-      <span
-        className={cn(
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[12px] border type-caption font-semibold tracking-wide select-none',
-          containerClass
-        )}
-      >
-        <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotClass)} aria-hidden="true" />
-        <span>{formatLendingStatusLabel(uiStatus)}</span>
-      </span>
-    );
-  };
+  const progressFill = isSettled
+    ? 'bg-[var(--semantic-success-fg)]'
+    : item.type === 'borrowed'
+    ? 'bg-[var(--semantic-warning-fg)]'
+    : 'bg-[var(--accent)]';
 
   return (
     <div
       data-lending-id={item.id}
       className={cn(
-        'relative rounded-[20px] select-none touch-pan-y ss-list-row-lg',
-        isSettled && 'opacity-75 hover:opacity-100 transition-opacity'
+        'relative rounded-[24px] select-none touch-pan-y ss-list-row-lg',
+        isSettled && 'opacity-80 transition-opacity hover:opacity-100'
       )}
     >
-      <div
-        className={cn(
-          'relative z-10 w-full rounded-[20px] p-4 flex flex-col gap-3 touch-pan-y',
-          'bg-[var(--bg-glass)] border border-[var(--border-hairline)]',
-          'hover:border-[var(--border-subtle)] transition-colors'
-        )}
-      >
-        {/* Top Row: Avatar, Borrower Info, Status + Amount + 3-Dot Menu */}
-        <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
-          <div className="flex items-start gap-3 min-w-[155px] flex-1">
-            <button
-              type="button"
-              data-testid="borrower-profile-btn"
-              onClick={() => onOpenProfile?.(item.borrower_id)}
-              className="flex items-center gap-2.5 min-w-[44px] w-full text-left group outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-xl min-h-[44px]"
-            >
-              <span aria-hidden="true" className="shrink-0">
-                <Avatar
-                  name={item.borrower_name || 'Borrower'}
-                  size="md"
-                  className="shrink-0 rounded-[12px]"
-                />
+      <div className="glass-flat relative z-10 flex w-full touch-pan-y flex-col gap-3 rounded-[24px] p-4">
+        {/* Borrower, amount remaining, menu */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            data-testid="borrower-profile-btn"
+            onClick={() => onOpenProfile?.(item.borrower_id)}
+            className="group flex min-h-[48px] min-w-0 flex-1 items-center gap-3 rounded-[16px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span aria-hidden="true" className="shrink-0">
+              <Avatar name={item.borrower_name || 'Borrower'} size="md" className="shrink-0" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate type-headline font-semibold text-[var(--text-primary)]">
+                {item.borrower_name || 'Borrower'}
               </span>
-              <div className="min-w-0 flex-1">
-                <div className="type-headline font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors break-words leading-snug">
-                  {item.borrower_name || 'Borrower'}
-                </div>
-                <div className="type-footnote text-[var(--text-secondary)] truncate max-w-full mt-0.5">
-                  {item.note || 'No note'}
-                </div>
-                <div className="flex items-center gap-1 type-caption text-[var(--text-tertiary)] mt-0.5 font-tabular">
-                  <Clock size={12} weight="regular" aria-hidden="true" />
-                  <span>{formatIndianDate(item.created_at, 'medium')}</span>
-                </div>
-                <span className="sr-only"> — View profile</span>
-              </div>
-            </button>
-          </div>
+              <span className="block truncate type-footnote text-[var(--text-tertiary)]">
+                {item.note || formatIndianDate(item.created_at, 'medium')}
+              </span>
+              <span className="sr-only"> — View profile</span>
+            </span>
+          </button>
 
-          <div className="flex items-start gap-2 ml-auto shrink-0 max-w-full">
-            <div className="text-right flex flex-col items-end gap-1 min-w-0">
-              <div className="flex items-center gap-1 flex-wrap justify-end">
-                {overdueInfo && (
-                  <span
-                    className={cn(
-                      'inline-flex items-center px-2 py-0.5 rounded-[12px] border type-caption font-bold tracking-wide select-none font-tabular',
-                      overdueInfo.isDanger
-                        ? 'bg-[var(--semantic-expense-bg)] text-[var(--semantic-expense-fg)] border-[var(--semantic-expense-border)]'
-                        : 'bg-[var(--semantic-warning-bg)] text-[var(--semantic-warning-fg)] border-[var(--semantic-warning-border)]'
-                    )}
-                  >
-                    {overdueInfo.text}
-                  </span>
-                )}
-                {renderStatusBadge()}
-              </div>
-
-              <div className="mt-0.5 max-w-full">
-                <div className="type-headline font-bold font-tabular text-[var(--text-primary)] break-all">
-                  {formatINR(remainingAmount)}
-                </div>
-                <div className="type-caption text-[var(--text-tertiary)] font-tabular break-all">
-                  of {formatINR(originalAmount)}
-                </div>
-              </div>
+          <div className="shrink-0 pl-1 text-right">
+            <div className="type-headline font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
+              {formatINR(remainingAmount, { showDecimals: !Number.isInteger(remainingAmount) })}
             </div>
-
-            <RowActionMenu
-              items={menuItems}
-              ariaLabel={`Actions for ${item.borrower_name || 'loan'}`}
-            />
+            <div className={cn('type-caption font-semibold', overdueInfo?.isDanger ? 'text-[var(--semantic-expense-fg)]' : statusTextClass)}>
+              {overdueInfo?.isDanger ? overdueInfo.text : formatLendingStatusLabel(uiStatus)}
+            </div>
           </div>
+
+          <RowActionMenu items={menuItems} ariaLabel={`Actions for ${item.borrower_name || 'loan'}`} />
         </div>
 
-        {/* Repayment Progress Bar */}
+        {/* Repayment progress */}
         <div className="space-y-1.5">
           <div
             role="progressbar"
@@ -285,91 +217,80 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={`Repayment progress: ${percentagePaid}%`}
-            className="w-full h-2 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] overflow-hidden relative"
+            className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--accent-subtle)]"
           >
             <div
               style={{ width: `${percentagePaid}%` }}
-              className={cn(
-                'h-full rounded-[12px] transition-colors',
-                isSettled
-                  ? 'bg-[var(--semantic-success-fg)]'
-                  : item.type === 'borrowed'
-                  ? 'bg-[var(--semantic-warning-fg)]'
-                  : 'bg-[var(--accent)]'
-              )}
+              className={cn('h-full rounded-full transition-[width]', progressFill)}
             />
           </div>
-          <div className="flex items-center justify-between type-caption text-[var(--text-tertiary)] px-0.5 font-tabular">
-            <span>{percentagePaid}% returned</span>
-            {totalPaid > 0 && <span>Paid: {formatINR(totalPaid)}</span>}
+          <div className="flex items-center justify-between type-caption text-[var(--text-tertiary)] font-tabular">
+            <span className="truncate">
+              {totalPaid > 0
+                ? `${formatINR(totalPaid, { showDecimals: false })} of ${formatINR(originalAmount, { showDecimals: false })}`
+                : `${formatINR(originalAmount, { showDecimals: false })} lent`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
+              aria-expanded={isHistoryExpanded}
+              aria-label={isHistoryExpanded ? 'Hide History' : 'Payment History'}
+              className="-mr-2 flex min-h-[44px] shrink-0 cursor-pointer select-none items-center gap-1 rounded-full px-2 type-caption font-medium text-[var(--text-secondary)] outline-none transition-colors hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <span>History</span>
+              <CaretDown
+                size={12}
+                weight="bold"
+                className={cn('transition-transform duration-150', isHistoryExpanded && 'rotate-180')}
+              />
+            </button>
           </div>
         </div>
 
-        {/* Action Controls Footer */}
-        <div className="pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2 min-h-[44px]">
-          <button
-            type="button"
-            onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
-            aria-expanded={isHistoryExpanded}
-            aria-label={isHistoryExpanded ? 'Hide History' : 'Payment History'}
-            className="min-h-[44px] px-2.5 type-caption font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[12px] select-none cursor-pointer"
+        {/* Actions */}
+        {isSettled ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => onUndoReturned(item)}
+            aria-label={`Undo loan for ${item.borrower_name || 'borrower'}`}
+            className="w-full gap-1.5 type-footnote font-semibold"
+            leftIcon={<ArrowCounterClockwise size={14} weight="bold" />}
           >
-            <CaretDown
-              size={14}
-              weight="bold"
-              className={cn('transition-transform duration-150', isHistoryExpanded && 'rotate-180')}
-            />
-            <span>{isHistoryExpanded ? 'Hide History' : 'Payment History'}</span>
-          </button>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            {isSettled ? (
+            Undo settle
+          </Button>
+        ) : (
+          <div className={cn('grid gap-2', item.type === 'lent' ? 'grid-cols-2' : 'grid-cols-1')}>
+            {item.type === 'lent' && (
               <Button
                 size="sm"
-                variant="outline"
-                onClick={() => onUndoReturned(item)}
-                aria-label={`Undo loan for ${item.borrower_name || 'borrower'}`}
-                className="min-h-[44px] type-caption px-3.5 gap-1.5 rounded-[12px] font-semibold"
-                leftIcon={<ArrowCounterClockwise size={14} weight="bold" />}
+                variant="secondary"
+                onClick={handleRemindClick}
+                disabled={isReminding}
+                isLoading={isReminding}
+                aria-label={`Remind ${item.borrower_name || 'borrower'}`}
+                className="gap-1.5 type-footnote font-semibold"
+                leftIcon={<Bell size={14} weight="regular" />}
+                title="WhatsApp reminder"
               >
-                Undo Settle
+                Remind
               </Button>
-            ) : (
-              <>
-                {item.type === 'lent' && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleRemindClick}
-                    disabled={isReminding}
-                    isLoading={isReminding}
-                    aria-label={`Remind ${item.borrower_name || 'borrower'}`}
-                    className="min-h-[44px] type-caption px-3 gap-1.5 rounded-[12px] font-semibold"
-                    leftIcon={<Bell size={14} weight="regular" />}
-                    title="WhatsApp reminder"
-                  >
-                    Remind
-                  </Button>
-                )}
-
-                <Button
-                  size="sm"
-                  onClick={() => onRecordPayment(item)}
-                  aria-label={`Record payment for ${item.borrower_name || 'borrower'}`}
-                  className="min-h-[44px] type-caption px-3 gap-1 rounded-[12px] font-semibold"
-                  leftIcon={<Plus size={14} weight="bold" />}
-                  title="Record payment"
-                >
-                  Payment
-                </Button>
-              </>
             )}
+            <Button
+              size="sm"
+              onClick={() => onRecordPayment(item)}
+              aria-label={`Record payment for ${item.borrower_name || 'borrower'}`}
+              className="gap-1 type-footnote font-semibold"
+              leftIcon={<Plus size={14} weight="bold" />}
+              title="Record payment"
+            >
+              Payment
+            </Button>
           </div>
-        </div>
+        )}
 
-        {/* Payment History Accordion */}
         {isHistoryExpanded && (
-          <div className="pt-2.5 border-t border-[var(--border-hairline)] overflow-hidden">
+          <div className="overflow-hidden border-t border-[var(--border-hairline)] pt-2.5">
             <PaymentHistory lendingId={item.id} />
           </div>
         )}

@@ -21,7 +21,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   value,
   onChange,
   onSubmit,
-  placeholder = 'Ask about spending, loans, budgets...',
+  placeholder = 'Ask anything',
   className,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,10 +38,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     <div
       className={cn(
         'sticky bottom-0 z-20 w-full',
-        'bg-[var(--bg-base)]',
-        'border-t border-[var(--border-hairline)]',
-        'px-4 pt-2.5 pb-[calc(0.75rem+var(--ss-inset-bottom,env(safe-area-inset-bottom,0px)))]',
-        'space-y-2 shrink-0 transition-colors',
+        'px-4 pt-2 pb-2',
+        'shrink-0',
         className
       )}
     >
@@ -58,11 +56,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             disabled={false}
             className={cn(
               'w-full min-h-[44px] h-11 px-5 pr-10 rounded-full',
-              'bg-[var(--bg-surface)] focus:bg-[var(--bg-surface-elevated)]',
-              'border border-[var(--border-hairline)] focus:border-[var(--accent)]',
+              'glass-strong focus:border-[var(--accent)]',
               'type-subhead text-[var(--text-primary)] placeholder-[var(--text-muted)]',
               'focus:outline-none focus:ring-1 focus:ring-[var(--accent)]',
-              'transition-all duration-150 shadow-xs'
+              'transition-all duration-150'
             )}
             aria-label="Type your financial question or query"
           />
@@ -75,8 +72,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           className={cn(
             'w-11 h-11 min-w-[44px] min-h-[44px] rounded-full shrink-0',
             'flex items-center justify-center',
-            'bg-[var(--accent)] text-white',
-            'border border-[var(--border-hairline)]',
+            'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_16px_-6px_var(--accent)]',
             'hover:opacity-95',
             'disabled:opacity-30 disabled:pointer-events-none',
             'transition-colors select-none'

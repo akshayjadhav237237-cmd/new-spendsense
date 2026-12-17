@@ -46,7 +46,7 @@ export const Chip: React.FC<ChipProps> = ({
           : undefined
       }
       className={cn(
-        'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full type-footnote font-medium transition-all select-none border',
+        'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full type-footnote font-medium transition-all select-none border whitespace-nowrap',
         isInteractive &&
           'cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2',
         disabled && 'opacity-50 pointer-events-none cursor-not-allowed',
@@ -54,7 +54,7 @@ export const Chip: React.FC<ChipProps> = ({
           ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-sm'
           : variant === 'outline'
           ? 'bg-transparent text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[rgba(0,0,0,0.04)] dark:hover:bg-[rgba(255,255,255,0.04)]'
-          : 'bg-[var(--color-surface-subtle,rgba(0,0,0,0.05))] dark:bg-[rgba(255,255,255,0.08)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[rgba(0,0,0,0.08)] dark:hover:bg-[rgba(255,255,255,0.12)]',
+          : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--glass-border)] hover:bg-[var(--bg-glass-elevated)]',
         className
       )}
       {...props}

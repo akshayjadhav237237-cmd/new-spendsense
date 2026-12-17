@@ -16,209 +16,11 @@ function delay(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function seedShowcaseData(page: Page) {
-  await page.evaluate(async () => {
-    const ss = (window as any).__SpendSense__;
-    const db = await ss.getDb();
-    const now = Date.now();
-    const ONE_DAY = 86400000;
+import { seedShowcaseData } from './seedShowcaseData';
 
-    const tables = [
-      'split_shares', 'split_groups', 'receipts', 'expenses',
-      'reminder_log', 'reminder_rules', 'payments', 'lendings', 'borrowers',
-      'goals', 'recurring', 'subscriptions', 'chat', 'sms_inbox',
-      'category_budgets', 'streak_state',
-    ];
-    for (const t of tables) {
-      await db.run(`DELETE FROM ${t};`);
-    }
-
-    const settingsPairs: Array<[string, string]> = [
-      ['user_name', 'Aarav'],
-      ['currency_symbol', '₹'],
-      ['monthly_budget', '45000'],
-      ['hide_amounts', '0'],
-      ['has_completed_onboarding', 'true'],
-      ['compress_receipts', 'true'],
-    ];
-    for (const [k, v] of settingsPairs) {
-      await db.run('INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?);', [k, v, now]);
-    }
-    localStorage.setItem('spendsense_onboarding_dismissed', 'true');
-    localStorage.setItem('spendsense_has_onboarded', 'true');
-
-    await db.run('DELETE FROM accounts;');
-    const accounts = [
-      { id: 'acc_hdfc_bank', name: 'HDFC Savings', type: 'bank', balance: 84250, is_default: 1 },
-      { id: 'acc_cash_default', name: 'Cash Wallet', type: 'cash', balance: 6450, is_default: 0 },
-      { id: 'acc_icici_card', name: 'ICICI Sapphiro', type: 'card', balance: 18900, is_default: 0 },
-    ];
-    for (const a of accounts) {
-      await db.run(
-        "INSERT OR REPLACE INTO accounts (id, name, type, balance, currency, is_default, created_at, updated_at) VALUES (?, ?, ?, ?, '₹', ?, ?, ?);",
-        [a.id, a.name, a.type, a.balance, a.is_default, now - 90 * ONE_DAY, now]
-      );
-    }
-
-    const borrowers = [
-      { id: 'bor_rahul', name: 'Rahul Sharma', phone: '+91 98765 43210', email: 'rahul.s@example.com', notes: 'Goa trip & weekend dinners' },
-      { id: 'bor_priya', name: 'Priya Mehta', phone: '+91 98234 56781', email: 'priya.m@example.com', notes: 'Design studio colleague' },
-      { id: 'bor_neha', name: 'Neha Kulkarni', phone: '+91 99102 33445', email: 'neha.k@example.com', notes: 'Photography gear share' },
-      { id: 'bor_arjun', name: 'Arjun Kapoor', phone: '+91 97123 45678', email: 'arjun.k@example.com', notes: 'Concert & cycling group' },
-    ];
-    for (const b of borrowers) {
-      await db.run(
-        'INSERT OR REPLACE INTO borrowers (id, name, phone, email, notes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?);',
-        [b.id, b.name, b.phone, b.email, b.notes, now - 45 * ONE_DAY, now]
-      );
-    }
-
-    const lendings = [
-      { id: 'len_rahul_goa', bor: 'bor_rahul', amt: 5000, type: 'lent', due: now + 5 * ONE_DAY, status: 'pending', note: 'Goa weekend villa split', created: now - 1 * ONE_DAY },
-      { id: 'len_priya_conf', bor: 'bor_priya', amt: 3500, type: 'lent', due: now + 9 * ONE_DAY, status: 'pending', note: 'Design conference pass', created: now - 8 * ONE_DAY },
-      { id: 'len_neha_lens', bor: 'bor_neha', amt: 4200, type: 'lent', due: now - 4 * ONE_DAY, status: 'overdue', note: '35mm lens rental deposit', created: now - 20 * ONE_DAY },
-      { id: 'len_arjun_show', bor: 'bor_arjun', amt: 1800, type: 'borrowed', due: now + 6 * ONE_DAY, status: 'pending', note: 'Concert pass reimbursement', created: now - 12 * ONE_DAY },
-      { id: 'len_rahul_dinner', bor: 'bor_rahul', amt: 2400, type: 'lent', due: now - 10 * ONE_DAY, status: 'settled', note: 'Team dinner split', created: now - 18 * ONE_DAY },
-    ];
-    for (const l of lendings) {
-      await db.run(
-        'INSERT OR REPLACE INTO lendings (id, borrower_id, amount, type, due_date, status, note, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);',
-        [l.id, l.bor, l.amt, l.type, l.due, l.status, l.note, l.created, now]
-      );
-    }
-
-    const payments = [
-      { id: 'pay_1', lid: 'len_rahul_goa', amt: 2000, date: now - 3 * ONE_DAY, note: 'First UPI transfer' },
-      { id: 'pay_2', lid: 'len_neha_lens', amt: 1200, date: now - 6 * ONE_DAY, note: 'Partial cash return' },
-      { id: 'pay_3', lid: 'len_rahul_dinner', amt: 2400, date: now - 7 * ONE_DAY, note: 'Settled via GPay' },
-    ];
-    for (const p of payments) {
-      await db.run(
-        'INSERT OR REPLACE INTO payments (id, lending_id, amount, payment_date, note, created_at) VALUES (?, ?, ?, ?, ?, ?);',
-        [p.id, p.lid, p.amt, p.date, p.note, p.date]
-      );
-    }
-
-    const currentMonthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
-    const maxOffsetDays = Math.max(1, Math.floor((now - currentMonthStart) / ONE_DAY));
-    const curExpenses = [
-      { id: 'exp_01', cat: 'cat_food', amt: 2400, note: 'Toast Bistro Dinner', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true },
-      { id: 'exp_02', cat: 'cat_coffee', amt: 280, note: 'Blue Tokai Coffee', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true },
-      { id: 'exp_03', cat: 'cat_transport', amt: 690, note: 'Uber Premier Airport', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: true },
-      { id: 'exp_04', cat: 'cat_shopping', amt: 1800, note: 'Uniqlo Cotton Pullover', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false },
-      { id: 'exp_05', cat: 'cat_utilities', amt: 1180, note: 'Airtel Fiber Gigabit', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false },
-      { id: 'exp_06', cat: 'cat_food', amt: 920, note: 'FreshMenu Weekly Bowl', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false },
-      { id: 'exp_07', cat: 'cat_health', amt: 650, note: 'Apollo Pharmacy', daysAgo: Math.min(3, maxOffsetDays), mode: 'cash', acc: 'acc_cash_default', receipt: false },
-      { id: 'exp_08', cat: 'cat_entertainment', amt: 649, note: 'Netflix Ultra HD', daysAgo: Math.min(3, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false },
-      { id: 'exp_09', cat: 'cat_study', amt: 1450, note: 'O Reilly Systems Book', daysAgo: Math.min(4, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false },
-      { id: 'exp_10', cat: 'cat_gym', amt: 2200, note: 'Cult.fit Monthly Pass', daysAgo: Math.min(5, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false },
-      { id: 'exp_11', cat: 'cat_shopping', amt: 2499, note: 'Zara Linen Shirt', daysAgo: Math.min(6, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false },
-      { id: 'exp_12', cat: 'cat_food', amt: 1880, note: 'Natures Basket Groceries', daysAgo: Math.min(6, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false },
-    ];
-    for (let i = 0; i < curExpenses.length; i++) {
-      const e = curExpenses[i];
-      const dt = Math.max(currentMonthStart + 3600000, now - e.daysAgo * ONE_DAY - i * 600000);
-      await db.run(
-        'INSERT INTO expenses (id, account_id, category_id, amount, note, date, payment_mode, is_recurring, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?);',
-        [e.id, e.acc, e.cat, e.amt, e.note, dt, e.mode, dt, dt]
-      );
-      if (e.receipt) {
-        const c = document.createElement('canvas');
-        c.width = 400;
-        c.height = 560;
-        const ctx = c.getContext('2d')!;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.fillStyle = '#18181B';
-        ctx.font = 'bold 22px sans-serif';
-        ctx.fillText(e.note, 30, 80);
-        ctx.fillText(`INR ${e.amt}`, 30, 140);
-        const blob: Blob = await new Promise((res) => c.toBlob((b) => res(b!), 'image/jpeg', 0.8));
-        c.width = 0;
-        c.height = 0;
-        const fileName = `${e.id}.jpg`;
-        await ss.saveFileToWebStore({
-          id: fileName,
-          name: fileName,
-          blob,
-          mimeType: 'image/jpeg',
-          size: blob.size,
-          createdAt: dt,
-        });
-        await db.run(
-          "INSERT INTO receipts (id, expense_id, file_path, mime_type, file_size, created_at) VALUES (?, ?, ?, 'image/jpeg', ?, ?);",
-          [`rcpt_${e.id}`, e.id, `receipts/${fileName}`, blob.size, dt]
-        );
-      }
-    }
-
-    const pastCats = ['cat_food', 'cat_shopping', 'cat_transport', 'cat_utilities', 'cat_coffee'];
-    for (let i = 1; i <= 16; i++) {
-      const dt = currentMonthStart - i * 2 * ONE_DAY;
-      await db.run(
-        "INSERT INTO expenses (id, account_id, category_id, amount, note, date, payment_mode, is_recurring, created_at, updated_at) VALUES (?, 'acc_hdfc_bank', ?, ?, ?, ?, 'upi', 0, ?, ?);",
-        [`exp_prev_${i}`, pastCats[i % pastCats.length], 400 + i * 95, `Prior Month Tx #${i}`, dt, dt, dt]
-      );
-    }
-
-    await db.run("INSERT INTO split_groups (id, expense_id, total, mode, created_at) VALUES ('sg_1', 'exp_01', 2400, 'equal', ?);", [now]);
-    await db.run("INSERT INTO split_shares (id, group_id, borrower_id, share, lending_id, created_at) VALUES ('ss_1', 'sg_1', 'user', 800, NULL, ?);", [now]);
-    await db.run("INSERT INTO split_shares (id, group_id, borrower_id, share, lending_id, created_at) VALUES ('ss_2', 'sg_1', 'bor_rahul', 800, 'len_rahul_dinner', ?);", [now]);
-    await db.run("INSERT INTO split_shares (id, group_id, borrower_id, share, lending_id, created_at) VALUES ('ss_3', 'sg_1', 'bor_priya', 800, NULL, ?);", [now]);
-
-    await db.run(
-      "INSERT INTO goals (id, name, target_amount, current_amount, deadline, color, icon, status, created_at) VALUES ('goal_1', 'Emergency Reserve', 100000, 68000, ?, '#10B981', 'Shield', 'active', ?);",
-      [now + 60 * ONE_DAY, now - 30 * ONE_DAY]
-    );
-    await db.run(
-      "INSERT INTO goals (id, name, target_amount, current_amount, deadline, color, icon, status, created_at) VALUES ('goal_2', 'Japan Cherry Blossom Trip', 150000, 52000, ?, '#3B82F6', 'Airplane', 'active', ?);",
-      [now + 90 * ONE_DAY, now - 20 * ONE_DAY]
-    );
-    await db.run(
-      'INSERT INTO category_budgets (id, category_id, period, "limit", created_at, updated_at) VALUES (\'bgt_food\', \'cat_food\', \'monthly\', 8000, ?, ?);',
-      [now - 10 * ONE_DAY, now]
-    );
-    await db.run(
-      'INSERT INTO category_budgets (id, category_id, period, "limit", created_at, updated_at) VALUES (\'bgt_shop\', \'cat_shopping\', \'monthly\', 10000, ?, ?);',
-      [now - 10 * ONE_DAY, now]
-    );
-    await db.run(
-      "INSERT INTO subscriptions (id, merchant, amount, interval_days, next_due, status, category_id, created_at, updated_at) VALUES ('sub_1', 'Netflix Ultra HD', 649, 30, ?, 'active', 'cat_entertainment', ?, ?);",
-      [now + 3 * ONE_DAY, now - 30 * ONE_DAY, now]
-    );
-
-    const smsRows = [
-      { id: 'sms_1', sender: 'VM-HDFCBK', amt: 485, merchant: 'Swiggy Instamart', dir: 'debit', status: 'pending', body: 'Rs. 485.00 debited from HDFC A/c **4521 to SWIGGY INSTAMART via UPI.', last4: '4521' },
-      { id: 'sms_2', sender: 'VK-ICICIB', amt: 1899, merchant: 'Amazon India', dir: 'debit', status: 'pending', body: 'INR 1,899.00 spent on ICICI Card XX8910 at AMAZON INDIA.', last4: '8910' },
-      { id: 'sms_3', sender: 'SBI-MSG', amt: 2000, merchant: 'Rahul Sharma', dir: 'credit', status: 'pending', body: 'INR 2,000.00 credited to SBI A/c XX2210 from RAHUL SHARMA.', last4: '2210' },
-    ];
-    for (let i = 0; i < smsRows.length; i++) {
-      const s = smsRows[i];
-      await db.run(
-        'INSERT INTO sms_inbox (id, sms_id, sender, body_hash, amount, merchant, direction, parsed_at, status, raw_body, account_last4) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
-        [s.id, s.id, s.sender, `showcase_hash_${i}`, s.amt, s.merchant, s.dir, now - (i + 1) * 1800000, s.status, s.body, s.last4]
-      );
-    }
-
-    await db.run("INSERT INTO chat (id, role, content, metadata, created_at) VALUES ('c1', 'user', 'Summarize my spending this month vs budget', NULL, ?);", [now - 600000]);
-    await db.run("INSERT INTO chat (id, role, content, metadata, created_at) VALUES ('c2', 'assistant', 'You spent ₹16,598 across 12 transactions this month (37% of your ₹45,000 budget). Top category is Shopping (₹4,299), and you have ₹9,500 net receivable across 3 friends.', NULL, ?);", [now - 500000]);
-
-    const todayStr = new Date(now).toISOString().slice(0, 10);
-    await db.run(
-      "INSERT OR REPLACE INTO streak_state (id, xp, level, badges_json, last_log_date, updated_at) VALUES ('primary', 1280, 4, ?, ?, ?);",
-      [JSON.stringify([{ id: 'first_expense', unlockedAt: now - 10 * ONE_DAY }]), todayStr, now]
-    );
-
-    const events = ['expenses:changed', 'lendings:changed', 'payments:changed', 'accounts:changed', 'settings:changed', 'goals:changed', 'chat:changed'];
-    for (const ev of events) ss.dataEvents.emit(ev);
-    window.dispatchEvent(new CustomEvent('spendsense:budgets:changed'));
-    window.dispatchEvent(new CustomEvent('spendsense:rewards:changed'));
-  });
-  await delay(600);
-}
 
 function statusBarSvg(mode: 'light' | 'dark') {
-  const bg = mode === 'light' ? '#F8F9FA' : '#0B0C0F';
+  const bg = mode === 'light' ? '#F2F2F6' : '#0A0A0D';
   const fg = mode === 'light' ? '#18181B' : '#F4F4F5';
   return `
     <div class="status-bar" style="background:${bg};color:${fg};height:32px;width:430px;padding:0 20px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;font-family:'Geist',sans-serif;font-size:13px;font-weight:600;letter-spacing:-0.01em;">
@@ -253,7 +55,7 @@ function statusBarSvg(mode: 'light' | 'dark') {
 
 async function frameWithStatusBar(browser: Browser, rawPng: string, outPng: string, mode: 'light' | 'dark') {
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-    body { margin: 0; padding: 0; width: 430px; height: 964px; overflow: hidden; background: ${mode === 'light' ? '#F8F9FA' : '#0B0C0F'}; }
+    body { margin: 0; padding: 0; width: 430px; height: 964px; overflow: hidden; background: ${mode === 'light' ? '#F2F2F6' : '#0A0A0D'}; }
     .wrap { display: flex; flex-direction: column; width: 430px; height: 964px; }
     img.screen { width: 430px; height: 932px; display: block; }
   </style></head><body><div class="wrap">${statusBarSvg(mode)}<img class="screen" src="file://${rawPng.replace(/\\/g, '/')}" /></div></body></html>`;
@@ -380,9 +182,11 @@ async function captureShowcaseScreens(browser: Browser) {
     await snap('add-sheet');
     await closeModals();
 
-    const splitBtn = page.locator('button:has-text("Split")').first();
-    assert(await splitBtn.isVisible(), 'Split badge should be visible on Toast Bistro Dinner');
-    await splitBtn.click();
+    await page.locator('button[aria-haspopup="menu"]').first().click();
+    await delay(300);
+    const splitItem = page.getByRole('menuitem', { name: /Split/ }).first();
+    assert(await splitItem.isVisible(), 'Split action should be available on Toast Bistro Dinner');
+    await splitItem.click();
     await delay(450);
     await snap('split-bill');
     await closeModals();

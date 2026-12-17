@@ -109,7 +109,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
     >
       <div className="space-y-4 pb-6">
         {/* Monthly Cost & Summary Pill */}
-        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] shadow-xs">
+        <div className="flex items-center justify-between p-4 rounded-[24px] glass-flat">
           <div>
             <div className="type-caption font-medium text-[var(--text-secondary)]">
               Monthly Cost
@@ -131,7 +131,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
               onClick={() => refresh()}
               disabled={loading}
               className={cn(
-                'inline-flex items-center justify-center p-2 rounded-xl border border-[var(--border-hairline)]',
+                'inline-flex items-center justify-center p-2 rounded-full glass-flat',
                 'min-h-[44px] min-w-[44px] w-11 h-11 cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] transition-colors'
               )}
               aria-label="Refresh"
@@ -144,19 +144,18 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center gap-2 p-1 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-hairline)]">
+        <div className="flex items-center gap-1 p-1 rounded-[20px] glass-flat">
           <button
             type="button"
             onClick={() => setActiveTab('active')}
             className={cn(
-              'flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg type-subhead font-medium transition-all',
+              'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
               'min-h-[44px] cursor-pointer',
               activeTab === 'active'
-                ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] shadow-xs font-semibold'
+                ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
-            <ArrowsClockwise className="w-3.5 h-3.5" />
             <span>Active</span>
             {activeCount > 0 && (
               <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular bg-[var(--bg-glass)] text-[var(--text-primary)]">
@@ -169,14 +168,13 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
             type="button"
             onClick={() => setActiveTab('detected')}
             className={cn(
-              'flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg type-subhead font-medium transition-all',
+              'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
               'min-h-[44px] cursor-pointer',
               activeTab === 'detected'
-                ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] shadow-xs font-semibold'
+                ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
-            <Repeat size={20} className="text-[var(--accent)]" />
             <span>Detected</span>
             {detectedCount > 0 && (
               <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular bg-[var(--accent-subtle)] text-[var(--accent)] font-bold">
@@ -189,14 +187,13 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
             type="button"
             onClick={() => setActiveTab('paused')}
             className={cn(
-              'flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg type-subhead font-medium transition-all',
+              'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
               'min-h-[44px] cursor-pointer',
               activeTab === 'paused'
-                ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] shadow-xs font-semibold'
+                ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
-            <Pause size={20} />
             <span>Paused</span>
             {pausedCount > 0 && (
               <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular bg-[var(--bg-glass)] text-[var(--text-primary)]">
@@ -211,7 +208,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
           {activeTab === 'active' && (
             <>
               {activeSubscriptions.length === 0 ? (
-                <div className="text-center py-10 px-4 rounded-2xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-glass)]">
+                <div className="text-center py-10 px-4 rounded-[24px] glass-flat">
                   <ArrowsClockwise size={24} className="mx-auto text-[var(--text-tertiary)] mb-2" />
                   <p className="font-semibold text-[var(--text-primary)] type-body">
                     No active subscriptions
@@ -237,7 +234,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
           {activeTab === 'detected' && (
             <>
               {candidates.length === 0 ? (
-                <div className="text-center py-10 px-4 rounded-2xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-glass)]">
+                <div className="text-center py-10 px-4 rounded-[24px] glass-flat">
                   <Repeat size={24} className="mx-auto text-[var(--text-tertiary)] mb-2" />
                   <p className="font-semibold text-[var(--text-primary)] type-body">
                     No detected patterns
@@ -263,7 +260,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
           {activeTab === 'paused' && (
             <>
               {pausedSubscriptions.length === 0 ? (
-                <div className="text-center py-10 px-4 rounded-2xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-glass)]">
+                <div className="text-center py-10 px-4 rounded-[24px] glass-flat">
                   <Pause className="w-10 h-10 mx-auto text-[var(--text-tertiary)] mb-2" />
                   <p className="font-semibold text-[var(--text-primary)] type-body">
                     No paused subscriptions

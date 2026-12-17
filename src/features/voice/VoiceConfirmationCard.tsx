@@ -120,7 +120,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
 
   return (
     <div
-      className={`rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass-card)] p-5 text-[var(--text-primary)] space-y-4 ${className}`}
+      className={`rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-5 text-[var(--text-primary)] space-y-4 ${className}`}
     >
       {/* Header with status pill */}
       <div className="flex items-center justify-between">
@@ -197,7 +197,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
                 className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl type-footnote font-medium transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   isSelected
                     ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)] font-semibold'
-                    : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-card)]'
+                    : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass)]'
                 }`}
               >
                 <CategoryIcon category={cat.id} size={14} className="shrink-0" />
@@ -221,7 +221,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
             className={`min-h-[44px] px-3.5 rounded-xl type-footnote font-medium transition-all border ${
               isToday
                 ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-card)]'
+                : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass)]'
             }`}
           >
             Today
@@ -232,7 +232,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
             className={`min-h-[44px] px-3.5 rounded-xl type-footnote font-medium transition-all border ${
               isYesterday
                 ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-card)]'
+                : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass)]'
             }`}
           >
             Yesterday
@@ -280,7 +280,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
                 className={`flex-1 min-h-[44px] px-3 rounded-xl type-footnote font-medium transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   isSelected
                     ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)] font-semibold'
-                    : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-card)]'
+                    : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass)]'
                 }`}
               >
                 {mode.label}
@@ -295,7 +295,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
         <button
           type="button"
           onClick={onRetry}
-          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] type-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 transition-all"
+          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] type-body font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 transition-all"
         >
           <ArrowCounterClockwise size={16} weight="bold" />
           <span>{retryLabel}</span>

@@ -313,24 +313,24 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       aria-label="Settings"
       data-settings-page="true"
       data-state="open"
-      className={`fixed inset-0 z-[55] flex justify-center bg-[var(--bg-base)] text-[var(--text-primary)] overflow-hidden ${className}`}
+      className={`fixed inset-0 z-[55] flex justify-center ss-ambient text-[var(--text-primary)] overflow-hidden ${className}`}
     >
-      <div className="w-full max-w-[430px] h-full flex flex-col bg-[var(--bg-base)] border-x border-[var(--border-hairline)] overflow-hidden">
+      <div className="w-full max-w-[430px] h-full flex flex-col overflow-hidden">
         {/* Sticky Settings Header */}
-        <header className="pt-[max(0.75rem,var(--ss-inset-top,0px))] px-3 pb-3 border-b border-[var(--border-hairline)] bg-[var(--bg-base)] flex items-center gap-2 shrink-0">
+        <header className="pt-[max(0.75rem,var(--ss-inset-top,0px))] px-3 pb-2 flex items-center gap-2 shrink-0">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
               data-ss-close="true"
               aria-label="Back"
-              className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] active:scale-95 transition-colors cursor-pointer shrink-0"
+              className="min-w-[44px] min-h-[44px] rounded-full glass-flat flex items-center justify-center text-[var(--text-primary)] active:scale-95 transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <h1 className="type-title font-bold text-[var(--text-primary)] truncate">
+            <h1 className="type-title text-[var(--text-primary)] truncate">
               Settings
             </h1>
           </div>
@@ -385,10 +385,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       aria-checked={isSelected}
                       aria-label={`${curr.name} (${curr.symbol})`}
                       onClick={() => handleSelectCurrency(curr.symbol)}
-                      className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-left flex items-center justify-between gap-1 min-w-0 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                      className={`min-h-[44px] px-2.5 py-2 rounded-[16px] border text-left flex items-center justify-between gap-1 min-w-0 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                         isSelected
                           ? 'bg-[var(--accent-subtle)] border-[var(--accent)] text-[var(--accent)] font-semibold'
-                          : 'bg-[var(--bg-glass-card)] border-[var(--border-hairline)] text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-glass)] border-[var(--glass-border)] text-[var(--text-primary)]'
                       }`}
                     >
                       <span className="type-subhead font-semibold shrink-0">{curr.symbol}</span>
@@ -491,7 +491,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 select-none min-w-0"
               >
                 <div className="flex items-center gap-3 flex-1 min-w-[140px]">
-                  <div className="w-9 h-9 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent)] shrink-0">
                     {getAccountIcon(acc.type)}
                   </div>
                   <div className="min-w-0 flex-1">

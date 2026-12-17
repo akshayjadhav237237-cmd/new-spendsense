@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useCallback, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -88,9 +89,9 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
   // Calculate highest daily amount for proportional bar heights
   const maxDaySpend = Math.max(...recap.dailyBreakdown.map((d) => d.amount), 1);
 
-  return (
+  return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -107,7 +108,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-          className="relative w-full max-w-[440px] max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden text-[var(--text-primary)]"
+          className="relative w-full max-w-[440px] max-h-[92vh] flex flex-col rounded-t-[32px] sm:rounded-[32px] glass-strong bg-[var(--bg-sheet)] overflow-hidden text-[var(--text-primary)]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="weekly-recap-title"
@@ -142,13 +143,13 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
           {/* Scrollable Content Body */}
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
             {/* 1. Hero Metric Card */}
-            <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+            <div className="p-4 rounded-[24px] glass-flat space-y-3">
               <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                 Total Spent This Week
               </span>
 
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-3xl font-extrabold font-mono tracking-tight text-[var(--text-primary)] tabular-nums">
+                <span className="type-large-title font-tabular text-[var(--text-primary)]">
                   {formatINR(recap.thisWeekTotal, { showDecimals: false })}
                 </span>
 
@@ -195,7 +196,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
             </div>
 
             {/* 2. 7-Day Spending Breakdown Chart */}
-            <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
+            <div className="p-4 rounded-[24px] glass-flat space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[var(--text-secondary)]">
                   Daily Spending Pattern
@@ -237,8 +238,8 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                               : item.isBestDay
                               ? 'bg-[var(--text-primary)]'
                               : item.amount === 0
-                              ? 'bg-[var(--border-subtle)]'
-                              : 'bg-[var(--text-muted)]/35 hover:bg-[var(--text-primary)]'
+                              ? 'bg-[var(--glass-border)]'
+                              : 'bg-[color-mix(in_srgb,var(--text-muted)_35%,transparent)]'
                           )}
                         />
                       </div>
@@ -265,7 +266,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
             {/* 3. Key Highlights Grid (Top Category, Best Day, Streak) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {/* Top Category Card */}
-              <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
+              <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] mb-1">
                   <Stack className="w-3.5 h-3.5" />
                   <span>Top Category</span>
@@ -284,7 +285,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               </div>
 
               {/* Best Day Card */}
-              <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
+              <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mb-1">
                   <CalendarBlank className="w-3.5 h-3.5" />
                   <span>Best Day</span>
@@ -303,7 +304,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               </div>
 
               {/* Streak Card */}
-              <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
+              <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mb-1">
                   <Flame className="w-3.5 h-3.5" />
                   <span>Logging Streak</span>
@@ -324,7 +325,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
 
             {/* 4. Safe-to-Spend Context Footnote */}
             {safeToSpend && (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs">
+              <div className="flex items-center justify-between p-3 rounded-[16px] glass-flat text-xs">
                 <div className="flex items-center gap-2">
                   <CalendarBlank className="w-4 h-4 text-[var(--text-secondary)]" />
                   <span className="text-[var(--text-secondary)] font-medium">
@@ -342,7 +343,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
           </div>
 
           {/* Action Footer Bar (44px min touch targets) */}
-          <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+          <div className="p-4 space-y-2">
             {shareFeedback && (
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
@@ -379,7 +380,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] min-w-[72px] flex items-center justify-center px-4 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] active:scale-[0.98] transition-all select-none"
+                className="min-h-[44px] min-w-[72px] flex items-center justify-center px-4 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--accent-subtle)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] active:scale-[0.98] transition-all select-none"
               >
                 Done
               </button>
@@ -387,6 +388,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

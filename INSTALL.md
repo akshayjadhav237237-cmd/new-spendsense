@@ -49,9 +49,9 @@ Follow these steps to download and install SpendSense directly onto your Android
 ### Step 1: Download the Release APK
 1. Visit the [SpendSense GitHub Releases](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases) page on your Android phone's browser (e.g., Chrome or Firefox).
 2. Download the latest release asset:
-   - For most modern phones: `spendsense-2.3.0-arm64-v8a.apk`
-   - For legacy 32-bit ARM phones: `spendsense-2.3.0-armeabi-v7a.apk`
-   - If unsure of your device architecture: `spendsense-2.3.0-universal.apk`
+   - For most modern phones: `spendsense-2.4.0-arm64-v8a.apk`
+   - For legacy 32-bit ARM phones: `spendsense-2.4.0-armeabi-v7a.apk`
+   - If unsure of your device architecture: `spendsense-2.4.0-universal.apk`
 
 ### Step 2: Allow Installation of Unknown Apps
 Android requires you to grant permission to the app downloading the APK (e.g., Chrome or your File Manager):
@@ -108,10 +108,10 @@ Navigate to the directory containing the built or downloaded APK:
 
 ```powershell
 # For the universal APK:
-adb install -r release/spendsense-2.3.0-universal.apk
+adb install -r release/spendsense-2.4.0-universal.apk
 
 # Or for the optimized ARM64 APK:
-adb install -r release/spendsense-2.3.0-arm64-v8a.apk
+adb install -r release/spendsense-2.4.0-arm64-v8a.apk
 ```
 
 The `-r` flag reinstalls the application while preserving existing local user data and SQLite databases.
@@ -181,7 +181,7 @@ SpendSense v2 is engineered so that **every core capability remains 100% operati
 
 ### Q: Why does Android say "App not installed" when installing the APK?
 - **Cause 1**: An older development build with an incompatible signing key is already installed. Uninstall the previous version before installing the new release (ensure you have exported your data first if upgrading from v1).
-- **Cause 2**: Architecture mismatch. If you downloaded an `arm64-v8a` APK on a 32-bit device, download `spendsense-2.3.0-universal.apk` instead.
+- **Cause 2**: Architecture mismatch. If you downloaded an `arm64-v8a` APK on a 32-bit device, download `spendsense-2.4.0-universal.apk` instead.
 - **Cause 3**: Insufficient storage. Ensure at least 150 MB of free internal storage is available.
 
 ### Q: How do I re-enable a permission if I selected "Don't ask again"?

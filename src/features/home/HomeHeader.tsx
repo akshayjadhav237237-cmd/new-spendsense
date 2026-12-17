@@ -13,10 +13,10 @@ export interface HomeHeaderProps {
   className?: string;
 }
 
-export const HomeHeader: React.FC<HomeHeaderProps> = ({
-  onOpenThemeSettings,
-  className,
-}) => {
+const ICON_BTN =
+  'glass-flat h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 rounded-full flex items-center justify-center text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 select-none';
+
+export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenThemeSettings, className }) => {
   const { getSetting, setSetting } = useSettings();
   const { expenses } = useExpenses();
   const { lendings } = useLendings();
@@ -31,73 +31,48 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
     await setSetting('hide_amounts', isAmountsHidden ? '0' : '1');
   }, [isAmountsHidden, setSetting]);
 
-  // Pure consecutive-day logging streak (zero XP/level dependencies)
-  const currentStreak = useMemo(
-    () => calculateStreak(expenses, lendings),
-    [expenses, lendings]
-  );
+  const currentStreak = useMemo(() => calculateStreak(expenses, lendings), [expenses, lendings]);
 
   return (
     <header
       className={cn(
-        'px-3 sm:px-4 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.875rem)] pb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-b border-[var(--border-hairline)] bg-[var(--bg-base)] sticky top-0 z-20',
+        'px-4 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.75rem)] pb-2 flex items-center justify-between gap-3 relative z-20',
         className
       )}
     >
-      {/* User Avatar & Title */}
-      <div className="flex items-center gap-2.5 min-w-[116px] flex-1">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar name={userName} size="md" className="shrink-0" />
-        <div className="min-w-0 flex-1">
-          <h1 className="type-headline font-bold text-[var(--text-primary)] truncate leading-tight">
+        <div className="min-w-0">
+          <h1 className="truncate type-title leading-tight text-[var(--text-primary)]">
             {userName}
           </h1>
         </div>
       </div>
 
-      {/* Streak Counter (single static flame icon + number, muted when 0) & Controls */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex shrink-0 items-center gap-2">
         <div
           data-testid="home-streak"
           aria-label={`Streak: ${currentStreak}`}
           className={cn(
-            'min-h-[44px] h-[44px] px-2.5 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] inline-flex items-center gap-1 font-tabular type-subhead font-semibold select-none shrink-0',
-            currentStreak === 0
-              ? 'text-[var(--text-tertiary)]'
-              : 'text-[var(--accent)]'
+            'glass-flat h-11 min-h-[44px] shrink-0 rounded-full px-3 inline-flex items-center gap-1 font-tabular type-subhead font-semibold select-none',
+            currentStreak === 0 ? 'text-[var(--text-tertiary)]' : 'text-[var(--semantic-warning)]'
           )}
         >
-          <Flame size={20} weight="regular" aria-hidden="true" />
+          <Flame size={20} weight={currentStreak === 0 ? 'regular' : 'fill'} aria-hidden="true" />
           <span>{currentStreak}</span>
         </div>
 
-        {/* Hide Amounts Toggle */}
         <button
           type="button"
           onClick={toggleHideAmounts}
           aria-label={isAmountsHidden ? 'Show amounts' : 'Hide amounts'}
           title={isAmountsHidden ? 'Show amounts' : 'Hide amounts'}
-          className={cn(
-            'min-w-[44px] min-h-[44px] h-[44px] w-[44px] shrink-0 p-2 rounded-[12px] border transition-colors flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 select-none',
-            isAmountsHidden
-              ? 'bg-[var(--semantic-warning-bg)] border-[var(--semantic-warning-border)] text-[var(--semantic-warning-fg)]'
-              : 'bg-[var(--bg-glass)] border-[var(--border-hairline)] hover:border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-          )}
+          className={cn(ICON_BTN, isAmountsHidden && 'text-[var(--semantic-warning)]')}
         >
-          {isAmountsHidden ? (
-            <EyeSlash size={20} weight="regular" />
-          ) : (
-            <Eye size={20} weight="regular" />
-          )}
+          {isAmountsHidden ? <EyeSlash size={20} weight="regular" /> : <Eye size={20} weight="regular" />}
         </button>
 
-        {/* Settings Button */}
-        <button
-          type="button"
-          onClick={onOpenThemeSettings}
-          aria-label="Settings"
-          title="Settings"
-          className="min-w-[44px] min-h-[44px] h-[44px] w-[44px] shrink-0 p-2 rounded-[12px] bg-[var(--bg-glass)] border border-[var(--border-hairline)] hover:border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 select-none"
-        >
+        <button type="button" onClick={onOpenThemeSettings} aria-label="Settings" title="Settings" className={ICON_BTN}>
           <Gear size={20} weight="regular" />
         </button>
       </div>

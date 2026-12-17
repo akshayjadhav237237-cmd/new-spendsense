@@ -141,7 +141,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
             transition={dialogTransition}
             className={cn(
-              'relative z-10 w-full max-w-sm rounded-[24px] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] p-5 shadow-[var(--shadow-elevated)] flex flex-col',
+              'relative z-10 w-full max-w-sm rounded-[28px] glass-strong bg-[var(--bg-sheet)] p-5 flex flex-col',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]'
             )}
             tabIndex={-1}
@@ -150,7 +150,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               {/* Icon badge */}
               <div
                 className={cn(
-                  'w-10 h-10 min-w-[40px] rounded-[12px] flex items-center justify-center shrink-0 border select-none transition-colors',
+                  'w-10 h-10 min-w-[40px] rounded-full flex items-center justify-center shrink-0 border select-none transition-colors',
                   isDestructive
                     ? 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense)] border-[var(--semantic-expense)]/20'
                     : 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]/20'

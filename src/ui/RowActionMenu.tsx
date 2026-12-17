@@ -38,7 +38,7 @@ export const RowActionMenu: React.FC<RowActionMenuProps> = ({
     }
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const menuWidth = 176;
+    const menuWidth = 208;
     const estHeight = visibleItems.length * 46 + 12;
     const vw = window.innerWidth || 360;
     const vh = window.innerHeight || 640;
@@ -102,7 +102,7 @@ export const RowActionMenu: React.FC<RowActionMenuProps> = ({
         aria-expanded={isOpen}
         onClick={openMenu}
         className={cn(
-          'min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl flex items-center justify-center shrink-0 touch-pan-y',
+          'min-w-[44px] min-h-[44px] w-11 h-11 rounded-full flex items-center justify-center shrink-0 touch-pan-y',
           'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]',
           'transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer select-none',
           className
@@ -123,9 +123,9 @@ export const RowActionMenu: React.FC<RowActionMenuProps> = ({
               position: 'fixed',
               top: `${coords.top}px`,
               left: `${coords.left}px`,
-              width: '176px',
+              width: '208px',
             }}
-            className="z-[75] py-1.5 rounded-2xl bg-[var(--bg-base)] border border-[var(--border-hairline)] shadow-[var(--shadow-elevated)] flex flex-col"
+            className="z-[75] py-1.5 rounded-[22px] glass-strong overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {visibleItems.map((item) => (
@@ -145,7 +145,7 @@ export const RowActionMenu: React.FC<RowActionMenuProps> = ({
                 )}
               >
                 {item.icon && <span className="shrink-0 flex items-center">{item.icon}</span>}
-                <span className="flex-1 min-w-0 break-words leading-snug">{item.label}</span>
+                <span className="flex-1 min-w-0 truncate leading-snug">{item.label}</span>
               </button>
             ))}
           </div>,

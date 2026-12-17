@@ -372,10 +372,10 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
         <form id="lending-form-sheet" onSubmit={handleSubmit} className="space-y-3 pt-1 pb-3">
           {/* Lent vs Borrowed Switcher with Section Label */}
           <div>
-            <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] block mb-1.5">
+            <label className="type-footnote font-medium text-[var(--text-secondary)] block mb-1.5">
               Loan Direction *
             </label>
-            <div className="flex flex-wrap gap-2 p-1 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] select-none">
+            <div className="flex flex-wrap gap-2 p-1 rounded-[16px] glass-flat select-none">
               <button
                 type="button"
                 onClick={() => setType('lent')}
@@ -406,7 +406,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           {/* Quick-Select Chips from Past Borrowers with 44px min touch targets */}
           {pastBorrowers.length > 0 && (
             <div>
-              <div className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-1.5">
+              <div className="type-footnote font-medium text-[var(--text-secondary)] mb-1.5">
                 Recent Contacts
               </div>
               <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto">
@@ -428,7 +428,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           {/* Borrower Name */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+              <label className="type-footnote font-medium text-[var(--text-secondary)]">
                 {type === 'lent' ? 'Borrower Name *' : 'Lender Name *'}
               </label>
               {hasContactPicker && (
@@ -483,7 +483,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                   <button
                     type="button"
                     onClick={handleOpenContactSettings}
-                    className="min-h-[44px] px-3 py-1.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--accent)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    className="min-h-[44px] px-3 py-1.5 rounded-[10px] glass-flat type-caption font-semibold text-[var(--accent)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   >
                     Open App Settings
                   </button>
@@ -505,7 +505,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
             <div
               role="region"
               aria-label={`Choose phone number for ${pendingContactNumbers.contactName}`}
-              className="rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3 space-y-2"
+              className="rounded-[16px] glass-flat p-3 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="type-caption font-semibold text-[var(--text-primary)]">
@@ -593,7 +593,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
             <div>
               <label
                 htmlFor="loan-date-given"
-                className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] flex items-center gap-1 mb-1.5"
+                className="type-footnote font-medium text-[var(--text-secondary)] flex items-center gap-1 mb-1.5"
               >
                 <Calendar size={12} weight="regular" />
                 <span>Date Given *</span>
@@ -603,14 +603,14 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                 type="date"
                 value={dateStr}
                 onChange={(e) => setDateStr(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2 type-body bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="w-full min-h-[44px] px-3.5 py-2 type-body glass-flat rounded-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="loan-due-date"
-                className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] flex items-center gap-1 mb-1.5"
+                className="type-footnote font-medium text-[var(--text-secondary)] flex items-center gap-1 mb-1.5"
               >
                 <Calendar size={12} weight="regular" />
                 <span>Due Date (Optional)</span>
@@ -620,7 +620,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                 type="date"
                 value={dueDateStr}
                 onChange={(e) => setDueDateStr(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2 type-body bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="w-full min-h-[44px] px-3.5 py-2 type-body glass-flat rounded-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
           </div>

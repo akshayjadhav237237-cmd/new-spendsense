@@ -125,10 +125,10 @@ export const NavShell: React.FC<NavShellProps> = ({
   };
 
   return (
-    <div className={cn('flex justify-center h-full w-full bg-[var(--bg-base)] text-[var(--text-primary)] overflow-hidden', className)}>
+    <div className={cn('flex justify-center h-full w-full ss-ambient text-[var(--text-primary)] overflow-hidden', className)}>
       <main
         data-active-tab={currentTab}
-        className="w-full max-w-[430px] h-full bg-[var(--bg-surface)] flex flex-col relative border-x border-[var(--border-hairline)] mx-auto overflow-hidden"
+        className="w-full max-w-[430px] h-full flex flex-col relative mx-auto overflow-hidden"
       >
         {/* Main scrollable page screen container with animated directional page transitions */}
         <div
@@ -143,7 +143,7 @@ export const NavShell: React.FC<NavShellProps> = ({
           <PageTransition
             tabKey={currentTab}
             direction={direction}
-            className="flex-1 flex flex-col w-full"
+            className={cn('flex-1 flex flex-col w-full', currentTab === 'chat' ? 'pb-[calc(5.5rem+var(--ss-inset-bottom,0px))]' : 'ss-screen-pad')}
           >
             <Suspense fallback={<TabChunkFallback />}>
               {renderScreen()}
@@ -155,7 +155,7 @@ export const NavShell: React.FC<NavShellProps> = ({
         <BottomNav
           activeTab={currentTab}
           onTabChange={handleTabChange}
-          className="shrink-0"
+          className="absolute bottom-0 inset-x-0"
         />
       </main>
     </div>

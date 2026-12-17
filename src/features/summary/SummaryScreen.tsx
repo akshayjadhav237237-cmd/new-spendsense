@@ -16,11 +16,10 @@
  */
 
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { Clock, ChartBar } from '@/ui/icons';
+import { Clock, ChartBar, CaretRight } from '@/ui/icons';
 import { SummaryStats } from './SummaryStats';
 import { SummaryInsights } from './SummaryInsights';
 import { useRecap } from '../recap';
-import { Button } from '../../ui/button';
 import { useErrorInjection } from '../../core/test/errorInjection';
 import type { SummaryPeriod } from './types';
 
@@ -76,7 +75,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
       <h1 className="sr-only">Spending Summary</h1>
 
       {/* Main Scrollable Content (staged progressive hydration across frames) */}
-      <div className="flex-1 px-4 py-5 space-y-6 pb-32">
+      <div className="flex-1 px-4 py-5 space-y-4 pb-4 ss-screen-pad">
         <SummaryStats period={period} onPeriodChange={setPeriod} />
         <SummaryInsights />
         {hydrationStage >= 1 && (
@@ -92,46 +91,30 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
           </Suspense>
         )}
 
-        {/* Subscriptions Section */}
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[24px] p-4 flex flex-wrap items-center justify-between gap-3 min-h-[52px]">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-10 h-10 rounded-[12px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
-              <Clock size={20} weight="regular" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="type-subhead font-semibold text-foreground">Subscriptions</h3>
-              <p className="type-caption text-muted-foreground break-words">Repeating bills & active recurring services</p>
-            </div>
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
+        {/* Quick links: one glass list */}
+        <div className="glass-flat rounded-[24px] divide-y divide-[var(--glass-border)] overflow-hidden">
+          <button
+            type="button"
             onClick={() => setIsSubscriptionsOpen(true)}
-            className="min-h-[44px] rounded-[12px] px-4 type-footnote font-semibold shrink-0 max-w-full"
+            className="w-full flex items-center gap-3 px-4 min-h-[60px] text-left active:bg-[var(--accent-subtle)] transition-colors"
           >
-            Manage Subscriptions
-          </Button>
-        </div>
-
-        {/* Weekly Recap Banner */}
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[24px] p-4 flex items-center justify-between min-h-[52px]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[12px] bg-accent/10 text-accent border border-accent/20 flex items-center justify-center">
-              <ChartBar size={20} weight="regular" />
-            </div>
-            <div>
-              <h3 className="type-subhead font-semibold text-foreground">Weekly Recap</h3>
-              <p className="type-caption text-muted-foreground">Spending trends & shareable summary</p>
-            </div>
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
+            <span className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-primary flex items-center justify-center shrink-0">
+              <Clock size={20} weight="regular" />
+            </span>
+            <span className="flex-1 min-w-0 type-subhead font-semibold text-foreground truncate">Subscriptions</span>
+            <CaretRight size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
             onClick={openRecapModal}
-            className="min-h-[44px] rounded-[12px] px-4 type-footnote font-semibold"
+            className="w-full flex items-center gap-3 px-4 min-h-[60px] text-left active:bg-[var(--accent-subtle)] transition-colors"
           >
-            View Recap
-          </Button>
+            <span className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-primary flex items-center justify-center shrink-0">
+              <ChartBar size={20} weight="regular" />
+            </span>
+            <span className="flex-1 min-w-0 type-subhead font-semibold text-foreground truncate">Weekly Recap</span>
+            <CaretRight size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
+          </button>
         </div>
       </div>
 

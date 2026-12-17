@@ -503,7 +503,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
             transition={{ duration: shouldReduceMotion ? 0 : 0.15, ease: 'easeOut' }}
             onClick={isOpen ? onClose : undefined}
             style={{ pointerEvents: isOpen ? 'auto' : 'none' }}
-            className="fixed inset-0 bg-black/35 dark:bg-black/60"
+            className="fixed inset-0 bg-black/30 dark:bg-black/60"
             aria-hidden="true"
           />
 
@@ -532,8 +532,8 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
             onFocus={(e) => scheduleFocusedControlScroll(e.target)}
             style={{ y: dragY, maxHeight: viewportMetrics.maxHeight, height: viewportMetrics.height }}
             className={cn(
-              'relative z-10 w-full max-w-[430px] mx-auto rounded-t-[24px] overflow-hidden flex flex-col',
-              'bg-[var(--bg-base)] border-t border-x border-[var(--border-hairline)] shadow-[var(--shadow-elevated)]',
+              'relative z-10 w-full max-w-[430px] mx-auto rounded-t-[32px] overflow-hidden flex flex-col',
+              'bg-[var(--bg-sheet)] border-t border-x border-[var(--glass-border)] shadow-[var(--shadow-elevated)] backdrop-blur-[32px] backdrop-saturate-[1.8]',
               'focus:outline-none',
               className
             )}
@@ -623,7 +623,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
             {footer && (
               <div
                 className={cn(
-                  'relative z-30 border-t border-[var(--border-hairline)] bg-[var(--bg-base)] shrink-0',
+                  'relative z-30 border-t border-[var(--border-hairline)] bg-transparent shrink-0',
                   isKeyboardOpen
                     ? 'px-4 pt-2.5 pb-2.5'
                     : 'px-5 pt-3.5 pb-[max(1.25rem,calc(var(--ss-inset-bottom,env(safe-area-inset-bottom,0px))+1rem))]'

@@ -302,13 +302,13 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {/* Quick Voice & Scan Input Bar */}
         <div className="flex items-center gap-2 pb-1">
           <button
             type="button"
             onClick={() => setIsVoiceModalOpen(true)}
-            className="flex-1 min-h-[44px] px-3 py-2 rounded-[12px] glass-card border border-[var(--border-hairline)] hover:border-[var(--accent)] text-[var(--text-primary)] type-caption font-medium flex items-center justify-center gap-2 active:scale-95 transition-all shadow-xs"
+            className="flex-1 min-h-[44px] px-3 py-2 rounded-[16px] glass-flat text-[var(--text-primary)] type-footnote font-medium flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
             <Microphone size={16} weight="regular" className="text-[var(--accent)]" />
             <span>Voice Entry</span>
@@ -318,22 +318,18 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             type="button"
             onClick={() => setIsOcrModalOpen(true)}
             aria-label="Scan receipt photo"
-            className="flex-1 min-h-[44px] px-3 py-2 rounded-[12px] glass-card border border-[var(--border-hairline)] hover:border-[var(--accent)] text-[var(--text-primary)] type-caption font-medium flex items-center justify-center gap-2 active:scale-95 transition-all shadow-xs"
+            className="flex-1 min-h-[44px] px-3 py-2 rounded-[16px] glass-flat text-[var(--text-primary)] type-footnote font-medium flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
             <Scan size={16} weight="regular" className="text-[var(--accent)]" />
             <span>Scan Receipt</span>
           </button>
         </div>
 
-        {/* Form Section: Basic Details */}
-        <div className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none pt-1">
-          Basic Details
-        </div>
 
         {/* Amount Input */}
         <div>
           <Input
-            label="Expense Amount (₹) *"
+            label="Amount"
             type="number"
             step="any"
             min="0"
@@ -348,7 +344,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             helperText={
               parsedAmount > 0
                 ? `${formatINR(parsedAmount)}`
-                : 'Enter total expense amount in ₹'
+                : undefined
             }
             autoFocus={!isEditMode}
             required
@@ -358,8 +354,8 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
 
         {/* Category Selector (12 Categories Grid) */}
         <div className="space-y-1.5">
-          <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none flex items-center justify-between">
-            <span>Expense Category *</span>
+          <label className="type-footnote font-medium text-[var(--text-secondary)] select-none flex items-center justify-between">
+            <span>Category</span>
             {errors.category && (
               <span className="text-[var(--semantic-expense)] font-normal normal-case type-caption">
                 {errors.category}
@@ -367,7 +363,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             )}
           </label>
 
-          <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Category">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Category">
             {EXPENSE_CATEGORIES.map((cat) => {
               const isSelected = categoryId === cat.id;
               return (
@@ -384,16 +380,14 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                       setErrors((prev) => ({ ...prev, category: undefined }));
                     }
                   }}
-                  className={`flex flex-col items-center justify-center px-1 py-2 rounded-[12px] border text-center min-h-[56px] min-w-[44px] active:scale-95 transition-all select-none ${
+                  className={`inline-flex items-center gap-2 min-h-[44px] pl-3 pr-3.5 rounded-full type-footnote font-medium active:scale-95 transition-all select-none ${
                     isSelected
-                      ? 'bg-[var(--accent-subtle)] border-[var(--accent)] text-[var(--accent)] shadow-xs ring-1 ring-[var(--accent)]'
-                      : 'glass-card border-[var(--border-hairline)] hover:border-[var(--border-glass)] text-[var(--text-primary)]'
+                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_16px_-8px_var(--accent)]'
+                      : 'glass-flat text-[var(--text-primary)]'
                   }`}
                 >
-                  <CategoryIcon category={cat.id} size={20} weight="regular" showDot />
-                  <span className="type-caption font-medium tracking-tighter mt-1 leading-tight truncate w-full">
-                    {cat.name}
-                  </span>
+                  <CategoryIcon category={cat.id} size={18} weight="regular" />
+                  <span className="whitespace-nowrap">{cat.name}</span>
                 </button>
               );
             })}
@@ -403,8 +397,8 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         {/* Description / Note (60 chars max with live counter) */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none">
-              Note / Description
+            <label className="type-footnote font-medium text-[var(--text-secondary)] select-none">
+              Note
             </label>
             <span
               className={`type-caption font-tabular select-none ${
@@ -441,9 +435,9 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         <div>
           <label
             htmlFor="expense-tx-date"
-            className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none block mb-1.5"
+            className="type-footnote font-medium text-[var(--text-secondary)] select-none block mb-1.5"
           >
-            Transaction Date *
+            Date
           </label>
           <input
             id="expense-tx-date"
@@ -451,22 +445,18 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             max={todayString}
             value={dateString}
             onChange={(e) => setDateString(e.target.value)}
-            className="w-full min-h-[44px] h-11 px-3.5 py-2 type-body rounded-[12px] bg-[var(--bg-glass)] text-[var(--text-primary)] border border-[var(--border-hairline)] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] font-tabular"
+            className="w-full min-h-[44px] h-11 px-3.5 py-2 type-body rounded-[16px] glass-flat text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] font-tabular"
             required
           />
         </div>
 
-        {/* Form Section: Payment Details */}
-        <div className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none pt-2 border-t border-[var(--border-hairline)]">
-          Payment Details
-        </div>
 
         {/* Payment Mode Selector */}
         <div className="space-y-1.5">
-          <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none block">
-            Payment Method *
+          <label className="type-footnote font-medium text-[var(--text-secondary)] select-none block">
+            Paid with
           </label>
-          <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Payment Mode">
+          <div className="flex p-1 rounded-[20px] glass-flat" role="radiogroup" aria-label="Payment Mode">
             {PAYMENT_MODES.map((mode) => {
               const isSelected = paymentMode === mode.id;
               return (
@@ -480,10 +470,10 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                     hapticSelection();
                     setPaymentMode(mode.id);
                   }}
-                  className={`min-h-[44px] h-11 rounded-[12px] type-caption font-semibold border flex items-center justify-center active:scale-95 transition-all ${
+                  className={`flex-1 min-h-[44px] rounded-[16px] type-footnote font-semibold flex items-center justify-center transition-all ${
                     isSelected
-                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)] shadow-xs'
-                      : 'glass-card border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--border-glass)]'
+                      ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm'
+                      : 'text-[var(--text-secondary)]'
                   }`}
                 >
                   {mode.label}
@@ -495,8 +485,8 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
 
         {/* Account Selector */}
         <div className="space-y-1.5">
-          <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none block">
-            Payment Account / Wallet
+          <label className="type-footnote font-medium text-[var(--text-secondary)] select-none block">
+            Account
           </label>
           <AccountSelector
             value={accountId}
@@ -509,19 +499,12 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
           />
         </div>
 
-        {/* Form Section: Receipt Attachment */}
-        <div className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none pt-2 border-t border-[var(--border-hairline)]">
-          Receipt Attachment
-        </div>
 
         {/* Receipt Slot */}
         <div className="space-y-1.5 pt-1">
-          <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none block">
-            Receipt Photo (Optional)
-          </label>
 
           {hasAttachedReceipt ? (
-            <div className="p-3 rounded-[16px] glass-card border border-[var(--border-hairline)] flex items-center justify-between">
+            <div className="p-3 rounded-[16px] glass-flat flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-[10px] bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] flex items-center justify-center shrink-0">
                   <ReceiptIcon size={18} weight="regular" />
@@ -553,7 +536,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
               </div>
             </div>
           ) : (
-            <div className="p-3.5 rounded-[16px] border border-dashed border-[var(--border-hairline)] flex items-center justify-between gap-2 glass-card">
+            <div className="p-3.5 rounded-[16px] border border-dashed border-[var(--glass-border)] flex items-center justify-between gap-2">
               <span className="type-caption text-[var(--text-secondary)] flex items-center gap-1.5">
                 <ReceiptIcon size={16} weight="regular" />
                 <span>No receipt attached</span>

@@ -86,7 +86,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
               `Download the ${langLabel} (${language}) voice pack for speech recognition, or type below.`}
           </p>
 
-          <div className="type-caption text-[var(--text-secondary)] space-y-1 bg-[var(--bg-glass-card)] rounded-xl p-2.5 border border-[var(--border-hairline)]">
+          <div className="type-caption text-[var(--text-secondary)] space-y-1 bg-[var(--bg-glass)] rounded-xl p-2.5 border border-[var(--border-hairline)]">
             <p className="font-semibold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
               <CloudArrowDown size={20} weight="regular" />
               Setup:
@@ -112,7 +112,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
               <button
                 type="button"
                 onClick={handleOpenSettings}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-xl type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-xl type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
               >
                 <GearSix size={20} weight="regular" />
                 <span>Speech Settings</span>

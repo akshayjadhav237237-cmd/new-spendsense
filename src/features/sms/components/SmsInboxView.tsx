@@ -76,7 +76,7 @@ export const SmsInboxView: React.FC = () => {
   return (
     <div className="w-full space-y-4">
       {/* Top Controls Banner */}
-      <div className="p-4 rounded-2xl bg-[var(--bg-glass-card)] border border-[var(--border-hairline)] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors border border-[var(--border-hairline)] ${
@@ -206,7 +206,7 @@ export const SmsInboxView: React.FC = () => {
         </div>
       ) : (
         /* Empty State */
-        <div className="py-14 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-2xl bg-[var(--bg-glass-card)] border border-[var(--border-hairline)]">
+        <div className="py-14 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)]">
           <div className="w-14 h-14 rounded-2xl bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] flex items-center justify-center">
             <Tray size={24} weight="regular" />
           </div>

@@ -6,7 +6,7 @@
  * - No repeating tab headings (Expenses/Lend/Summary) in page headers
  * - Chat screen has title + messages + input only
  * - Onboarding modal is single-step setup (no feature tour)
- * - Rendered computed font sizes & zero gradient text / zero backdrop-filter blur
+ * - Rendered computed font sizes & zero gradient text / at most a handful of backdrop-filter blurs (liquid glass chrome only)
  */
 
 import {
@@ -114,7 +114,7 @@ async function auditCurrentView(page: import('playwright').Page, viewName: strin
     !res.bannedMatch &&
     res.badIconSizes.length === 0 &&
     res.nonMaterialIcons.length === 0 &&
-    res.blurCount === 0 &&
+    res.blurCount <= 8 &&
     res.gradientTextCount === 0 &&
     badFontSizes.length === 0;
 

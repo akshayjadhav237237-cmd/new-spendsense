@@ -18,7 +18,7 @@ export const LargeTitleHeader: React.FC<LargeTitleHeaderProps> = ({
 }) => {
   return (
     <header
-      className={`sticky top-0 z-20 w-full bg-[var(--bg-base)] border-b border-[var(--border-hairline)] pt-[calc(var(--ss-inset-top,0px)+0.75rem)] pb-3 ${className}`}
+      className={`sticky top-0 z-20 w-full glass-strong rounded-b-[28px] pt-[calc(var(--ss-inset-top,0px)+0.75rem)] pb-3 ${className}`}
     >
       <div className="max-w-[430px] mx-auto px-4 flex items-center justify-between min-h-[44px]">
         <div className="min-w-0 flex-1">

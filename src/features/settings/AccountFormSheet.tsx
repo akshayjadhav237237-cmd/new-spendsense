@@ -212,7 +212,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
             aria-checked={isDefault}
             aria-label="Make Default Wallet"
             onClick={() => setIsDefault(!isDefault)}
-            className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl hover:bg-[var(--accent-subtle)] transition-colors cursor-pointer"
           >
             <span
               className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${

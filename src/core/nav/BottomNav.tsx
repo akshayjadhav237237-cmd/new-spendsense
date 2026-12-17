@@ -44,8 +44,8 @@ const NavItem: React.FC<NavItemProps> = ({ tab, isActive, onSelect }) => {
       tabIndex={isActive ? 0 : -1}
       onClick={() => onSelect(tab.id)}
       className={cn(
-        'relative flex-1 min-h-[48px] min-w-[44px] h-12 py-1 px-1 flex flex-col items-center justify-center rounded-full transition-colors duration-150 group outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer select-none',
-        isActive && 'bg-[var(--accent-subtle)] border border-[var(--border-hairline)]'
+        'relative flex-1 min-h-[52px] min-w-[44px] h-[52px] py-1 px-1 flex flex-col items-center justify-center rounded-[22px] transition-colors duration-150 group outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer select-none',
+        isActive && 'bg-[var(--accent-subtle)]'
       )}
     >
 
@@ -102,11 +102,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       aria-label="App Navigation"
       onKeyDown={handleKeyDown}
       className={cn(
-        'w-full px-4 pt-1 pb-[calc(var(--ss-inset-bottom,env(safe-area-inset-bottom,0px))+12px)] select-none z-50 bg-[var(--bg-base)] border-t border-[var(--border-hairline)]',
+        'w-full px-4 pt-1 pb-[calc(var(--ss-inset-bottom,env(safe-area-inset-bottom,0px))+12px)] select-none z-50 pointer-events-none',
         className
       )}
     >
-      <div className="flex items-center justify-around max-w-[400px] mx-auto bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-full p-1">
+      <div className="glass-strong pointer-events-auto flex items-center justify-around max-w-[400px] mx-auto rounded-[28px] p-1.5">
         {NAV_TABS.map((tab) => (
           <NavItem
             key={tab.id}

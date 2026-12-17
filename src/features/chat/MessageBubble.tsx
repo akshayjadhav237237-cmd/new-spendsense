@@ -8,7 +8,7 @@
 
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChatCircleDots, User, ArrowUpRight } from '@/ui/icons';
+import { ArrowUpRight } from '@/ui/icons';
 import { cn } from '../../ui/utils';
 
 export interface MessageBubbleProps {
@@ -116,32 +116,20 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       )}
       aria-label={`Message from ${isAi ? 'SpendSense' : 'You'}`}
     >
-      {/* AI Liquid Glass Avatar */}
-      {isAi && (
-        <div
-          className="w-8 h-8 rounded-xl bg-[var(--accent-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5"
-          aria-hidden="true"
-        >
-          <ChatCircleDots size={20} weight="regular" />
-        </div>
-      )}
-
       {/* Message Bubble */}
       <div
         className={cn(
-          'relative max-w-[86%] sm:max-w-[80%] px-4 py-3 type-subhead leading-relaxed transition-colors flex flex-col',
+          'relative max-w-[88%] px-4 py-3 type-subhead leading-relaxed transition-colors flex flex-col',
           isAi
             ? [
-                'rounded-2xl rounded-tl-sm',
-                'bg-[var(--bg-surface)]',
-                'border border-[var(--border-hairline)]',
+                'rounded-[24px] rounded-bl-[8px]',
+                'glass-flat',
                 'text-[var(--text-primary)]',
               ]
             : [
-                'rounded-2xl rounded-tr-sm',
-                'bg-[var(--accent)] dark:bg-[oklch(0.32_0.04_250)]',
-                'border border-[var(--border-hairline)] dark:border-[oklch(0.42_0.04_250)]',
-                'text-white',
+                'rounded-[24px] rounded-br-[8px]',
+                'glass-hero',
+                'text-[var(--hero-foreground)]',
               ]
         )}
       >
@@ -219,22 +207,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             'type-caption font-tabular mt-2 select-none tracking-tight',
             isAi
               ? 'text-[var(--text-muted)] text-right'
-              : 'text-white/95 text-right'
+              : 'text-[var(--hero-foreground-soft)] text-right'
           )}
         >
           {formatMessageTime(createdAt)}
         </div>
       </div>
 
-      {/* User Liquid Glass Avatar */}
-      {!isAi && (
-        <div
-          className="w-8 h-8 rounded-xl bg-[var(--accent)] border border-[var(--border-hairline)] text-white flex items-center justify-center shrink-0 mt-0.5"
-          aria-hidden="true"
-        >
-          <User size={18} weight="regular" />
-        </div>
-      )}
     </motion.article>
   );
 };

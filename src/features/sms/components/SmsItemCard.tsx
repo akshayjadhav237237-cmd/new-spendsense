@@ -99,7 +99,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
   };
 
   return (
-    <div className="p-4 rounded-2xl bg-[var(--bg-glass-card)] border border-[var(--border-hairline)] shadow-xs transition-all hover:border-[var(--text-tertiary)]">
+    <div className="p-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] shadow-xs transition-all hover:border-[var(--text-tertiary)]">
       {/* Top Header: Sender & Date */}
       <div className="flex items-center justify-between type-caption text-[var(--text-secondary)] pb-2 border-b border-[var(--border-hairline)]">
         <div className="flex items-center gap-1.5 font-medium">
@@ -203,7 +203,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               <select
                 value={selectedCategoryId}
                 onChange={(e) => setSelectedCategoryId(e.target.value)}
-                className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[var(--bg-glass-card)] border border-[var(--border-hairline)] type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -220,7 +220,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               <select
                 value={selectedAccountId}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[var(--bg-glass-card)] border border-[var(--border-hairline)] type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>

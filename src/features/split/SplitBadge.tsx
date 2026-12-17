@@ -26,6 +26,8 @@ export interface SplitBadgeProps extends React.HTMLAttributes<HTMLButtonElement 
   onClick?: () => void;
   /** Custom label override */
   label?: string;
+  /** Render only the icon (text stays in aria-label) */
+  iconOnly?: boolean;
   /** Show total amount in badge */
   showTotal?: boolean;
 }
@@ -40,6 +42,7 @@ export const SplitBadge: React.FC<SplitBadgeProps> = ({
   onClick,
   label,
   showTotal = false,
+  iconOnly = false,
   className,
   ...props
 }) => {
@@ -90,10 +93,11 @@ export const SplitBadge: React.FC<SplitBadgeProps> = ({
       role={isInteractive ? 'button' : undefined}
       aria-label={`Split with friends: ${displayText}`}
       className={cn(
-        'inline-flex items-center gap-1.5 font-medium rounded-full border transition-all select-none',
-        'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--border-hairline)] hover:opacity-90',
+        'inline-flex items-center gap-1 font-medium rounded-full border border-transparent transition-all select-none',
+        'bg-[var(--accent-subtle)] text-[var(--accent)] hover:opacity-90',
         {
           'px-2 py-0.5 type-caption leading-tight font-tabular': size === 'sm',
+          '!px-1.5': iconOnly,
           'px-2.5 py-1 type-footnote leading-normal font-tabular': size === 'md',
         },
         // Ensure accessible 44px touch target if interactive
@@ -104,7 +108,7 @@ export const SplitBadge: React.FC<SplitBadgeProps> = ({
       {...(props as any)}
     >
       <Users size={size === 'sm' ? 12 : 14} weight="regular" className="shrink-0" aria-hidden="true" />
-      <span className="truncate">{displayText}</span>
+      {!iconOnly && <span className="truncate">{displayText}</span>}
     </Component>
   );
 };

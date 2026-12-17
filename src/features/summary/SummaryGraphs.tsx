@@ -10,7 +10,6 @@
  */
 
 import React, { useState } from 'react';
-import { Stack, ChartLine } from '@/ui/icons';
 import { CategoryGraph } from './CategoryGraph';
 import { SpendHistoryGraph } from './SpendHistoryGraph';
 
@@ -19,63 +18,24 @@ export type GraphMode = 'category' | '90day';
 export const SummaryGraphs: React.FC = () => {
   const [graphMode, setGraphMode] = useState<GraphMode>('category');
 
-  return (
-    <div className="surface-glass-card rounded-[24px] p-4 space-y-4 shadow-sm">
-      {/* Header & Graph Mode Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[12px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
-            {graphMode === 'category' ? (
-              <Stack size={18} weight="regular" />
-            ) : (
-              <ChartLine size={18} weight="regular" />
-            )}
-          </div>
-          <div>
-            <h3 className="type-headline text-foreground">
-              {graphMode === 'category' ? 'Category Trends' : '90-Day Trajectory'}
-            </h3>
-            <p className="type-caption text-muted-foreground">
-              {graphMode === 'category'
-                ? 'Category daily spend curve'
-                : 'Daily spend trajectory over 90 days'}
-            </p>
-          </div>
-        </div>
+  const tabCls = (on: boolean) =>
+    `flex-1 min-h-[44px] px-3 flex items-center justify-center type-footnote font-semibold rounded-[16px] transition-all duration-200 select-none whitespace-nowrap ${
+      on ? 'bg-[var(--bg-glass-strong)] text-foreground shadow-sm' : 'text-muted-foreground'
+    }`;
 
-        {/* Tab switch buttons - Min 44px touch targets, concentric control radii */}
-        <div
-          role="tablist"
-          aria-label="Chart mode selection"
-          className="flex p-1 rounded-[16px] surface-glass border border-border self-start sm:self-auto"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={graphMode === 'category'}
-            onClick={() => setGraphMode('category')}
-            className={`min-h-[44px] px-3.5 flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all duration-200 select-none ${
-              graphMode === 'category'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-            }`}
-          >
-            Category Lines
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={graphMode === '90day'}
-            onClick={() => setGraphMode('90day')}
-            className={`min-h-[44px] px-3.5 flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all duration-200 select-none ${
-              graphMode === '90day'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-            }`}
-          >
-            90-Day Trend
-          </button>
-        </div>
+  return (
+    <div className="glass-flat rounded-[24px] p-4 space-y-4">
+      <div
+        role="tablist"
+        aria-label="Chart mode selection"
+        className="flex p-1 rounded-[20px] bg-[var(--accent-subtle)]"
+      >
+        <button type="button" role="tab" aria-selected={graphMode === 'category'} onClick={() => setGraphMode('category')} className={tabCls(graphMode === 'category')}>
+          Category Lines
+        </button>
+        <button type="button" role="tab" aria-selected={graphMode === '90day'} onClick={() => setGraphMode('90day')} className={tabCls(graphMode === '90day')}>
+          90-Day Trend
+        </button>
       </div>
 
       {/* Render active graph with stroke draw-in & liquid glass day popup */}

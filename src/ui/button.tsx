@@ -34,13 +34,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-all select-none rounded-[12px] cursor-pointer',
+          'inline-flex items-center justify-center font-medium transition-all select-none rounded-[16px] cursor-pointer',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2',
           'disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none',
           {
-            'bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-95 shadow-sm':
+            'bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-95 shadow-[0_6px_18px_-6px_var(--accent)]':
               variant === 'primary',
-            'bg-[var(--color-surface-subtle,rgba(0,0,0,0.05))] dark:bg-[rgba(255,255,255,0.08)] text-[var(--text-primary)] hover:bg-[rgba(0,0,0,0.08)] dark:hover:bg-[rgba(255,255,255,0.12)]':
+            'bg-[var(--bg-glass-elevated)] border border-[var(--glass-border)] text-[var(--text-primary)] hover:bg-[var(--bg-glass-strong)]':
               variant === 'secondary',
             'border border-[var(--border-hairline)] bg-transparent text-[var(--text-primary)] hover:bg-[rgba(0,0,0,0.04)] dark:hover:bg-[rgba(255,255,255,0.04)]':
               variant === 'outline',

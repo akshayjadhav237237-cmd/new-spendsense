@@ -1,6 +1,4 @@
 import React, { useState, useCallback, useEffect, lazy, Suspense } from 'react';
-import { Plus } from '@/ui/icons';
-import { FAB } from '@/ui';
 import { hapticImpact } from '@/core/haptics';
 import type { ExpenseWithDetails } from '@/db';
 import { ExpensesList } from './ExpensesList';
@@ -24,8 +22,8 @@ export const ExpensesScreen: React.FC = () => {
   const [isReceiptViewerOpen, setIsReceiptViewerOpen] = useState<boolean>(false);
   const [viewingReceiptExpense, setViewingReceiptExpense] = useState<ExpenseWithDetails | null>(null);
 
-  // Bulk Selection state (hides FAB when selecting)
-  const [isSelectMode, setIsSelectMode] = useState<boolean>(false);
+  // Bulk selection state (reported by the list)
+  const [, setIsSelectMode] = useState<boolean>(false);
 
   // Handlers
   const handleOpenAdd = useCallback(() => {
@@ -77,8 +75,7 @@ export const ExpensesScreen: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] flex flex-col">
-      <div className="pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]" aria-hidden="true" />
+    <div className="relative flex min-h-full flex-col text-[var(--text-primary)]">
       <h1 className="sr-only">Daily Spending</h1>
 
       {/* Expenses List View */}
@@ -90,15 +87,6 @@ export const ExpensesScreen: React.FC = () => {
           onSelectModeChange={setIsSelectMode}
         />
       </main>
-
-      {/* Floating Action Button (+ Add Expense) - hidden during bulk selection */}
-      {!isSelectMode && (
-        <FAB
-          aria-label="Add"
-          onClick={handleOpenAdd}
-          icon={<Plus size={24} weight="regular" />}
-        />
-      )}
 
       {/* Expense Add / Edit BottomSheet (lazy-mounted on open) */}
       {isFormOpen && (

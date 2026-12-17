@@ -100,7 +100,7 @@ export const Toast: React.FC<ToastProps> = ({
       aria-live={variant === 'error' ? 'assertive' : 'polite'}
       aria-atomic="true"
       className={cn(
-        'relative w-full max-w-[380px] rounded-[16px] bg-[var(--bg-surface-elevated)] border overflow-hidden',
+        'relative w-full max-w-[380px] rounded-[22px] glass-strong bg-[var(--bg-sheet)] overflow-hidden',
         'select-none touch-pan-y shadow-[var(--shadow-elevated)]',
         border,
         className

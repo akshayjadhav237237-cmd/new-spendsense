@@ -2,10 +2,9 @@
  * SpendSense v2.2.0 — OKLCH Chroma Guard Script (Adapted to 2 Modes)
  *
  * Verifies that all tokens across Light & Dark modes strictly obey:
- * 1. Surface tokens: OKLCH chroma <= 0.0200 (cool neutral <= 0.006)
- * 2. Accent tokens: OKLCH chroma <= 0.0700 (graphite-blue 0.050)
- * 3. Semantic states: OKLCH chroma <= 0.0900 (muted 0.070 - 0.090)
- * 4. Category indicator dots: OKLCH chroma <= 0.0500 (muted 0.020 - 0.040)
+ * 1. Accent token: OKLCH chroma <= 0.22 (one indigo accent)
+ * 2. Semantic states (expense / success / warning): OKLCH chroma <= 0.22
+ * 3. Category indicator dots: OKLCH chroma <= 0.16
  */
 
 import { computeThemeTokens, CATEGORY_DOTS } from '../src/theme/engine';
@@ -43,8 +42,8 @@ for (const mode of ['light', 'dark'] as ResolvedModeType[]) {
       name: `${mode} mode accent`,
       category: 'accent',
       chroma: accentChroma,
-      maxAllowed: 0.07,
-      passed: accentChroma <= 0.07,
+      maxAllowed: 0.22,
+      passed: accentChroma <= 0.22,
     });
   }
 
@@ -63,8 +62,8 @@ for (const mode of ['light', 'dark'] as ResolvedModeType[]) {
         name: s.name,
         category: 'semantic',
         chroma: c,
-        maxAllowed: 0.09,
-        passed: c <= 0.09,
+        maxAllowed: 0.22,
+        passed: c <= 0.22,
       });
     }
   }
@@ -78,8 +77,8 @@ for (const [name, val] of Object.entries(CATEGORY_DOTS)) {
       name: `Category dot: ${name}`,
       category: 'category_dot',
       chroma: c,
-      maxAllowed: 0.05,
-      passed: c <= 0.05,
+      maxAllowed: 0.16,
+      passed: c <= 0.16,
     });
   }
 }

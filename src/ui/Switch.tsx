@@ -56,7 +56,7 @@ export const Switch: React.FC<SwitchProps> = ({
         className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 border border-[var(--border-hairline)] ${
           checked
             ? 'bg-[var(--accent)]'
-            : 'bg-[rgba(0,0,0,0.12)] dark:bg-[rgba(255,255,255,0.16)]'
+            : 'bg-[color-mix(in_srgb,var(--text-muted)_45%,transparent)]'
         }`}
       >
         <motion.span

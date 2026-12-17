@@ -1,14 +1,13 @@
 /**
  * SpendSense v2.2.0 - LendScreen Integration (W1-6, W1-7, W1-8, W1-9)
  * Main screen integrating Lending List, Liquid Glass Summary Banner,
- * "+ Payment" Sheet, Add/Edit Form Sheet, Confetti Celebrations, and FAB.
+ * "+ Payment" Sheet and Add/Edit Form Sheet.
  */
 
 import React, { useState, useCallback, lazy, Suspense } from 'react';
-import { Plus, ArrowsClockwise } from '@/ui/icons';
+import { ArrowsClockwise } from '@/ui/icons';
 import { useLendings } from '../../core/data/useLendings';
 import { LendList } from './LendList';
-import { FAB } from '../../ui/FAB';
 import { Button } from '../../ui/button';
 import { Skeleton } from '../../ui/Skeleton';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
@@ -109,12 +108,12 @@ export const LendScreen: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-full bg-[var(--bg-base)] text-[var(--text-primary)] relative">
-      <div className="pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]" aria-hidden="true" />
+    <div className="relative flex min-h-full flex-col text-[var(--text-primary)]">
+      <div className="pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.75rem)]" aria-hidden="true" />
       <h1 className="sr-only">Peer Loans</h1>
 
       {/* Main Content Area with strict 16px screen padding (px-4) */}
-      <main className="flex-1 px-4 py-4 pb-32 max-w-[430px] mx-auto w-full">
+      <main className="mx-auto w-full max-w-[430px] flex-1 px-4 py-2">
         {loading && lendings.length === 0 ? (
           <div className="space-y-4">
             {/* Banner skeleton */}
@@ -166,13 +165,6 @@ export const LendScreen: React.FC = () => {
           />
         )}
       </main>
-
-      {/* Floating Action Button for adding new loan */}
-      <FAB
-        aria-label="Add New Loan"
-        onClick={handleAddNew}
-        icon={<Plus size={24} weight="bold" />}
-      />
 
       <ConfirmDialog
         isOpen={Boolean(lendingToDelete)}

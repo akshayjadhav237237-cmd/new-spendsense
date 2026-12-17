@@ -9,7 +9,6 @@ import {
   Square,
   Receipt,
   Plus,
-  Layers,
 } from '@/ui/icons';
 import { Button, IconButton, Input, EmptyState, ConfirmDialog, toast, CategoryIcon } from '@/ui';
 import { formatINR, formatMonthYear, formatIndianDate, isToday, isYesterday } from '@/core/format';
@@ -314,27 +313,34 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
 
   const hasActiveFilters = searchQuery.trim().length > 0 || selectedCategory !== 'all';
 
+  const monthLabel = formatMonthYear(selectedMonthDate);
+  const chipBase =
+    'relative min-h-[44px] shrink-0 flex items-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-full';
+  const chipInner = (selected: boolean) =>
+    `inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 type-footnote font-medium whitespace-nowrap transition-colors ${
+      selected
+        ? 'bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold'
+        : 'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)] border border-[var(--glass-border)]'
+    }`;
+
   return (
-    <div className="flex flex-col min-h-full pb-28 overflow-y-auto">
-      {/* Month Navigator & Search Toolbar - Flat Sticky Container */}
-      <div
-        className="px-4 pt-3 pb-3 border-b border-[var(--border-hairline)] bg-[var(--bg-base)] sticky top-0 z-20 space-y-3"
-      >
-        {/* Row 1: Month Navigator & Bulk Select Trigger */}
+    <div className="flex flex-col min-h-full">
+      {/* Sticky glass header: month, actions, search, category filters */}
+      <div className="glass-strong sticky top-0 z-20 -mt-px space-y-2 rounded-b-[28px] border-t-0 px-4 pb-2 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1">
+          <div className="flex items-center">
             <IconButton
               aria-label="Previous Month"
               variant="ghost"
               size="sm"
               onClick={handlePrevMonth}
-              className="w-11 h-11 min-w-[44px] min-h-[44px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition-transform"
+              className="h-11 w-11 min-h-[44px] min-w-[44px] text-[var(--text-secondary)] transition-transform hover:text-[var(--text-primary)] active:scale-95"
             >
               <CaretLeft size={16} weight="regular" />
             </IconButton>
 
-            <span className="type-headline font-semibold text-[var(--text-primary)] select-none px-1">
-              {formatMonthYear(selectedMonthDate)}
+            <span className="select-none whitespace-nowrap type-subhead font-semibold text-[var(--text-primary)]">
+              {monthLabel}
             </span>
 
             <IconButton
@@ -343,9 +349,9 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               size="sm"
               onClick={handleNextMonth}
               disabled={isCurrentOrFutureMonth}
-              className={`w-11 h-11 min-w-[44px] min-h-[44px] active:scale-95 transition-transform ${
+              className={`h-11 w-11 min-h-[44px] min-w-[44px] transition-transform active:scale-95 ${
                 isCurrentOrFutureMonth
-                  ? 'opacity-30 cursor-not-allowed text-[var(--text-tertiary)]'
+                  ? 'cursor-not-allowed text-[var(--text-tertiary)] opacity-30'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -353,14 +359,14 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             </IconButton>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {isSelectMode ? (
-              <div className="flex items-center gap-2">
+              <>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={handleSelectAll}
-                  className="type-caption min-h-[44px] min-w-[44px] px-3 font-semibold"
+                  className="min-h-[44px] min-w-[44px] px-3 type-footnote font-semibold"
                 >
                   {selectedIds.size === filteredExpenses.length ? (
                     <Square size={14} weight="regular" className="mr-1.5" />
@@ -371,51 +377,54 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 </Button>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="secondary"
                   onClick={handleToggleSelectMode}
-                  className="type-caption min-h-[44px] min-w-[44px] px-3.5 font-semibold"
+                  className="min-h-[44px] min-w-[44px] px-3.5 type-footnote font-semibold"
                 >
                   Done
                 </Button>
-              </div>
+              </>
             ) : (
-              <div>
+              <>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={handleToggleSelectMode}
                   disabled={filteredExpenses.length === 0}
-                  className="type-caption min-h-[44px] min-w-[44px] px-3 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold"
+                  className="min-h-[44px] min-w-[44px] px-2 type-footnote font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   Select
                 </Button>
-              </div>
+                <button
+                  type="button"
+                  aria-label="Add"
+                  onClick={onAddExpense}
+                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_18px_-6px_var(--accent)] outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
+                >
+                  <Plus size={22} weight="regular" />
+                </button>
+              </>
             )}
           </div>
         </div>
 
-        {/* Row 2: Search Input Bar */}
-        <div className="relative">
-          <Input
-            placeholder="Search expenses by note, merchant, or category..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            prefixIcon={<MagnifyingGlass size={16} weight="regular" className="text-[var(--text-tertiary)]" />}
-            showClear={Boolean(searchQuery)}
-            onClear={() => setSearchQuery('')}
-            containerClassName="w-full"
-            className="h-11 type-subhead min-h-[44px] rounded-[12px] bg-[var(--bg-glass)] border-[var(--border-hairline)]"
-            aria-label="Search expenses"
-          />
-        </div>
+        <Input
+          placeholder="Search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          prefixIcon={<MagnifyingGlass size={16} weight="regular" className="text-[var(--text-tertiary)]" />}
+          showClear={Boolean(searchQuery)}
+          onClear={() => setSearchQuery('')}
+          containerClassName="w-full"
+          className="type-subhead"
+          aria-label="Search expenses"
+        />
 
-        {/* Row 3: Horizontal 12 Category Filter Chips + 'All' */}
         <div
           role="tablist"
           aria-label="Category filters"
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-4 px-4"
+          className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4"
         >
-          {/* 'All' filter chip */}
           <button
             type="button"
             role="tab"
@@ -425,17 +434,11 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               hapticSelection();
               setSelectedCategory('all');
             }}
-            className={`relative min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-[12px] shrink-0 type-caption font-medium flex items-center gap-1.5 select-none border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-              selectedCategory === 'all'
-                ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-foreground)] font-semibold'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
+            className={chipBase}
           >
-            <Layers size={20} />
-            <span>All</span>
+            <span className={chipInner(selectedCategory === 'all')}>All</span>
           </button>
 
-          {/* 12 Category Filter Chips with Monochrome Line Icons */}
           {EXPENSE_CATEGORIES.map((cat) => {
             const isSelected = selectedCategory === cat.id;
             return (
@@ -449,64 +452,36 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                   hapticSelection();
                   setSelectedCategory(cat.id);
                 }}
-                className={`relative min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-[12px] shrink-0 type-caption font-medium flex items-center gap-1.5 select-none border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  isSelected
-                    ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-foreground)] font-semibold'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
+                className={chipBase}
               >
-                <CategoryIcon category={cat.id} size={20} weight="regular" showDot />
-                <span>{cat.name}</span>
+                <span className={chipInner(isSelected)}>
+                  <CategoryIcon category={cat.id} size={16} weight="regular" showDot />
+                  {cat.name}
+                </span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Main Content Area */}
-      <div className="px-4 py-3 space-y-3">
-        {/* Concentric Outer Card (24px radius) Month Banner */}
-        <div className="relative overflow-hidden rounded-[24px] glass-card p-4 border border-[var(--border-hairline)] transition-all">
-
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 min-w-0">
-            <div className="space-y-1 min-w-0 max-w-full">
-              <span className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] block">
-                Total Monthly Spending
-              </span>
-              <div className="type-large-title font-bold text-[var(--text-primary)] font-tabular break-all">
-                {formatINR(monthStats.total)}
-              </div>
-            </div>
-
-            <div className="text-right shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-card border border-[var(--border-hairline)] text-[var(--text-secondary)] type-caption font-medium shadow-xs">
-                <Receipt size={14} weight="regular" className="text-[var(--accent)]" />
-                <span className="font-tabular">
-                  {monthStats.count} {monthStats.count === 1 ? 'transaction' : 'transactions'}
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Sort & Results Bar (pr-20 on small viewports prevents overlap with bottom-right FAB) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 type-caption text-[var(--text-secondary)] px-1 pr-20 min-[380px]:pr-1">
-          <div className="flex items-center gap-1.5">
-            {isSelectMode ? (
-              <span className="font-semibold text-[var(--accent)]">
-                {selectedIds.size} selected
-              </span>
-            ) : (
-              <span>
-                {filteredExpenses.length} {filteredExpenses.length === 1 ? 'transaction' : 'transactions'}
-                {hasActiveFilters && ` (filtered)`}
-              </span>
-            )}
+      <div className="space-y-4 px-4 pt-4">
+        {/* Month total + sort */}
+        <div className="flex items-end justify-between gap-3 px-1">
+          <div className="min-w-0">
+            <p className="type-footnote text-[var(--text-tertiary)]">
+              {isSelectMode
+                ? `${selectedIds.size} selected`
+                : hasActiveFilters
+                ? `${filteredExpenses.length} matching`
+                : 'Spent this month'}
+            </p>
+            <p className="truncate type-large-title font-bold font-tabular text-[var(--text-primary)]">
+              {formatINR(monthStats.total, { showDecimals: !Number.isInteger(monthStats.total) })}
+            </p>
           </div>
 
-          {/* Sort Selector */}
-          <div className="flex items-center gap-1 min-h-[44px]">
-            <SlidersHorizontal size={14} weight="regular" className="text-[var(--text-tertiary)]" />
+          <div className="flex min-h-[44px] shrink-0 items-center gap-1 text-[var(--text-secondary)]">
+            <SlidersHorizontal size={14} weight="regular" aria-hidden="true" />
             <select
               aria-label="Sort"
               value={sortMode}
@@ -514,7 +489,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 hapticSelection();
                 setSortMode(e.target.value as SortMode);
               }}
-              className="bg-transparent type-caption font-semibold text-[var(--text-primary)] border-0 focus:ring-0 min-h-[44px] min-w-[44px] py-2 pr-6 cursor-pointer"
+              className="min-h-[44px] min-w-[44px] cursor-pointer border-0 bg-transparent py-2 pr-6 type-footnote font-semibold text-[var(--text-primary)] focus:ring-0"
             >
               <option value="latest">Latest</option>
               <option value="oldest">Oldest</option>
@@ -524,20 +499,16 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           </div>
         </div>
 
-        {/* Grouped List or Empty State */}
         {loading ? (
-          <div className="p-12 text-center type-footnote text-[var(--text-tertiary)]">
-            Loading...
-          </div>
+          <div className="p-12 text-center type-footnote text-[var(--text-tertiary)]">Loading...</div>
         ) : filteredExpenses.length === 0 ? (
-          /* Per-filter Empty State */
           hasActiveFilters ? (
             <EmptyState
               icon={<MagnifyingGlass size={32} weight="regular" className="text-[var(--text-secondary)]" />}
-              title="No matching transactions found"
-              description="No expenses match your search query or selected category filter."
+              title="No matches"
+              description="Try a different search or category."
               action={{
-                label: 'Clear Filters',
+                label: 'Clear filters',
                 onClick: () => {
                   setSearchQuery('');
                   setSelectedCategory('all');
@@ -547,8 +518,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           ) : (
             <EmptyState
               icon={<Receipt size={32} weight="regular" className="text-[var(--text-secondary)]" />}
-              title="No expenses logged for this month"
-              description="Start tracking your spending by adding your daily transactions."
+              title="No expenses this month"
+              description="Add your first expense to get started."
               action={{
                 label: 'Add Expense',
                 onClick: onAddExpense,
@@ -558,27 +529,17 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             />
           )
         ) : (
-          /* Grouped Expenses List (flat date headers + paginated rows with content-visibility) */
-          <div className="space-y-6">
+          <div className="space-y-5">
             {groupedExpenses.map((group) => (
-              <div key={group.label} className="space-y-2">
-                {/* Date Group Header */}
-                <div className="py-1.5 px-3 my-1 flex items-center justify-between rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
-                  <div className="flex items-center gap-2">
-                    <span className="type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                      {group.label}
-                    </span>
-                    <span className="type-caption px-1.5 py-0.5 rounded-[6px] bg-[var(--color-surface-subtle,rgba(0,0,0,0.03))] dark:bg-[rgba(255,255,255,0.06)] text-[var(--text-tertiary)] font-tabular">
-                      {group.items.length}
-                    </span>
-                  </div>
-                  <span className="type-footnote font-medium text-[var(--text-secondary)] font-tabular">
-                    - {formatINR(group.items.reduce((sum, item) => sum + item.amount, 0))}
+              <section key={group.label}>
+                <div className="mb-1.5 flex items-center justify-between px-3">
+                  <span className="type-footnote font-semibold text-[var(--text-secondary)]">{group.label}</span>
+                  <span className="type-footnote font-tabular text-[var(--text-tertiary)]">
+                    - {formatINR(group.items.reduce((sum, item) => sum + item.amount, 0), { showDecimals: false })}
                   </span>
                 </div>
 
-                {/* Memoized Expense Rows */}
-                <div className="space-y-2">
+                <div className="glass-flat divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[24px]">
                   {group.items.map((item) => (
                     <ExpenseItemRow
                       key={item.id}
@@ -593,17 +554,17 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                     />
                   ))}
                 </div>
-              </div>
+              </section>
             ))}
             {filteredExpenses.length > visibleLimit && (
-              <div ref={loadMoreRef} className="pt-2 flex justify-center">
+              <div ref={loadMoreRef} className="flex justify-center pt-2">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => setVisibleLimit((prev) => prev + 50)}
-                  className="min-h-[44px] rounded-[12px]"
+                  className="min-h-[44px]"
                 >
-                  Show more ({filteredExpenses.length - visibleLimit} remaining)
+                  Show more ({filteredExpenses.length - visibleLimit})
                 </Button>
               </div>
             )}
@@ -615,9 +576,9 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
       {isSelectMode && selectedIds.size > 0 && (
         <div
           key="bulk-floating-bar"
-          className="fixed bottom-[calc(var(--ss-inset-bottom,env(safe-area-inset-bottom,0px))+5rem)] left-4 right-4 z-40 max-w-lg mx-auto"
+          className="fixed bottom-[calc(var(--ss-inset-bottom,env(safe-area-inset-bottom,0px))+6rem)] left-4 right-4 z-40 max-w-[398px] mx-auto"
         >
-          <div className="p-3.5 rounded-[24px] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] shadow-[var(--shadow-elevated)] flex items-center justify-between gap-3">
+          <div className="glass-strong flex items-center justify-between gap-3 rounded-[28px] p-3.5">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-[12px] bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense)] flex items-center justify-center shrink-0">
                 <Trash size={20} weight="regular" />

@@ -81,11 +81,11 @@ export const ChatScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 overflow-hidden w-full bg-[var(--bg-base)] text-[var(--text-primary)] select-none">
+    <div className="flex flex-col flex-1 h-full min-h-0 overflow-hidden w-full text-[var(--text-primary)] select-none">
       {/* Header */}
-      <header className="px-4 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+1rem)] pb-3 border-b border-[var(--border-hairline)] bg-[var(--bg-base)] shrink-0 z-10">
+      <header className="px-4 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+1rem)] pb-2 shrink-0 z-10">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="type-headline font-semibold tracking-tight text-[var(--text-primary)] truncate">
+          <h1 className="type-large-title text-[var(--text-primary)] truncate">
             Chat
           </h1>
 
@@ -95,7 +95,7 @@ export const ChatScreen: React.FC = () => {
             disabled={messages.length === 0}
             title="Clear chat history"
             aria-label="Clear chat history"
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-bg)] border border-[var(--border-hairline)] disabled:opacity-30 disabled:pointer-events-none transition-colors shrink-0"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] glass-flat disabled:opacity-30 disabled:pointer-events-none transition-colors shrink-0"
           >
             <Trash size={20} weight="regular" />
           </button>

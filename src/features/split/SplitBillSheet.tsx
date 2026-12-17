@@ -434,7 +434,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             {isAddingFriend && (
               <form
                 onSubmit={handleCreateFriend}
-                className="p-3 bg-[var(--bg-glass-card)] border border-[var(--border-hairline)] rounded-2xl space-y-2.5 animate-in fade-in slide-in-from-top-1"
+                className="p-3 bg-[var(--bg-glass)] border border-[var(--border-hairline)] rounded-2xl space-y-2.5 animate-in fade-in slide-in-from-top-1"
               >
                 <div className="flex items-center justify-between">
                   <span className="type-footnote font-semibold text-[var(--text-primary)]">Add Friend</span>
@@ -500,7 +500,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full type-footnote font-medium transition-all select-none border active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                       isSelected
                         ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]/30 font-semibold'
-                        : 'bg-[var(--bg-glass-card)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-elevated)]'
+                        : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-elevated)]'
                     }`}
                   >
                     <div
@@ -531,7 +531,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Split Mode
             </label>
-            <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-2 p-1.5 bg-[var(--bg-glass-card)] rounded-2xl border border-[var(--border-hairline)]">
+            <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-2 p-1.5 bg-[var(--bg-glass)] rounded-2xl border border-[var(--border-hairline)]">
               {MODES.map((m) => {
                 const IconComponent = m.icon;
                 const isActive = mode === m.id;
@@ -567,7 +567,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
               ) : null}
             </div>
 
-            <div className="border border-[var(--border-hairline)] rounded-2xl overflow-hidden bg-[var(--bg-glass-card)] divide-y divide-[var(--border-hairline)] shadow-xs">
+            <div className="border border-[var(--border-hairline)] rounded-2xl overflow-hidden bg-[var(--bg-glass)] divide-y divide-[var(--border-hairline)] shadow-xs">
               {calculation.shares.map((share) => {
                 const isPayer = share.isPayer;
                 return (
@@ -677,7 +677,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                                   }));
                                 }
                               }}
-                              className="w-8 h-9 min-h-[36px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass-card)] text-[var(--text-primary)]"
+                              className="w-8 h-9 min-h-[36px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass)] text-[var(--text-primary)]"
                               aria-label="Decrease share"
                             >
                               -
@@ -694,7 +694,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                                   [share.borrowerId]: (cur + 1).toString(),
                                 }));
                               }}
-                              className="w-8 h-9 min-h-[36px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass-card)] text-[var(--text-primary)]"
+                              className="w-8 h-9 min-h-[36px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass)] text-[var(--text-primary)]"
                               aria-label="Increase share"
                             >
                               +

@@ -37,7 +37,7 @@ export const Pill: React.FC<PillProps> = ({
       case 'success':
         return {
           container:
-            'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border-[var(--border-hairline)]',
+            'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)]',
           dot: 'bg-[var(--semantic-success)]',
         };
       case 'overdue':
@@ -45,13 +45,13 @@ export const Pill: React.FC<PillProps> = ({
       case 'danger':
         return {
           container:
-            'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense)] border-[var(--border-hairline)]',
+            'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense)]',
           dot: 'bg-[var(--semantic-expense)]',
         };
       case 'lend':
         return {
           container:
-            'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--border-hairline)]',
+            'bg-[var(--accent-subtle)] text-[var(--accent)]',
           dot: 'bg-[var(--accent)]',
         };
       case 'pending':
@@ -59,14 +59,14 @@ export const Pill: React.FC<PillProps> = ({
       case 'warning':
         return {
           container:
-            'bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border-[var(--border-hairline)]',
+            'bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)]',
           dot: 'bg-[var(--semantic-warning)]',
         };
       case 'neutral':
       default:
         return {
           container:
-            'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)] border-[var(--border-hairline)]',
+            'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)]',
           dot: 'bg-[var(--text-tertiary)]',
         };
     }
@@ -77,7 +77,7 @@ export const Pill: React.FC<PillProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 font-medium rounded-full border tracking-wide select-none transition-colors',
+        'inline-flex items-center gap-1.5 font-medium rounded-full border border-transparent select-none transition-colors',
         {
           'px-2 py-0.5 text-[12px] leading-tight': size === 'sm',
           'px-2.5 py-1 text-xs leading-normal': size === 'md',

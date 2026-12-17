@@ -57,7 +57,7 @@ export const MessageList: React.FC<MessageListProps> = ({
       {!loading && messages.length === 0 && (
         <div className="py-12 text-center">
           <p className="type-footnote text-[var(--text-muted)]">
-            Ask about spending, budgets, or loans.
+            Ask anything about your money.
           </p>
         </div>
       )}

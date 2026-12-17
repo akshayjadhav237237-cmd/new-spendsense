@@ -12,15 +12,7 @@
  */
 
 import React, { useMemo } from 'react';
-import {
-  TrendDown,
-  TrendUp,
-  Minus,
-  CreditCard,
-  HandCoins,
-  CheckCircle,
-  Clock,
-} from '@/ui/icons';
+import { TrendDown, TrendUp, Minus } from '@/ui/icons';
 import { useExpenses, useLendings, usePayments, isLendingSettled } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
 import { getPeriodDateRange } from './dateUtils';
@@ -132,188 +124,73 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
       }, 0);
   }, [lendingSummary, lendings]);
 
+  const periods: { id: SummaryPeriod; tabId: string; label: string }[] = [
+    { id: 'this-month', tabId: 'tab-this-month', label: 'This Month' },
+    { id: 'last-month', tabId: 'tab-last-month', label: 'Last Month' },
+    { id: 'year-2026', tabId: 'tab-year-2026', label: 'Year 2026' },
+  ];
+
+  const skeleton = <span className="inline-block w-16 h-5 bg-muted/60 rounded-[8px]" />;
+
   return (
     <div className="space-y-4">
-      {/* Period Selector Tabs - Min 44px touch targets, concentric control radii */}
+      {/* Period selector: glass segmented control */}
       <div
         role="tablist"
         aria-label="Summary time periods"
-        className="flex p-1 rounded-[16px] surface-glass border border-border shadow-xs"
+        className="flex p-1 rounded-[20px] glass-flat"
       >
-        <button
-          type="button"
-          role="tab"
-          id="tab-this-month"
-          aria-selected={period === 'this-month'}
-          onClick={() => onPeriodChange('this-month')}
-          className={`flex-1 min-h-[44px] px-3 flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all duration-200 select-none ${
-            period === 'this-month'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-          }`}
-        >
-          This Month
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="tab-last-month"
-          aria-selected={period === 'last-month'}
-          onClick={() => onPeriodChange('last-month')}
-          className={`flex-1 min-h-[44px] px-3 flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all duration-200 select-none ${
-            period === 'last-month'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-          }`}
-        >
-          Last Month
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="tab-year-2026"
-          aria-selected={period === 'year-2026'}
-          onClick={() => onPeriodChange('year-2026')}
-          className={`flex-1 min-h-[44px] px-3 flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all duration-200 select-none ${
-            period === 'year-2026'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-          }`}
-        >
-          Year 2026
-        </button>
+        {periods.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="tab"
+            id={p.tabId}
+            aria-selected={period === p.id}
+            onClick={() => onPeriodChange(p.id)}
+            className={`flex-1 min-h-[44px] px-2 flex items-center justify-center type-footnote font-semibold rounded-[16px] transition-all duration-200 select-none whitespace-nowrap ${
+              period === p.id
+                ? 'bg-[var(--bg-glass-strong)] text-foreground shadow-sm'
+                : 'text-muted-foreground'
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
 
-      {/* 2×2 Metric Grid - Concentric radii card 24px, inner 16px, control 12px */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
-        {/* Card 1: Total Spent with Animated MoM Trend Arrow */}
-        <div className="surface-glass-card rounded-[24px] p-4 flex flex-col justify-between space-y-3 group shadow-sm min-w-0">
-          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground relative z-10 min-w-0">
-            <span className="type-caption text-muted-foreground font-medium truncate">Total Spent</span>
-            <div className="w-8 h-8 shrink-0 rounded-[12px] bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-center">
-              <CreditCard size={20} weight="regular" />
-            </div>
-          </div>
-
-          <div className="type-title text-foreground relative z-10 font-tabular font-bold break-all min-w-0">
-            {isLoading ? (
-              <span className="inline-block w-20 h-6 bg-muted/60 rounded-[8px]" />
-            ) : (
-              formatINR(totalSpent, { showDecimals: false })
-            )}
-          </div>
-
-          {/* Month-over-month trend arrow */}
-          <div className="relative z-10 pt-0.5 min-w-0">
-            <div className="min-w-0">
-              {trend.direction === 'up' && (
-                <div
-                  className="inline-flex items-start gap-1.5 px-2 py-0.5 rounded-[12px] bg-destructive/10 border border-destructive/20 text-destructive type-caption font-medium max-w-full"
-                  aria-label={`Spending increased: ${trend.label}`}
-                >
-                  <TrendUp size={16} weight="regular" className="shrink-0 mt-0.5" />
-                  <span className="break-words leading-snug">{trend.label}</span>
-                </div>
-              )}
-              {trend.direction === 'down' && (
-                <div
-                  className="inline-flex items-start gap-1.5 px-2 py-0.5 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-caption font-medium max-w-full"
-                  aria-label={`Spending decreased: ${trend.label}`}
-                >
-                  <TrendDown size={16} weight="regular" className="shrink-0 mt-0.5" />
-                  <span className="break-words leading-snug">{trend.label}</span>
-                </div>
-              )}
-              {trend.direction === 'flat' && (
-                <div className="inline-flex items-start gap-1.5 px-2 py-0.5 rounded-[12px] bg-muted/50 border border-border text-muted-foreground type-caption font-medium max-w-full">
-                  <Minus size={16} weight="regular" className="shrink-0 mt-0.5" />
-                  <span className="break-words leading-snug">{trend.label}</span>
-                </div>
-              )}
-              {trend.direction === 'new' && (
-                <div className="inline-flex items-start gap-1 px-2 py-0.5 rounded-[12px] bg-muted/50 border border-border text-muted-foreground type-caption font-medium max-w-full">
-                  <span className="break-words leading-snug">{trend.label}</span>
-                </div>
-              )}
-            </div>
-          </div>
+      {/* Hero: total spent */}
+      <div className="glass-hero rounded-[28px] p-5 min-w-0">
+        <p className="type-footnote font-medium text-[var(--hero-foreground-soft)]">Total Spent</p>
+        <div className="type-large-title font-tabular font-bold text-[var(--hero-foreground)] mt-1 break-words">
+          {isLoading ? skeleton : formatINR(totalSpent, { showDecimals: false })}
         </div>
-
-        {/* Card 2: Total Lent */}
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[24px] p-4 flex flex-col justify-between space-y-3 group min-w-0">
-          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground min-w-0">
-            <span className="type-caption text-muted-foreground font-medium truncate">Total Lent</span>
-            <div className="w-8 h-8 shrink-0 rounded-[12px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
-              <HandCoins size={16} weight="regular" />
-            </div>
-          </div>
-
-          <div className="type-title text-foreground font-tabular font-bold break-all min-w-0">
-            {isLoading ? (
-              <span className="inline-block w-20 h-6 bg-muted/60 rounded-[8px]" />
-            ) : (
-              formatINR(totalLent, { showDecimals: false })
-            )}
-          </div>
-
-          <div className="pt-0.5 min-w-0">
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-primary/10 border border-primary/20 text-primary type-caption font-medium max-w-full">
-              <span className="break-words leading-snug">Lent in {dateRange.label}</span>
-            </div>
-          </div>
+        <div className={`mt-2 inline-flex items-center gap-1.5 type-footnote font-medium text-[var(--hero-foreground-soft)]`}>
+          {trend.direction === 'up' && (
+            <TrendUp size={16} weight="bold" className="shrink-0" aria-label={`Spending increased: ${trend.label}`} />
+          )}
+          {trend.direction === 'down' && (
+            <TrendDown size={16} weight="bold" className="shrink-0" aria-label={`Spending decreased: ${trend.label}`} />
+          )}
+          {trend.direction === 'flat' && <Minus size={16} weight="bold" className="shrink-0" />}
+          <span className="break-words">{trend.label}</span>
         </div>
+      </div>
 
-        {/* Card 3: Recovered */}
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[24px] p-4 flex flex-col justify-between space-y-3 group min-w-0">
-          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground min-w-0">
-            <span className="type-caption text-muted-foreground font-medium truncate">Recovered</span>
-            <div className="w-8 h-8 shrink-0 rounded-[12px] bg-accent/10 text-accent border border-accent/20 flex items-center justify-center">
-              <CheckCircle size={16} weight="regular" />
+      {/* Lending trio: one glass panel, three columns */}
+      <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--glass-border)]">
+        {[
+          { label: 'Lent', value: totalLent },
+          { label: 'Recovered', value: recovered },
+          { label: 'Owed', value: stillOwed },
+        ].map((m) => (
+          <div key={m.label} className="px-3 py-4 min-w-0 text-center">
+            <div className="type-subhead font-semibold font-tabular text-foreground truncate">
+              {isLoading ? skeleton : formatINR(m.value, { showDecimals: false })}
             </div>
+            <div className="type-caption text-muted-foreground mt-0.5">{m.label}</div>
           </div>
-
-          <div className="type-title text-foreground font-tabular font-bold break-all min-w-0">
-            {isLoading ? (
-              <span className="inline-block w-20 h-6 bg-muted/60 rounded-[8px]" />
-            ) : (
-              formatINR(recovered, { showDecimals: false })
-            )}
-          </div>
-
-          <div className="pt-0.5 min-w-0">
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-caption font-medium max-w-full">
-              <span className="break-words leading-snug">
-                {totalLent > 0
-                  ? `${Math.round((recovered / totalLent) * 100)}% returned`
-                  : 'Settled payments'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4: Still Owed */}
-        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[24px] p-4 flex flex-col justify-between space-y-3 group min-w-0">
-          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground min-w-0">
-            <span className="type-caption text-muted-foreground font-medium truncate">Outstanding</span>
-            <div className="w-8 h-8 shrink-0 rounded-[12px] bg-muted text-muted-foreground border border-border flex items-center justify-center">
-              <Clock size={16} weight="regular" />
-            </div>
-          </div>
-
-          <div className="type-title text-foreground font-tabular font-bold break-all min-w-0">
-            {isLoading ? (
-              <span className="inline-block w-20 h-6 bg-muted/60 rounded-[8px]" />
-            ) : (
-              formatINR(stillOwed, { showDecimals: false })
-            )}
-          </div>
-
-          <div className="pt-0.5 min-w-0">
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-muted border border-border text-muted-foreground type-caption font-medium max-w-full">
-              <span className="break-words leading-snug">All time pending</span>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

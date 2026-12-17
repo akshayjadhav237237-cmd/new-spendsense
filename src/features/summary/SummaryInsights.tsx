@@ -11,13 +11,7 @@
  */
 
 import React, { useMemo } from 'react';
-import {
-  ChartPieSlice,
-  TrendDown,
-  TrendUp,
-  HandCoins,
-  Minus,
-} from '@/ui/icons';
+import { ChartPieSlice, TrendDown, TrendUp, Minus } from '@/ui/icons';
 import { useExpenses, useLendings, isLendingSettled } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
 import { MONTH_NAMES } from '../../core/format/date';
@@ -131,128 +125,48 @@ export const SummaryInsights: React.FC = () => {
 
   const isLoading = expensesLoading || lendingsLoading;
 
+  if (isLoading) {
+    return <div className="glass-flat rounded-[24px] h-[120px] animate-pulse" aria-hidden="true" />;
+  }
+
+  const TopCatIcon = insights.topCat ? getCategoryIconComponent(insights.topCat.name) : ChartPieSlice;
+  const ShiftIcon =
+    insights.comparisonType === 'decrease' ? TrendDown : insights.comparisonType === 'increase' ? TrendUp : Minus;
+  const shiftTone =
+    insights.comparisonType === 'decrease'
+      ? 'text-[var(--semantic-success-fg)]'
+      : insights.comparisonType === 'increase'
+        ? 'text-[var(--semantic-expense-fg)]'
+        : 'text-muted-foreground';
+
   return (
-    <div className="surface-glass-card rounded-[24px] p-4 space-y-3.5 shadow-sm">
-      {/* Header */}
-      <div className="flex items-center justify-between relative z-10">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[12px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
-            <ChartPieSlice size={20} weight="regular" />
-          </div>
-          <span className="type-headline text-foreground">
-            Key Insights
-          </span>
+    <div className="glass-flat rounded-[24px] divide-y divide-[var(--glass-border)]">
+      <div className="flex items-center gap-3 px-4 py-3.5 min-h-[56px]">
+        <div className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-primary flex items-center justify-center shrink-0">
+          <TopCatIcon size={20} weight="regular" />
         </div>
-        <span className="type-caption text-muted-foreground font-medium">This Month</span>
+        <div className="flex-1 min-w-0">
+          <p className="type-caption text-muted-foreground">Top category</p>
+          <p className="type-subhead text-foreground font-semibold truncate">
+            {insights.topCat ? insights.topCat.name : 'No expenses yet'}
+          </p>
+        </div>
+        {insights.topCat && (
+          <div className="text-right shrink-0">
+            <p className="type-subhead font-semibold font-tabular text-foreground">
+              {formatINR(insights.topCat.amount, { showDecimals: false })}
+            </p>
+            <p className="type-caption text-muted-foreground font-tabular">{insights.topCatPercentage}%</p>
+          </div>
+        )}
       </div>
 
-      {isLoading ? (
-        <div className="space-y-2 py-2">
-          <div className="h-4 bg-muted/50 rounded-[8px] w-3/4 animate-pulse" />
-          <div className="h-4 bg-muted/50 rounded-[8px] w-5/6 animate-pulse" />
-          <div className="h-4 bg-muted/50 rounded-[8px] w-2/3 animate-pulse" />
-        </div>
-      ) : (
-        <div className="space-y-2.5 relative z-10">
-          {/* Insight 1: Top Category */}
-          {insights.topCat ? (
-            (() => {
-              const TopCatIcon = getCategoryIconComponent(insights.topCat.name);
-              return (
-                <div className="flex items-start gap-3 p-3 rounded-[16px] surface-glass border border-border/80">
-                  <div className="w-8 h-8 rounded-[12px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 shadow-xs">
-                    <TopCatIcon size={16} weight="regular" />
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="type-caption text-muted-foreground font-medium">
-                        Top Spending Category
-                      </span>
-                      <span className="type-caption font-semibold font-tabular text-primary px-2 py-0.5 rounded-[12px] bg-primary/10 border border-primary/20">
-                        {insights.topCatPercentage}% of total
-                      </span>
-                    </div>
-                    <div className="type-subhead text-foreground flex items-center gap-1.5 flex-wrap">
-                      <span className="font-semibold">{insights.topCat.name}</span>
-                      <span className="text-muted-foreground">&bull;</span>
-                      <span className="font-bold font-tabular text-foreground">
-                        {formatINR(insights.topCat.amount, { showDecimals: false })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()
-          ) : (
-            <div className="flex items-start gap-3 p-3 rounded-[16px] surface-glass border border-border/80">
-              <div className="w-8 h-8 rounded-[12px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
-                <ChartPieSlice size={16} weight="regular" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="type-caption text-muted-foreground block mb-0.5 font-medium">
-                  Monthly Expenses
-                </span>
-                <p className="type-subhead text-foreground font-medium leading-snug">
-                  No expenses logged for this month yet. Add expenses to track category spending.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Insight 2: % change vs last month */}
-          {insights.comparisonText && (
-            <div className="flex items-start gap-3 p-3 rounded-[16px] surface-glass border border-border/80">
-              <div
-                className={`w-8 h-8 rounded-[12px] flex items-center justify-center shrink-0 shadow-xs ${
-                  insights.comparisonType === 'decrease'
-                    ? 'bg-accent/10 text-accent border border-accent/20'
-                    : insights.comparisonType === 'increase'
-                    ? 'bg-destructive/10 text-destructive border border-destructive/20'
-                    : 'bg-muted text-muted-foreground border border-border'
-                }`}
-              >
-                {insights.comparisonType === 'decrease' ? (
-                  <TrendDown size={16} weight="bold" />
-                ) : insights.comparisonType === 'increase' ? (
-                  <TrendUp size={16} weight="bold" />
-                ) : (
-                  <Minus size={16} weight="bold" />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="type-caption text-muted-foreground block mb-0.5 font-medium">
-                  Monthly Category Shift
-                </span>
-                <p className="type-subhead text-foreground font-medium leading-snug">
-                  {insights.comparisonText}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Insight 3: Pending loans to collect */}
-          <div className="flex items-start gap-3 p-3 rounded-[16px] surface-glass border border-border/80">
-            <div className="w-8 h-8 rounded-[12px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 shadow-xs">
-              <HandCoins size={16} weight="regular" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <span className="type-caption text-muted-foreground block mb-0.5 font-medium">
-                Pending Loans to Recover
-              </span>
-              <p className="type-subhead text-foreground font-medium leading-snug">
-                You have{' '}
-                <strong className="text-foreground font-bold font-tabular">
-                  {insights.pendingLoansCount} pending{' '}
-                  {insights.pendingLoansCount === 1 ? 'loan' : 'loans'}
-                </strong>{' '}
-                with a total of{' '}
-                <strong className="text-primary font-bold font-tabular">
-                  {formatINR(insights.pendingToCollect, { showDecimals: false })}
-                </strong>{' '}
-                remaining to be collected.
-              </p>
-            </div>
+      {insights.comparisonText && (
+        <div className="flex items-center gap-3 px-4 py-3.5 min-h-[56px]">
+          <div className={`w-10 h-10 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center shrink-0 ${shiftTone}`}>
+            <ShiftIcon size={20} weight="bold" />
           </div>
+          <p className="type-footnote text-foreground flex-1 min-w-0 break-words">{insights.comparisonText}</p>
         </div>
       )}
     </div>

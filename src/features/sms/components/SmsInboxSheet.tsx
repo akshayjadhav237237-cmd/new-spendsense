@@ -99,7 +99,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
       >
         <div className="space-y-4 pb-4">
           {/* Controls Bar: Auto-Add Mode & Rescan Button */}
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-glass-card)] border border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <div
                 className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors border border-[var(--border-hairline)] ${
@@ -215,7 +215,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
             </div>
           ) : (
             /* Empty State */
-            <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-2xl bg-[var(--bg-glass-card)] border border-[var(--border-hairline)]">
+            <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)]">
               <div className="w-14 h-14 rounded-2xl bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] flex items-center justify-center">
                 <Tray size={24} weight="regular" />
               </div>

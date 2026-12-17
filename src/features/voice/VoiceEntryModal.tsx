@@ -238,7 +238,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
     >
       <div className="space-y-4 pb-4">
         {/* Language Selection Bar (44px min targets) */}
-        <div className="flex items-center justify-between rounded-2xl bg-[var(--bg-glass-card)] p-1.5 border border-[var(--border-hairline)]">
+        <div className="flex items-center justify-between rounded-2xl bg-[var(--bg-glass)] p-1.5 border border-[var(--border-hairline)]">
           <div className="flex items-center gap-1.5 px-2 type-caption font-medium text-[var(--text-secondary)]">
             <Globe size={14} weight="regular" />
             <span>Language:</span>
@@ -276,7 +276,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           <aside
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass-card)] p-3.5 text-[var(--text-primary)]"
+            className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-3.5 text-[var(--text-primary)]"
           >
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5 text-[var(--text-secondary)]">
@@ -326,7 +326,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenAppSettings}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
                 >
                   <GearSix size={14} weight="bold" />
                   <span>App Settings</span>
@@ -372,7 +372,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
         {/* Voice Waveform & Transcript (Only shown when speech recognition is supported) */}
         {!voiceUnavailable && (
           <>
-            <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass-card)] p-2">
+            <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-2">
               <WaveformIndicator
                 audioLevel={audioLevel}
                 isListening={isListening}
@@ -383,7 +383,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
             <div
               role="region"
               aria-live="polite"
-              className="min-h-[80px] rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass-card)] p-4 text-[var(--text-primary)] flex flex-col justify-center text-center shadow-xs"
+              className="min-h-[80px] rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-4 text-[var(--text-primary)] flex flex-col justify-center text-center shadow-xs"
             >
               {hasSpokenContent ? (
                 <p className="type-body font-medium leading-relaxed">
@@ -415,7 +415,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
         {/* Always-Available Manual Text / Paste Offline Fallback */}
         <form
           onSubmit={handleManualParseSubmit}
-          className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass-card)] p-3 space-y-2"
+          className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-3 space-y-2"
         >
           <label
             htmlFor="voice-manual-input"
