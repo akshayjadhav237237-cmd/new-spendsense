@@ -235,7 +235,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           <div
             role="tablist"
             aria-label="Statement format"
-            className="inline-flex p-1 bg-muted/60 rounded-xl border border-border/50"
+            className="inline-flex p-1 bg-muted/60 rounded-[16px] border border-border/50"
           >
             <button
               type="button"
@@ -270,7 +270,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           </div>
 
           {/* Zoom Controls */}
-          <div className="flex items-center gap-0.5 bg-muted/40 p-1 rounded-xl border border-border/40">
+          <div className="flex items-center gap-0.5 bg-muted/40 p-1 rounded-[16px] border border-border/40">
             <IconButton
               aria-label="Zoom out"
               size="sm"
@@ -317,9 +317,9 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
         </div>
 
         {/* Financial Overview Card */}
-        <div className="grid grid-cols-3 gap-2 p-3 bg-muted/30 rounded-2xl border border-border/50">
+        <div className="grid grid-cols-3 gap-2 p-3 bg-muted/30 rounded-[24px] border border-border/50">
           <div>
-            <span className="text-[12px] font-semibold tracking-wider uppercase text-muted-foreground">
+            <span className="text-[12px] font-semibold text-muted-foreground">
               Total Lent
             </span>
             <div className="text-xs sm:text-sm font-bold text-lend mt-0.5 tabular-nums">
@@ -327,7 +327,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             </div>
           </div>
           <div>
-            <span className="text-[12px] font-semibold tracking-wider uppercase text-muted-foreground">
+            <span className="text-[12px] font-semibold text-muted-foreground">
               Total Paid
             </span>
             <div className="text-xs sm:text-sm font-bold text-income mt-0.5 tabular-nums">
@@ -335,7 +335,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             </div>
           </div>
           <div>
-            <span className="text-[12px] font-semibold tracking-wider uppercase text-muted-foreground">
+            <span className="text-[12px] font-semibold text-muted-foreground">
               Balance
             </span>
             <div
@@ -354,11 +354,11 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           ref={previewContainerRef}
           tabIndex={0}
           aria-label="Statement document preview"
-          className="relative w-full h-[52vh] sm:h-[58vh] overflow-auto rounded-2xl bg-muted/20 border border-border/60 p-3 sm:p-4 focus:outline-none focus:ring-1 focus:ring-primary/40"
+          className="relative w-full h-[52vh] sm:h-[58vh] overflow-auto rounded-[24px] bg-muted/20 border border-border/60 p-3 sm:p-4 focus:outline-none focus:ring-1 focus:ring-primary/40"
         >
           {isGenerating || isFetchingPayments ? (
             <div className="flex flex-col items-center justify-center h-full space-y-3 py-12">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+              <div className="w-12 h-12 rounded-[24px] bg-primary/10 flex items-center justify-center text-primary">
                 <Clock size={24} />
               </div>
               <p className="text-sm font-medium text-foreground">Rendering Statement...</p>
@@ -381,7 +381,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               <img
                 src={generatedImage.dataUrl}
                 alt={`Statement for ${borrower.name}`}
-                className="w-full max-w-[760px] rounded-xl border border-border/60 select-none"
+                className="w-full max-w-[760px] rounded-[16px] border border-border/60 select-none"
               />
             </div>
           ) : activeFormat === 'pdf' && generatedPdf ? (
@@ -395,7 +395,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               {/* PDF Preview container */}
               {generatedImage ? (
                 // Use crisp 2x rendering of the statement for the PDF visual preview
-                <div className="relative w-full max-w-[760px] rounded-xl border border-border/60 overflow-hidden bg-background">
+                <div className="relative w-full max-w-[760px] rounded-[16px] border border-border/60 overflow-hidden bg-background">
                   <div className="bg-primary/10 text-primary text-[12px] font-semibold px-3 py-1.5 flex items-center justify-between border-b border-primary/20">
                     <span className="flex items-center gap-1.5">
                       <FileText size={20} />
@@ -412,7 +412,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
                   />
                 </div>
               ) : (
-                <div className="w-full max-w-[760px] h-[480px] bg-card rounded-xl border border-border flex flex-col items-center justify-center p-6 text-center space-y-3">
+                <div className="w-full max-w-[760px] h-[480px] bg-card rounded-[16px] border border-border flex flex-col items-center justify-center p-6 text-center space-y-3">
                   <FileText size={24} className="text-primary" />
                   <div className="text-sm font-semibold text-foreground">
                     {generatedPdf.filename}
@@ -437,7 +437,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
         {/* Settlement Status Note */}
         <div
           className={cn(
-            'flex items-start gap-2.5 p-3 rounded-xl border text-xs',
+            'flex items-start gap-2.5 p-3 rounded-[16px] border text-xs',
             isSettled
               ? 'bg-income/10 border-income/20 text-income-dark dark:text-income'
               : isOutstanding

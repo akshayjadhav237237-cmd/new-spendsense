@@ -10,11 +10,6 @@ import {
   Check,
   X,
   PencilSimple,
-  ArrowUpRight,
-  ArrowDownLeft,
-  CreditCard,
-  Buildings,
-  Calendar,
 } from '@/ui/icons';
 import { Button } from '../../../ui/button';
 import { Input } from '../../../ui/Input';
@@ -99,24 +94,13 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
   };
 
   return (
-    <div className="p-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] shadow-xs transition-all hover:border-[var(--text-tertiary)]">
-      {/* Top Header: Sender & Date */}
-      <div className="flex items-center justify-between type-caption text-[var(--text-secondary)] pb-2 border-b border-[var(--border-hairline)]">
-        <div className="flex items-center gap-1.5 font-medium">
-          <Buildings size={14} weight="regular" className="text-[var(--accent)]" />
-          <span className="uppercase tracking-wide text-[var(--text-primary)]">{item.sender}</span>
-          {item.account_last4 && (
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[var(--bg-glass-elevated)] text-[12px] text-[var(--text-primary)] font-tabular border border-[var(--border-hairline)]">
-              <CreditCard size={12} weight="regular" />
-              ••{item.account_last4}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1 text-[12px] font-tabular">
-          <Calendar size={12} weight="regular" />
-          <span>{formatDateTime(item.parsed_at)}</span>
-        </div>
+    <div className="p-4 rounded-[24px] glass-flat">
+      <div className="flex items-center justify-between gap-2 type-caption text-[var(--text-secondary)]">
+        <span className="truncate font-medium text-[var(--text-primary)]">
+          {item.sender}
+          {item.account_last4 ? <span className="text-[var(--text-secondary)] font-tabular">{` ••${item.account_last4}`}</span> : null}
+        </span>
+        <span className="shrink-0 font-tabular">{formatDateTime(item.parsed_at)}</span>
       </div>
 
       {/* Main Content: Amount & Payee */}
@@ -132,42 +116,18 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               {formatINR(item.amount)}
             </span>
 
-            <span
-              className={`inline-flex items-center gap-0.5 text-[12px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
-                isDebit
-                  ? 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense)] border border-[var(--semantic-expense)]/20'
-                  : 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border border-[var(--semantic-success)]/20'
-              }`}
-            >
-              {isDebit ? (
-                <>
-                  <ArrowUpRight size={10} weight="bold" />
-                  Debit
-                </>
-              ) : (
-                <>
-                  <ArrowDownLeft size={10} weight="bold" />
-                  Credit
-                </>
-              )}
-            </span>
           </div>
 
           <p className="type-subhead font-medium text-[var(--text-primary)] truncate mt-1">
-            {item.merchant || 'Unknown Payee / Merchant'}
+            {item.merchant || 'Unknown merchant'}
           </p>
 
-          {item.raw_body && (
-            <p className="type-caption text-[var(--text-secondary)] line-clamp-1 mt-0.5 opacity-80">
-              {item.raw_body}
-            </p>
-          )}
         </div>
       </div>
 
       {/* Inline Edit Form */}
       {isEditing && (
-        <div className="mt-2 p-3.5 rounded-xl bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] space-y-3">
+        <div className="mt-2 p-3.5 rounded-[20px] bg-[var(--bg-glass-elevated)] space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
@@ -177,7 +137,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
                 type="number"
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}
-                className="min-h-[44px] h-11 type-footnote font-tabular rounded-xl"
+                className="min-h-[44px] h-11 type-footnote font-tabular rounded-[16px]"
               />
             </div>
 
@@ -190,7 +150,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
                 value={merchant}
                 onChange={(e) => setMerchant(e.target.value)}
                 placeholder="Payee name"
-                className="min-h-[44px] h-11 type-footnote rounded-xl"
+                className="min-h-[44px] h-11 type-footnote rounded-[16px]"
               />
             </div>
           </div>
@@ -203,7 +163,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               <select
                 value={selectedCategoryId}
                 onChange={(e) => setSelectedCategoryId(e.target.value)}
-                className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="w-full min-h-[44px] h-11 px-3 rounded-[16px] glass-flat type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -220,7 +180,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               <select
                 value={selectedAccountId}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="w-full min-h-[44px] h-11 px-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="w-full min-h-[44px] h-11 px-3 rounded-[16px] glass-flat type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -240,7 +200,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g. Dinner with friends"
-              className="min-h-[44px] h-11 type-footnote rounded-xl"
+              className="min-h-[44px] h-11 type-footnote rounded-[16px]"
             />
           </div>
 
@@ -249,7 +209,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               variant="ghost"
               size="sm"
               onClick={() => setIsEditing(false)}
-              className="min-h-[44px] type-footnote text-[var(--text-secondary)] rounded-xl"
+              className="min-h-[44px] type-footnote text-[var(--text-secondary)] rounded-[16px]"
             >
               Cancel
             </Button>
@@ -258,7 +218,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               size="sm"
               onClick={handleSaveEdit}
               isLoading={isApproving}
-              className="min-h-[44px] type-footnote rounded-xl"
+              className="min-h-[44px] type-footnote rounded-[16px]"
             >
               Save & Approve
             </Button>
@@ -268,14 +228,14 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
 
       {/* Action Footer Buttons (min-h-[44px] touch target compliant) */}
       {!isEditing && (
-        <div className="pt-2 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
+        <div className="pt-1 flex items-center justify-between gap-2">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleReject}
             isLoading={isRejecting}
             leftIcon={<X size={16} weight="bold" />}
-            className="min-h-[44px] min-w-[44px] type-footnote text-[var(--text-secondary)] hover:text-[var(--semantic-expense)] px-3 rounded-xl"
+            className="min-h-[44px] min-w-[44px] type-footnote text-[var(--text-secondary)] hover:text-[var(--semantic-expense)] px-3 rounded-[16px]"
           >
             Dismiss
           </Button>
@@ -286,7 +246,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               size="sm"
               onClick={() => setIsEditing(true)}
               leftIcon={<PencilSimple size={14} weight="regular" />}
-              className="min-h-[44px] type-footnote px-3 rounded-xl border-[var(--border-hairline)]"
+              className="min-h-[44px] type-footnote px-3 rounded-[16px]"
             >
               Edit
             </Button>
@@ -297,7 +257,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               onClick={handleQuickApprove}
               isLoading={isApproving}
               leftIcon={<Check size={16} weight="bold" />}
-              className="min-h-[44px] type-footnote px-4 rounded-xl"
+              className="min-h-[44px] type-footnote px-4 rounded-[16px]"
             >
               Approve
             </Button>

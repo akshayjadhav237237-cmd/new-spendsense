@@ -263,7 +263,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           {/* Fallback Card */}
           <div className="w-full max-w-md rounded-3xl bg-[var(--bg-surface-elevated,hsl(var(--card)))] border border-[var(--border-subtle,hsl(var(--border)))] p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
             {/* Error Warning Icon */}
-            <div className="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-[24px] bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex items-center justify-center mb-4">
               <AlertTriangle size={24} aria-hidden="true" />
             </div>
 
@@ -277,7 +277,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
             {/* Collapsible Error Technical Stack */}
             {this.state.error && (
-              <details className="mt-4 w-full text-left bg-black/5 dark:bg-black/40 rounded-xl p-3 text-[12px] font-mono text-[var(--text-secondary,hsl(var(--muted-foreground)))] overflow-x-auto border border-[var(--border-subtle,hsl(var(--border)))]">
+              <details className="mt-4 w-full text-left bg-black/5 dark:bg-black/40 rounded-[16px] p-3 text-[12px] font-mono text-[var(--text-secondary,hsl(var(--muted-foreground)))] overflow-x-auto border border-[var(--border-subtle,hsl(var(--border)))]">
                 <summary className="cursor-pointer font-semibold text-[var(--text-primary,hsl(var(--foreground)))] select-none">
                   Error Details
                 </summary>
@@ -314,7 +314,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             {/* Transient Action Status Message */}
             {this.state.actionMessage && (
               <div
-                className={`mt-4 w-full p-3 rounded-xl text-xs font-medium border flex items-center gap-2 ${
+                className={`mt-4 w-full p-3 rounded-[16px] text-xs font-medium border flex items-center gap-2 ${
                   this.state.actionMessage.type === 'success'
                     ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
                     : this.state.actionMessage.type === 'error'
@@ -345,7 +345,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 {/* Modal Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle,hsl(var(--border)))]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-primary/20 text-primary flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-[16px] bg-primary/20 text-primary flex items-center justify-center">
                       <RotateCcw className="w-4 h-4" />
                     </div>
                     <div>
@@ -385,7 +385,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 ) : this.state.confirmFactoryReset ? (
                   /* Destructive Factory Reset Confirmation Prompt */
                   <div className="py-4 space-y-4">
-                    <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300 text-xs leading-relaxed flex items-start gap-3">
+                    <div className="p-4 rounded-[24px] bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300 text-xs leading-relaxed flex items-start gap-3">
                       <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                       <div>
                         <p className="font-semibold text-red-800 dark:text-red-200">
@@ -427,9 +427,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                     {this.state.backupsList.length > 0 ? (
                       <>
                         {/* Option 1: Restore from Last Backup (Recommended) */}
-                        <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-4 relative overflow-hidden">
+                        <div className="rounded-[24px] bg-emerald-500/10 border border-emerald-500/25 p-4 relative overflow-hidden">
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-[12px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                            <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                               Recommended
                             </span>
                             <span className="text-[12px] text-[var(--text-muted,hsl(var(--muted-foreground)))] flex items-center gap-1">
@@ -466,7 +466,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         </div>
 
                         {/* Option 2: Reset to Factory (Destructive) */}
-                        <div className="rounded-2xl bg-[var(--bg-surface,hsl(var(--secondary)))] border border-[var(--border-subtle,hsl(var(--border)))] p-4">
+                        <div className="rounded-[24px] bg-[var(--bg-surface,hsl(var(--secondary)))] border border-[var(--border-subtle,hsl(var(--border)))] p-4">
                           <h4 className="text-xs font-semibold text-[var(--text-primary,hsl(var(--foreground)))] flex items-center gap-1.5">
                             <Trash className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
                             Reset to Factory Defaults
@@ -489,7 +489,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                     ) : (
                       /* No Local Backups Found Branch */
                       <>
-                        <div className="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-4 text-amber-800 dark:text-amber-200">
+                        <div className="rounded-[24px] bg-amber-500/10 border border-amber-500/25 p-4 text-amber-800 dark:text-amber-200">
                           <div className="flex items-center gap-2 font-semibold text-xs text-amber-800 dark:text-amber-300 mb-1">
                             <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                             No Local Backups Found
@@ -500,7 +500,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         </div>
 
                         {/* Emergency Export */}
-                        <div className="rounded-2xl bg-[var(--bg-surface,hsl(var(--secondary)))] border border-[var(--border-subtle,hsl(var(--border)))] p-4">
+                        <div className="rounded-[24px] bg-[var(--bg-surface,hsl(var(--secondary)))] border border-[var(--border-subtle,hsl(var(--border)))] p-4">
                           <h4 className="text-xs font-semibold text-[var(--text-primary,hsl(var(--foreground)))] flex items-center gap-1.5">
                             <DownloadSimple className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                             Export Data First
@@ -523,7 +523,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         </div>
 
                         {/* Factory Reset */}
-                        <div className="rounded-2xl bg-red-500/5 border border-red-500/15 p-4">
+                        <div className="rounded-[24px] bg-red-500/5 border border-red-500/15 p-4">
                           <h4 className="text-xs font-semibold text-red-600 dark:text-red-400 flex items-center gap-1.5">
                             <Trash className="w-3.5 h-3.5" />
                             Wipe & Reset to Factory

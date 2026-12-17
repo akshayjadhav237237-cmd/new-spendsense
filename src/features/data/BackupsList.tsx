@@ -161,13 +161,13 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         return (
           <div
             key={bkp.id}
-            className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-card border border-border shadow-sm gap-3.5 transition-all hover:border-primary/30"
+            className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-[16px] bg-card border border-border shadow-sm gap-3.5 transition-all hover:border-primary/30"
           >
             {/* Backup Info */}
             <div className="flex items-start gap-3 min-w-0">
               <div
                 className={cn(
-                  'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border select-none',
+                  'w-10 h-10 rounded-[16px] flex items-center justify-center shrink-0 border select-none',
                   isAuto
                     ? 'bg-secondary text-secondary-foreground border-border'
                     : 'bg-primary/10 text-primary border-primary/20'
@@ -188,7 +188,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                   <Pill
                     variant={isAuto ? 'neutral' : 'success'}
                     size="sm"
-                    className="text-[12px] tracking-wider font-semibold uppercase"
+                    className="text-[12px] tracking-wider font-semibold"
                   >
                     {isAuto ? 'Auto Snapshot' : 'Manual'}
                   </Pill>

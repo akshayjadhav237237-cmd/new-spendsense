@@ -20,7 +20,7 @@ export const GroupedList: React.FC<GroupedListProps> = ({
     {(title || action) && (
       <div className="flex items-center justify-between px-3">
         {title && (
-          <h2 className="type-caption font-semibold tracking-wider uppercase text-[var(--text-tertiary)] select-none">
+          <h2 className="type-caption font-semibold text-[var(--text-tertiary)] select-none">
             {title}
           </h2>
         )}

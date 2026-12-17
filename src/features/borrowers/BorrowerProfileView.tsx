@@ -155,13 +155,13 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             <Skeleton className="w-32 h-4 rounded-md" />
           </div>
         </div>
-        <Skeleton className="w-full h-24 rounded-2xl" />
+        <Skeleton className="w-full h-24 rounded-[24px]" />
         <div className="grid grid-cols-3 gap-3">
-          <Skeleton className="h-20 rounded-xl" />
-          <Skeleton className="h-20 rounded-xl" />
-          <Skeleton className="h-20 rounded-xl" />
+          <Skeleton className="h-20 rounded-[16px]" />
+          <Skeleton className="h-20 rounded-[16px]" />
+          <Skeleton className="h-20 rounded-[16px]" />
         </div>
-        <Skeleton className="w-full h-48 rounded-xl" />
+        <Skeleton className="w-full h-48 rounded-[16px]" />
       </div>
     );
   }
@@ -210,7 +210,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
   return (
     <div className="flex flex-col gap-5 pb-6 text-foreground">
       {/* 1. Header with Avatar, Details & Quick Remind */}
-      <div className="flex flex-col gap-3 p-4 rounded-2xl border border-border bg-card shadow-sm">
+      <div className="flex flex-col gap-3 p-4 rounded-[24px] border border-border bg-card shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Avatar name={borrower.name} size="xl" className="shadow-sm" />
@@ -252,7 +252,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         </div>
 
         {borrower.notes && !isEditing && (
-          <div className="p-2.5 rounded-xl bg-secondary/50 text-xs text-muted-foreground italic border border-border/50">
+          <div className="p-2.5 rounded-[16px] bg-secondary/50 text-xs text-muted-foreground italic border border-border/50">
             "{borrower.notes}"
           </div>
         )}
@@ -273,7 +273,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               Remind Borrower ({formatINR(stats.outstandingBalance)})
             </Button>
           ) : (
-            <div className="w-full py-2.5 px-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center gap-2 text-xs font-medium">
+            <div className="w-full py-2.5 px-3 rounded-[16px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center gap-2 text-xs font-medium">
               <CheckCircle2 className="w-4 h-4" />
               <span>All loans settled • No outstanding balance</span>
             </div>
@@ -283,7 +283,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
       {/* Inline Edit Form Drawer */}
       {isEditing && (
-        <div className="p-4 rounded-2xl border border-primary/30 bg-primary/5 flex flex-col gap-3">
+        <div className="p-4 rounded-[24px] border border-primary/30 bg-primary/5 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-primary uppercase">
               Edit Borrower Details
@@ -327,7 +327,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               onChange={(e) => setEditNotes(e.target.value)}
               placeholder="e.g. Colleague, reliable, prefer UPI"
               rows={2}
-              className="w-full rounded-xl border border-input bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full rounded-[16px] border border-input bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
@@ -355,7 +355,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       )}
 
       {/* 2. Reliability Score Badge & Metric Chips */}
-      <div className="p-4 rounded-2xl border border-border bg-card shadow-sm flex flex-col gap-3">
+      <div className="p-4 rounded-[24px] glass-flat flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle size={20} className="text-primary" />
@@ -376,13 +376,13 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         </div>
 
         {/* Score Display Card */}
-        <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-secondary/20">
+        <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-[var(--accent-subtle)]">
           <div className="flex items-center gap-3">
             <div
-              className={`px-3 py-1.5 rounded-xl border font-bold text-xl flex items-center gap-1.5 ${scoreColors.badge}`}
+              className={`px-1 py-1.5 font-bold type-title flex items-baseline gap-1 text-foreground`}
             >
               <span>{score}</span>
-              <span className="text-xs font-medium opacity-95">/100</span>
+              <span className="type-caption font-medium text-muted-foreground">/100</span>
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-semibold text-foreground">
@@ -401,7 +401,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
         {/* Formula Explainer Info Tooltip Box */}
         {showFormulaInfo && (
-          <div className="p-3.5 rounded-xl border border-primary/25 bg-primary/5 text-xs flex flex-col gap-2">
+          <div className="p-3.5 rounded-[16px] border border-primary/25 bg-primary/5 text-xs flex flex-col gap-2">
             <div className="flex items-center justify-between font-semibold text-foreground">
               <span>Deterministic Reliability Formula</span>
               <button
@@ -431,7 +431,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
             {breakdown && (
               <div className="mt-1 pt-2 border-t border-border/60 text-[12px] flex flex-col gap-1 text-foreground">
-                <span className="font-semibold text-muted-foreground uppercase text-[12px]">
+                <span className="font-semibold text-muted-foreground text-[12px]">
                   Breakdown for {borrower.name}:
                 </span>
                 <div className="flex justify-between">
@@ -502,45 +502,19 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         </div>
       </div>
 
-      {/* 3. Financial Stat Cards */}
-      <div className="grid grid-cols-3 gap-2.5">
-        {/* Total Lent */}
-        <div className="p-3.5 rounded-2xl border border-border bg-card flex flex-col gap-1 shadow-sm">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ArrowUpRight className="w-3.5 h-3.5 text-blue-500" />
-            <span className="truncate">Total Lent</span>
-          </div>
-          <div className="text-base font-bold text-foreground">
-            {formatINR(stats?.totalLent || 0)}
-          </div>
+      {/* 3. Financial summary */}
+      <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--glass-border)]">
+        <div className="px-3 py-4 min-w-0 text-center">
+          <div className="type-subhead font-semibold font-tabular text-foreground truncate">{formatINR(stats?.totalLent || 0, { showDecimals: false })}</div>
+          <div className="type-caption text-muted-foreground mt-0.5">Lent</div>
         </div>
-
-        {/* Total Returned */}
-        <div className="p-3.5 rounded-2xl border border-border bg-card flex flex-col gap-1 shadow-sm">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-            <span className="truncate">Returned</span>
-          </div>
-          <div className="text-base font-bold text-emerald-700 dark:text-emerald-400">
-            {formatINR(stats?.totalReturned || 0)}
-          </div>
+        <div className="px-3 py-4 min-w-0 text-center">
+          <div className="type-subhead font-semibold font-tabular text-foreground truncate">{formatINR(stats?.totalReturned || 0, { showDecimals: false })}</div>
+          <div className="type-caption text-muted-foreground mt-0.5">Returned</div>
         </div>
-
-        {/* Outstanding Balance */}
-        <div className="p-3.5 rounded-2xl border border-border bg-card flex flex-col gap-1 shadow-sm">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
-            <span className="truncate">Outstanding</span>
-          </div>
-          <div
-            className={`text-base font-bold ${
-              (stats?.outstandingBalance || 0) > 0
-                ? 'text-rose-600 dark:text-rose-400'
-                : 'text-emerald-600 dark:text-emerald-400'
-            }`}
-          >
-            {formatINR(stats?.outstandingBalance || 0)}
-          </div>
+        <div className="px-3 py-4 min-w-0 text-center">
+          <div className="type-subhead font-semibold font-tabular text-foreground truncate">{formatINR(stats?.outstandingBalance || 0, { showDecimals: false })}</div>
+          <div className="type-caption text-muted-foreground mt-0.5">Owed</div>
         </div>
       </div>
 
@@ -560,14 +534,14 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       {/* 5. Unified Chronological Timeline */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-xs font-semibold text-muted-foreground">
             Chronological Timeline ({timeline.length})
           </h3>
           <span className="text-[12px] text-muted-foreground">Newest first</span>
         </div>
 
         {timeline.length === 0 ? (
-          <div className="p-8 text-center border border-dashed border-border rounded-2xl bg-card/40 flex flex-col items-center gap-2">
+          <div className="p-8 text-center border border-dashed border-border rounded-[24px] bg-card/40 flex flex-col items-center gap-2">
             <Calendar className="w-8 h-8 text-muted-foreground/60" />
             <span className="text-sm font-medium text-foreground">
               No transactions recorded
@@ -590,7 +564,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                   />
 
                   {/* Event Content Card */}
-                  <div className="p-3.5 rounded-xl border border-border bg-card shadow-xs flex items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-[16px] border border-border bg-card shadow-xs flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${

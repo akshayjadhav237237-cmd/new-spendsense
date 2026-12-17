@@ -56,7 +56,7 @@ export const TypingIndicator: React.FC<TypingIndicatorProps> = ({
     >
       {/* Liquid Glass Assistant Avatar */}
       <div
-        className="w-8 h-8 rounded-xl bg-[var(--accent-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5"
+        className="w-8 h-8 rounded-[16px] bg-[var(--accent-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] shrink-0 mt-0.5"
         aria-hidden="true"
       >
         <ChatCircleDots size={20} weight="regular" />
@@ -65,7 +65,7 @@ export const TypingIndicator: React.FC<TypingIndicatorProps> = ({
       {/* Subtle Bubble */}
       <div
         className={cn(
-          'relative rounded-2xl rounded-tl-sm px-4 py-3',
+          'relative rounded-[24px] rounded-tl-sm px-4 py-3',
           'bg-[var(--bg-surface)]',
           'border border-[var(--border-hairline)]',
           'flex items-center gap-3'

@@ -4,7 +4,6 @@ import { CategoryIcon } from '@/ui/CategoryIcon';
 import { RowActionMenu } from '@/ui/RowActionMenu';
 import { formatINR, formatIndianTime } from '@/core/format';
 import { hapticImpact } from '@/core/haptics';
-import { SplitBadge } from '@/features/split';
 import type { ExpenseWithDetails } from '@/db';
 
 export interface ExpenseItemRowProps {
@@ -114,15 +113,15 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
 
           <div className="min-w-0 flex-1">
             <p className="truncate type-subhead font-medium text-[var(--text-primary)]">{rowTitle}</p>
-            <div className="flex min-w-0 items-center gap-1.5 type-caption text-[var(--text-tertiary)]">
-              <span className="truncate font-tabular">{subtitle}</span>
+            <div className="flex min-w-0 items-center gap-1.5 overflow-hidden type-caption text-[var(--text-tertiary)]">
+              <span className="shrink-0 whitespace-nowrap font-tabular">{subtitle}</span>
               {hasReceipt && <Camera size={12} weight="regular" className="shrink-0" aria-label="Has receipt" />}
-              {hasSplit && <SplitBadge expenseId={expense.id} iconOnly className="shrink-0" />}
+              {hasSplit && <Users size={12} weight="regular" className="shrink-0 text-[var(--accent)]" aria-label="Split expense" />}
             </div>
           </div>
         </button>
 
-        <span className="shrink-0 pl-1 type-subhead font-semibold font-tabular text-[var(--text-primary)] whitespace-nowrap">
+        <span className="shrink-0 pl-2 type-subhead font-semibold font-tabular text-[var(--text-primary)] whitespace-nowrap">
           -{formattedAmount}
         </span>
 

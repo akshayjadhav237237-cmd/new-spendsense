@@ -21,7 +21,6 @@ import {
   CheckCircle,
   Layers,
   Clock,
-  ArrowLeft,
   Receipt,
   Tag,
   CreditCard,
@@ -92,7 +91,6 @@ export interface DataManagerScreenProps {
 }
 
 export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
-  onBack,
   className,
 }) => {
   const { getSetting, setSetting } = useSettings();
@@ -530,30 +528,6 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         data-testid="backup-file-input"
       />
 
-      {/* Screen Header */}
-      <header className="sticky top-0 z-30 bg-background border-b border-border px-4 py-3.5">
-        <div className="flex items-center gap-3">
-          {onBack && (
-            <button
-              onClick={onBack}
-              className="min-w-[44px] min-h-[44px] p-2 -ml-2 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              aria-label="Go back"
-            >
-              <ArrowLeft className="w-5 h-5 stroke-[2]" />
-            </button>
-          )}
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
-              <Database className="w-5 h-5 text-primary stroke-[2]" />
-              Data & Backups
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              Export, import, and manage local & device-folder snapshots
-            </p>
-          </div>
-        </div>
-      </header>
-
       {/* Main Content Container */}
       <div className="px-4 py-5 max-w-2xl mx-auto space-y-6">
         {/* Low Storage (<200 MB) Warning Banner */}
@@ -561,7 +535,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           <div
             data-testid="low-storage-warning-banner"
             role="alert"
-            className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3"
+            className="p-3.5 rounded-[16px] bg-amber-500/10 border border-amber-500/30 flex items-start gap-3"
           >
             <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5 stroke-[2]" />
             <div className="space-y-0.5 text-xs">
@@ -582,7 +556,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         {operationProgress && (
           <div
             data-testid="backup-operation-progress"
-            className="p-3.5 rounded-xl bg-card border border-primary/30 shadow-sm"
+            className="p-3.5 rounded-[16px] bg-card border border-primary/30 shadow-sm"
           >
             <ProgressBar
               value={operationProgress.percent}
@@ -597,7 +571,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         {/* Overview Stats Cards */}
         <section className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {/* Stat 1: Total Backups */}
-          <div className="p-3.5 rounded-xl bg-card border border-border flex flex-col justify-between">
+          <div className="p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between">
             <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
               <HardDrive className="w-3.5 h-3.5 text-primary stroke-[1.75]" />
               Snapshots
@@ -611,7 +585,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           </div>
 
           {/* Stat 2: Auto Backup Policy */}
-          <div className="p-3.5 rounded-xl bg-card border border-border flex flex-col justify-between">
+          <div className="p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between">
             <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
               <CheckCircle size={20} className="text-primary" />
               Auto-Pruning
@@ -622,7 +596,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           </div>
 
           {/* Stat 3: Quick Action Manual Backup */}
-          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-card border border-border flex flex-col justify-between gap-2">
+          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between gap-2">
             <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
               <Clock size={20} className="text-primary" />
               Snapshot
@@ -642,7 +616,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
         {/* Device Folder Backup & Restore After Reinstall (Scoped Storage) */}
         <section
-          className="p-4 rounded-xl bg-card border border-border space-y-4 shadow-sm"
+          className="p-4 rounded-[16px] bg-card border border-border space-y-4 shadow-sm"
           data-testid="device-folder-backup-card"
         >
           <div className="flex items-start justify-between gap-3">
@@ -660,9 +634,8 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                   </Pill>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Save self-contained backups (with embedded receipts and SHA-256 checksum) to your
-                  public <strong className="text-foreground">Documents/{DEVICE_BACKUP_FOLDER}/</strong>{' '}
-                  folder so they stay visible in the Files app and survive app uninstalls.
+                  Saved to <strong className="text-foreground">Documents/{DEVICE_BACKUP_FOLDER}/</strong>, so
+                  backups survive an uninstall.
                 </p>
               </div>
             </div>
@@ -679,7 +652,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               data-testid="save-device-folder-btn"
             >
               <Download className="w-4 h-4 stroke-[2]" />
-              Save to Documents/{DEVICE_BACKUP_FOLDER}
+              Save to Files app
             </Button>
 
             <Button
@@ -691,7 +664,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               data-testid="share-backup-btn"
             >
               <Share2 className="w-4 h-4 stroke-[2]" />
-              Share Backup File (.json)
+              Share backup
             </Button>
           </div>
 
@@ -790,7 +763,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         </section>
 
         {/* Storage Footprint & Receipt Compression Manager */}
-        <section className="p-4 rounded-xl bg-card border border-border space-y-4 shadow-sm" data-testid="storage-manager-card">
+        <section className="p-4 rounded-[16px] bg-card border border-border space-y-4 shadow-sm" data-testid="storage-manager-card">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
@@ -931,13 +904,13 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
         {/* W1-17: Export & Import Actions */}
         <section className="space-y-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
+          <h2 className="text-xs font-bold text-muted-foreground px-1">
             Data Portability
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* Export Card */}
-            <div className="p-4 rounded-xl bg-card border border-border space-y-3 flex flex-col justify-between transition-all hover:border-primary/30">
+            <div className="p-4 rounded-[16px] bg-card border border-border space-y-3 flex flex-col justify-between transition-all hover:border-primary/30">
               <div className="space-y-1.5">
                 <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
                   <Download className="w-4 h-4 stroke-[2]" />
@@ -964,7 +937,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             </div>
 
             {/* Import Card */}
-            <div className="p-4 rounded-xl bg-card border border-border space-y-3 flex flex-col justify-between transition-all hover:border-primary/30">
+            <div className="p-4 rounded-[16px] bg-card border border-border space-y-3 flex flex-col justify-between transition-all hover:border-primary/30">
               <div className="space-y-1.5">
                 <div className="w-9 h-9 rounded-lg bg-secondary text-secondary-foreground border border-border flex items-center justify-center">
                   <Upload className="w-4 h-4 stroke-[2]" />
@@ -1000,7 +973,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         </section>
 
         {/* W1-18: Auto-Backup Management */}
-        <section className="p-4 rounded-xl bg-card border border-border space-y-3">
+        <section className="p-4 rounded-[16px] bg-card border border-border space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-lg bg-secondary text-secondary-foreground border border-border flex items-center justify-center shrink-0">
@@ -1040,7 +1013,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         {/* Saved Snapshots List */}
         <section className="space-y-3">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <h2 className="text-xs font-bold text-muted-foreground">
               Stored Snapshots ({totalBackupsCount})
             </h2>
           </div>
@@ -1053,7 +1026,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         </section>
 
         {/* Crash & Diagnostics Logs */}
-        <section className="p-4 rounded-xl bg-card border border-border space-y-3.5 shadow-sm" data-testid="crash-logs-card">
+        <section className="p-4 rounded-[16px] bg-card border border-border space-y-3.5 shadow-sm" data-testid="crash-logs-card">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
@@ -1124,12 +1097,12 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Restore Backup Preview"
-            className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-card border border-border p-5 shadow-2xl space-y-4"
+            className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[24px] bg-card border border-border p-5 shadow-2xl space-y-4"
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-[16px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-5 h-5 stroke-[2]" />
                 </div>
                 <div className="min-w-0">
@@ -1153,7 +1126,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             </div>
 
             {/* Metadata Summary Banner */}
-            <div className="p-3 rounded-xl bg-muted/50 border border-border space-y-1.5 text-xs" data-testid="import-preview-summary">
+            <div className="p-3 rounded-[16px] bg-muted/50 border border-border space-y-1.5 text-xs" data-testid="import-preview-summary">
               <div className="flex justify-between text-muted-foreground">
                 <span>Detected Format:</span>
                 <span className="font-medium text-foreground">
@@ -1202,7 +1175,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
             {/* Counts Breakdown Grid */}
             <div className="space-y-1.5">
-              <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-[12px] font-semibold text-muted-foreground">
                 Items to be Imported
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -1301,10 +1274,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             {/* Reconciliation Totals */}
             {previewSummary.reconciliation && (
               <div
-                className="p-3 rounded-xl bg-muted/40 border border-border space-y-1.5 text-xs"
+                className="p-3 rounded-[16px] bg-muted/40 border border-border space-y-1.5 text-xs"
                 data-testid="import-reconciliation-preview"
               >
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground block">
+                <span className="text-[12px] font-semibold text-muted-foreground block">
                   Reconciliation Totals
                 </span>
                 <div className="flex justify-between text-muted-foreground">
@@ -1331,7 +1304,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             {/* Warnings / Unmappable Fields */}
             {previewSummary.warnings && previewSummary.warnings.length > 0 && (
               <div
-                className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs space-y-1"
+                className="p-3 rounded-[16px] bg-amber-500/10 border border-amber-500/30 text-xs space-y-1"
                 data-testid="import-preview-warnings"
               >
                 <span className="font-semibold text-foreground block">Import Notices</span>
@@ -1345,7 +1318,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
             {/* Live Restore Progress or Merge Info */}
             {isImporting && importProgress ? (
-              <div className="p-3 rounded-xl bg-muted/40 border border-border" data-testid="import-restore-progress">
+              <div className="p-3 rounded-[16px] bg-muted/40 border border-border" data-testid="import-restore-progress">
                 <ProgressBar
                   value={importProgress.percent}
                   max={100}
@@ -1355,7 +1328,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 />
               </div>
             ) : (
-              <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 text-xs text-muted-foreground flex items-start gap-2.5">
+              <div className="p-3 rounded-[16px] bg-primary/5 border border-primary/20 text-xs text-muted-foreground flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-primary shrink-0 mt-0.5 stroke-[2]" />
                 <p>
                   Records will be safely merged into SQLite inside an atomic transaction with

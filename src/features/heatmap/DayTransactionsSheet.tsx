@@ -87,7 +87,7 @@ export const DayTransactionsSheet: React.FC<DayTransactionsSheetProps> = ({
       <div className="py-2 space-y-3">
         {expenseCount === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent)] mb-3">
+            <div className="w-12 h-12 rounded-[24px] bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent)] mb-3">
               <Calendar size={24} />
             </div>
             <h4 className="type-headline text-[var(--text-primary)] mb-1">Zero Spend</h4>
@@ -102,7 +102,7 @@ export const DayTransactionsSheet: React.FC<DayTransactionsSheetProps> = ({
               <span className="font-tabular font-medium">Total: {formattedTotal}</span>
             </div>
 
-            <div className="divide-y divide-[var(--border-hairline)] rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] overflow-hidden">
+            <div className="divide-y divide-[var(--border-hairline)] rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] overflow-hidden">
               {day.expenses.map((expense) => {
                 const categoryName = expense.category_name || 'Expense';
                 const timeStr = formatIndianTime(expense.date);
@@ -129,7 +129,7 @@ export const DayTransactionsSheet: React.FC<DayTransactionsSheetProps> = ({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {/* Category Icon Badge */}
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[var(--accent-subtle)] text-[var(--accent)] shrink-0">
+                      <div className="w-10 h-10 rounded-[16px] flex items-center justify-center bg-[var(--accent-subtle)] text-[var(--accent)] shrink-0">
                         <CategoryIcon category={categoryName} size={18} />
                       </div>
 
@@ -157,7 +157,7 @@ export const DayTransactionsSheet: React.FC<DayTransactionsSheetProps> = ({
                           {expense.payment_mode && (
                             <>
                               <span>•</span>
-                              <span className="inline-flex items-center gap-1 uppercase type-caption tracking-wider px-1.5 py-0.5 rounded-md bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)] font-semibold">
+                              <span className="inline-flex items-center gap-1 type-caption tracking-wider px-1.5 py-0.5 rounded-md bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)] font-semibold">
                                 {getPaymentModeIcon(expense.payment_mode)}
                                 {expense.payment_mode}
                               </span>

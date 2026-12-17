@@ -30,8 +30,8 @@ export const PermissionRationaleModal: React.FC<PermissionRationaleModalProps> =
         </p>
 
         {/* Benefits list */}
-        <div className="p-3.5 rounded-2xl bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] space-y-2.5">
-          <p className="text-xs font-semibold text-[var(--color-text-primary)] uppercase tracking-wider">
+        <div className="p-3.5 rounded-[24px] bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] space-y-2.5">
+          <p className="text-xs font-semibold text-[var(--color-text-primary)]">
             Why SpendSense needs this:
           </p>
           {info.benefits.map((benefit, idx) => (
@@ -43,7 +43,7 @@ export const PermissionRationaleModal: React.FC<PermissionRationaleModalProps> =
         </div>
 
         {isPermanentlyDenied && (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300">
+          <div className="p-3 rounded-[16px] bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300">
             Permission is currently disabled in system settings. Please tap &quot;Open Settings&quot; to allow it.
           </div>
         )}

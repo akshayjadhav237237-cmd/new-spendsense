@@ -321,7 +321,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
           {permissionPrompt && (
             <div
               role="alert"
-              className="mx-4 mt-3 p-3.5 rounded-2xl border border-[var(--semantic-warning)]/40 bg-[var(--semantic-warning-subtle)] space-y-2.5 shrink-0"
+              className="mx-4 mt-3 p-3.5 rounded-[24px] border border-[var(--semantic-warning)]/40 bg-[var(--semantic-warning-subtle)] space-y-2.5 shrink-0"
             >
               <div className="space-y-1">
                 <p className="type-subhead font-semibold text-[var(--text-primary)]">

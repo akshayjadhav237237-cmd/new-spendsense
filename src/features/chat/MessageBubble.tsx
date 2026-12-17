@@ -153,7 +153,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     type="button"
                     onClick={() => onSelectSuggestion(suggestionText)}
                     className={cn(
-                      'group inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl',
+                      'group inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-[16px]',
                       'bg-[var(--bg-surface)] hover:bg-[var(--accent-subtle)]',
                       'border border-[var(--border-hairline)] hover:border-[var(--accent)]',
                       'text-[var(--text-primary)] hover:text-[var(--accent)]',

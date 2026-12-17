@@ -519,7 +519,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     type="button"
                     aria-label={`Edit ${acc.name} account`}
                     onClick={() => handleOpenEditAccount(acc)}
-                    className="min-w-[44px] min-h-[44px] rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] rounded-[16px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center cursor-pointer"
                   >
                     <PencilSimple className="w-4 h-4" />
                   </button>
@@ -531,7 +531,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         triggerHaptic(12);
                         setAccountToDelete(acc);
                       }}
-                      className="min-w-[44px] min-h-[44px] rounded-xl text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] flex items-center justify-center cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] rounded-[16px] text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] flex items-center justify-center cursor-pointer"
                     >
                       <Trash className="w-4 h-4" />
                     </button>

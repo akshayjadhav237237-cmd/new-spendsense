@@ -2,6 +2,21 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] — December 2026
+
+### Changed
+- Palette made quieter: neutral off-white / near-black background, one muted indigo accent, graphite hero cards. Warning, success and error tints are softer everywhere.
+- The remaining sheets follow the same minimal glass style: SMS inbox, repayment matches, split bill, voice entry, borrower profile, category budgets (now the same list as the Summary screen), data and backups, goals, reminders, wallets, recurring expenses and the segmented controls.
+- Labels are sentence case instead of small uppercase captions; corner radii are consistent.
+- Data & Backups no longer repeats its title and uses shorter button labels.
+
+### Fixed
+- Home header cut off the default name "SpendSense".
+- Split indicator and category/time on expense rows no longer get clipped on 360 px wide screens.
+- Goal colour swatches were duplicated or invisible after the palette change.
+- Category graph end labels ran off the right edge.
+- "Add Rule" button wrapped onto two lines.
+
 ## [2.4.0] — December 2026
 
 ### Changed

@@ -245,14 +245,14 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
               <div
                 key={acc.id}
                 className={cn(
-                  'p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] transition-all',
+                  'p-3.5 rounded-[24px] glass-flat transition-all',
                   'flex items-center justify-between gap-3'
                 )}
               >
                 {/* Account Icon & Info */}
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                    className="w-10 h-10 rounded-[16px] flex items-center justify-center shrink-0"
                     style={{
                       backgroundColor: 'var(--accent-subtle)',
                       color: color,
@@ -267,7 +267,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
                         {acc.name}
                       </span>
                       {isDefault && (
-                        <span className="inline-flex items-center gap-1 type-caption font-medium uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent-subtle)] text-[var(--accent)]">
+                        <span className="inline-flex items-center gap-1 type-caption font-medium px-2 py-0.5 rounded-md bg-[var(--accent-subtle)] text-[var(--accent)]">
                           <Star className="w-2.5 h-2.5" weight="fill" />
                           Default
                         </span>
@@ -294,7 +294,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
                     disabled={isDefault}
                     onClick={() => handleSetDefault(acc)}
                     className={cn(
-                      'w-9 h-9 min-h-[36px] rounded-xl flex items-center justify-center transition-all',
+                      'w-9 h-9 min-h-[36px] rounded-[16px] flex items-center justify-center transition-all',
                       isDefault
                         ? 'text-[var(--semantic-warning)] cursor-default'
                         : 'text-[var(--text-tertiary)] hover:text-[var(--semantic-warning)] hover:bg-[var(--bg-glass-elevated)] active:scale-95'
@@ -311,7 +311,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
                     type="button"
                     title="Edit account"
                     onClick={() => handleOpenEdit(acc)}
-                    className="w-9 h-9 min-h-[36px] rounded-xl flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] transition-all active:scale-95"
+                    className="w-9 h-9 min-h-[36px] rounded-[16px] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] transition-all active:scale-95"
                   >
                     <PencilSimple className="w-4 h-4" />
                   </button>
@@ -323,7 +323,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
                     disabled={isDefault || accounts.length <= 1}
                     onClick={() => handleDelete(acc)}
                     className={cn(
-                      'w-9 h-9 min-h-[36px] rounded-xl flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] transition-all active:scale-95',
+                      'w-9 h-9 min-h-[36px] rounded-[16px] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] transition-all active:scale-95',
                       (isDefault || accounts.length <= 1) &&
                         'opacity-30 pointer-events-none cursor-not-allowed'
                     )}
@@ -339,7 +339,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
         // ------------------ Add / Edit Form View ------------------
         <form onSubmit={handleSubmitForm} className="space-y-4">
           {formError && (
-            <div className="p-3 rounded-xl bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense)] text-[var(--semantic-expense)] flex items-center gap-2 type-footnote">
+            <div className="p-3 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense)] text-[var(--semantic-expense)] flex items-center gap-2 type-footnote">
               <WarningCircle className="w-4 h-4 shrink-0" weight="regular" />
               <span>{formError}</span>
             </div>
@@ -359,7 +359,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
 
           {/* Account Type Selector */}
           <div className="space-y-1.5">
-            <label className="type-caption uppercase tracking-wider text-[var(--text-secondary)] select-none">
+            <label className="type-caption text-[var(--text-secondary)] select-none">
               Type
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -378,7 +378,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
                       }
                     }}
                     className={cn(
-                      'p-2.5 min-h-[40px] rounded-xl border type-caption font-medium flex items-center gap-2 text-left transition-all',
+                      'p-2.5 min-h-[40px] rounded-[16px] border type-caption font-medium flex items-center gap-2 text-left transition-all',
                       isSelected
                         ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-xs'
                         : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-elevated)]'
@@ -415,7 +415,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
 
           {/* Color Picker Chips */}
           <div className="space-y-1.5">
-            <label className="type-caption uppercase tracking-wider text-[var(--text-secondary)] select-none">
+            <label className="type-caption text-[var(--text-secondary)] select-none">
               Color Token
             </label>
             <div className="flex flex-wrap gap-2.5">
@@ -446,7 +446,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
 
           {/* Icon Picker Chips */}
           <div className="space-y-1.5">
-            <label className="type-caption uppercase tracking-wider text-[var(--text-secondary)] select-none">
+            <label className="type-caption text-[var(--text-secondary)] select-none">
               Icon
             </label>
             <div className="grid grid-cols-5 gap-2">
@@ -464,7 +464,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
                       setSelectedIcon(item.name);
                     }}
                     className={cn(
-                      'h-10 min-h-[40px] rounded-xl border flex items-center justify-center transition-all',
+                      'h-10 min-h-[40px] rounded-[16px] border flex items-center justify-center transition-all',
                       isSelected
                         ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-xs'
                         : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-elevated)]'

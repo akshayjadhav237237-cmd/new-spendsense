@@ -81,7 +81,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <div className="flex items-center justify-between px-1 type-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)] select-none">
+      <div className="flex items-center justify-between px-1 type-caption font-semibold text-[var(--text-tertiary)] select-none">
         <span>Payments ({payments.length})</span>
         <span className="text-[var(--text-secondary)]">
           Total: <strong className="font-semibold font-tabular text-[var(--semantic-success)]">{formatINR(totalPaid)}</strong>

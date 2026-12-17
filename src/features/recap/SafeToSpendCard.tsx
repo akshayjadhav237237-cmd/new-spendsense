@@ -85,7 +85,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
     >
       {/* Top Bar: Title & Status Badge */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-1.5 type-caption uppercase tracking-wider text-[var(--text-secondary)] min-w-0">
+        <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] min-w-0">
           <Coins className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
           <span>Safe to Spend Today</span>
         </div>
@@ -152,7 +152,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
         <button
           type="button"
           onClick={onOpenRecap}
-          className="mt-2 w-full min-h-[44px] min-w-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[var(--bg-glass-elevated)] hover:bg-[var(--accent-subtle)] border border-[var(--border-hairline)] active:scale-[0.99] transition-all type-caption font-medium text-[var(--text-primary)] select-none"
+          className="mt-2 w-full min-h-[44px] min-w-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-[16px] bg-[var(--bg-glass-elevated)] hover:bg-[var(--accent-subtle)] border border-[var(--border-hairline)] active:scale-[0.99] transition-all type-caption font-medium text-[var(--text-primary)] select-none"
         >
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">

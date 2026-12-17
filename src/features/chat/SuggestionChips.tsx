@@ -56,7 +56,7 @@ export const SuggestionChips: React.FC<SuggestionChipsProps> = ({
 
   return (
     <div className={cn('w-full', className)}>
-      <div className="flex items-center justify-between px-4 mb-2 type-caption font-medium text-[var(--text-muted)] uppercase tracking-wider select-none">
+      <div className="flex items-center justify-between px-4 mb-2 type-caption font-medium text-[var(--text-muted)] select-none">
         <div className="flex items-center gap-1.5">
           <Tag size={20} weight="regular" className="text-[var(--accent)]" />
           <span>{title || 'Suggested Prompts'}</span>

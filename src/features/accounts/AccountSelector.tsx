@@ -103,7 +103,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
       {label && (
         <label
           htmlFor={inputId}
-          className="type-caption uppercase tracking-wider text-[var(--text-secondary)] select-none flex items-center justify-between"
+          className="type-caption text-[var(--text-secondary)] select-none flex items-center justify-between"
         >
           <span>
             {label}
@@ -135,7 +135,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
                 disabled={disabled}
                 onClick={() => handleSelect(acc.id)}
                 className={cn(
-                  'min-h-[40px] px-3.5 py-1.5 rounded-xl type-caption font-medium border flex items-center gap-2 transition-all select-none',
+                  'min-h-[40px] px-3.5 py-1.5 rounded-[16px] type-caption font-medium border flex items-center gap-2 transition-all select-none',
                   isSelected
                     ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-sm'
                     : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-elevated)]',
@@ -180,7 +180,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
               }
             }}
             className={cn(
-              'w-full min-h-[44px] h-11 px-3.5 py-2 type-subhead rounded-xl bg-[var(--bg-glass)] text-[var(--text-primary)] border transition-all select-none',
+              'w-full min-h-[44px] h-11 px-3.5 py-2 type-subhead rounded-[16px] bg-[var(--bg-glass)] text-[var(--text-primary)] border transition-all select-none',
               'flex items-center justify-between gap-2.5 text-left',
               error ? 'border-[var(--semantic-expense)]' : 'border-[var(--border-glass)] hover:border-[var(--border-hairline)]',
               disabled && 'opacity-50 cursor-not-allowed'
@@ -228,7 +228,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
               aria-label={label}
               className={cn(
                 'absolute left-0 right-0 top-full mt-1.5 z-50',
-                'glass-card-elevated rounded-2xl border border-[var(--border-glass)] shadow-[var(--shadow-glass)] overflow-hidden',
+                'glass-card-elevated rounded-[24px] border border-[var(--border-glass)] shadow-[var(--shadow-glass)] overflow-hidden',
                 'max-h-60 overflow-y-auto divide-y divide-[var(--border-hairline)] py-1'
               )}
             >
@@ -269,7 +269,7 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
                       />
                       <span className="truncate">{acc.name}</span>
                       {acc.is_default === 1 && (
-                        <span className="type-caption px-1.5 py-0.5 rounded-md bg-[var(--bg-glass)] text-[var(--text-tertiary)] uppercase tracking-wider">
+                        <span className="type-caption px-1.5 py-0.5 rounded-md bg-[var(--bg-glass)] text-[var(--text-tertiary)]">
                           Default
                         </span>
                       )}

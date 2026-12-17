@@ -64,15 +64,15 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 16 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="relative w-full max-w-md overflow-hidden rounded-2xl bg-[var(--bg-base,hsl(var(--card)))] border border-red-500/30 p-6 shadow-2xl text-[var(--text-primary,hsl(var(--foreground)))] z-10"
+            className="relative w-full max-w-md overflow-hidden rounded-[24px] bg-[var(--bg-base,hsl(var(--card)))] border border-red-500/30 p-6 shadow-2xl text-[var(--text-primary,hsl(var(--foreground)))] z-10"
           >
             {/* Header Badge & Icon */}
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
                 <WarningCircle size={28} weight="fill" />
               </div>
               <div>
-                <span className="text-[12px] font-bold tracking-wider uppercase text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-500/20">
+                <span className="text-[12px] font-bold text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-500/20">
                   Critical Reliability Alert
                 </span>
                 <h2 id="integrity-modal-title" className="text-lg font-bold text-[var(--text-primary,hsl(var(--foreground)))] mt-1 leading-tight">

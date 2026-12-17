@@ -98,7 +98,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             />
 
             <div className="space-y-1.5">
-              <label className="type-caption font-semibold uppercase text-[var(--text-tertiary)]">
+              <label className="type-caption font-semibold text-[var(--text-tertiary)]">
                 Currency
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -120,7 +120,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="type-caption font-semibold uppercase text-[var(--text-tertiary)]">
+              <label className="type-caption font-semibold text-[var(--text-tertiary)]">
                 Appearance
               </label>
               <SegmentedControl

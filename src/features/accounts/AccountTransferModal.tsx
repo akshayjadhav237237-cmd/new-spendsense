@@ -166,7 +166,7 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Warning if fewer than 2 accounts exist */}
         {accounts.length < 2 && (
-          <div className="p-3.5 rounded-2xl bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense)] text-[var(--semantic-expense)] flex items-center gap-2.5 type-footnote">
+          <div className="p-3.5 rounded-[24px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense)] text-[var(--semantic-expense)] flex items-center gap-2.5 type-footnote">
             <WarningCircle className="w-4 h-4 shrink-0" weight="regular" />
             <span>Need at least 2 accounts to transfer.</span>
           </div>
@@ -200,7 +200,7 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
         {/* Transfer Path / Account Selectors with Swap */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="type-caption uppercase tracking-wider text-[var(--text-secondary)] select-none">
+            <label className="type-caption text-[var(--text-secondary)] select-none">
               Accounts
             </label>
             {errors.accounts && (
@@ -212,8 +212,8 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
 
           <div className="flex flex-col gap-2 relative">
             {/* Source Account (From) */}
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] space-y-1.5">
-              <span className="type-caption text-[var(--text-secondary)] uppercase tracking-wider block">
+            <div className="p-3.5 rounded-[24px] glass-flat space-y-1.5">
+              <span className="type-caption text-[var(--text-secondary)] block">
                 From
               </span>
               <div className="flex items-center gap-2">
@@ -223,7 +223,7 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
                     setFromAccountId(e.target.value);
                     if (errors.accounts) setErrors((prev) => ({ ...prev, accounts: undefined }));
                   }}
-                  className="w-full min-h-[44px] h-11 px-3 py-2 type-subhead rounded-xl bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-xs focus-visible:outline-none"
+                  className="w-full min-h-[44px] h-11 px-3 py-2 type-subhead rounded-[16px] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-xs focus-visible:outline-none"
                 >
                   {accounts.map((acc) => (
                     <option key={acc.id} value={acc.id} className="bg-[var(--bg-base)] text-[var(--text-primary)]">
@@ -249,7 +249,7 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
                 onClick={handleSwap}
                 title="Swap accounts"
                 className={cn(
-                  'w-10 h-10 min-h-[40px] rounded-xl border border-[var(--border-glass)] bg-[var(--bg-glass-elevated)] shadow-sm',
+                  'w-10 h-10 min-h-[40px] rounded-[16px] border border-[var(--border-glass)] bg-[var(--bg-glass-elevated)] shadow-sm',
                   'flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--accent-subtle)] active:scale-95 transition-all'
                 )}
               >
@@ -258,8 +258,8 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
             </div>
 
             {/* Destination Account (To) */}
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] space-y-1.5">
-              <span className="type-caption text-[var(--text-secondary)] uppercase tracking-wider block">
+            <div className="p-3.5 rounded-[24px] glass-flat space-y-1.5">
+              <span className="type-caption text-[var(--text-secondary)] block">
                 To
               </span>
               <div className="flex items-center gap-2">
@@ -269,7 +269,7 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
                     setToAccountId(e.target.value);
                     if (errors.accounts) setErrors((prev) => ({ ...prev, accounts: undefined }));
                   }}
-                  className="w-full min-h-[44px] h-11 px-3 py-2 type-subhead rounded-xl bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-xs focus-visible:outline-none"
+                  className="w-full min-h-[44px] h-11 px-3 py-2 type-subhead rounded-[16px] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-xs focus-visible:outline-none"
                 >
                   {accounts.map((acc) => (
                     <option key={acc.id} value={acc.id} className="bg-[var(--bg-base)] text-[var(--text-primary)]">
@@ -292,8 +292,8 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
 
         {/* Projected Balances Preview Card */}
         {parsedAmount > 0 && sourceAccount && destAccount && fromAccountId !== toAccountId && (
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] space-y-2 type-footnote">
-            <span className="font-medium text-[var(--text-secondary)] uppercase tracking-wider block type-caption">
+          <div className="p-3.5 rounded-[24px] glass-flat space-y-2 type-footnote">
+            <span className="font-medium text-[var(--text-secondary)] block type-caption">
               Projected Balances
             </span>
             <div className="flex items-center justify-between">

@@ -116,7 +116,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
           {/* Header Bar */}
           <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-[16px] bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] flex items-center justify-center">
                 <ChartBar size={20} />
               </div>
               <div>
@@ -144,7 +144,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
             {/* 1. Hero Metric Card */}
             <div className="p-4 rounded-[24px] glass-flat space-y-3">
-              <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+              <span className="text-xs font-semibold text-[var(--text-muted)]">
                 Total Spent This Week
               </span>
 
@@ -156,7 +156,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 {/* % Change Pill */}
                 <div
                   className={cn(
-                    'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border',
+                    'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0',
                     isDown
                       ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                       : isUp
@@ -360,7 +360,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 type="button"
                 disabled={isSharing}
                 onClick={handleShare}
-                className="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs active:scale-[0.98] transition-all disabled:opacity-50 select-none shadow-sm"
+                className="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-[16px] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs active:scale-[0.98] transition-all disabled:opacity-50 select-none shadow-sm"
                 aria-label="Share Weekly Recap as Image"
               >
                 {isSharing ? (
@@ -380,7 +380,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] min-w-[72px] flex items-center justify-center px-4 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--accent-subtle)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] active:scale-[0.98] transition-all select-none"
+                className="min-h-[44px] min-w-[72px] flex items-center justify-center px-4 rounded-[16px] bg-[var(--bg-surface)] hover:bg-[var(--accent-subtle)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] active:scale-[0.98] transition-all select-none"
               >
                 Done
               </button>

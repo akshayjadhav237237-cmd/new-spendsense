@@ -149,7 +149,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
   // SVG Chart Geometry
   const svgWidth = 380;
   const paddingLeft = 45;
-  const paddingRight = 48; // Leave room for direct line labels
+  const paddingRight = 16; // Leave room for direct line labels
   const paddingTop = 20;
   const paddingBottom = 32;
 
@@ -347,7 +347,6 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
             }));
 
             const pathD = generateSmoothPath(points);
-            const lastPt = points[points.length - 1];
 
             return (
               <g key={`series-${series.id}`}>
@@ -368,19 +367,6 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
                   }}
                   className="pointer-events-none"
                 />
-
-                {/* Direct Label at end of line */}
-                {lastPt && (
-                  <text
-                    x={lastPt.x + 6}
-                    y={lastPt.y + 3}
-                    textAnchor="start"
-                    className="text-[12px] font-semibold pointer-events-none select-none"
-                    style={{ fill: series.color }}
-                  >
-                    {series.name}
-                  </text>
-                )}
 
                 {/* Data Points & 44px Min Touch Targets */}
                 {series.data.map((pt) => {
@@ -482,7 +468,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
               <div className="relative rounded-[16px] p-3 surface-glass-elevated border border-border shadow-elevated min-w-[160px] text-left space-y-1.5">
                 {/* Header row with date and close button */}
                 <div className="flex items-center justify-between gap-2 border-b border-border/80 pb-1.5">
-                  <span className="type-caption font-semibold tracking-wider uppercase text-muted-foreground">
+                  <span className="type-caption font-semibold text-muted-foreground">
                     {activePoint.dateStr}
                   </span>
                   <button

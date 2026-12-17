@@ -88,74 +88,63 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
           <div className="flex items-center gap-2">
             <span className="type-headline font-bold text-[var(--text-primary)]">SMS Inbox</span>
             {items.length > 0 && (
-              <span className="px-2 py-0.5 type-caption font-bold rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent)]/20 font-tabular">
+              <span className="px-2 py-0.5 type-caption font-semibold rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] font-tabular">
                 {items.length}
               </span>
             )}
           </div>
         }
-        description="Review detected bank & UPI alerts"
+        description="Detected bank and UPI alerts"
         maxHeight="92vh"
       >
         <div className="space-y-4 pb-4">
-          {/* Controls Bar: Auto-Add Mode & Rescan Button */}
-          <div className="p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          {/* Controls: auto-add switch and rescan */}
+          <div className="px-4 py-2 rounded-[24px] glass-flat flex items-center justify-between gap-3 min-h-[60px]">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors border border-[var(--border-hairline)] ${
+                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
                   autoAddEnabled
                     ? 'bg-[var(--accent-subtle)] text-[var(--accent)]'
                     : 'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)]'
                 }`}
               >
-                <Lightning size={16} weight={autoAddEnabled ? 'fill' : 'regular'} />
+                <Lightning size={18} weight={autoAddEnabled ? 'fill' : 'regular'} />
               </div>
-
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="type-subhead font-semibold text-[var(--text-primary)]">Auto-Add Mode</span>
-                  {autoAddEnabled && (
-                    <span className="type-caption font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border border-[var(--semantic-success)]/20">
-                      Active
-                    </span>
-                  )}
-                </div>
-                <p className="type-caption text-[var(--text-secondary)]">
-                  {autoAddEnabled ? 'Auto-adds debits to expenses' : 'Requires review before adding'}
+              <div className="min-w-0">
+                <div className="type-subhead font-semibold text-[var(--text-primary)] truncate">Auto-add debits</div>
+                <p className="type-caption text-[var(--text-secondary)] truncate">
+                  {autoAddEnabled ? 'On' : 'Review first'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              {/* Toggle Switch */}
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 role="switch"
                 aria-checked={autoAddEnabled}
                 aria-label="Toggle auto add mode"
                 onClick={() => toggleAutoAdd(!autoAddEnabled)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  autoAddEnabled ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                  autoAddEnabled ? 'bg-[var(--accent)]' : 'bg-[color-mix(in_srgb,var(--text-muted)_45%,transparent)]'
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition duration-200 ${
                     autoAddEnabled ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
               </button>
 
-              {/* Rescan Button */}
-              <Button
-                variant="outline"
-                size="sm"
+              <button
+                type="button"
                 onClick={handleRescanClick}
-                isLoading={scanning}
-                leftIcon={<ArrowClockwise size={14} weight="bold" className={scanning ? 'animate-spin' : ''} />}
-                className="type-footnote min-h-[44px] px-3 font-medium rounded-xl border-[var(--border-hairline)]"
+                disabled={scanning}
+                aria-label="Rescan"
+                className="w-11 h-11 rounded-full glass-flat flex items-center justify-center text-[var(--text-primary)] active:scale-95 transition-transform"
               >
-                Rescan
-              </Button>
+                <ArrowClockwise size={18} weight="bold" className={scanning ? 'animate-spin' : ''} />
+              </button>
             </div>
           </div>
 
@@ -163,8 +152,8 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
           {activeSuggestions.length > 0 && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between type-caption font-medium text-[var(--text-secondary)] px-1">
-                <span className="flex items-center gap-1 text-[var(--semantic-success)] font-semibold">
-                  Repayment Matches ({activeSuggestions.length})
+                <span className="flex items-center gap-1 font-semibold">
+                  Repayment matches
                 </span>
               </div>
 
@@ -182,8 +171,8 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
           {/* Bulk Approve Header when multiple debits exist */}
           {pendingDebits.length > 1 && (
             <div className="flex items-center justify-between px-1 pt-1">
-              <span className="type-caption font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
-                Pending Review ({pendingDebits.length})
+              <span className="type-footnote font-medium text-[var(--text-secondary)]">
+                {pendingDebits.length} to review
               </span>
 
               <Button
@@ -192,7 +181,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                 onClick={handleBulkApprove}
                 isLoading={isBulkApproving}
                 leftIcon={<Checks size={20} weight="regular" />}
-                className="type-footnote min-h-[44px] px-3.5 rounded-xl"
+                className="type-footnote min-h-[44px] px-3.5 rounded-[16px]"
               >
                 Approve All ({pendingDebits.length})
               </Button>
@@ -215,8 +204,8 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
             </div>
           ) : (
             /* Empty State */
-            <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)]">
-              <div className="w-14 h-14 rounded-2xl bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] flex items-center justify-center">
+            <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-[24px] glass-flat">
+              <div className="w-14 h-14 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">
                 <Tray size={24} weight="regular" />
               </div>
 
@@ -233,7 +222,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                   onClick={handleRescanClick}
                   isLoading={scanning}
                   leftIcon={<ArrowClockwise size={20} weight="regular" />}
-                  className="w-full min-h-[44px] rounded-xl"
+                  className="w-full min-h-[44px] rounded-[16px]"
                 >
                   Rescan Inbox
                 </Button>

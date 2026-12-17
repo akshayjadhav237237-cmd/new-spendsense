@@ -169,7 +169,7 @@ async function main() {
         }
         // Overlays: lend form, payment sheet, row menu, subscriptions, recap, confirm dialog
         const tryOverlay = async (name: string, open: () => Promise<void>) => {
-          try { await open(); await delay(600); await snap(name); } catch { /* optional */ }
+          try { await open(); await delay(1000); await snap(name); } catch { /* optional */ }
           await closeSheet(); await closeSheet();
         };
         await page.locator('#nav-tab-lend').click(); await delay(400);
@@ -181,6 +181,35 @@ async function main() {
         await tryOverlay('ov-recap', async () => { await page.getByRole('button', { name: /Weekly Recap/ }).first().click(); });
         await page.locator('#nav-tab-expenses').click(); await delay(400);
         await tryOverlay('ov-exp-menu', async () => { await page.locator('button[aria-haspopup="menu"]').first().click(); });
+        // Secondary sheets reachable from Settings
+        const settingsRows = ['Category Budgets', 'Detected SMS Inbox', 'Recurring Expenses', 'Lending Reminders', 'Backups, Export & Restore', 'Categorizer Rules', 'Reminder History', 'Add Wallet'];
+        for (const row of settingsRows) {
+          await page.locator('#nav-tab-home').click(); await delay(300);
+          await tryOverlay(`ov-set-${row.split(/[ ,]/)[0].toLowerCase()}-${row.split(' ').pop()!.toLowerCase()}`, async () => {
+            await page.locator('button[aria-label="Settings"]').first().click(); await delay(500);
+            const el = page.getByText(row, { exact: true }).first();
+            await el.scrollIntoViewIfNeeded();
+            if (row === 'Reminder History') await page.getByRole('button', { name: 'History', exact: true }).last().click();
+            else await el.click();
+          });
+          await page.keyboard.press('Escape'); await delay(300);
+        }
+        // Expense flows
+        await page.locator('#nav-tab-expenses').click(); await delay(400);
+        await tryOverlay('ov-split', async () => { await page.locator('button[aria-haspopup="menu"]').first().click(); await delay(250); await page.getByRole('menuitem', { name: /Split/ }).first().click(); });
+        await tryOverlay('ov-voice', async () => { await page.locator('button[aria-label="Add"]').first().click(); await delay(500); await page.getByRole('button', { name: /Voice Entry/ }).click(); });
+        await tryOverlay('ov-scan', async () => { await page.locator('button[aria-label="Add"]').first().click(); await delay(500); await page.getByRole('button', { name: /Scan receipt/i }).click(); });
+        await tryOverlay('ov-edit', async () => { await page.locator('button[aria-haspopup="menu"]').first().click(); await delay(250); await page.getByRole('menuitem', { name: /Edit$|^Edit/ }).first().click(); });
+        // Lend flows
+        await page.locator('#nav-tab-lend').click(); await delay(400);
+        await tryOverlay('ov-borrower', async () => { await page.locator('[data-testid="borrower-profile-btn"]').first().click(); });
+        await tryOverlay('ov-payment2', async () => { await page.getByText('Payment', { exact: true }).first().click(); });
+        await tryOverlay('ov-remind', async () => { await page.getByText('Remind', { exact: true }).first().click(); });
+        await tryOverlay('ov-filter', async () => { await page.locator('button[aria-label^="Filter"]').first().click(); });
+        // Summary: goals
+        await page.locator('#nav-tab-summary').click(); await delay(400);
+        await tryOverlay('ov-goal', async () => { await page.getByRole('button', { name: /goal/i }).first().click(); });
+        await tryOverlay('ov-budget-edit', async () => { await page.locator('[aria-label$="budget"]').first().scrollIntoViewIfNeeded(); await page.locator('[aria-label$="budget"]').first().click(); });
         await ctx.close();
       }
     }

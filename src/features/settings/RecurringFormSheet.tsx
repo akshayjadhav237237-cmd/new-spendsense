@@ -187,7 +187,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+          <div className="p-3 rounded-[16px] bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
             {error}
           </div>
         )}
@@ -207,7 +207,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
         {/* 2. Frequency Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none">
+          <label className="text-xs font-semibold text-muted-foreground select-none">
             Frequency
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -218,7 +218,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   key={f.id}
                   type="button"
                   onClick={() => setFrequency(f.id)}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
+                  className={`p-2.5 rounded-[16px] border text-left transition-all ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
                       : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -236,7 +236,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
         <div className="space-y-1.5">
           <label
             htmlFor="rec-next-due-date"
-            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none flex items-center gap-1.5"
+            className="text-xs font-semibold text-muted-foreground select-none flex items-center gap-1.5"
           >
             <Calendar className="w-3.5 h-3.5 stroke-[2]" />
             <span>Next Due Date</span>
@@ -247,13 +247,13 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
             required
             value={dueDateStr}
             onChange={(e) => setDueDateStr(e.target.value)}
-            className="w-full min-h-[44px] h-11 px-3.5 py-2 text-sm rounded-xl transition-all duration-150 bg-card text-foreground border border-input shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-ring"
+            className="w-full min-h-[44px] h-11 px-3.5 py-2 text-sm rounded-[16px] transition-all duration-150 bg-card text-foreground border border-input shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-ring"
           />
         </div>
 
         {/* 4. Category Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-muted-foreground select-none flex items-center gap-1.5">
             <Tag className="w-3.5 h-3.5 stroke-[2]" />
             <span>Category</span>
           </label>
@@ -265,7 +265,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryId(cat.id)}
-                  className={`p-2 rounded-xl border text-center flex flex-col items-center justify-center gap-1 transition-all ${
+                  className={`p-2 rounded-[16px] border text-center flex flex-col items-center justify-center gap-1 transition-all ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
                       : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -283,7 +283,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
         {/* 5. Account / Wallet Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-muted-foreground select-none flex items-center gap-1.5">
             <Wallet className="w-3.5 h-3.5 stroke-[2]" />
             <span>Deduct From Wallet / Account</span>
           </label>
@@ -295,7 +295,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   key={acc.id}
                   type="button"
                   onClick={() => setAccountId(acc.id)}
-                  className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
+                  className={`p-2.5 rounded-[16px] border text-left flex items-center justify-between transition-all ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
                       : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'

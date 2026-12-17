@@ -88,7 +88,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 p-3.5 rounded-xl border border-border/80 bg-card text-card-foreground transition-all',
+        'flex flex-col gap-2 p-3.5 rounded-[16px] border border-border/80 bg-card text-card-foreground transition-all',
         isEditing && 'ring-2 ring-primary/40 border-primary'
       )}
     >

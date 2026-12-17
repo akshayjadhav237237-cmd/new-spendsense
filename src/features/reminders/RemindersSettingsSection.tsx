@@ -156,11 +156,11 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
   return (
     <div className="space-y-4">
       {/* 1. Header & Master Kill Switch Card */}
-      <div className="p-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] shadow-xs space-y-4">
+      <div className="p-4 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] shadow-xs space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              className={`w-10 h-10 rounded-[16px] flex items-center justify-center shrink-0 ${
                 globalEnabled
                   ? 'bg-[var(--accent-subtle)] text-[var(--accent)]'
                   : 'bg-[var(--bg-glass-elevated)] text-[var(--text-tertiary)]'
@@ -190,7 +190,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
 
         {/* Global Status Banner */}
         {!globalEnabled && (
-          <div className="p-3 rounded-xl border border-[var(--semantic-warning)] bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] type-caption flex items-center gap-2">
+          <div className="p-3 rounded-[16px] border border-[var(--semantic-warning)] bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] type-caption flex items-center gap-2">
             <Power className="w-4 h-4 shrink-0" />
             <span>
               All reminders are suspended. No nudges will be dispatched until re-enabled.
@@ -201,7 +201,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
         {/* Ethical Guardrail Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
           {/* Quiet Hours */}
-          <div className="p-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] flex items-center gap-2">
+          <div className="p-2.5 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
               <Moon className="w-3.5 h-3.5" />
             </div>
@@ -216,7 +216,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
           </div>
 
           {/* Rate Limit */}
-          <div className="p-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] flex items-center gap-2">
+          <div className="p-2.5 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] flex items-center justify-center shrink-0">
               <Clock className="w-3.5 h-3.5" />
             </div>
@@ -231,7 +231,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
           </div>
 
           {/* Consent Gate */}
-          <div className="p-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] flex items-center gap-2">
+          <div className="p-2.5 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
               <CheckCircle2 size={20} />
             </div>
@@ -293,13 +293,13 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
       {/* 2. Configured Reminder Schedules List */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <div className="type-caption font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
+          <div className="type-caption font-semibold text-[var(--text-secondary)]">
             Schedules ({rules.length})
           </div>
         </div>
 
         {rules.length === 0 ? (
-          <div className="p-6 rounded-2xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-glass)] text-center">
+          <div className="p-6 rounded-[24px] border border-dashed border-[var(--border-hairline)] bg-[var(--bg-glass)] text-center">
             <EmptyState
               icon={<Clock className="w-7 h-7" />}
               title="No Reminders Scheduled"
@@ -322,7 +322,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
               return (
                 <div
                   key={rule.id}
-                  className="p-3.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors flex items-center justify-between gap-3"
+                  className="p-3.5 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors flex items-center justify-between gap-3"
                 >
                   {/* Left: Borrower & Schedule */}
                   <div className="min-w-0 flex-1">
@@ -379,7 +379,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
                     <button
                       type="button"
                       onClick={() => handleToggleRuleEnabled(rule)}
-                      className="min-h-[38px] px-2.5 rounded-xl border border-[var(--border-hairline)] type-caption font-medium transition-colors bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] hover:bg-[var(--bg-glass)]"
+                      className="min-h-[38px] px-2.5 rounded-[16px] border border-[var(--border-hairline)] type-caption font-medium transition-colors bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] hover:bg-[var(--bg-glass)]"
                       title={rule.enabled === 1 ? 'Pause' : 'Resume'}
                     >
                       {rule.enabled === 1 ? 'Pause' : 'Resume'}

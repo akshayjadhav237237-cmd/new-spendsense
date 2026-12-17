@@ -1,5 +1,8 @@
 # SpendSense v2.2.0 — Design Specification (Apple iOS 26 Liquid Glass + Minimalism)
 
+> **v2.5 update:** the palette is now deliberately quiet. Backgrounds are neutral (`#F2F2F6` light, `#0A0A0D` dark) with a faint top highlight instead of coloured washes, the accent is a single muted indigo (`oklch(0.48 0.13 277)` light, `oklch(0.80 0.07 277)` dark), and hero cards are graphite. Cards use `.glass-flat`, bars and sheets use `.glass-strong`. The values below are kept for history; `src/theme/engine.ts` is the source of truth.
+
+
 **Document:** `docs/DESIGN_SPEC.md`  
 **Version:** 2.2.0  
 **Target Look:** Apple iOS 26 / macOS Tahoe "Liquid Glass" + Calm Neutral Minimalism  

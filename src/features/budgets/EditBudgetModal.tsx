@@ -16,7 +16,6 @@ import {
   Check,
   Trash,
   Calendar,
-  WarningCircle,
   TrendUp,
 } from '@/ui/icons';
 import { BottomSheet, Button, Input, Chip, CategoryIcon } from '../../ui';
@@ -182,7 +181,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-[var(--accent-subtle)] text-[var(--accent)]">
+          <div className="w-8 h-8 rounded-[16px] flex items-center justify-center bg-[var(--accent-subtle)] text-[var(--accent)]">
             <CategoryIcon category={activeCategory?.name || activeCategory?.id} size={18} />
           </div>
           <span className="type-headline text-[var(--text-primary)]">
@@ -244,11 +243,11 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
           <div className="space-y-1.5">
             <label
               htmlFor="budget-category-select"
-              className="type-caption uppercase tracking-wider text-[var(--text-secondary)] select-none"
+              className="type-caption text-[var(--text-secondary)] select-none"
             >
               Category
             </label>
-            <div className="grid grid-cols-3 gap-2 max-h-36 overflow-y-auto p-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)]">
+            <div className="grid grid-cols-3 gap-2 max-h-36 overflow-y-auto p-1 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)]">
               {allCategories.map((cat) => {
                 const isSelected = selectedCategoryId === cat.id;
                 return (
@@ -259,7 +258,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
                       hapticSelection();
                       setSelectedCategoryId(cat.id);
                     }}
-                    className={`flex items-center gap-2 p-2 rounded-xl text-left type-caption font-medium min-h-[40px] transition-all border ${
+                    className={`flex items-center gap-2 p-2 rounded-[16px] text-left type-caption font-medium min-h-[40px] transition-all border ${
                       isSelected
                         ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)] font-semibold'
                         : 'border-transparent bg-[var(--bg-glass-elevated)] hover:bg-[var(--bg-glass)] text-[var(--text-primary)]'
@@ -276,14 +275,14 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
 
         {/* Period Selector Tabs */}
         <div className="space-y-1.5">
-          <label className="type-caption uppercase tracking-wider text-[var(--text-secondary)] select-none flex items-center gap-1.5">
+          <label className="type-caption text-[var(--text-secondary)] select-none flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5" />
             <span>Period</span>
           </label>
           <div
             role="tablist"
             aria-label="Budget period"
-            className="grid grid-cols-2 gap-2 p-1 bg-[var(--bg-glass)] rounded-xl border border-[var(--border-hairline)]"
+            className="grid grid-cols-2 gap-2 p-1 bg-[var(--bg-glass)] rounded-[16px] border border-[var(--border-hairline)]"
           >
             <button
               type="button"
@@ -342,7 +341,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
 
         {/* Quick Amount Chips */}
         <div className="space-y-1.5">
-          <label className="type-caption uppercase tracking-wider text-[var(--text-secondary)] select-none">
+          <label className="type-caption text-[var(--text-secondary)] select-none">
             Quick Suggestions
           </label>
           <div className="flex flex-wrap gap-2">
@@ -365,7 +364,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
         {/* Live Threshold Preview */}
         {livePreview && activeCategory && activeCategory.spent > 0 && (
           <div
-            className={`p-3.5 rounded-2xl border type-footnote space-y-1.5 transition-colors ${livePreview.bgColor} ${livePreview.borderColor}`}
+            className={`p-3.5 rounded-[24px] border type-footnote space-y-1.5 transition-colors ${livePreview.bgColor} ${livePreview.borderColor}`}
           >
             <div className="flex items-center justify-between font-semibold">
               <span className="flex items-center gap-1.5 text-[var(--text-primary)]">
@@ -407,30 +406,6 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
         )}
 
         {/* Threshold Reference Legend */}
-        <div className="p-3 bg-[var(--bg-glass)] rounded-2xl border border-[var(--border-hairline)] type-caption text-[var(--text-secondary)] space-y-1.5">
-          <div className="font-semibold text-[var(--text-primary)] flex items-center gap-1">
-            <WarningCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
-            Budget Thresholds
-          </div>
-          <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-0.5">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--semantic-success)]" />
-              <span>&lt; 70%: Normal</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--semantic-warning)]" />
-              <span>70%–90%: Warning</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--semantic-expense)]" />
-              <span>&gt; 90%: Critical</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--semantic-expense)]" />
-              <span>&gt; 100%: Over Budget</span>
-            </div>
-          </div>
-        </div>
       </form>
     </BottomSheet>
   );

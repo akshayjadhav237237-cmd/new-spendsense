@@ -71,7 +71,7 @@ export const GOAL_COLORS: Record<GoalColorKey, GoalColorConfig> = {
   emerald: {
     name: 'Teal Accent',
     hex: 'hsl(var(--accent))',
-    bgClass: 'bg-accent',
+    bgClass: 'bg-[var(--semantic-success)]',
     textClass: 'text-accent',
     borderClass: 'border-accent/20',
     ringClass: 'ring-accent',
@@ -80,7 +80,7 @@ export const GOAL_COLORS: Record<GoalColorKey, GoalColorConfig> = {
   cyan: {
     name: 'Muted Cyan',
     hex: 'hsl(var(--primary))',
-    bgClass: 'bg-primary',
+    bgClass: 'bg-[var(--cat-transport)]',
     textClass: 'text-primary',
     borderClass: 'border-primary/20',
     ringClass: 'ring-primary',
@@ -89,7 +89,7 @@ export const GOAL_COLORS: Record<GoalColorKey, GoalColorConfig> = {
   amber: {
     name: 'Warm Neutral',
     hex: 'hsl(var(--muted-foreground))',
-    bgClass: 'bg-muted-foreground',
+    bgClass: 'bg-[var(--semantic-warning)]',
     textClass: 'text-muted-foreground',
     borderClass: 'border-border',
     ringClass: 'ring-ring',
@@ -98,7 +98,7 @@ export const GOAL_COLORS: Record<GoalColorKey, GoalColorConfig> = {
   rose: {
     name: 'Alert Rose',
     hex: 'hsl(var(--destructive))',
-    bgClass: 'bg-destructive',
+    bgClass: 'bg-[var(--semantic-expense)]',
     textClass: 'text-destructive',
     borderClass: 'border-destructive/20',
     ringClass: 'ring-destructive',
@@ -107,7 +107,7 @@ export const GOAL_COLORS: Record<GoalColorKey, GoalColorConfig> = {
   purple: {
     name: 'Secondary Tone',
     hex: 'hsl(var(--secondary-foreground))',
-    bgClass: 'bg-secondary',
+    bgClass: 'bg-[var(--cat-rent)]',
     textClass: 'text-secondary-foreground',
     borderClass: 'border-border',
     ringClass: 'ring-ring',

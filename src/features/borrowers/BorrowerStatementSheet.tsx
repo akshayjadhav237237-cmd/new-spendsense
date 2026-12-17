@@ -123,9 +123,9 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
     >
       <div className="flex flex-col gap-5 py-2">
         {/* Borrower Header Details */}
-        <div className="p-4 rounded-xl border border-border bg-card/60 flex flex-col gap-2">
+        <div className="p-4 rounded-[16px] border border-border bg-card/60 flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs uppercase font-medium text-muted-foreground">Borrower</span>
+            <span className="text-xs font-medium text-muted-foreground">Borrower</span>
             <span className="text-xs text-muted-foreground">ID: {borrower.id}</span>
           </div>
           <div className="text-lg font-bold text-foreground">{borrower.name}</div>
@@ -137,19 +137,19 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
 
         {/* Financial Summary 3-Box Grid */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="p-3 rounded-xl border border-border bg-card flex flex-col gap-1">
+          <div className="p-3 rounded-[16px] border border-border bg-card flex flex-col gap-1">
             <span className="text-[12px] font-medium text-muted-foreground">Total Lent</span>
             <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
               {formatINR(totalLent)}
             </span>
           </div>
-          <div className="p-3 rounded-xl border border-border bg-card flex flex-col gap-1">
+          <div className="p-3 rounded-[16px] border border-border bg-card flex flex-col gap-1">
             <span className="text-[12px] font-medium text-muted-foreground">Returned</span>
             <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
               {formatINR(totalReturned)}
             </span>
           </div>
-          <div className="p-3 rounded-xl border border-border bg-card flex flex-col gap-1">
+          <div className="p-3 rounded-[16px] border border-border bg-card flex flex-col gap-1">
             <span className="text-[12px] font-medium text-muted-foreground">Outstanding</span>
             <span
               className={`text-sm font-semibold ${
@@ -164,7 +164,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         </div>
 
         {/* Reliability & On-Time Performance */}
-        <div className="flex items-center justify-between p-3 rounded-xl border border-border bg-secondary/30 text-xs">
+        <div className="flex items-center justify-between p-3 rounded-[16px] border border-border bg-secondary/30 text-xs">
           <div className="flex items-center gap-1.5">
             <span className="text-muted-foreground">Reliability Score:</span>
             <span className="font-bold text-foreground">{reliabilityScore}/100</span>
@@ -178,17 +178,17 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         {/* Itemized Ledger Table */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
-            <h4 className="text-xs font-semibold uppercase text-muted-foreground">
+            <h4 className="text-xs font-semibold text-muted-foreground">
               Transaction Ledger ({transactions.length})
             </h4>
           </div>
 
           {transactions.length === 0 ? (
-            <div className="p-6 text-center text-xs text-muted-foreground border border-dashed border-border rounded-xl">
+            <div className="p-6 text-center text-xs text-muted-foreground border border-dashed border-border rounded-[16px]">
               No transactions recorded for this borrower.
             </div>
           ) : (
-            <div className="border border-border rounded-xl overflow-hidden divide-y divide-border bg-card">
+            <div className="border border-border rounded-[16px] overflow-hidden divide-y divide-border bg-card">
               {/* Chronological order for statement reading */}
               {[...transactions].reverse().map((tx) => (
                 <div key={tx.id} className="p-3 flex items-center justify-between gap-3 text-xs">

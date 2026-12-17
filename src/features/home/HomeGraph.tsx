@@ -325,7 +325,7 @@ export const HomeGraph: React.FC<HomeGraphProps> = ({ className }) => {
                   return (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between type-footnote p-2 rounded-[12px] bg-[var(--bg-glass)] border border-[var(--border-hairline)] min-h-[44px]"
+                      className="flex items-center justify-between type-footnote p-2 rounded-[12px] glass-flat min-h-[44px]"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-[12px] bg-[var(--bg-glass)] flex items-center justify-center shrink-0">

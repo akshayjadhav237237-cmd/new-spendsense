@@ -50,7 +50,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="type-caption font-semibold tracking-wider uppercase text-[var(--text-tertiary)] select-none flex items-center justify-between"
+            className="type-caption font-semibold text-[var(--text-tertiary)] select-none flex items-center justify-between"
           >
             <span>{label}</span>
           </label>

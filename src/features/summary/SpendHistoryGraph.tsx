@@ -374,7 +374,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
               <div className="relative rounded-[16px] p-3 surface-glass-elevated border border-border shadow-elevated min-w-[150px] text-left space-y-1.5">
                 {/* Header row with date and close button */}
                 <div className="flex items-center justify-between gap-2 border-b border-border/80 pb-1.5">
-                  <span className="type-caption font-semibold tracking-wider uppercase text-muted-foreground">
+                  <span className="type-caption font-semibold text-muted-foreground">
                     {activePoint.dateStr}
                   </span>
                   <button

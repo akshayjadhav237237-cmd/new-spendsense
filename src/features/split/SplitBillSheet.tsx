@@ -337,7 +337,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
         maxHeight="92vh"
         title={
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)]">
+            <div className="w-8 h-8 rounded-[16px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)]">
               <Users size={16} weight="regular" />
             </div>
             <div>
@@ -383,7 +383,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                   variant="outline"
                   size="md"
                   onClick={handleTriggerUndo}
-                  className="min-h-[44px] rounded-xl text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] border-[var(--semantic-expense)]/30"
+                  className="min-h-[44px] rounded-[16px] text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] border-[var(--semantic-expense)]/30"
                   aria-label="Undo Split"
                   title="Remove split and linked friend loans"
                 >
@@ -399,7 +399,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                 isLoading={isSubmitting}
                 disabled={!calculation.isValid || friendsCount === 0 || isSubmitting}
                 onClick={handleConfirmSplit}
-                className="min-h-[44px] rounded-xl font-semibold type-body"
+                className="min-h-[44px] rounded-[16px] font-semibold type-body"
               >
                 {existingSplit
                   ? 'Update Split'
@@ -415,7 +415,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
           {/* Section 1: Participant Selector Chips */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label className="type-caption font-semibold text-[var(--text-secondary)]">
                 Participants ({totalParticipants})
               </label>
               {!isAddingFriend && (
@@ -434,7 +434,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             {isAddingFriend && (
               <form
                 onSubmit={handleCreateFriend}
-                className="p-3 bg-[var(--bg-glass)] border border-[var(--border-hairline)] rounded-2xl space-y-2.5 animate-in fade-in slide-in-from-top-1"
+                className="p-3 glass-flat rounded-[24px] space-y-2.5 animate-in fade-in slide-in-from-top-1"
               >
                 <div className="flex items-center justify-between">
                   <span className="type-footnote font-semibold text-[var(--text-primary)]">Add Friend</span>
@@ -468,7 +468,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                     variant="primary"
                     isLoading={isSavingFriend}
                     disabled={!newFriendName.trim() || isSavingFriend}
-                    className="min-h-[44px] rounded-xl"
+                    className="min-h-[44px] rounded-[16px]"
                   >
                     Save & Add
                   </Button>
@@ -528,10 +528,10 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
 
           {/* Section 2: Mode Tabs */}
           <div className="space-y-1.5">
-            <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            <label className="type-caption font-semibold text-[var(--text-secondary)]">
               Split Mode
             </label>
-            <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-2 p-1.5 bg-[var(--bg-glass)] rounded-2xl border border-[var(--border-hairline)]">
+            <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-2 p-1.5 bg-[var(--bg-glass)] rounded-[24px] border border-[var(--border-hairline)]">
               {MODES.map((m) => {
                 const IconComponent = m.icon;
                 const isActive = mode === m.id;
@@ -540,7 +540,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                     key={m.id}
                     type="button"
                     onClick={() => setMode(m.id)}
-                    className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl type-footnote font-semibold transition-all select-none ${
+                    className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-[16px] type-footnote font-semibold transition-all select-none ${
                       isActive
                         ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] shadow-xs border border-[var(--border-hairline)] font-bold'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -557,7 +557,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
           {/* Section 3: Live Share Breakdown Table */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="type-caption font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <label className="type-caption font-semibold text-[var(--text-secondary)]">
                 Breakdown ({totalParticipants} shares)
               </label>
               {calculation.payerShare.remainderPaise ? (
@@ -567,7 +567,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
               ) : null}
             </div>
 
-            <div className="border border-[var(--border-hairline)] rounded-2xl overflow-hidden bg-[var(--bg-glass)] divide-y divide-[var(--border-hairline)] shadow-xs">
+            <div className="border border-[var(--border-hairline)] rounded-[24px] overflow-hidden bg-[var(--bg-glass)] divide-y divide-[var(--border-hairline)] shadow-xs">
               {calculation.shares.map((share) => {
                 const isPayer = share.isPayer;
                 return (
@@ -626,7 +626,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                                 [share.borrowerId]: val,
                               }));
                             }}
-                            className="h-9 min-h-[36px] text-right type-footnote font-tabular rounded-xl"
+                            className="h-9 min-h-[36px] text-right type-footnote font-tabular rounded-[16px]"
                           />
                         </div>
                       )}
@@ -652,7 +652,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                                   [share.borrowerId]: val,
                                 }));
                               }}
-                              className="h-9 min-h-[36px] text-right type-footnote font-tabular rounded-xl"
+                              className="h-9 min-h-[36px] text-right type-footnote font-tabular rounded-[16px]"
                             />
                           </div>
                           <div className="text-right w-16">
@@ -665,7 +665,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
 
                       {mode === 'shares' && (
                         <div className="flex items-center gap-2">
-                          <div className="flex items-center border border-[var(--border-hairline)] rounded-xl overflow-hidden bg-[var(--bg-glass-elevated)]">
+                          <div className="flex items-center border border-[var(--border-hairline)] rounded-[16px] overflow-hidden bg-[var(--bg-glass-elevated)]">
                             <button
                               type="button"
                               onClick={() => {
@@ -715,7 +715,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
 
             {/* Validation alert message if invalid */}
             {!calculation.isValid && calculation.validationMessage && (
-              <div className="p-2.5 rounded-xl bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense)]/25 text-[var(--semantic-expense)] type-footnote font-medium flex items-center gap-2">
+              <div className="p-2.5 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense)]/25 text-[var(--semantic-expense)] type-footnote font-medium flex items-center gap-2">
                 <WarningCircle size={16} weight="fill" className="shrink-0" />
                 <span>{calculation.validationMessage}</span>
               </div>

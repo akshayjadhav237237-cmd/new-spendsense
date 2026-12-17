@@ -531,7 +531,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-[16px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
             <Bell className="w-4 h-4" />
           </div>
           <div>
@@ -569,7 +569,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
     >
       <div className="space-y-4 pb-4">
         {/* Loan Summary Badge */}
-        <div className="p-3.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] flex items-center justify-between">
+        <div className="p-3.5 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] flex items-center justify-between">
           <div>
             <div className="type-caption text-[var(--text-secondary)]">Outstanding</div>
             <div className="type-title font-bold text-[var(--text-primary)] font-tabular">
@@ -586,14 +586,14 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
 
         {/* Loan Settled Alert */}
         {isLoanSettled && (
-          <div className="p-3 rounded-2xl border border-[var(--semantic-success)] bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] flex items-center gap-2.5 type-footnote">
+          <div className="p-3 rounded-[24px] border border-[var(--semantic-success)] bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] flex items-center gap-2.5 type-footnote">
             <CheckCircle className="w-4 h-4 shrink-0" weight="bold" />
             <span>This loan has already been fully repaid.</span>
           </div>
         )}
 
         {/* 1. MANDATORY PER-BORROWER CONSENT GATE */}
-        <div className="p-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)]">
+        <div className="p-4 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)]">
           <label htmlFor="consent-toggle" className="flex items-start gap-3 cursor-pointer select-none min-h-[44px]">
             <input
               type="checkbox"
@@ -615,7 +615,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
           </label>
 
           {!consentConfirmed && (
-            <div className="mt-3 p-2.5 rounded-xl bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] flex items-center gap-2 type-caption text-[var(--text-secondary)]">
+            <div className="mt-3 p-2.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] flex items-center gap-2 type-caption text-[var(--text-secondary)]">
               <Info className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />
               <span>Check consent before enabling automated scheduling.</span>
             </div>
@@ -624,7 +624,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
 
         {/* 2. AUTOMATED SCHEDULE TOGGLE */}
         <div
-          className={`p-4 rounded-2xl border transition-all ${
+          className={`p-4 rounded-[24px] border transition-all ${
             consentConfirmed && !isLoanSettled
               ? 'border-[var(--border-hairline)] bg-[var(--bg-glass)]'
               : 'border-[var(--border-hairline)] bg-[var(--bg-glass)]/40 opacity-60 pointer-events-none'
@@ -632,7 +632,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-[16px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
               <div>
@@ -663,7 +663,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
             <div className="mt-4 pt-4 border-t border-[var(--border-hairline)] space-y-4">
               {/* Weekday Picker */}
               <div>
-                <label className="block type-caption text-[var(--text-secondary)] mb-2 flex items-center gap-1.5 uppercase tracking-wider">
+                <label className="block type-caption text-[var(--text-secondary)] mb-2 flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                   <span>Day of Week</span>
                 </label>
@@ -675,7 +675,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
                         key={day.value}
                         type="button"
                         onClick={() => setWeekday(day.value)}
-                        className={`min-h-[38px] rounded-xl type-caption font-semibold flex flex-col items-center justify-center transition-all ${
+                        className={`min-h-[38px] rounded-[16px] type-caption font-semibold flex flex-col items-center justify-center transition-all ${
                           isSelected
                             ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-xs'
                             : 'bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -691,7 +691,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
 
               {/* Time Picker */}
               <div>
-                <label className="block type-caption text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5 uppercase tracking-wider">
+                <label className="block type-caption text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                   <span>Time (24-Hour)</span>
                 </label>
@@ -700,13 +700,13 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
                     type="time"
                     value={timeHhmm}
                     onChange={(e) => setTimeHhmm(e.target.value || '10:00')}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] type-subhead font-medium font-tabular focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] type-subhead font-medium font-tabular focus:outline-none"
                   />
                 </div>
 
                 {/* Quiet Hours Warning */}
                 {selectedTimeInQuietHours && (
-                  <div className="mt-2 p-2.5 rounded-xl bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning)] text-[var(--semantic-warning)] type-caption flex items-center gap-2">
+                  <div className="mt-2 p-2.5 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning)] text-[var(--semantic-warning)] type-caption flex items-center gap-2">
                     <Moon className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       Quiet Hours: Reminders are paused between 21:00 and 09:00. Choose between 09:00 and 20:00.
@@ -720,7 +720,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
 
         {/* 3. COOLDOWN INDICATOR */}
         {inCooldown && (
-          <div className="p-3 rounded-2xl border border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--text-primary)] type-caption flex items-start gap-2.5">
+          <div className="p-3 rounded-[24px] border border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--text-primary)] type-caption flex items-start gap-2.5">
             <Clock className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
             <div>
               <div className="font-semibold text-[var(--accent)]">Cooldown Active</div>
@@ -732,9 +732,9 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
         )}
 
         {/* 4. MESSAGE TEMPLATE EDITOR */}
-        <div className="p-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] space-y-3">
+        <div className="p-4 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] space-y-3">
           <div className="flex items-center justify-between">
-            <label className="type-caption text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1.5">
+            <label className="type-caption text-[var(--text-secondary)] flex items-center gap-1.5">
               <ChatCircleDots className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
               <span>Template</span>
             </label>
@@ -755,7 +755,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
             placeholder="Type reminder template..."
-            className="w-full p-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] type-caption leading-relaxed focus:outline-none resize-y"
+            className="w-full p-3 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] type-caption leading-relaxed focus:outline-none resize-y"
           />
 
           {/* Quick placeholder tags chips */}
@@ -797,7 +797,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
                   : smsAnalysis.partCount * smsAnalysis.multipartSegmentLimit}
               </div>
             </div>
-            <div className="p-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] type-caption leading-relaxed whitespace-pre-wrap select-text">
+            <div className="p-3 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] type-caption leading-relaxed whitespace-pre-wrap select-text">
               {resolvedPreviewMessage}
             </div>
             {smsAnalysis.isUnicode && (
@@ -813,7 +813,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
         {/* 5. INSTANT ACTION & FALLBACK BUTTONS */}
         <div className="space-y-2.5 pt-1">
           <div className="flex items-center justify-between gap-2">
-            <div className="type-caption text-[var(--text-secondary)] uppercase tracking-wider">
+            <div className="type-caption text-[var(--text-secondary)]">
               Manual Dispatch
             </div>
             {deliveryStatus && (
@@ -834,7 +834,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
 
           {/* Dual-SIM selector or graceful fallback info */}
           {simCardsState && simCardsState.sims.length > 1 && (
-            <div className="p-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] space-y-1.5">
+            <div className="p-2.5 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] space-y-1.5">
               <div className="type-footnote text-[var(--text-secondary)]">
                 Active SIM: {selectedSimInfo?.label ?? 'Default SMS SIM'}
               </div>
@@ -870,7 +870,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
           {smsFallbackDecision?.shouldFallback && (
             <div
               role="alert"
-              className="p-3.5 rounded-2xl border border-[var(--semantic-warning)] bg-[var(--semantic-warning-subtle)] text-[var(--text-primary)] space-y-2.5"
+              className="p-3.5 rounded-[24px] border border-[var(--semantic-warning)] bg-[var(--semantic-warning-subtle)] text-[var(--text-primary)] space-y-2.5"
             >
               <div className="flex items-start gap-2">
                 <Info className="w-4 h-4 text-[var(--semantic-warning)] shrink-0 mt-0.5" />

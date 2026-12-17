@@ -133,7 +133,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+          <div className="p-3 rounded-[16px] bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
             {error}
           </div>
         )}
@@ -150,7 +150,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
 
         {/* 2. Account Type Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none">
+          <label className="text-xs font-semibold text-muted-foreground select-none">
             Account Type
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -162,7 +162,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setType(t.id)}
-                  className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
+                  className={`p-3 rounded-[16px] border text-left flex items-start gap-2.5 transition-all ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
                       : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -197,7 +197,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
         />
 
         {/* 4. Set Default Account */}
-        <div className="p-3 rounded-xl bg-card border border-border flex items-center justify-between gap-2">
+        <div className="p-3 rounded-[16px] bg-card border border-border flex items-center justify-between gap-2">
           <div className="space-y-0.5 pr-2 min-w-0">
             <span className="text-xs font-semibold text-foreground">
               Make Default Wallet
@@ -212,7 +212,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
             aria-checked={isDefault}
             aria-label="Make Default Wallet"
             onClick={() => setIsDefault(!isDefault)}
-            className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl hover:bg-[var(--accent-subtle)] transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-[16px] hover:bg-[var(--accent-subtle)] transition-colors cursor-pointer"
           >
             <span
               className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${

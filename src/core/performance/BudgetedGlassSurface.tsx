@@ -46,7 +46,7 @@ export const BudgetedGlassSurface = forwardRef<HTMLDivElement, BudgetedGlassSurf
     const baseGlassClasses = 'bg-card border border-border surface-budget-flattened';
 
     const classes = cn(
-      'relative transition-all duration-200 rounded-2xl',
+      'relative transition-all duration-200 rounded-[24px]',
       baseGlassClasses,
       subordinate && 'surface-subordinate-glass',
       specular && canBlur && 'glass-specular',

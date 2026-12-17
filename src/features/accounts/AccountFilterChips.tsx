@@ -6,7 +6,7 @@
  * - 44px minimum touch targets
  * - Tokens only (CSS variables)
  * - Phosphor icons only
- * - Liquid Glass styling with rounded-xl controls
+ * - Liquid Glass styling with rounded-[16px] controls
  */
 
 import React from 'react';
@@ -59,7 +59,7 @@ export const AccountFilterChips: React.FC<AccountFilterChipsProps> = ({
             aria-checked={isAllSelected}
             onClick={() => handleChipClick(null)}
             className={cn(
-              'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl type-caption font-medium transition-all select-none border',
+              'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-[16px] type-caption font-medium transition-all select-none border',
               'active:scale-95',
               isAllSelected
                 ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-sm'
@@ -85,7 +85,7 @@ export const AccountFilterChips: React.FC<AccountFilterChipsProps> = ({
               aria-checked={isSelected}
               onClick={() => handleChipClick(acc.id)}
               className={cn(
-                'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl type-caption font-medium transition-all select-none border',
+                'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-[16px] type-caption font-medium transition-all select-none border',
                 'active:scale-95',
                 isSelected
                   ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-sm'

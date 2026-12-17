@@ -43,7 +43,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenThemeSettings, cla
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar name={userName} size="md" className="shrink-0" />
         <div className="min-w-0">
-          <h1 className="truncate type-title leading-tight text-[var(--text-primary)]">
+          <h1 className="truncate type-headline font-semibold leading-tight text-[var(--text-primary)]">
             {userName}
           </h1>
         </div>

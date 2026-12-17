@@ -110,7 +110,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
         onClose={onClose}
         title={
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-[16px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
               <FileText className="w-4 h-4" />
             </div>
             <div>
@@ -156,7 +156,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search history..."
-                className="w-full min-h-[44px] pl-9 pr-3.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-primary)] type-caption placeholder:text-[var(--text-tertiary)] focus:outline-none"
+                className="w-full min-h-[44px] pl-9 pr-3.5 py-2 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-primary)] type-caption placeholder:text-[var(--text-tertiary)] focus:outline-none"
               />
             </div>
 
@@ -174,10 +174,10 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => setStatusFilter(tab.id)}
-                    className={`min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl type-caption font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
+                    className={`min-h-[44px] min-w-[44px] px-3 py-2 rounded-[16px] type-caption font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                       isActive
                         ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
-                        : 'bg-[var(--bg-glass)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        : 'glass-flat text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -210,7 +210,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                 return (
                   <div
                     key={log.id}
-                    className="p-3.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-primary)] space-y-2"
+                    className="p-3.5 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-primary)] space-y-2"
                   >
                     {/* Header: Status badge, timestamp, borrower */}
                     <div className="flex items-center justify-between flex-wrap gap-2">
@@ -247,7 +247,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                     </div>
 
                     {/* Message Body */}
-                    <div className="p-2.5 rounded-xl bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap select-text font-mono">
+                    <div className="p-2.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap select-text font-mono">
                       {log.message}
                     </div>
 

@@ -221,7 +221,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[16px] bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)]">
             <Microphone size={20} />
           </div>
           <div>
@@ -238,7 +238,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
     >
       <div className="space-y-4 pb-4">
         {/* Language Selection Bar (44px min targets) */}
-        <div className="flex items-center justify-between rounded-2xl bg-[var(--bg-glass)] p-1.5 border border-[var(--border-hairline)]">
+        <div className="flex items-center justify-between rounded-[24px] bg-[var(--bg-glass)] p-1.5 border border-[var(--border-hairline)]">
           <div className="flex items-center gap-1.5 px-2 type-caption font-medium text-[var(--text-secondary)]">
             <Globe size={14} weight="regular" />
             <span>Language:</span>
@@ -248,7 +248,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
             <button
               type="button"
               onClick={() => handleLanguageChange('en-IN')}
-              className={`min-h-[44px] px-3 rounded-xl type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              className={`min-h-[44px] px-3 rounded-[16px] type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedLang === 'en-IN'
                   ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] shadow-xs'
                   : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
@@ -260,7 +260,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
             <button
               type="button"
               onClick={() => handleLanguageChange('hi-IN')}
-              className={`min-h-[44px] px-3 rounded-xl type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              className={`min-h-[44px] px-3 rounded-[16px] type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedLang === 'hi-IN'
                   ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] shadow-xs'
                   : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
@@ -276,7 +276,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           <aside
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-3.5 text-[var(--text-primary)]"
+            className="rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-3.5 text-[var(--text-primary)]"
           >
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5 text-[var(--text-secondary)]">
@@ -300,7 +300,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           <aside
             role="alert"
             aria-live="polite"
-            className="rounded-2xl border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-4 text-[var(--text-primary)] space-y-2.5"
+            className="rounded-[24px] border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-4 text-[var(--text-primary)] space-y-2.5"
           >
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5 text-[var(--semantic-expense)]">
@@ -326,7 +326,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenAppSettings}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
                 >
                   <GearSix size={14} weight="bold" />
                   <span>App Settings</span>
@@ -336,7 +336,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               <button
                 type="button"
                 onClick={handleGrantPermission}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl type-footnote font-semibold bg-[var(--accent)] text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--accent)] text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
               >
                 <ArrowClockwise size={14} weight="bold" />
                 <span>Allow Microphone</span>
@@ -363,7 +363,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           !isSpeechPackMissing && (
             <div
               role="alert"
-              className="rounded-2xl border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-3 type-footnote text-[var(--semantic-expense)] text-center"
+              className="rounded-[24px] border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-3 type-footnote text-[var(--semantic-expense)] text-center"
             >
               {error}
             </div>
@@ -415,7 +415,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
         {/* Always-Available Manual Text / Paste Offline Fallback */}
         <form
           onSubmit={handleManualParseSubmit}
-          className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-3 space-y-2"
+          className="rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-3 space-y-2"
         >
           <label
             htmlFor="voice-manual-input"
@@ -433,13 +433,13 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               value={manualText}
               onChange={(e) => setManualText(e.target.value)}
               placeholder='e.g. "200 chai" or "Starbucks 320 via UPI"'
-              className="flex-1 min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3.5 type-body text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all"
+              className="flex-1 min-h-[44px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3.5 type-body text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all"
             />
             <button
               type="submit"
               disabled={!manualText.trim()}
               aria-label="Parse expense phrase"
-              className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] min-w-[44px] rounded-xl bg-[var(--accent)] text-white type-footnote font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+              className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] min-w-[44px] rounded-[16px] bg-[var(--accent)] text-white type-footnote font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
             >
               <PaperPlaneRight size={15} weight="bold" />
               <span>Parse</span>

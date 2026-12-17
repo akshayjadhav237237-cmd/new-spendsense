@@ -63,7 +63,7 @@ export function SegmentedControl<T extends string = string>({
     <div
       role="tablist"
       onKeyDown={handleKeyDown}
-      className={`relative inline-flex w-full items-center justify-between rounded-[18px] p-1 bg-[var(--bg-glass)] border border-[var(--glass-border)] select-none ${heightClass} ${className}`}
+      className={`relative inline-flex w-full items-center justify-between rounded-[20px] p-1 bg-[var(--accent-subtle)] select-none ${heightClass} ${className}`}
     >
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -75,7 +75,7 @@ export function SegmentedControl<T extends string = string>({
             aria-selected={isSelected}
             aria-label={option.ariaLabel || option.label}
             onClick={() => handleSelect(option.value)}
-            className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 h-full rounded-[14px] font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] min-h-[44px] min-w-[44px] ${
+            className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 h-full rounded-[16px] font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] min-h-[44px] min-w-[44px] ${
               isSelected
                 ? 'bg-[var(--bg-glass-strong)] shadow-[var(--glass-shadow)] text-[var(--text-primary)] font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

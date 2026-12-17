@@ -161,7 +161,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold tracking-wide uppercase text-muted-foreground flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
             <Repeat className="w-4 h-4 stroke-[2] text-primary" />
             <span>Recurring Expenses</span>
           </h2>
@@ -176,6 +176,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
           variant="primary"
           leftIcon={<Plus className="w-4 h-4 stroke-[2]" />}
           onClick={handleOpenAdd}
+          className="shrink-0 whitespace-nowrap"
         >
           Add Rule
         </Button>
@@ -183,13 +184,13 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
 
       {/* List or Loading or Empty State */}
       {recurringLoading && recurring.length === 0 ? (
-        <div className="p-6 rounded-2xl bg-card border border-border text-center space-y-2">
+        <div className="p-6 rounded-[24px] bg-card border border-border text-center space-y-2">
           <Clock className="w-6 h-6 stroke-[2] mx-auto text-muted-foreground animate-pulse" />
           <p className="text-xs text-muted-foreground">Loading recurring expenses...</p>
         </div>
       ) : recurring.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-card border border-dashed border-border text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary mx-auto flex items-center justify-center">
+        <div className="p-8 rounded-[24px] bg-card border border-dashed border-border text-center space-y-3">
+          <div className="w-12 h-12 rounded-[24px] bg-primary/10 border border-primary/20 text-primary mx-auto flex items-center justify-center">
             <Repeat className="w-6 h-6 stroke-[2]" />
           </div>
           <div>
@@ -219,7 +220,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
             return (
               <div
                 key={item.id}
-                className={`p-3.5 rounded-2xl border transition-all ${
+                className={`p-3.5 rounded-[24px] border transition-all ${
                   isPaused
                     ? 'bg-muted/40 border-border opacity-70'
                     : 'bg-card border-border shadow-sm hover:border-ring/50'
@@ -229,7 +230,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                   {/* Left: Icon & Title */}
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border"
+                      className="w-10 h-10 rounded-[16px] flex items-center justify-center text-lg shrink-0 border"
                       style={{
                         backgroundColor: cat?.color ? `${cat.color}15` : 'var(--bg-elevated)',
                         borderColor: cat?.color ? `${cat.color}30` : 'var(--border-subtle)',

@@ -30,7 +30,7 @@ export const ModalLoadingFallback: React.FC<{ label?: string }> = ({
     aria-live="polite"
     className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 select-none"
   >
-    <div className="flex flex-col items-center gap-3 p-5 rounded-2xl bg-card border border-border">
+    <div className="flex flex-col items-center gap-3 p-5 rounded-[24px] bg-card border border-border">
       <CircleNotch className="w-6 h-6 animate-spin text-primary" />
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
     </div>

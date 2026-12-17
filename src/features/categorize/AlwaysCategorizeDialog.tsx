@@ -84,14 +84,14 @@ export const AlwaysCategorizeDialog: React.FC<AlwaysCategorizeDialogProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className={cn(
-              'relative w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl',
+              'relative w-full max-w-sm rounded-[24px] border border-border bg-card p-6 text-card-foreground shadow-2xl',
               'flex flex-col gap-5 z-10'
             )}
           >
             {/* Header / Icon */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] bg-primary/10 text-primary border border-primary/20">
                   <BookmarkSimple className="h-6 w-6" />
                 </div>
                 <div>
@@ -123,7 +123,7 @@ export const AlwaysCategorizeDialog: React.FC<AlwaysCategorizeDialogProps> = ({
               </p>
 
               {/* Target Category Preview */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/60 border border-border/80">
+              <div className="flex items-center gap-3 p-3 rounded-[16px] bg-secondary/60 border border-border/80">
                 <span className="select-none shrink-0" aria-hidden="true">
                   <CategoryIcon category={category.id || category.name} size={20} />
                 </span>

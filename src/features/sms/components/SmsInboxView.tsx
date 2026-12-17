@@ -76,10 +76,10 @@ export const SmsInboxView: React.FC = () => {
   return (
     <div className="w-full space-y-4">
       {/* Top Controls Banner */}
-      <div className="p-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-4 rounded-[24px] glass-flat shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors border border-[var(--border-hairline)] ${
+            className={`w-10 h-10 rounded-[16px] flex items-center justify-center transition-colors border border-[var(--border-hairline)] ${
               autoAddEnabled ? 'bg-[var(--accent-subtle)] text-[var(--accent)]' : 'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)]'
             }`}
           >
@@ -90,7 +90,7 @@ export const SmsInboxView: React.FC = () => {
             <div className="flex items-center gap-2">
               <h3 className="type-subhead font-semibold text-[var(--text-primary)]">SMS Auto-Read</h3>
               {autoAddEnabled && (
-                <span className="type-caption font-bold uppercase tracking-wider px-1.5 py-0.2 rounded-full bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border border-[var(--semantic-success)]/20">
+                <span className="type-caption font-bold px-1.5 py-0.2 rounded-full bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border border-[var(--semantic-success)]/20">
                   Auto-Add
                 </span>
               )}
@@ -128,7 +128,7 @@ export const SmsInboxView: React.FC = () => {
             onClick={handleRescanClick}
             isLoading={scanning}
             leftIcon={<ArrowClockwise size={14} weight="bold" className={scanning ? 'animate-spin' : ''} />}
-            className="type-footnote min-h-[44px] px-3.5 rounded-xl border-[var(--border-hairline)]"
+            className="type-footnote min-h-[44px] px-3.5 rounded-[16px] border-[var(--border-hairline)]"
           >
             Rescan Inbox
           </Button>
@@ -157,7 +157,7 @@ export const SmsInboxView: React.FC = () => {
       {pendingDebits.length > 1 && (
         <div className="flex items-center justify-between px-1 pt-1">
           <div className="flex items-center gap-2">
-            <span className="type-caption font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
+            <span className="type-caption font-semibold text-[var(--text-secondary)]">
               Pending Transactions
             </span>
             <span className="px-2 py-0.5 rounded-full type-caption font-bold bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent)]/20 font-tabular">
@@ -171,7 +171,7 @@ export const SmsInboxView: React.FC = () => {
             onClick={handleBulkApprove}
             isLoading={isBulkApproving}
             leftIcon={<Checks size={20} weight="regular" />}
-            className="type-footnote min-h-[44px] px-3.5 rounded-xl"
+            className="type-footnote min-h-[44px] px-3.5 rounded-[16px]"
           >
             Approve All ({pendingDebits.length})
           </Button>
@@ -197,7 +197,7 @@ export const SmsInboxView: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setVisibleLimit((prev) => prev + 50)}
-                className="min-h-[44px] rounded-xl"
+                className="min-h-[44px] rounded-[16px]"
               >
                 Show more ({items.length - visibleLimit} remaining)
               </Button>
@@ -206,8 +206,8 @@ export const SmsInboxView: React.FC = () => {
         </div>
       ) : (
         /* Empty State */
-        <div className="py-14 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)]">
-          <div className="w-14 h-14 rounded-2xl bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] flex items-center justify-center">
+        <div className="py-14 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-[24px] glass-flat">
+          <div className="w-14 h-14 rounded-[24px] bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] flex items-center justify-center">
             <Tray size={24} weight="regular" />
           </div>
 
@@ -224,7 +224,7 @@ export const SmsInboxView: React.FC = () => {
               onClick={handleRescanClick}
               isLoading={scanning}
               leftIcon={<ArrowClockwise size={20} weight="regular" />}
-              className="w-full min-h-[44px] rounded-xl"
+              className="w-full min-h-[44px] rounded-[16px]"
             >
               Scan for SMS
             </Button>

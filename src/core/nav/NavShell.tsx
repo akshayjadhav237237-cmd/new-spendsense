@@ -16,9 +16,9 @@ const ChatScreen = lazy(() => import('../../features/chat').then(m => ({ default
 // Glass Skeleton Loader during chunk resolution
 const TabChunkFallback: React.FC = () => (
   <div className="flex-1 flex flex-col p-4 space-y-4">
-    <div className="h-16 w-full rounded-2xl bg-[var(--bg-surface-elevated)] opacity-60" />
-    <div className="h-32 w-full rounded-2xl bg-[var(--bg-surface-elevated)] opacity-50" />
-    <div className="h-48 w-full rounded-2xl bg-[var(--bg-surface-elevated)] opacity-40" />
+    <div className="h-16 w-full rounded-[24px] bg-[var(--bg-surface-elevated)] opacity-60" />
+    <div className="h-32 w-full rounded-[24px] bg-[var(--bg-surface-elevated)] opacity-50" />
+    <div className="h-48 w-full rounded-[24px] bg-[var(--bg-surface-elevated)] opacity-40" />
   </div>
 );
 

@@ -93,7 +93,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
 
     switch (day.intensity) {
       case 0:
-        return 'bg-[var(--bg-glass)] border border-[var(--border-hairline)] text-[var(--text-tertiary)] hover:bg-[var(--bg-glass-elevated)]';
+        return 'glass-flat text-[var(--text-tertiary)] hover:bg-[var(--bg-glass-elevated)]';
       case 1:
         return 'bg-[var(--accent-subtle)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent)]';
       case 2:
@@ -103,7 +103,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       case 4:
         return 'bg-[var(--accent)] border border-[var(--accent)] text-[var(--accent-foreground)] font-bold shadow-xs';
       default:
-        return 'bg-[var(--bg-glass)] border border-[var(--border-hairline)] text-[var(--text-tertiary)]';
+        return 'glass-flat text-[var(--text-tertiary)]';
     }
   };
 
@@ -116,7 +116,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       {/* 1. Month Navigator Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-xl bg-[var(--accent-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] shrink-0">
+          <div className="w-10 h-10 rounded-[16px] bg-[var(--accent-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] shrink-0">
             <Calendar className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
@@ -137,7 +137,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
           <button
             type="button"
             onClick={goToPreviousMonth}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-[var(--border-glass)] bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] active:scale-95 text-[var(--text-primary)] transition-all"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[16px] border border-[var(--border-glass)] bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] active:scale-95 text-[var(--text-primary)] transition-all"
             aria-label="Previous month"
           >
             <CaretLeft className="w-4 h-4" />
@@ -147,7 +147,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             type="button"
             onClick={goToNextMonth}
             disabled={isNextDisabled}
-            className={`w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-[var(--border-glass)] bg-[var(--bg-glass)] text-[var(--text-primary)] transition-all ${
+            className={`w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[16px] border border-[var(--border-glass)] bg-[var(--bg-glass)] text-[var(--text-primary)] transition-all ${
               isNextDisabled
                 ? 'opacity-35 cursor-not-allowed border-dashed'
                 : 'hover:bg-[var(--bg-glass-elevated)] active:scale-95'
@@ -209,7 +209,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                       aria-label={accessibleLabel}
                       aria-selected={isSelected}
                       tabIndex={isInteractive ? 0 : -1}
-                      className={`relative w-full h-11 sm:h-12 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center rounded-xl text-xs transition-all active:scale-95 ${getIntensityClasses(
+                      className={`relative w-full h-11 sm:h-12 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center rounded-[16px] text-xs transition-all active:scale-95 ${getIntensityClasses(
                         day
                       )} ${
                         isSelected
@@ -233,7 +233,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                     {/* Today badge outline */}
                     {day.isToday && (
                       <span
-                        className="absolute inset-0 rounded-xl ring-1.5 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-base)] pointer-events-none"
+                        className="absolute inset-0 rounded-[16px] ring-1.5 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-base)] pointer-events-none"
                         aria-hidden="true"
                       />
                     )}
@@ -259,7 +259,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
 
           {/* Level 0 */}
           <div
-            className="w-5 h-5 rounded-md bg-[var(--bg-glass)] border border-[var(--border-hairline)]"
+            className="w-5 h-5 rounded-md glass-flat"
             role="img"
             title="₹0 (No spend)"
             aria-label="Level 0: ₹0 spend"
@@ -311,7 +311,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
         <div className="pt-1">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {/* Peak Day */}
-            <div className="p-3 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)]">
+            <div className="p-3 rounded-[24px] glass-flat">
               <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
                 <Flame className="w-3.5 h-3.5 text-[var(--semantic-expense)]" />
                 <span>Peak Day</span>
@@ -325,7 +325,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             </div>
 
             {/* Active Days */}
-            <div className="p-3 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)]">
+            <div className="p-3 rounded-[24px] glass-flat">
               <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
                 <TrendUp className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span>Active Days</span>
@@ -344,7 +344,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             </div>
 
             {/* Daily Average */}
-            <div className="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)]">
+            <div className="col-span-2 sm:col-span-1 p-3 rounded-[24px] glass-flat">
               <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
                 <Info className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span>Daily Avg</span>
@@ -363,7 +363,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             <button
               type="button"
               onClick={() => setShowA11yDetails((prev) => !prev)}
-              className="w-full min-h-[44px] min-w-[44px] px-3 py-2 type-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-between rounded-xl hover:bg-[var(--bg-glass)] transition-colors"
+              className="w-full min-h-[44px] min-w-[44px] px-3 py-2 type-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-between rounded-[16px] hover:bg-[var(--bg-glass)] transition-colors"
               aria-expanded={showA11yDetails}
               aria-controls="weekly-spend-breakdown"
             >
@@ -374,7 +374,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             {showA11yDetails && (
               <div
                 id="weekly-spend-breakdown"
-                className="mt-2 p-3 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] type-caption space-y-2"
+                className="mt-2 p-3 rounded-[24px] glass-flat type-caption space-y-2"
               >
                 <p className="text-[var(--text-secondary)] leading-relaxed">
                   {summary.summaryText}

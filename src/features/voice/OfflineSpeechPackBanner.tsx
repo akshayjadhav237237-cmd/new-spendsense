@@ -69,7 +69,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
     <aside
       role="alert"
       aria-live="polite"
-      className={`rounded-2xl border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-4 text-[var(--text-primary)] transition-all ${className}`}
+      className={`rounded-[24px] border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-4 text-[var(--text-primary)] transition-all ${className}`}
     >
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 mt-0.5 text-[var(--semantic-expense)]">
@@ -86,8 +86,8 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
               `Download the ${langLabel} (${language}) voice pack for speech recognition, or type below.`}
           </p>
 
-          <div className="type-caption text-[var(--text-secondary)] space-y-1 bg-[var(--bg-glass)] rounded-xl p-2.5 border border-[var(--border-hairline)]">
-            <p className="font-semibold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
+          <div className="type-caption text-[var(--text-secondary)] space-y-1 bg-[var(--bg-glass)] rounded-[16px] p-2.5 border border-[var(--border-hairline)]">
+            <p className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
               <CloudArrowDown size={20} weight="regular" />
               Setup:
             </p>
@@ -112,7 +112,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
               <button
                 type="button"
                 onClick={handleOpenSettings}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-xl type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
               >
                 <GearSix size={20} weight="regular" />
                 <span>Speech Settings</span>
@@ -123,7 +123,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
               <button
                 type="button"
                 onClick={handleRetry}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-xl type-footnote font-semibold bg-[var(--accent)] text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--accent)] text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
               >
                 <ArrowClockwise size={20} weight="regular" />
                 <span>Retry</span>
@@ -134,7 +134,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="inline-flex items-center justify-center px-3 py-2 min-h-[44px] min-w-[44px] rounded-xl type-footnote font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
+                className="inline-flex items-center justify-center px-3 py-2 min-h-[44px] min-w-[44px] rounded-[16px] type-footnote font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors"
                 aria-label="Dismiss speech pack notice"
               >
                 <span>Dismiss</span>

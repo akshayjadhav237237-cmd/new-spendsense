@@ -341,11 +341,11 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
 
   return (
     <div
-      className={`p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-hairline)] flex flex-col gap-3 transition-colors ${className}`}
+      className={`p-3.5 rounded-[24px] glass-flat flex flex-col gap-3 transition-colors ${className}`}
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[var(--accent-subtle)] border border-[var(--border-hairline)] text-[var(--accent)] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-[16px] bg-[var(--accent-subtle)] border border-[var(--border-hairline)] text-[var(--accent)] flex items-center justify-center shrink-0">
             <Bell size={20} weight={enabled ? 'fill' : 'regular'} />
           </div>
           <div className="min-w-0 flex-1">
@@ -367,7 +367,7 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
         <div
           role="alert"
           data-testid="quickadd-permission-banner"
-          className="rounded-xl p-3 bg-[var(--accent-subtle)] border border-[var(--border-hairline)] flex items-start justify-between gap-3"
+          className="rounded-[16px] p-3 bg-[var(--accent-subtle)] border border-[var(--border-hairline)] flex items-start justify-between gap-3"
         >
           <div className="flex items-start gap-2 min-w-0">
             <WarningCircle size={16} className="text-[var(--accent)] shrink-0 mt-0.5" />

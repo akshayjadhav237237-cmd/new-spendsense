@@ -26,7 +26,7 @@ const BaseSkeleton: React.FC<SkeletonProps> = ({
         'animate-pulse bg-muted/70 select-none overflow-hidden relative',
         {
           'rounded-full': variant === 'circular',
-          'rounded-xl': variant === 'rounded',
+          'rounded-[16px]': variant === 'rounded',
           'rounded-none': variant === 'rectangular',
         },
         className
@@ -84,7 +84,7 @@ const SkeletonCard: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   return (
     <div
       className={cn(
-        'w-full p-4 rounded-2xl bg-card border border-border/70 flex flex-col gap-3',
+        'w-full p-4 rounded-[24px] bg-card border border-border/70 flex flex-col gap-3',
         className
       )}
       {...props}

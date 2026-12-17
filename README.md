@@ -77,12 +77,12 @@
 ## Install on Android (Sideloading)
 
 1. Download the latest APK from the [Releases page](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases):
-   - **`spendsense-2.3.0-arm64-v8a.apk`** — Modern 64-bit Android phones *(Recommended)*
-   - **`spendsense-2.3.0-armeabi-v7a.apk`** — Legacy 32-bit ARM devices
-   - **`spendsense-2.3.0-universal.apk`** — Universal build (all ABIs & x86_64)
+   - **`spendsense-2.5.0-arm64-v8a.apk`** — Modern 64-bit Android phones *(Recommended)*
+   - **`spendsense-2.5.0-armeabi-v7a.apk`** — Legacy 32-bit ARM devices
+   - **`spendsense-2.5.0-universal.apk`** — Universal build (all ABIs & x86_64)
 2. Verify its SHA-256 hash against [release/SHA256SUMS.txt](release/SHA256SUMS.txt):
    ```powershell
-   Get-FileHash release\spendsense-2.3.0-arm64-v8a.apk -Algorithm SHA256
+   Get-FileHash release\spendsense-2.5.0-arm64-v8a.apk -Algorithm SHA256
    ```
 3. Open the `.apk` on your phone, allow installs from your browser/file manager if prompted, and tap **Install**.
 
@@ -130,7 +130,7 @@ For signed release builds (`assembleRelease`), configure your own local `android
 
 ## Documentation & Policies
 
-- [CHANGELOG.md](CHANGELOG.md) — Release history from v1.0.0 through v2.3.0
+- [CHANGELOG.md](CHANGELOG.md) — Release history from v1.0.0 through v2.5.0
 - [PRIVACY.md](PRIVACY.md) — Network isolation & SMS/OCR/voice guarantees
 - [SECURITY.md](SECURITY.md) — Threat boundaries & vulnerability reporting
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Contributor workflow & design rules

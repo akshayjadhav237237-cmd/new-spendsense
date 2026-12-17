@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { ArrowDownLeft, CheckCircle, X, HandCoins } from '@/ui/icons';
+import { X, HandCoins } from '@/ui/icons';
 import { Button } from '../../../ui/button';
 import { formatINR } from '../../../core/format/currency';
 import type { RepaymentSuggestion } from '../useSmsInbox';
@@ -36,32 +36,19 @@ export const RepaymentSuggestionCard: React.FC<RepaymentSuggestionCardProps> = (
   };
 
   return (
-    <div className="p-4 rounded-2xl bg-[var(--semantic-success-subtle)] border border-[var(--semantic-success)]/30 shadow-xs transition-all">
+    <div className="p-4 rounded-[24px] glass-flat">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--semantic-success-subtle)] border border-[var(--semantic-success)]/30 text-[var(--semantic-success)] flex items-center justify-center shrink-0 mt-0.5">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] flex items-center justify-center shrink-0">
             <HandCoins size={20} weight="regular" />
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="inline-flex items-center gap-1 type-caption font-semibold uppercase tracking-wider text-[var(--semantic-success)] bg-[var(--semantic-success-subtle)] border border-[var(--semantic-success)]/20 px-2 py-0.5 rounded-full">
-                <ArrowDownLeft size={12} weight="bold" />
-                Loan Match
-              </span>
-              <span className="type-caption text-[var(--text-secondary)] truncate">
-                {suggestion.matchedReason}
-              </span>
-            </div>
-
-            <h4 className="type-subhead font-semibold text-[var(--text-primary)] mt-1.5 leading-snug">
-              <span className="font-tabular">{formatINR(smsItem.amount)}</span> credit from{' '}
-              <span className="text-[var(--semantic-success)]">{borrowerName}</span> matches loan
+            <p className="type-caption text-[var(--text-secondary)]">Loan repayment match</p>
+            <h4 className="type-subhead font-semibold text-[var(--text-primary)] mt-0.5 leading-snug">
+              <span className="font-tabular">{formatINR(smsItem.amount)}</span> from{' '}
+              <span>{borrowerName}</span>
             </h4>
-
-            <p className="type-caption text-[var(--text-secondary)] mt-1">
-              Active loan balance: <span className="font-tabular font-medium text-[var(--text-primary)]">{formatINR(lending.amount)}</span> • Record payment?
-            </p>
           </div>
         </div>
 
@@ -74,13 +61,13 @@ export const RepaymentSuggestionCard: React.FC<RepaymentSuggestionCardProps> = (
         </button>
       </div>
 
-      <div className="mt-3.5 pt-3 border-t border-[var(--semantic-success)]/20 flex items-center justify-end gap-2">
+      <div className="mt-3 flex items-center justify-end gap-2">
         <Button
           variant="ghost"
           size="sm"
           onClick={onDismiss}
           disabled={isRecording}
-          className="type-footnote min-h-[44px] px-3.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-xl"
+          className="type-footnote min-h-[44px] px-3.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-[16px]"
         >
           Not Now
         </Button>
@@ -90,8 +77,7 @@ export const RepaymentSuggestionCard: React.FC<RepaymentSuggestionCardProps> = (
           size="sm"
           onClick={handleRecord}
           isLoading={isRecording}
-          leftIcon={<CheckCircle size={16} weight="bold" />}
-          className="bg-[var(--accent)] hover:opacity-90 text-white min-h-[44px] px-4 rounded-xl type-footnote"
+          className="min-h-[44px] px-4 rounded-[16px] type-footnote"
         >
           Record Payment
         </Button>
