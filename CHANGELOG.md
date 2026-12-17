@@ -13,6 +13,7 @@ Notable changes to SpendSense. The format follows [Keep a Changelog](https://kee
 - Chat input placeholder shortened to "Ask anything" so it is no longer cut off.
 
 ### Fixed
+- SMS detection now syncs when the app opens and each time it returns to the foreground. Before, messages received while the app was closed were only imported after opening Settings > Detected SMS Inbox.
 - Floating action button no longer covers amounts and row menus.
 - Truncated merchant names, wrapped month titles, clipped tab labels in Subscriptions, and 2-line menu items.
 - Weekly Recap opened behind the navigation bar, hiding its buttons; it now renders above everything.

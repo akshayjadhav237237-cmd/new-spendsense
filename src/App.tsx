@@ -44,6 +44,7 @@ import {
 } from './core/files';
 import { toast } from './ui/useToast';
 import { useQuickAddDrainer } from './features/quickadd';
+import { useSmsBackgroundSync } from './features/sms/useSmsBackgroundSync';
 import {
   initDatabase,
   getDb,
@@ -141,12 +142,15 @@ if (typeof window !== 'undefined') {
 
 const AppContent: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [, setDbStatus] = useState<'initializing' | 'ready' | 'error'>('initializing');
+  const [dbStatus, setDbStatus] = useState<'initializing' | 'ready' | 'error'>('initializing');
   const [isIntegrityAlertOpen, setIsIntegrityAlertOpen] = useState(false);
   const [integrityError, setIntegrityError] = useState<string | undefined>(undefined);
 
   // W2-15 Quick-Add Queue Drainer: drains staged queue into SQLite on mount and resume
   useQuickAddDrainer();
+
+  // Drain SMS received while the app was closed, on open and on every return to foreground
+  useSmsBackgroundSync(dbStatus === 'ready');
 
   useEffect(() => {
     (window as any).__SpendSenseTriggerIntegrityAlert = (errMsg?: string) => {

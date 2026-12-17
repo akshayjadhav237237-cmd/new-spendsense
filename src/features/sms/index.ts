@@ -64,3 +64,4 @@ export type {
   BankOrProvider,
   IgnoreReason,
 } from './parser';
+export { useSmsBackgroundSync } from './useSmsBackgroundSync';

@@ -67,7 +67,7 @@ export interface UseSmsInboxResult {
   toggleAutoAdd: (enabled: boolean) => Promise<void>;
 }
 
-const DEFAULT_SYNC_DEPS: SmsSyncDependencies = {
+export const DEFAULT_SYNC_DEPS: SmsSyncDependencies = {
   bridge: capacitorSmsBridge,
   smsInboxRepo,
   expensesRepo,
