@@ -48,14 +48,14 @@ Your data stays yours
 
 SpendSense is made for India: rupee formatting, Indian bank and UPI SMS formats, and voice entry in English, Hindi and Hinglish.
 
-Questions or ideas? Write to [your contact email].
+Questions or ideas? Write to akshayjadhav237237@gmail.com.
 ```
 
 ## Category and contact
 
 - App category: **Finance**
 - Tags (pick up to 5 in Console): Budget, Expense tracker, Personal finance, Money manager
-- Email: [your contact email] (shown publicly on the store page)
+- Email: akshayjadhav237237@gmail.com (shown publicly on the store page)
 - Website: optional. You can leave it blank.
 - Privacy policy URL: `https://github.com/akshayjadhav237237-cmd/new-spendsense/blob/main/PRIVACY.md`
 

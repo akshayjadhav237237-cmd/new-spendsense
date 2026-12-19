@@ -4,7 +4,7 @@ Last updated: 19 December 2026
 
 SpendSense is an expense tracker and a notebook for money you lend to friends. This policy explains what the app does with your information. The short version: everything stays on your phone. The app has no internet access, no account, no ads and no analytics.
 
-If anything here is unclear, write to **[your contact email]**.
+If anything here is unclear, write to **akshayjadhav237237@gmail.com**.
 
 ## What we collect
 
@@ -68,5 +68,5 @@ If this policy changes, the new version will be posted here with a new date at t
 
 ## Contact
 
-[Your name]
-[your contact email]
+Akshay Jadhav
+akshayjadhav237237@gmail.com

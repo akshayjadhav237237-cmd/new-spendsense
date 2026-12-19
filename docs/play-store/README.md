@@ -13,7 +13,7 @@ Everything needed for the Play Console, in the order you'll need it.
 ## Before you start
 
 - **Personal developer accounts need a closed test first.** If your Play developer account is a personal one created after November 2023, Google requires a closed test with at least 12 testers who stay opted in for 14 days in a row before you can apply for production. Ask friends early. Organization accounts skip this.
-- **Fill in your contact email.** Search the docs for `[your contact email]` and `[Your name]` and replace them, including in `PRIVACY.md`. Push that change, because the privacy policy URL points at the file on GitHub.
+- **Contact details** are filled in (Akshay Jadhav, akshayjadhav237237@gmail.com) in `PRIVACY.md` and `listing.md`. Use the same email as the developer contact in Play Console.
 
 ## 1. Build the signed bundle (on your PC)
 
