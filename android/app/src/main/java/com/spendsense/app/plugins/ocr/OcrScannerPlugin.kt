@@ -14,6 +14,7 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -263,7 +264,11 @@ class OcrScannerPlugin : Plugin() {
                         call.resolve(result)
                     }
                     .addOnFailureListener { e ->
-                        call.reject("OCR recognition failed: ${e.message}", e)
+                        if (e is MlKitException && e.errorCode == MlKitException.UNAVAILABLE) {
+                            call.reject("The scanner is still getting ready. Try again in a minute.", "OCR_NOT_READY", e)
+                        } else {
+                            call.reject("Couldn't read this receipt. Try a clearer photo.", e)
+                        }
                     }
                     .addOnCompleteListener {
                         if (!bitmapToRecycle.isRecycled) {

@@ -49,6 +49,20 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Check native libraries are 16 KB page aligned (Play requirement)
+        run: |
+          apk=$(ls android/app/build/outputs/apk/debug/*universal*.apk 2>/dev/null | head -1)
+          [ -n "$apk" ] || apk=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          rm -rf /tmp/so && mkdir -p /tmp/so
+          unzip -o -q "$apk" 'lib/*' -d /tmp/so || echo "No native libraries in APK"
+          bad=0
+          for so in $(find /tmp/so/lib/arm64-v8a /tmp/so/lib/x86_64 -name '*.so' 2>/dev/null); do
+            for a in $(readelf -lW "$so" | awk '/LOAD/{print $NF}'); do
+              if [ $((a)) -lt 16384 ]; then echo "Not 16 KB aligned: $so ($a)"; bad=1; fi
+            done
+          done
+          exit $bad
+
       - name: Collect universal APK
         run: |
           VERSION=$(node -p "require('./package.json').version")

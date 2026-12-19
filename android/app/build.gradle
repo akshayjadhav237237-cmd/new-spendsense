@@ -94,8 +94,11 @@ dependencies {
     // WorkManager for scheduled reminders
     implementation "androidx.work:work-runtime-ktx:2.9.1"
 
-    // ML Kit Text Recognition (Bundled Latin model - 100% offline)
-    implementation 'com.google.mlkit:text-recognition:16.0.0'
+    // ML Kit text recognition via Google Play services. Same API as the bundled
+    // artifact, but the native code and model live in Play services, so the APK
+    // ships no OCR .so files (the bundled one is not 16 KB page aligned, which
+    // Play rejects). Recognition still runs on the phone.
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'
 
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
