@@ -24,6 +24,15 @@ export interface BuildStatementDataInput {
 /**
  * Builds a complete StatementData object from borrower, loans, and payments.
  */
+
+/** Old import labels meant nothing to people; they read as a plain "paid back". */
+export function cleanPaymentNote(note?: string | null): string {
+  const n = (note || '').trim();
+  if (!n) return '';
+  if (/from v1$/i.test(n) || /^migrated payment/i.test(n) || /^full settlement$/i.test(n) || /^paid back$/i.test(n)) return '';
+  return n;
+}
+
 export function buildStatementData({
   borrower,
   lendings,
@@ -60,9 +69,16 @@ export function buildStatementData({
     });
   }
 
-  // 2. Process all payments
+  // 2. Process all payments. Say which loan a payment was for, and hide the
+  // old import labels ("Full settlement from v1") that meant nothing to people.
+  const loanNoteById = new Map<string, string>();
+  for (const loan of lendings) {
+    if (loan.note) loanNoteById.set(loan.id, loan.note);
+  }
   for (const pmt of payments) {
-    const desc = pmt.note ? pmt.note : 'Repayment Received';
+    const own = cleanPaymentNote(pmt.note);
+    const forWhat = loanNoteById.get(pmt.lending_id);
+    const desc = own || (forWhat ? `Paid back for ${forWhat}` : 'Paid back');
     rawEntries.push({
       id: pmt.id,
       date: pmt.payment_date || pmt.created_at || statementDate,

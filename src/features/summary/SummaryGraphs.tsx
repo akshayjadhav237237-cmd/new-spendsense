@@ -10,17 +10,22 @@
  */
 
 import React, { useState } from 'react';
+import type { SummaryPeriod } from './types';
 import { CategoryGraph } from './CategoryGraph';
 import { SpendHistoryGraph } from './SpendHistoryGraph';
 
 export type GraphMode = 'category' | '90day';
 
-export const SummaryGraphs: React.FC = () => {
+export interface SummaryGraphsProps {
+  period?: SummaryPeriod;
+}
+
+export const SummaryGraphs: React.FC<SummaryGraphsProps> = ({ period = 'this-month' }) => {
   const [graphMode, setGraphMode] = useState<GraphMode>('category');
 
   const tabCls = (on: boolean) =>
     `flex-1 min-h-[44px] px-3 flex items-center justify-center type-footnote font-semibold rounded-[16px] transition-all duration-200 select-none whitespace-nowrap ${
-      on ? 'bg-[var(--bg-glass-strong)] text-foreground shadow-sm' : 'text-muted-foreground'
+      on ? 'bg-[var(--bg-glass-strong)] text-[var(--accent)] shadow-[var(--glass-shadow)]' : 'text-muted-foreground'
     }`;
 
   return (
@@ -41,7 +46,7 @@ export const SummaryGraphs: React.FC = () => {
       {/* Render active graph with stroke draw-in & liquid glass day popup */}
       <div className="relative z-10 w-full">
         {graphMode === 'category' ? (
-          <CategoryGraph height={220} />
+          <CategoryGraph height={220} period={period} />
         ) : (
           <SpendHistoryGraph height={220} />
         )}

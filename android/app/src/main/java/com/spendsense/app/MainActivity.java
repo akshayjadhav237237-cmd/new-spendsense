@@ -27,6 +27,7 @@ import com.spendsense.app.plugins.voice.VoiceInputPlugin;
 import com.spendsense.app.plugins.quickadd.QuickAddPlugin;
 import com.spendsense.app.plugins.privacy.PrivacyScreenPlugin;
 import com.spendsense.app.plugins.contacts.ContactPickerPlugin;
+import com.spendsense.app.plugins.downloads.DownloadsPlugin;
 import org.json.JSONObject;
 import java.io.File;
 
@@ -116,6 +117,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(QuickAddPlugin.class);
         registerPlugin(PrivacyScreenPlugin.class);
         registerPlugin(ContactPickerPlugin.class);
+        registerPlugin(DownloadsPlugin.class);
 
         // Schedule periodic daily backup & reminder work surviving reboot
         com.spendsense.app.plugins.reminders.BootReceiver.Companion.schedulePeriodicWork(this);
@@ -208,6 +210,19 @@ public class MainActivity extends BridgeActivity {
             View contentView = findViewById(android.R.id.content);
             if (contentView != null) {
                 contentView.setBackgroundColor(barColor);
+            }
+            // The WebView sits below the status bar (top margin), so whatever is behind it
+            // shows through there. Its parent layouts take android:background from the
+            // DayNight theme, which follows the phone, not the app. With the phone in dark
+            // mode and the app in light mode that strip was black under dark icons, which hid
+            // the clock and battery. Paint the whole parent chain in the app's own colour.
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                android.view.ViewParent p = getBridge().getWebView().getParent();
+                while (p instanceof View) {
+                    ((View) p).setBackgroundColor(barColor);
+                    if (p == decorView) break;
+                    p = p.getParent();
+                }
             }
             if (Build.VERSION.SDK_INT < 35) {
                 getWindow().setStatusBarColor(barColor);

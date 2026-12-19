@@ -95,6 +95,17 @@ export const GoalCard: React.FC<GoalCardProps> = ({
     return { text: `${diffDays} days left`, isUrgent: false, isOverdue: false, days: diffDays };
   }, [goal.deadline]);
 
+  // Per-day amount needed to finish by the deadline (counting today).
+  const savePace = useMemo(() => {
+    if (isAchieved || remaining <= 0 || deadlineInfo.days === null || deadlineInfo.days < 0) return null;
+    const days = deadlineInfo.days;
+    const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+    if (days <= 1) return { label: days === 0 ? 'Save today to finish' : 'Save by tomorrow', amount: inr(Math.ceil(remaining)) };
+    const perDay = Math.ceil(remaining / days);
+    const perWeek = days >= 14 ? ` · ${inr(Math.ceil(remaining / (days / 7)))}/week` : '';
+    return { label: 'To make it in time, save', amount: `${inr(perDay)}/day${perWeek}` };
+  }, [isAchieved, remaining, deadlineInfo.days]);
+
   const handleAddFundsSubmit = async (amountToAdd: number) => {
     if (amountToAdd <= 0 || isNaN(amountToAdd)) {
       toast.error('Enter an amount');
@@ -261,6 +272,16 @@ export const GoalCard: React.FC<GoalCardProps> = ({
             </span>
           )}
         </div>
+
+        {/* How much to put aside to make the deadline */}
+        {savePace && (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-[14px] bg-[var(--accent-subtle)] px-3 py-2">
+            <span className="type-caption text-[var(--text-secondary)]">{savePace.label}</span>
+            <span className="type-footnote font-semibold font-tabular text-[var(--text-primary)] whitespace-nowrap">
+              {savePace.amount}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Action Buttons: Add Funds or Celebrate - 52px row height */}

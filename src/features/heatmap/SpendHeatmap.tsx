@@ -11,7 +11,7 @@
  * - Accessible screen-reader text & weekly summaries
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   CaretLeft,
   CaretRight,
@@ -71,6 +71,34 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
   const [showA11yDetails, setShowA11yDetails] = useState(false);
 
   const { weeks, summary, thresholds } = gridResult;
+
+  // A few short lines instead of one long generated paragraph.
+  const weeklyLines = useMemo(() => {
+    if (summary.totalMonthSpend <= 0) return [];
+    const inr = (n: number) => formatINR(n, { showDecimals: false });
+    const lines: string[] = [
+      `You spent ${inr(summary.totalMonthSpend)} on ${summary.activeSpendingDaysCount} of ${summary.totalDaysInMonth} days.`,
+      `That's about ${inr(summary.dailyAverageSpend)} a day.`,
+    ];
+    if (summary.peakSpendDay) {
+      lines.push(
+        `Biggest day: ${summary.peakSpendDay.weekdayName}, ${summary.peakSpendDay.dayOfMonth} ${monthName} (${inr(summary.peakSpendDay.amount)}).`
+      );
+    }
+    const heaviest = [...summary.weeklySummaries].sort((a, b) => b.totalSpend - a.totalSpend)[0];
+    if (heaviest && heaviest.totalSpend > 0 && summary.weeklySummaries.length > 1) {
+      lines.push(`${heaviest.weekLabel} was the heaviest at ${inr(heaviest.totalSpend)}.`);
+    }
+    return lines;
+  }, [summary, monthName]);
+
+  const weekRange = (start: string, end: string) => {
+    const s = new Date(`${start}T00:00:00`);
+    const e = new Date(`${end}T00:00:00`);
+    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return '';
+    const mon = monthName.slice(0, 3);
+    return s.getDate() === e.getDate() ? `${s.getDate()} ${mon}` : `${s.getDate()}–${e.getDate()} ${mon}`;
+  };
 
   const handleDayClick = (day: HeatmapDay) => {
     if (!day.isCurrentMonth) return;
@@ -161,10 +189,11 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       </div>
 
       {/* 2. Calendar Grid (7 Columns Mon..Sun, min-w ensures 44px day cells even on 320dp) */}
-      <div className="overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
-        <div className="min-w-[368px] space-y-2 select-none" role="grid" aria-label={`Calendar grid for ${monthName} ${year}`}>
+      {/* Seven equal columns that shrink with the screen, so nothing gets cut off. */}
+      <div className="pb-1">
+        <div className="w-full space-y-2 select-none" role="grid" aria-label={`Calendar grid for ${monthName} ${year}`}>
           {/* Weekday Labels (Mon..Sun) */}
-          <div className="grid grid-cols-7 gap-2 text-center" role="row">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center" role="row">
             {WEEKDAY_LABELS.map((w, idx) => {
               const isWeekend = idx >= 5;
               return (
@@ -186,7 +215,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
           {/* Calendar Day Rows */}
           <div className="space-y-1.5 sm:space-y-2">
             {weeks.map((week, wIdx) => (
-              <div key={`week-${wIdx}`} className="grid grid-cols-7 gap-2" role="row">
+              <div key={`week-${wIdx}`} className="grid grid-cols-7 gap-1 sm:gap-2" role="row">
                 {week.map((day) => {
                   const isSelected = selectedDay?.dateString === day.dateString;
                   const isInteractive = day.isCurrentMonth && (!day.isFuture || day.totalSpend > 0);
@@ -209,7 +238,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                       aria-label={accessibleLabel}
                       aria-selected={isSelected}
                       tabIndex={isInteractive ? 0 : -1}
-                      className={`relative w-full h-11 sm:h-12 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center rounded-[16px] text-xs transition-all active:scale-95 ${getIntensityClasses(
+                      className={`relative w-full min-w-0 h-11 sm:h-12 min-h-[44px] flex flex-col items-center justify-center rounded-[14px] text-xs transition-all active:scale-95 ${getIntensityClasses(
                         day
                       )} ${
                         isSelected
@@ -220,20 +249,11 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                     {/* Day number */}
                     <span className="leading-none type-caption font-medium font-tabular">{day.dayOfMonth}</span>
 
-                    {/* Spend Indicator dot for active spend days */}
-                    {day.isCurrentMonth && day.totalSpend > 0 && (
-                      <span
-                        className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full mt-1 ${
-                          day.intensity >= 3 ? 'bg-[var(--accent-foreground)]' : 'bg-[var(--accent)]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    )}
 
                     {/* Today badge outline */}
                     {day.isToday && (
                       <span
-                        className="absolute inset-0 rounded-[16px] ring-1.5 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-base)] pointer-events-none"
+                        className="absolute inset-0 rounded-[14px] ring-1.5 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-base)] pointer-events-none"
                         aria-hidden="true"
                       />
                     )}
@@ -309,15 +329,15 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       {/* 5. Summary Card */}
       {showSummaryCard && (
         <div className="pt-1">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {/* Biggest day */}
-            <div className="p-3 rounded-[24px] glass-flat">
-              <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
-                <Flame className="w-3.5 h-3.5 text-[var(--semantic-expense)]" />
-                <span>Biggest day</span>
+            <div className="p-2.5 min-w-0 rounded-[20px] glass-flat">
+              <div className="flex items-center gap-1 type-caption text-[var(--text-secondary)] mb-1 min-w-0">
+                <Flame className="w-3.5 h-3.5 shrink-0 text-[var(--semantic-expense)]" />
+                <span className="truncate">Top day</span>
               </div>
               <p className="type-subhead font-bold text-[var(--text-primary)] truncate">
-                {summary.peakSpendDay ? `${summary.peakSpendDay.dayOfMonth} ${monthName}` : 'None'}
+                {summary.peakSpendDay ? `${summary.peakSpendDay.dayOfMonth} ${monthName.slice(0, 3)}` : 'None'}
               </p>
               <p className="type-caption text-[var(--text-secondary)] truncate font-tabular">
                 {summary.peakSpendDay ? formatINR(summary.peakSpendDay.amount, { showDecimals: false }) : '₹0'}
@@ -325,10 +345,10 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             </div>
 
             {/* Days spent */}
-            <div className="p-3 rounded-[24px] glass-flat">
-              <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
-                <TrendUp className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>Days spent</span>
+            <div className="p-2.5 min-w-0 rounded-[20px] glass-flat">
+              <div className="flex items-center gap-1 type-caption text-[var(--text-secondary)] mb-1 min-w-0">
+                <TrendUp className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />
+                <span className="truncate">Days</span>
               </div>
               <p className="type-subhead font-bold text-[var(--text-primary)] font-tabular">
                 {summary.activeSpendingDaysCount}{' '}
@@ -336,24 +356,24 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                   / {summary.totalDaysInMonth}
                 </span>
               </p>
-              <p className="type-caption text-[var(--text-secondary)]">
+              <p className="type-caption text-[var(--text-secondary)] truncate">
                 {summary.totalDaysInMonth > 0
-                  ? `${Math.round((summary.activeSpendingDaysCount / summary.totalDaysInMonth) * 100)}% active`
+                  ? `${Math.round((summary.activeSpendingDaysCount / summary.totalDaysInMonth) * 100)}% of days`
                   : '0%'}
               </p>
             </div>
 
             {/* Daily Average */}
-            <div className="col-span-2 sm:col-span-1 p-3 rounded-[24px] glass-flat">
-              <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
-                <Info className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>Per day</span>
+            <div className="p-2.5 min-w-0 rounded-[20px] glass-flat">
+              <div className="flex items-center gap-1 type-caption text-[var(--text-secondary)] mb-1 min-w-0">
+                <Info className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />
+                <span className="truncate">Per day</span>
               </div>
               <p className="type-subhead font-bold text-[var(--text-primary)] font-tabular">
                 {formatINR(summary.dailyAverageSpend, { showDecimals: false })}
               </p>
-              <p className="type-caption text-[var(--text-secondary)] font-tabular">
-                Active: {formatINR(summary.dailyActiveAverageSpend, { showDecimals: false })}
+              <p className="type-caption text-[var(--text-secondary)] font-tabular truncate">
+                Active {formatINR(summary.dailyActiveAverageSpend, { showDecimals: false })}
               </p>
             </div>
           </div>
@@ -376,9 +396,13 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                 id="weekly-spend-breakdown"
                 className="mt-2 p-3 rounded-[24px] glass-flat type-caption space-y-2"
               >
-                <p className="text-[var(--text-secondary)] leading-relaxed">
-                  {summary.summaryText}
-                </p>
+                {weeklyLines.length > 0 && (
+                  <ul className="space-y-1 text-[var(--text-secondary)] leading-relaxed">
+                    {weeklyLines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                )}
 
                 <div className="divide-y divide-[var(--border-hairline)] pt-1">
                   {summary.weeklySummaries.map((w) => (
@@ -386,7 +410,10 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                       key={w.weekLabel}
                       className="py-1.5 flex items-center justify-between type-caption"
                     >
-                      <span className="font-medium text-[var(--text-primary)]">{w.weekLabel}</span>
+                      <span className="min-w-0">
+                        <span className="block font-medium text-[var(--text-primary)]">{w.weekLabel}</span>
+                        <span className="block text-[var(--text-tertiary)]">{weekRange(w.startDate, w.endDate)}</span>
+                      </span>
                       <span className="text-[var(--text-secondary)]">
                         {w.activeSpendingDays} {w.activeSpendingDays === 1 ? 'day' : 'days'}
                       </span>

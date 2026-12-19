@@ -93,8 +93,18 @@ export const NavShell: React.FC<NavShellProps> = ({
     const onDeepLink = (ev: Event) => {
       applyDeepLink((ev as CustomEvent).detail);
     };
+    const onOpenTab = (ev: Event) => {
+      const tab = (ev as CustomEvent).detail?.tab;
+      if (tab === 'home' || tab === 'expenses' || tab === 'lend' || tab === 'summary' || tab === 'chat') {
+        handleTabChange(tab as TabId);
+      }
+    };
     window.addEventListener('spendsense:deep-link', onDeepLink);
-    return () => window.removeEventListener('spendsense:deep-link', onDeepLink);
+    window.addEventListener('spendsense:open-tab', onOpenTab);
+    return () => {
+      window.removeEventListener('spendsense:deep-link', onDeepLink);
+      window.removeEventListener('spendsense:open-tab', onOpenTab);
+    };
   }, []);
 
   useEffect(() => {

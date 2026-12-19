@@ -4,7 +4,7 @@
  * device storage filesystem exporter, and native Share sheet integration.
  */
 
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import type {
@@ -166,16 +166,21 @@ export function buildStatementHtml(data: StatementData): string {
 export function calculateStatementLayout(
   data: StatementData,
   cssWidth = 800,
-  scale = 2
+  scale = 2,
+  page?: { index: number; count: number }
 ) {
+  // Pages after the first get a one-line header; only the last page gets the
+  // settlement note.
+  const isContinuation = Boolean(page && page.index > 0);
+  const isLastPage = !page || page.index >= page.count - 1;
   const padding = 32;
-  const headerHeight = 110;
-  const borrowerBoxHeight = 84;
-  const summaryCardsHeight = 104;
+  const headerHeight = isContinuation ? 40 : 110;
+  const borrowerBoxHeight = isContinuation ? 0 : 84;
+  const summaryCardsHeight = isContinuation ? 0 : 104;
   const tableHeaderHeight = 44;
   const rowHeight = 44;
   const rowsHeight = Math.max(1, data.items.length) * rowHeight;
-  const settlementNoteHeight = 90;
+  const settlementNoteHeight = isLastPage ? 90 : 0;
   const footerHeight = 56;
   const gap = 24;
 
@@ -183,15 +188,11 @@ export function calculateStatementLayout(
     padding +
     headerHeight +
     gap +
-    borrowerBoxHeight +
-    gap +
-    summaryCardsHeight +
-    gap +
+    (isContinuation ? 0 : borrowerBoxHeight + gap + summaryCardsHeight + gap) +
     tableHeaderHeight +
     rowsHeight +
     gap +
-    settlementNoteHeight +
-    gap +
+    (isLastPage ? settlementNoteHeight + gap : 0) +
     footerHeight +
     padding;
 
@@ -326,7 +327,10 @@ export async function generateStatementImage(
   const palette: StatementColorPalette = getStatementPalette(mode);
   const safeStatementDate = Number.isFinite(data.statementDate) ? data.statementDate : Date.now();
 
-  const layout = calculateStatementLayout(data, cssWidth, scale);
+  const page = options.page;
+  const isContinuation = Boolean(page && page.index > 0);
+  const isLastPage = !page || page.index >= page.count - 1;
+  const layout = calculateStatementLayout(data, cssWidth, scale, page);
   const contentWidth = cssWidth - layout.padding * 2;
 
   // Safe canvas creation (supports DOM and test mocks)
@@ -367,6 +371,19 @@ export async function generateStatementImage(
 
   let currentY = layout.padding;
 
+  if (isContinuation && page) {
+    drawRoundRect(ctx, layout.padding, currentY, contentWidth, 2, 1, palette.brandPrimary);
+    ctx.textAlign = 'left';
+    ctx.font = '700 16px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = palette.textPrimary;
+    ctx.fillText(fitCanvasText(ctx, `Statement · ${data.borrower?.name || 'Borrower'}`, contentWidth - 140), layout.padding, currentY + 30);
+    ctx.font = '500 13px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillStyle = palette.textSecondary;
+    ctx.textAlign = 'right';
+    ctx.fillText(`Page ${page.index + 1} of ${page.count}`, layout.padding + contentWidth, currentY + 30);
+    ctx.textAlign = 'left';
+    currentY += layout.headerHeight + layout.gap;
+  } else {
   // 2. Top Brand Accent Line
   drawRoundRect(ctx, layout.padding, currentY, contentWidth, 2, 1, palette.brandPrimary);
   currentY += 16;
@@ -516,6 +533,7 @@ export async function generateStatementImage(
   ctx.fillText(isSettled ? 'Account Settled' : 'Net Due Amount', card3X + 16, currentY + 84);
 
   currentY += cardH + layout.gap;
+  }
 
   // 6. Itemized Table
   const colDateX = layout.padding + 16;
@@ -634,7 +652,8 @@ export async function generateStatementImage(
 
   currentY += layout.gap;
 
-  // 7. Friendly Settlement Note Callout Box
+  // 7. Friendly Settlement Note Callout Box (last page only)
+  if (isLastPage) {
   drawRoundRect(
     ctx,
     layout.padding,
@@ -664,20 +683,23 @@ export async function generateStatementImage(
   );
 
   currentY += layout.settlementNoteHeight + layout.gap;
+  }
 
   // 8. Footer Note
   ctx.textAlign = 'left';
   ctx.font = '400 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
   ctx.fillText(
-    'SpendSense Statement',
+    page && page.count > 1 ? `SpendSense Statement · Page ${page.index + 1} of ${page.count}` : 'SpendSense Statement',
     layout.padding,
     currentY + 20
   );
 
   ctx.textAlign = 'right';
   ctx.fillText(
-    'Verification ID: ' + Math.random().toString(36).substring(2, 10).toUpperCase(),
+    isLastPage
+      ? 'Verification ID: ' + Math.random().toString(36).substring(2, 10).toUpperCase()
+      : 'Continued on next page',
     layout.padding + contentWidth,
     currentY + 20
   );
@@ -687,7 +709,8 @@ export async function generateStatementImage(
   const dataUrl = canvas.toDataURL('image/png');
   const safeBorrower = sanitizeStatementFilenamePart(data.borrower?.name);
   const dateStrFile = new Date(safeStatementDate).toISOString().slice(0, 10);
-  const filename = `SpendSense_Statement_${safeBorrower}_${dateStrFile}.png`;
+  const pageSuffix = page && page.count > 1 ? `_page${page.index + 1}of${page.count}` : '';
+  const filename = `SpendSense_Statement_${safeBorrower}_${dateStrFile}${pageSuffix}.png`;
 
   const blob: Blob = await new Promise((resolve, reject) => {
     if (typeof canvas.toBlob === 'function') {
@@ -1089,3 +1112,99 @@ const mockContext: any = {
   fillText: () => {},
   roundRect: () => {},
 };
+
+// ---------------------------------------------------------------------------
+// Long statements as pages, real Downloads saving, multi-file sharing
+// ---------------------------------------------------------------------------
+
+/** Rows per page image. Keeps each image about phone-screen shaped so chat apps don't shrink it into a blur. */
+export const STATEMENT_ROWS_PER_PAGE = 28;
+
+/**
+ * One image for short statements; several page images for long ones. A
+ * single very tall image gets downscaled by WhatsApp and friends until the
+ * text is unreadable.
+ */
+export async function generateStatementImagePages(
+  data: StatementData,
+  options: StatementDrawOptions = {},
+  rowsPerPage = STATEMENT_ROWS_PER_PAGE
+): Promise<GeneratedStatement[]> {
+  // A little slack so a statement doesn't get a second page for one or two rows.
+  if (data.items.length <= rowsPerPage + 4) {
+    return [await generateStatementImage(data, options)];
+  }
+  const count = Math.ceil(data.items.length / rowsPerPage);
+  const pages: GeneratedStatement[] = [];
+  for (let index = 0; index < count; index++) {
+    const items = data.items.slice(index * rowsPerPage, (index + 1) * rowsPerPage);
+    pages.push(await generateStatementImage({ ...data, items }, { ...options, page: { index, count } }));
+  }
+  return pages;
+}
+
+interface DownloadsPluginApi {
+  save(opts: { filename: string; data: string; mimeType: string }): Promise<{ uri: string; path: string }>;
+}
+const DownloadsNative = registerPlugin<DownloadsPluginApi>('Downloads');
+
+/**
+ * Saves into the phone's Downloads folder (Download/SpendSense) so it shows up
+ * in the Files app. Returns the folder path to show the user.
+ */
+export async function saveToPublicDownloads(
+  filename: string,
+  content: Blob,
+  mimeType: string
+): Promise<string> {
+  const safeFilename = sanitizeStatementFilename(filename);
+  if (Capacitor.isNativePlatform()) {
+    const data = await blobToBase64(content);
+    const res = await DownloadsNative.save({ filename: safeFilename, data, mimeType });
+    return res.path;
+  }
+  return exportStatementToDevice(safeFilename, content, mimeType);
+}
+
+/** Shares several files (statement pages) in one go. */
+export async function shareStatementFiles(
+  title: string,
+  files: Array<{ filename: string; blob: Blob }>,
+  text: string,
+  mimeType: string
+): Promise<boolean> {
+  if (files.length === 1) {
+    return shareStatement(title, files[0].filename, files[0].blob, text, { mimeType });
+  }
+  const { isNative, filesystem, sharePlugin, navigatorShare } = resolveRuntime();
+  try {
+    if (isNative && sharePlugin && typeof sharePlugin.share === 'function') {
+      const uris: string[] = [];
+      for (const f of files) {
+        const normalized = await normalizeContentForOutput(f.blob, mimeType);
+        uris.push(
+          await writeToNativeDirectory(
+            filesystem,
+            `share_cache/${sanitizeStatementFilename(f.filename)}`,
+            Directory.Cache,
+            normalized
+          )
+        );
+      }
+      await sharePlugin.share({ title, text, files: uris, dialogTitle: title });
+      return true;
+    }
+    if (navigatorShare && typeof File !== 'undefined') {
+      const list = files.map((f) => new File([f.blob], sanitizeStatementFilename(f.filename), { type: mimeType }));
+      if (!navigatorShare.canShare || navigatorShare.canShare({ files: list })) {
+        await navigatorShare.share({ title, text, files: list });
+        return true;
+      }
+    }
+  } catch (err) {
+    if (isUserCancelledShareError(err)) return false;
+    throw err;
+  }
+  for (const f of files) await exportStatementToDevice(f.filename, f.blob, mimeType);
+  return true;
+}

@@ -289,22 +289,33 @@ async function handleLendOwe(): Promise<string> {
     return "Nobody owes you anything, and you don't owe anyone. All settled.";
   }
 
+  // One line per person with their total, not one line per loan.
+  const byPerson = (list: typeof lendings) => {
+    const map = new Map<string, { name: string; total: number; count: number; overdue: boolean }>();
+    for (const l of list) {
+      const key = l.borrower_id || l.borrower_name || l.id;
+      const cur = map.get(key) || { name: l.borrower_name || 'Someone', total: 0, count: 0, overdue: false };
+      cur.total += left(l);
+      cur.count += 1;
+      if (l.due_date && l.due_date < Date.now()) cur.overdue = true;
+      map.set(key, cur);
+    }
+    return Array.from(map.values()).sort((a, b) => b.total - a.total);
+  };
+  const line = (p: { name: string; total: number; count: number; overdue: boolean }) =>
+    `• ${p.name}: ${money(p.total)}${p.count > 1 ? ` (${p.count} loans)` : ''}${p.overdue ? ', overdue' : ''}`;
+
   const parts: string[] = [];
   if (lent.length > 0) {
-    const total = lent.reduce((s, l) => s + left(l), 0);
-    const lines = lent
-      .sort((a, b) => left(b) - left(a))
-      .map((l) => {
-        const late = l.due_date && l.due_date < Date.now() ? ', overdue' : '';
-        return `• ${l.borrower_name || 'Someone'}: ${money(left(l))}${late}`;
-      })
-      .join('\n');
-    parts.push(`People owe you **${money(total)}**:\n${lines}`);
+    const people = byPerson(lent);
+    const total = people.reduce((s, p) => s + p.total, 0);
+    const who = people.length === 1 ? '1 person owes' : `${people.length} people owe`;
+    parts.push(`${who} you **${money(total)}**:\n${people.map(line).join('\n')}`);
   }
   if (borrowed.length > 0) {
-    const total = borrowed.reduce((s, l) => s + left(l), 0);
-    const lines = borrowed.map((l) => `• ${l.borrower_name || 'Someone'}: ${money(left(l))}`).join('\n');
-    parts.push(`You owe **${money(total)}**:\n${lines}`);
+    const people = byPerson(borrowed);
+    const total = people.reduce((s, p) => s + p.total, 0);
+    parts.push(`You owe **${money(total)}**:\n${people.map(line).join('\n')}`);
   }
   return parts.join('\n\n');
 }

@@ -77,10 +77,10 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
       {/* Main Scrollable Content (staged progressive hydration across frames) */}
       <div className="flex-1 px-4 py-5 space-y-4 pb-4 ss-screen-pad">
         <SummaryStats period={period} onPeriodChange={setPeriod} />
-        <SummaryInsights />
+        <SummaryInsights period={period} />
         {hydrationStage >= 1 && (
           <Suspense fallback={null}>
-            <LazySummaryGraphs />
+            <LazySummaryGraphs period={period} />
             <LazyGoalsSection />
           </Suspense>
         )}

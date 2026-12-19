@@ -1,143 +1,150 @@
 /**
- * SpendSense v2.2.0 - SummaryInsights (Design Reset)
- * 
- * Insights Panel:
- *  - Top spending category this month (amount + percentage of total)
- *  - % change vs last month ("You spent 12% less on Food than in October")
- *  - Total pending loans to collect
- * 
- * Liquid glass surfaces, Phosphor icons (no emojis in categories),
- * strict tokens only, concentric radii, and .font-tabular currency.
+ * Summary insights for the selected period (this month, last month, the year):
+ *  - Top category, with a donut showing how spending splits across categories
+ *  - How the top category compares with the period before
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ChartPieSlice, TrendDown, TrendUp, Minus } from '@/ui/icons';
-import { useExpenses, useLendings, isLendingSettled } from '../../core/data';
+import { useExpenses } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
 import { MONTH_NAMES } from '../../core/format/date';
 import { getCategoryIconComponent } from '../../ui/icons';
+import { CategoryIcon } from '../../ui/CategoryIcon';
+import { getPeriodDateRange } from './dateUtils';
+import type { SummaryPeriod } from './types';
 
-export const SummaryInsights: React.FC = () => {
-  const { expenses, loading: expensesLoading } = useExpenses();
-  const { lendings, summary: lendingSummary, loading: lendingsLoading } = useLendings();
+export interface SummaryInsightsProps {
+  period?: SummaryPeriod;
+}
+
+interface Slice {
+  id: string;
+  name: string;
+  amount: number;
+  pct: number;
+}
+
+// One hue, stepped down: the chart stays calm and still reads in order.
+const SLICE_OPACITY = [1, 0.72, 0.5, 0.34, 0.22];
+const MAX_SLICES = 5;
+
+function periodNoun(period: SummaryPeriod, start: number): string {
+  const d = new Date(start);
+  return period === 'this-year' ? String(d.getFullYear()) : MONTH_NAMES[d.getMonth()];
+}
+
+const Donut: React.FC<{ slices: Slice[]; total: number; active: string | null; onPick: (id: string | null) => void }> = ({
+  slices,
+  total,
+  active,
+  onPick,
+}) => {
+  const size = 132;
+  const stroke = 18;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+  const activeSlice = slices.find((s) => s.id === active) || null;
+
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label="Spending by category">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--accent-subtle)" strokeWidth={stroke} />
+        {slices.map((s, i) => {
+          const len = (s.amount / total) * c;
+          const gap = slices.length > 1 ? Math.min(2, len / 3) : 0;
+          const el = (
+            <circle
+              key={s.id}
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              fill="none"
+              stroke={s.id === '__other' ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary))'}
+              strokeOpacity={s.id === '__other' ? 0.25 : SLICE_OPACITY[i] ?? 0.2}
+              strokeWidth={active === s.id ? stroke + 4 : stroke}
+              strokeDasharray={`${Math.max(0, len - gap)} ${c}`}
+              strokeDashoffset={-offset}
+              transform={`rotate(-90 ${size / 2} ${size / 2})`}
+              onClick={() => onPick(active === s.id ? null : s.id)}
+              className="cursor-pointer transition-[stroke-width] duration-150"
+            />
+          );
+          offset += len;
+          return el;
+        })}
+      </svg>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+        <span className="type-caption text-muted-foreground truncate max-w-full">
+          {activeSlice ? activeSlice.name : 'Total'}
+        </span>
+        <span className="type-subhead font-semibold font-tabular text-foreground">
+          {formatINR(activeSlice ? activeSlice.amount : total, {
+            compact: (activeSlice ? activeSlice.amount : total) >= 1_000_000,
+            showDecimals: false,
+          })}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this-month' }) => {
+  const { expenses, loading } = useExpenses();
+  const [activeSlice, setActiveSlice] = useState<string | null>(null);
+  const range = useMemo(() => getPeriodDateRange(period), [period]);
 
   const insights = useMemo(() => {
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
+    const inPeriod = expenses.filter((e) => e.date >= range.startDate && e.date <= range.endDate);
+    const total = inPeriod.reduce((sum, e) => sum + e.amount, 0);
 
-    // 1. Current month boundaries
-    const startCurrent = new Date(currentYear, currentMonth, 1, 0, 0, 0, 0).getTime();
-    const endCurrent = new Date(currentYear, currentMonth + 1, 0, 23, 59, 59, 999).getTime();
-
-    // 2. Previous month boundaries
-    const startPrev = new Date(currentYear, currentMonth - 1, 1, 0, 0, 0, 0).getTime();
-    const endPrev = new Date(currentYear, currentMonth, 0, 23, 59, 59, 999).getTime();
-
-    const prevMonthName = MONTH_NAMES[new Date(startPrev).getMonth()];
-
-    // Current month expenses
-    const currentExpenses = expenses.filter((e) => e.date >= startCurrent && e.date <= endCurrent);
-    const totalCurrentSpent = currentExpenses.reduce((sum, e) => sum + e.amount, 0);
-
-    // Group current expenses by category
-    const categoryTotals: Record<
-      string,
-      { id: string; name: string; amount: number }
-    > = {};
-
-    currentExpenses.forEach((e) => {
-      const catId = e.category_id || 'other';
-      if (!categoryTotals[catId]) {
-        categoryTotals[catId] = {
-          id: catId,
-          name: e.category_name || 'Other',
-          amount: 0,
-        };
-      }
-      categoryTotals[catId].amount += e.amount;
+    const byCat = new Map<string, { id: string; name: string; amount: number }>();
+    inPeriod.forEach((e) => {
+      const id = e.category_id || 'other';
+      const cur = byCat.get(id) || { id, name: e.category_name || 'Other', amount: 0 };
+      cur.amount += e.amount;
+      byCat.set(id, cur);
     });
+    const sorted = Array.from(byCat.values()).sort((a, b) => b.amount - a.amount);
+    const topCat = sorted[0] || null;
 
-    const sortedCats = Object.values(categoryTotals).sort((a, b) => b.amount - a.amount);
-    const topCat = sortedCats[0] || null;
+    const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
+    const slices: Slice[] = sorted.slice(0, MAX_SLICES).map((c) => ({ ...c, pct: pct(c.amount) }));
+    const rest = sorted.slice(MAX_SLICES).reduce((s, c) => s + c.amount, 0);
+    if (rest > 0) slices.push({ id: '__other', name: 'Everything else', amount: rest, pct: pct(rest) });
 
-    let topCatPercentage = 0;
+    // Compare the top category with the period before
+    const prevName = range.prevLabel;
     let comparisonText = '';
     let comparisonType: 'decrease' | 'increase' | 'flat' | 'new' = 'new';
-
-    if (topCat && totalCurrentSpent > 0) {
-      topCatPercentage = Math.round((topCat.amount / totalCurrentSpent) * 100);
-
-      // Previous month spend for this same category
-      const prevCatExpenses = expenses.filter(
-        (e) => e.category_id === topCat.id && e.date >= startPrev && e.date <= endPrev
-      );
-      const prevCatSpent = prevCatExpenses.reduce((sum, e) => sum + e.amount, 0);
-
+    if (topCat && total > 0) {
+      const prevCatSpent = expenses
+        .filter((e) => (e.category_id || 'other') === topCat.id && e.date >= range.prevStartDate && e.date <= range.prevEndDate)
+        .reduce((sum, e) => sum + e.amount, 0);
+      const nowStr = formatINR(topCat.amount, { showDecimals: false });
+      const prevStr = formatINR(prevCatSpent, { showDecimals: false });
       if (prevCatSpent > 0) {
         const diff = topCat.amount - prevCatSpent;
-        const pct = Math.round((Math.abs(diff) / prevCatSpent) * 100);
-
-        const nowStr = formatINR(topCat.amount, { showDecimals: false });
-        const prevStr = formatINR(prevCatSpent, { showDecimals: false });
-        if (pct > 150 || prevCatSpent < 500) {
-          // Percentages get silly when last month was tiny. Show amounts instead.
-          comparisonType = diff < 0 ? 'decrease' : diff > 0 ? 'increase' : 'flat';
-          comparisonText =
-            diff === 0
-              ? `Same as ${prevMonthName} on ${topCat.name}.`
-              : `${nowStr} on ${topCat.name} this month, ${diff > 0 ? 'up' : 'down'} from ${prevStr} in ${prevMonthName}.`;
-        } else if (diff < 0) {
-          comparisonType = 'decrease';
-          comparisonText = `You spent ${pct}% less on ${topCat.name} than in ${prevMonthName}.`;
-        } else if (diff > 0) {
-          comparisonType = 'increase';
-          comparisonText = `You spent ${pct}% more on ${topCat.name} than in ${prevMonthName}.`;
-        } else {
-          comparisonType = 'flat';
-          comparisonText = `Same as ${prevMonthName} on ${topCat.name}.`;
-        }
+        const p = Math.round((Math.abs(diff) / prevCatSpent) * 100);
+        comparisonType = diff < 0 ? 'decrease' : diff > 0 ? 'increase' : 'flat';
+        if (diff === 0) comparisonText = `Same as ${prevName} on ${topCat.name}.`;
+        else if (p > 150 || prevCatSpent < 500)
+          comparisonText = `${nowStr} on ${topCat.name}, ${diff > 0 ? 'up' : 'down'} from ${prevStr} in ${prevName}.`;
+        else comparisonText = `You spent ${p}% ${diff < 0 ? 'less' : 'more'} on ${topCat.name} than in ${prevName}.`;
       } else {
-        comparisonType = 'new';
-        comparisonText = `You spent ${formatINR(topCat.amount, { showDecimals: false })} on ${topCat.name} so far. Nothing here last month.`;
+        comparisonText = `${nowStr} on ${topCat.name}. Nothing there in ${prevName}.`;
       }
     }
 
-    // Pending loans to collect
-    let pendingToCollect = 0;
-    let pendingLoansCount = 0;
+    return { total, topCat, slices, comparisonText, comparisonType };
+  }, [expenses, range]);
 
-    if (lendingSummary && typeof lendingSummary.pendingLent === 'number') {
-      pendingToCollect = lendingSummary.pendingLent;
-      pendingLoansCount = lendings.filter(
-        (l) => l.type === 'lent' && !isLendingSettled(l)
-      ).length;
-    } else {
-      const activeLents = lendings.filter((l) => l.type === 'lent' && !isLendingSettled(l));
-      pendingLoansCount = activeLents.length;
-      pendingToCollect = activeLents.reduce((sum, l) => {
-        const remaining = l.remaining_amount ?? Math.max(0, l.amount - (l.total_paid || 0));
-        return sum + remaining;
-      }, 0);
-    }
-
-    return {
-      topCat,
-      topCatPercentage,
-      totalCurrentSpent,
-      comparisonText,
-      comparisonType,
-      pendingToCollect,
-      pendingLoansCount,
-    };
-  }, [expenses, lendings, lendingSummary]);
-
-  const isLoading = expensesLoading || lendingsLoading;
-
-  if (isLoading) {
+  if (loading) {
     return <div className="glass-flat rounded-[24px] h-[120px] animate-pulse" aria-hidden="true" />;
   }
 
+  const noun = periodNoun(period, range.startDate);
   const TopCatIcon = insights.topCat ? getCategoryIconComponent(insights.topCat.name) : ChartPieSlice;
   const ShiftIcon =
     insights.comparisonType === 'decrease' ? TrendDown : insights.comparisonType === 'increase' ? TrendUp : Minus;
@@ -155,9 +162,9 @@ export const SummaryInsights: React.FC = () => {
           <TopCatIcon size={20} weight="regular" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="type-caption text-muted-foreground">Top category</p>
+          <p className="type-caption text-muted-foreground">Top category in {noun}</p>
           <p className="type-subhead text-foreground font-semibold truncate">
-            {insights.topCat ? insights.topCat.name : 'No expenses yet'}
+            {insights.topCat ? insights.topCat.name : `Nothing spent in ${noun}`}
           </p>
         </div>
         {insights.topCat && (
@@ -165,10 +172,39 @@ export const SummaryInsights: React.FC = () => {
             <p className="type-subhead font-semibold font-tabular text-foreground">
               {formatINR(insights.topCat.amount, { showDecimals: false })}
             </p>
-            <p className="type-caption text-muted-foreground font-tabular">{insights.topCatPercentage}%</p>
+            <p className="type-caption text-muted-foreground font-tabular">{insights.slices[0]?.pct ?? 0}%</p>
           </div>
         )}
       </div>
+
+      {insights.slices.length > 0 && (
+        <div className="flex items-center gap-4 px-4 py-4">
+          <Donut slices={insights.slices} total={insights.total} active={activeSlice} onPick={setActiveSlice} />
+          <ul className="flex-1 min-w-0 space-y-1">
+            {insights.slices.map((s, i) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => setActiveSlice(activeSlice === s.id ? null : s.id)}
+                  aria-pressed={activeSlice === s.id}
+                  className={`w-full min-h-[32px] flex items-center gap-2 rounded-[10px] px-1.5 text-left transition-colors ${
+                    activeSlice === s.id ? 'bg-[var(--accent-subtle)]' : ''
+                  }`}
+                >
+                  <span
+                    className="inline-flex shrink-0 text-primary"
+                    style={{ opacity: s.id === '__other' ? 0.45 : Math.max(0.45, SLICE_OPACITY[i] ?? 0.45) }}
+                  >
+                    <CategoryIcon category={s.id === '__other' ? 'other' : s.id} size={14} weight="bold" />
+                  </span>
+                  <span className="flex-1 min-w-0 truncate type-caption text-foreground">{s.name}</span>
+                  <span className="shrink-0 type-caption font-tabular text-muted-foreground">{s.pct}%</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {insights.comparisonText && (
         <div className="flex items-center gap-3 px-4 py-3.5 min-h-[56px]">

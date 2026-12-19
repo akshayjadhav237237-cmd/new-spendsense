@@ -631,7 +631,7 @@ export function migrateV1ToV2Detailed(v1: V1LocalStorageExport): DetailedV1Migra
           lending_id: lendingId,
           amount: legacyPaidAmount,
           payment_date: pmtDate,
-          note: 'Migrated payment from v1',
+          note: 'Paid back',
           created_at: pmtDate,
         });
         totalPaid += legacyPaidAmount;
@@ -652,7 +652,7 @@ export function migrateV1ToV2Detailed(v1: V1LocalStorageExport): DetailedV1Migra
             lending_id: lendingId,
             amount: remainingToSettle,
             payment_date: pmtDate,
-            note: 'Full settlement from v1',
+            note: 'Paid back',
             created_at: pmtDate,
           });
           totalPaid += remainingToSettle;

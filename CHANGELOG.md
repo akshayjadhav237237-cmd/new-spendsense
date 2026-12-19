@@ -2,6 +2,37 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] — December 2026
+
+### Added
+- Lend groups loans by person. Lending to someone again adds to their card instead of stacking a new one; tap "Show loans" to see each loan. Works in Pending, Returned and All.
+- One payment from a person can cover several of their loans (oldest paid off first). "Mark all as paid" in the person's menu.
+- Remind a person about everything they owe, not one loan at a time. Pick a tone (Reminder, Ask when, Firm) and a length (Short: just the total; Detailed: each loan with date, reason and what's been paid).
+- The bell on Lend lists everyone who owes you with their total. Tap a name to write their reminder.
+- "Nudge me weekly" now puts a real notification on your phone on the day and time you pick. It stops by itself once the person has paid everything back.
+- Savings goals show how much to put aside each day (and week) to make the deadline.
+- Summary shows a donut of where the money went for the selected period.
+- Chat suggests questions when it's empty.
+- Swipe a notification banner left or right to dismiss it.
+
+### Changed
+- Summary follows the period you pick (this month, last month, the year) everywhere: top category, the category chart and the comparison.
+- The selected tab in Summary and Lend is easier to see.
+- Tapping a day on the graphs shows the amount in a row under the chart instead of a popup over it, with a guide line at the day.
+- "Who owes me money?" in Chat answers with one line per person and their total.
+- Long statements are shared and saved as page images, so the text stays readable in WhatsApp. PDF still keeps it in one file.
+- Weekly breakdown reads as a few short lines, with dates for each week.
+- "Spent in November" instead of "Total spent", and amounts instead of silly percentages like "794% more".
+
+### Fixed
+- The clock and battery icons were invisible at the top of the screen when the phone was in dark mode and the app in light mode.
+- Editing one loan and changing the name renamed that person on every loan they had. The loan now moves to the right person instead.
+- "Save" on a statement said it was saved but put the file in the app's private folder. It now saves to Download/SpendSense.
+- "Full settlement from v1" on imported loans now reads "Paid back".
+- A circle on the graphs slid from the top-left corner across the chart when a day was selected.
+- The calendar was cut off on narrower phones; it now fits the screen. Top day, Days and Per day sit on one line.
+- Graph popups could hang off the edge of the chart.
+
 ## [2.6.1] — December 2026
 
 ### Changed

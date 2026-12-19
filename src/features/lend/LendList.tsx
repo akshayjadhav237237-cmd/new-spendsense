@@ -16,7 +16,7 @@ import {
   Plus,
 } from '@/ui/icons';
 import { LendingCard } from './LendingCard';
-import { sendBatchReminders } from './reminders';
+import { BorrowerGroupCard, groupLoansByPerson, type BorrowerGroup } from './BorrowerGroupCard';
 import { EmptyState } from '../../ui/EmptyState';
 import { formatINR } from '../../core/format/currency';
 import type { LendingWithDetails } from '../../db/types';
@@ -35,6 +35,13 @@ export interface LendListProps {
   onOpenProfile?: (borrowerId: string) => void;
   onOpenStatement?: (borrowerId: string) => void;
   onDelete?: (item: LendingWithDetails) => void;
+  /** Remind a person about everything they owe. */
+  onRemindPerson?: (borrowerId: string) => void;
+  /** Record one payment from a person, spread over their open loans. */
+  onPersonPayment?: (borrowerId: string, type: 'lent' | 'borrowed') => void;
+  onSettleAll?: (group: BorrowerGroup) => void;
+  /** Bell: pick who to remind. */
+  onRemindAll?: () => void;
 }
 
 export const LendList: React.FC<LendListProps> = ({
@@ -48,14 +55,17 @@ export const LendList: React.FC<LendListProps> = ({
   onOpenProfile,
   onOpenStatement,
   onDelete,
+  onRemindPerson,
+  onPersonPayment,
+  onSettleAll,
+  onRemindAll,
 }) => {
   const [activeTab, setActiveTab] = useState<LendTab>('pending');
   const [typeFilter, setTypeFilter] = useState<LendTypeFilter>('all');
-  const [isRemindingAll, setIsRemindingAll] = useState<boolean>(false);
-  const [visibleLimit, setVisibleLimit] = useState<number>(50);
+  const [visibleLimit, setVisibleLimit] = useState<number>(30);
 
   useEffect(() => {
-    setVisibleLimit(50);
+    setVisibleLimit(30);
   }, [activeTab, typeFilter]);
 
   // Compute metrics for liquid glass summary card
@@ -111,15 +121,12 @@ export const LendList: React.FC<LendListProps> = ({
     });
   }, [lendings]);
 
-  const handleRemindAll = async () => {
-    if (isRemindingAll || pendingLentLoans.length === 0) return;
-    try {
-      setIsRemindingAll(true);
-      await sendBatchReminders(pendingLentLoans);
-    } finally {
-      setIsRemindingAll(false);
-    }
-  };
+  // One entry per person, so lending to someone again doesn't stack another card.
+  const groups = useMemo(() => groupLoansByPerson(displayedItems), [displayedItems]);
+  const owingPeople = useMemo(
+    () => new Set(pendingLentLoans.map((l) => l.borrower_id || l.borrower_name)).size,
+    [pendingLentLoans]
+  );
 
   const typeFilterActive = typeFilter !== 'all';
 
@@ -141,13 +148,12 @@ export const LendList: React.FC<LendListProps> = ({
           {pendingLentLoans.length > 0 && (
             <button
               type="button"
-              onClick={handleRemindAll}
-              disabled={isRemindingAll}
-              aria-label={`${isRemindingAll ? 'Sending...' : 'Remind All'} — Send reminders to ${pendingLentLoans.length} borrowers`}
-              title="Remind all borrowers"
+              onClick={() => onRemindAll?.()}
+              aria-label={`Remind people who owe you (${owingPeople})`}
+              title="Remind people who owe you"
               className="glass-flat flex h-11 w-11 min-h-[44px] min-w-[44px] select-none items-center justify-center rounded-full text-[var(--text-secondary)] outline-none transition-all hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 disabled:opacity-50"
             >
-              <Bell size={20} weight={isRemindingAll ? 'fill' : 'regular'} />
+              <Bell size={20} weight="regular" />
             </button>
           )}
           <button
@@ -163,7 +169,7 @@ export const LendList: React.FC<LendListProps> = ({
 
       {/* Tabs + lent/borrowed filter */}
       <div className="flex items-center gap-2">
-        <div role="tablist" aria-label="Lending filters" className="glass-flat flex min-w-0 flex-1 select-none items-center rounded-[18px] p-1">
+        <div role="tablist" aria-label="Lending filters" className="flex min-w-0 flex-1 select-none items-center rounded-[18px] bg-[var(--accent-subtle)] p-1">
           {(
             [
               { id: 'pending', label: 'Pending' },
@@ -179,7 +185,7 @@ export const LendList: React.FC<LendListProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-[14px] px-2 type-footnote transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 activeTab === tab.id
-                  ? 'bg-[var(--bg-glass-strong)] font-semibold text-[var(--text-primary)] shadow-[var(--glass-shadow)]'
+                  ? 'bg-[var(--bg-glass-strong)] font-semibold text-[var(--accent)] shadow-[var(--glass-shadow)]'
                   : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -252,28 +258,39 @@ export const LendList: React.FC<LendListProps> = ({
       ) : (
         /* 4. Paginated List of Memoized Lending Cards */
         <div className="space-y-3">
-          {displayedItems.slice(0, visibleLimit).map((item) => (
-            <LendingCard
-              key={item.id}
-              item={item}
-              onEdit={onEdit}
-              onRecordPayment={onRecordPayment}
-              onQuickSettle={onQuickSettle}
-              onUndoReturned={onUndoReturned}
-              onScheduleReminder={onScheduleReminder}
-              onOpenProfile={onOpenProfile}
-              onOpenStatement={onOpenStatement}
-              onDelete={onDelete}
-            />
-          ))}
-          {displayedItems.length > visibleLimit && (
+          {groups.slice(0, visibleLimit).map((group) => {
+            const handlers = {
+              onEdit,
+              onRecordPayment,
+              onQuickSettle,
+              onUndoReturned,
+              onScheduleReminder,
+              onOpenProfile,
+              onOpenStatement,
+              onDelete,
+              onRemind: onRemindPerson ? (l: LendingWithDetails) => onRemindPerson(l.borrower_id) : undefined,
+            };
+            return group.loans.length === 1 ? (
+              <LendingCard key={group.key} item={group.loans[0]} {...handlers} />
+            ) : (
+              <BorrowerGroupCard
+                key={group.key}
+                group={group}
+                {...handlers}
+                onRemindPerson={(g) => onRemindPerson?.(g.borrowerId)}
+                onPersonPayment={(g) => onPersonPayment?.(g.borrowerId, g.type)}
+                onSettleAll={onSettleAll}
+              />
+            );
+          })}
+          {groups.length > visibleLimit && (
             <div className="pt-2 flex justify-center">
               <button
                 type="button"
-                onClick={() => setVisibleLimit((prev) => prev + 50)}
+                onClick={() => setVisibleLimit((prev) => prev + 30)}
                 className="glass-flat min-h-[44px] rounded-full px-5 type-footnote font-medium text-[var(--text-primary)]"
               >
-                Show more ({displayedItems.length - visibleLimit})
+                Show more ({groups.length - visibleLimit})
               </button>
             </div>
           )}

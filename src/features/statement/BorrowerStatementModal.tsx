@@ -4,6 +4,7 @@
  * on-device generation, 44px touch targets, and native Share / Downloads integration.
  */
 
+import { STATEMENT_ROWS_PER_PAGE } from './statementGenerator';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   FileText,
@@ -210,7 +211,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             isLoading={isSaving}
             leftIcon={<DownloadSimple className="w-4 h-4" />}
           >
-            Save to Downloads
+            Save
           </Button>
 
           {/* Share Statement Action */}
@@ -223,7 +224,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             isLoading={isSharing}
             leftIcon={<ShareNetwork className="w-4 h-4" />}
           >
-            Share statement
+            Share
           </Button>
         </div>
       }
@@ -454,6 +455,13 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             {statementData.settlementNote}
           </p>
         </div>
+        {activeFormat === 'png' && statementData.items.length > STATEMENT_ROWS_PER_PAGE + 4 && (
+          <p className="type-caption text-[var(--text-tertiary)] text-center">
+            Long statement: it's shared and saved as{' '}
+            {Math.ceil(statementData.items.length / STATEMENT_ROWS_PER_PAGE)} page images so the text stays sharp.
+            Pick PDF to keep it in one file.
+          </p>
+        )}
       </div>
     </BottomSheet>
   );

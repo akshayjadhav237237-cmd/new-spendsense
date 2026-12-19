@@ -14,7 +14,6 @@ import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/button';
 import { RowActionMenu } from '../../ui/RowActionMenu';
 import { PaymentHistory } from './PaymentHistory';
-import { sendWhatsAppReminder } from './reminders';
 import { formatIndianDate } from '../../core/format/date';
 import { formatINR } from '../../core/format/currency';
 import { cn } from '../../ui/utils';
@@ -36,6 +35,10 @@ export interface LendingCardProps {
   onOpenProfile?: (borrowerId: string) => void;
   onOpenStatement?: (borrowerId: string) => void;
   onDelete?: (item: LendingWithDetails) => void;
+  /** Remind this person about everything they owe (not just this loan). */
+  onRemind?: (item: LendingWithDetails) => void;
+  /** Shown inside a person's card: no avatar or name, loan details instead. */
+  compact?: boolean;
 }
 
 export const LendingCard: React.FC<LendingCardProps> = React.memo(({
@@ -48,10 +51,11 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
   onOpenProfile,
   onOpenStatement,
   onDelete,
+  onRemind,
+  compact = false,
 }) => {
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
   const [isSettling, setIsSettling] = useState(false);
-  const [isReminding, setIsReminding] = useState(false);
 
   const originalAmount = item.amount || 0;
   const totalPaid = item.total_paid || 0;
@@ -93,16 +97,9 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
     }
   };
 
-  const handleRemindClick = async () => {
-    if (isReminding) return;
-    try {
-      setIsReminding(true);
-      await sendWhatsAppReminder(item);
-    } catch (err) {
-      console.error('[LendingCard] Failed to send WhatsApp reminder:', err);
-    } finally {
-      setIsReminding(false);
-    }
+  const handleRemindClick = () => {
+    if (onRemind) onRemind(item);
+    else onScheduleReminder?.(item);
   };
 
   const menuItems = useMemo(
@@ -138,8 +135,8 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
         id: 'reminder',
         label: 'Remind',
         icon: <Calendar size={16} weight="regular" />,
-        disabled: isSettled || item.type !== 'lent' || !onScheduleReminder,
-        onSelect: () => onScheduleReminder?.(item),
+        disabled: isSettled || item.type !== 'lent' || (!onRemind && !onScheduleReminder),
+        onSelect: () => handleRemindClick(),
       },
       {
         id: 'delete',
@@ -150,7 +147,7 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
         onSelect: () => onDelete?.(item),
       },
     ],
-    [item, isSettled, onDelete, onEdit, onOpenStatement, onScheduleReminder, onUndoReturned]
+    [item, isSettled, onDelete, onEdit, onOpenStatement, onScheduleReminder, onRemind, onUndoReturned]
   );
 
   const statusTextClass = {
@@ -170,13 +167,31 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
     <div
       data-lending-id={item.id}
       className={cn(
-        'relative rounded-[24px] select-none touch-pan-y ss-list-row-lg',
+        'relative select-none touch-pan-y',
+        compact ? 'rounded-[18px]' : 'rounded-[24px] ss-list-row-lg',
         isSettled && 'opacity-80 transition-opacity hover:opacity-100'
       )}
     >
-      <div className="glass-flat relative z-10 flex w-full touch-pan-y flex-col gap-3 rounded-[24px] p-4">
+      <div
+        className={cn(
+          'relative z-10 flex w-full touch-pan-y flex-col',
+          compact
+            ? 'gap-2 rounded-[18px] bg-[var(--bg-base)] p-3'
+            : 'glass-flat gap-3 rounded-[24px] p-4'
+        )}
+      >
         {/* Borrower, amount remaining, menu */}
         <div className="flex items-center gap-1">
+          {compact ? (
+            <div className="flex min-h-[44px] min-w-0 flex-1 flex-col justify-center">
+              <span className="block truncate type-subhead font-semibold text-[var(--text-primary)]">
+                {item.note || 'Loan'}
+              </span>
+              <span className="block truncate type-caption text-[var(--text-tertiary)]">
+                {formatIndianDate(item.created_at, 'medium')}
+              </span>
+            </div>
+          ) : (
           <button
             type="button"
             data-testid="borrower-profile-btn"
@@ -196,6 +211,7 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
               <span className="sr-only"> — View profile</span>
             </span>
           </button>
+          )}
 
           <div className="shrink-0 pl-1 text-right">
             <div className="type-headline font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
@@ -260,14 +276,12 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
             Undo settle
           </Button>
         ) : (
-          <div className={cn('grid gap-2', item.type === 'lent' ? 'grid-cols-2' : 'grid-cols-1')}>
-            {item.type === 'lent' && (
+          <div className={cn('grid gap-2', item.type === 'lent' && !compact ? 'grid-cols-2' : 'grid-cols-1')}>
+            {item.type === 'lent' && !compact && (
               <Button
                 size="sm"
                 variant="secondary"
                 onClick={handleRemindClick}
-                disabled={isReminding}
-                isLoading={isReminding}
                 aria-label={`Remind ${item.borrower_name || 'borrower'}`}
                 className="gap-1.5 type-footnote font-semibold"
                 leftIcon={<Bell size={14} weight="regular" />}

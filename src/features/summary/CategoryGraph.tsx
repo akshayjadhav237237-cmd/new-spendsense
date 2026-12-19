@@ -10,11 +10,12 @@
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Stack, X, ChartBar } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
-import { SHORT_MONTH_NAMES } from '../../core/format/date';
+import { SHORT_MONTH_NAMES, MONTH_NAMES } from '../../core/format/date';
+import { getPeriodDateRange } from './dateUtils';
+import type { SummaryPeriod } from './types';
 import { useReducedMotion } from '../../core/motion';
 import { CategoryIcon } from '../../ui/CategoryIcon';
 
@@ -45,6 +46,8 @@ export interface ActivePointData {
 
 export interface CategoryGraphProps {
   height?: number;
+  /** Which period to chart; follows the selector at the top of Summary. */
+  period?: SummaryPeriod;
   onPointSelect?: (point: ActivePointData | null) => void;
 }
 
@@ -56,6 +59,7 @@ const CATEGORY_SERIES_COLORS = [
 
 export const CategoryGraph: React.FC<CategoryGraphProps> = ({
   height = 230,
+  period = 'this-month',
   onPointSelect,
 }) => {
   const { expenses, loading } = useExpenses();
@@ -70,66 +74,73 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
     return () => clearTimeout(timer);
   }, []);
 
-  const now = useMemo(() => new Date(), []);
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth();
-  const currentDay = now.getDate();
+  const range = useMemo(() => getPeriodDateRange(period), [period]);
 
-  // Process expenses for current month
-  const { seriesList, daysCount, maxAmount } = useMemo(() => {
-    const startOfMonth = new Date(currentYear, currentMonth, 1, 0, 0, 0, 0).getTime();
-    const endOfMonth = new Date(currentYear, currentMonth + 1, 0, 23, 59, 59, 999).getTime();
-
-    const monthExpenses = expenses.filter(
-      (e) => e.date >= startOfMonth && e.date <= endOfMonth
-    );
-
-    const categoriesMap = new Map<
-      string,
-      { id: string; name: string; total: number }
-    >();
-
-    monthExpenses.forEach((e) => {
-      const catId = e.category_id || 'other';
-      const existing = categoriesMap.get(catId);
-      if (existing) {
-        existing.total += e.amount;
-      } else {
-        categoriesMap.set(catId, {
-          id: catId,
-          name: e.category_name || 'Other',
-          total: e.amount,
+  // Buckets on the x axis: days for a month, months for the year.
+  const buckets = useMemo(() => {
+    const now = new Date();
+    const start = new Date(range.startDate);
+    const list: Array<{ start: number; end: number; tick: string; label: string }> = [];
+    if (period === 'this-year') {
+      const lastMonth = Math.max(2, now.getMonth());
+      for (let m = 0; m <= lastMonth; m++) {
+        const s0 = new Date(start.getFullYear(), m, 1).getTime();
+        const e0 = new Date(start.getFullYear(), m + 1, 0, 23, 59, 59, 999).getTime();
+        list.push({ start: s0, end: e0, tick: SHORT_MONTH_NAMES[m], label: `${MONTH_NAMES[m]} ${start.getFullYear()}` });
+      }
+    } else {
+      const y = start.getFullYear();
+      const m = start.getMonth();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const days = period === 'this-month' ? Math.max(7, Math.min(now.getDate(), daysInMonth)) : daysInMonth;
+      for (let d = 1; d <= days; d++) {
+        const s0 = new Date(y, m, d).getTime();
+        list.push({
+          start: s0,
+          end: s0 + 86_399_999,
+          tick: `${d} ${SHORT_MONTH_NAMES[m]}`,
+          label: `${d} ${SHORT_MONTH_NAMES[m]}`,
         });
       }
-    });
+    }
+    return list;
+  }, [period, range]);
 
-    const activeCats = Array.from(categoriesMap.values()).sort(
-      (a, b) => b.total - a.total
-    );
+  const periodName = useMemo(() => {
+    const d = new Date(range.startDate);
+    return period === 'this-year' ? String(d.getFullYear()) : `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+  }, [period, range]);
 
-    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-    const daysToPlot = Math.max(7, Math.min(currentDay, daysInMonth));
+  // Top three categories in the period, spread over the buckets
+  const { seriesList, daysCount, maxAmount } = useMemo(() => {
+    const periodExpenses = expenses.filter((e) => e.date >= range.startDate && e.date <= range.endDate);
 
-    const dayTotals: Record<string, Record<number, number>> = {};
-    monthExpenses.forEach((e) => {
+    const categoriesMap = new Map<string, { id: string; name: string; total: number }>();
+    periodExpenses.forEach((e) => {
       const catId = e.category_id || 'other';
-      const day = new Date(e.date).getDate();
-      if (!dayTotals[catId]) dayTotals[catId] = {};
-      dayTotals[catId][day] = (dayTotals[catId][day] || 0) + e.amount;
+      const existing = categoriesMap.get(catId);
+      if (existing) existing.total += e.amount;
+      else categoriesMap.set(catId, { id: catId, name: e.category_name || 'Other', total: e.amount });
+    });
+    const activeCats = Array.from(categoriesMap.values()).sort((a, b) => b.total - a.total);
+
+    const bucketIndex = (ts: number) => buckets.findIndex((b) => ts >= b.start && ts <= b.end);
+    const totals: Record<string, number[]> = {};
+    periodExpenses.forEach((e) => {
+      const idx = bucketIndex(e.date);
+      if (idx < 0) return;
+      const catId = e.category_id || 'other';
+      if (!totals[catId]) totals[catId] = new Array(buckets.length).fill(0);
+      totals[catId][idx] += e.amount;
     });
 
     let overallMax = 100;
     const seriesResult: CategorySeries[] = activeCats.slice(0, 3).map((cat, idx) => {
-      const data: CategoryPoint[] = [];
-      for (let d = 1; d <= daysToPlot; d++) {
-        const amt = dayTotals[cat.id]?.[d] || 0;
+      const data: CategoryPoint[] = buckets.map((b, i) => {
+        const amt = totals[cat.id]?.[i] || 0;
         if (amt > overallMax) overallMax = amt;
-        data.push({
-          day: d,
-          amount: amt,
-          dateStr: `${d} ${SHORT_MONTH_NAMES[currentMonth]}`,
-        });
-      }
+        return { day: i + 1, amount: amt, dateStr: b.label };
+      });
       return {
         id: cat.id,
         name: cat.name,
@@ -141,10 +152,15 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
 
     return {
       seriesList: seriesResult,
-      daysCount: daysToPlot,
+      daysCount: buckets.length,
       maxAmount: Math.ceil(overallMax * 1.15),
     };
-  }, [expenses, currentYear, currentMonth, currentDay]);
+  }, [expenses, range, buckets]);
+
+  // Selection belongs to the period it was made in.
+  useEffect(() => {
+    setActivePoint(null);
+  }, [period]);
 
   // SVG Chart Geometry
   const svgWidth = 380;
@@ -243,7 +259,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
         </div>
         <h4 className="type-headline text-foreground">Nothing spent yet</h4>
         <p className="type-caption text-muted-foreground max-w-xs mx-auto">
-          No expenses recorded for {SHORT_MONTH_NAMES[currentMonth]} {currentYear}. Add transactions to view trends.
+          No expenses in {periodName}.
         </p>
       </div>
     );
@@ -329,11 +345,25 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
                   textAnchor="middle"
                   className="text-[12px] font-semibold fill-[var(--text-chart-tick)] select-none"
                 >
-                  {day} {SHORT_MONTH_NAMES[currentMonth]}
+                  {buckets[day - 1]?.tick}
                 </text>
               );
             })}
           </g>
+
+          {activePoint && (
+            <line
+              x1={activePoint.svgX}
+              y1={paddingTop}
+              x2={activePoint.svgX}
+              y2={height - paddingBottom}
+              stroke="hsl(var(--primary))"
+              strokeWidth="1"
+              strokeOpacity="0.35"
+              strokeDasharray="3 3"
+              className="pointer-events-none"
+            />
+          )}
 
           {/* Series Paths: Stroke Draw-In Animation */}
           {seriesList.map((series, sIndex) => {
@@ -386,20 +416,6 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
                         className="transition-all duration-150 pointer-events-none"
                       />
 
-                      {/* Active Point Specular Pulse */}
-                      {isPointActive && (
-                        <circle
-                          cx={xPos}
-                          cy={yPos}
-                          r={10}
-                          fill="none"
-                          stroke={series.color}
-                          strokeWidth="1.5"
-                          strokeOpacity="0.45"
-                          className="pointer-events-none animate-ping"
-                        />
-                      )}
-
                       {/* Accessible 44px Touch Target (Radius = 22px) */}
                       <circle
                         cx={xPos}
@@ -446,58 +462,6 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
           })}
         </svg>
 
-        {/* Tap-Point Popup Glass Tooltip */}
-        <AnimatePresence>
-          {activePoint && (
-            <motion.div
-              key={`popup-${activePoint.seriesId}-${activePoint.day}`}
-              initial={isReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 6 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={isReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 4 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-              className="absolute z-30 pointer-events-auto"
-              style={{
-                left: `${Math.max(16, Math.min(84, (activePoint.svgX / svgWidth) * 100))}%`,
-                top: `${Math.max(8, (activePoint.svgY / height) * 100 - 18)}%`,
-                transform: 'translate(-50%, -100%)',
-              }}
-            >
-              {/* Glass Tooltip Card */}
-              <div className="relative rounded-[16px] p-3 surface-glass-elevated border border-border shadow-elevated min-w-[160px] text-left space-y-1.5">
-                {/* Header row with date and close button */}
-                <div className="flex items-center justify-between gap-2 border-b border-border/80 pb-1.5">
-                  <span className="type-caption font-semibold text-muted-foreground">
-                    {activePoint.dateStr}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleDismissTooltip}
-                    className="w-5 h-5 -mr-1 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted/40 flex items-center justify-center transition-colors"
-                    aria-label="Close tooltip"
-                  >
-                    <X size={12} weight="bold" />
-                  </button>
-                </div>
-
-                {/* Series Info & Amount */}
-                <div className="flex items-center gap-1.5">
-                  <span className="type-caption font-medium text-foreground truncate max-w-[130px]">
-                    {activePoint.seriesName}
-                  </span>
-                </div>
-
-                <div className="type-headline font-bold font-tabular text-foreground">
-                  {formatINR(activePoint.amount, { showDecimals: false })}
-                </div>
-
-                {/* Touch Pointer: Downward pointer caret */}
-                <div
-                  className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-popover border-r border-b border-border pointer-events-none"
-                />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* Selected Point Status Bar */}

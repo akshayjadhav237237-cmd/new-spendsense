@@ -4,7 +4,7 @@
  * "+ Payment" Sheet and Add/Edit Form Sheet.
  */
 
-import React, { useState, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, lazy, Suspense } from 'react';
 import { ArrowsClockwise } from '@/ui/icons';
 import { useLendings } from '../../core/data/useLendings';
 import { LendList } from './LendList';
@@ -14,10 +14,16 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/useToast';
 import { useErrorInjection } from '../../core/test/errorInjection';
 import type { LendingWithDetails } from '../../db/types';
+import type { BorrowerGroup } from './BorrowerGroupCard';
+import { syncNudges } from './nudges';
+import { openLentLoans } from './personReminder';
+import { isLendingSettled } from './types';
 
 const LazyPaymentSheet = lazy(() => import('./PaymentSheet').then((m) => ({ default: m.PaymentSheet })));
 const LazyLendingFormSheet = lazy(() => import('./LendingFormSheet').then((m) => ({ default: m.LendingFormSheet })));
 const LazyLendingReminderSheet = lazy(() => import('../reminders').then((m) => ({ default: m.LendingReminderSheet })));
+const LazyPersonReminderSheet = lazy(() => import('./PersonReminderSheet').then((m) => ({ default: m.PersonReminderSheet })));
+const LazyRemindPeopleSheet = lazy(() => import('./RemindPeopleSheet').then((m) => ({ default: m.RemindPeopleSheet })));
 const LazyBorrowerProfileModal = lazy(() => import('../borrowers').then((m) => ({ default: m.BorrowerProfileModal })));
 const LazyBorrowerStatementModal = lazy(() => import('../statement').then((m) => ({ default: m.BorrowerStatementModal })));
 
@@ -34,6 +40,58 @@ export const LendScreen: React.FC = () => {
 
   // W2-18 Reminder Sheet State
   const [reminderTarget, setReminderTarget] = useState<LendingWithDetails | null>(null);
+
+  // Remind a person (all their open loans), and the bell's people list
+  const [remindBorrowerId, setRemindBorrowerId] = useState<string | null>(null);
+  const [isRemindPeopleOpen, setIsRemindPeopleOpen] = useState(false);
+  // One payment spread over a person's open loans
+  const [groupPayment, setGroupPayment] = useState<{ borrowerId: string; type: 'lent' | 'borrowed' } | null>(null);
+
+  const remindTarget = useMemo(() => {
+    if (!remindBorrowerId) return null;
+    const loans = lendings.filter((l) => l.borrower_id === remindBorrowerId);
+    if (loans.length === 0) return null;
+    return {
+      borrowerId: remindBorrowerId,
+      name: loans[0].borrower_name || 'Borrower',
+      phone: loans[0].borrower_phone,
+      loans,
+    };
+  }, [remindBorrowerId, lendings]);
+
+  const groupPaymentLoans = useMemo(() => {
+    if (!groupPayment) return [];
+    return lendings.filter(
+      (l) =>
+        l.borrower_id === groupPayment.borrowerId &&
+        l.type === groupPayment.type &&
+        !isLendingSettled(l) &&
+        (l.remaining_amount ?? l.amount) > 0
+    );
+  }, [groupPayment, lendings]);
+
+  // Re-apply weekly nudges and drop them for people who've paid everything.
+  useEffect(() => {
+    if (loading) return;
+    const owing = new Set(openLentLoans(lendings).map((l) => l.borrower_id));
+    void syncNudges((id) => owing.has(id));
+  }, [loading, lendings]);
+
+  const handleSettleAll = useCallback(
+    async (group: BorrowerGroup) => {
+      try {
+        for (const loan of group.loans) {
+          if (isLendingSettled(loan)) continue;
+          if ((loan.remaining_amount ?? loan.amount) <= 0) continue;
+          await markReturned(loan.id, 'Settled');
+        }
+        toast.success(`All settled with ${group.name}`);
+      } catch (err: any) {
+        toast.error(err?.message || "Couldn't settle");
+      }
+    },
+    [markReturned]
+  );
 
   // W2-19 Profile State
   const [profileBorrowerId, setProfileBorrowerId] = useState<string | null>(null);
@@ -162,6 +220,10 @@ export const LendScreen: React.FC = () => {
             onOpenProfile={(bId) => setProfileBorrowerId(bId)}
             onOpenStatement={handleOpenStatement}
             onDelete={(item) => setLendingToDelete(item)}
+            onRemindPerson={(id) => setRemindBorrowerId(id)}
+            onPersonPayment={(id, type) => setGroupPayment({ borrowerId: id, type })}
+            onSettleAll={handleSettleAll}
+            onRemindAll={() => setIsRemindPeopleOpen(true)}
           />
         )}
       </main>
@@ -192,6 +254,42 @@ export const LendScreen: React.FC = () => {
             onClose={() => setPaymentTarget(null)}
             lending={paymentTarget}
             onSuccess={handlePaymentSuccess}
+          />
+        </Suspense>
+      )}
+
+      {groupPayment && groupPaymentLoans.length > 0 && (
+        <Suspense fallback={null}>
+          <LazyPaymentSheet
+            isOpen
+            onClose={() => setGroupPayment(null)}
+            lending={groupPaymentLoans[0]}
+            group={groupPaymentLoans}
+            onSuccess={() => refresh()}
+          />
+        </Suspense>
+      )}
+
+      {isRemindPeopleOpen && (
+        <Suspense fallback={null}>
+          <LazyRemindPeopleSheet
+            isOpen={isRemindPeopleOpen}
+            onClose={() => setIsRemindPeopleOpen(false)}
+            lendings={lendings}
+            onPick={(id) => {
+              setIsRemindPeopleOpen(false);
+              setRemindBorrowerId(id);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {remindTarget && (
+        <Suspense fallback={null}>
+          <LazyPersonReminderSheet
+            isOpen={Boolean(remindTarget)}
+            onClose={() => setRemindBorrowerId(null)}
+            target={remindTarget}
           />
         </Suspense>
       )}

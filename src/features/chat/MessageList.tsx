@@ -9,6 +9,17 @@ import React from 'react';
 import { MessageBubble } from './MessageBubble';
 import { TypingIndicator } from './TypingIndicator';
 import { cn } from '../../ui/utils';
+import { ChartPieSlice, Receipt, TrendUp, HandCoins, PiggyBank, Target } from '@/ui/icons';
+
+/** Questions the on-device assistant can answer, shown on an empty chat. */
+const STARTERS = [
+  { q: 'How much did I spend this month?', hint: 'Total and where it went', Icon: ChartPieSlice },
+  { q: "What's my biggest expense?", hint: 'Largest single spend', Icon: Receipt },
+  { q: 'Compare with last month', hint: 'More or less than before', Icon: TrendUp },
+  { q: 'Who owes me money?', hint: 'Totals for each person', Icon: HandCoins },
+  { q: 'How can I save more?', hint: 'Where to cut back', Icon: PiggyBank },
+  { q: 'How are my goals doing?', hint: 'Progress and what is left', Icon: Target },
+] as const;
 
 export interface ChatMessageItem {
   id: string;
@@ -55,10 +66,29 @@ export const MessageList: React.FC<MessageListProps> = ({
 
       {/* Empty State */}
       {!loading && messages.length === 0 && (
-        <div className="py-12 text-center">
-          <p className="type-footnote text-[var(--text-muted)]">
-            Ask anything about your money.
-          </p>
+        <div className="pt-4 pb-2 space-y-4">
+          <div className="px-1">
+            <p className="type-headline text-[var(--text-primary)]">Ask about your money</p>
+            <p className="type-footnote text-[var(--text-secondary)]">
+              Answers come from your own data, right on this phone. Try one of these:
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {STARTERS.map(({ q, hint, Icon }) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => onSelectSuggestion(q)}
+                className="glass-flat min-h-[96px] rounded-[20px] p-3 text-left flex flex-col gap-2 active:scale-[0.98] transition-transform outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <span className="w-8 h-8 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                  <Icon size={16} weight="regular" />
+                </span>
+                <span className="type-footnote font-semibold text-[var(--text-primary)] leading-snug">{q}</span>
+                <span className="type-caption text-[var(--text-tertiary)] -mt-1">{hint}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

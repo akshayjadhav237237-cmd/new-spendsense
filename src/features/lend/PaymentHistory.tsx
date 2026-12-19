@@ -5,6 +5,7 @@
  * strict typography scale, and atomic SQLite deletion.
  */
 
+import { cleanPaymentNote } from '../statement/ledgerCalculator';
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Receipt, Trash, Calendar, WarningCircle } from '@/ui/icons';
@@ -122,7 +123,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="type-footnote font-semibold text-[var(--text-primary)] truncate">
-                    {p.note || 'Payment'}
+                    {cleanPaymentNote(p.note) || 'Paid back'}
                   </div>
                   <div className="type-caption text-[var(--text-tertiary)] flex items-center gap-1 font-medium">
                     <Calendar size={12} weight="regular" />

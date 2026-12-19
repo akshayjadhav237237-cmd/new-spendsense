@@ -9,6 +9,12 @@ const config: CapacitorConfig = {
   },
   android: {
     adjustMarginsForEdgeToEdge: 'disable'
+  },
+  plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_spendsense',
+      iconColor: '#4F52A8'
+    }
   }
 };
 

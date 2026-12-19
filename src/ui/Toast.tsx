@@ -88,6 +88,18 @@ export const Toast: React.FC<ToastProps> = ({
 
   return (
     <motion.div
+      // Swipe left or right to dismiss, like system notifications.
+      drag="x"
+      dragDirectionLock
+      dragSnapToOrigin
+      dragElastic={0.6}
+      onDragStart={() => setIsPaused(true)}
+      onDragEnd={(_, info) => {
+        const far = Math.abs(info.offset.x) > 80;
+        const fast = Math.abs(info.velocity.x) > 500;
+        if (far || fast) onDismiss(id);
+        else setIsPaused(false);
+      }}
       initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: initialY }}
       animate={{ opacity: stackOpacity, y: 0, scale: stackScale }}
       exit={{ opacity: 0, transition: { duration: shouldReduceMotion ? 0 : 0.12 } }}

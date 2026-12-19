@@ -11,7 +11,6 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ChartLine, X } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
@@ -281,6 +280,21 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
             </g>
           )}
 
+          {/* Selected day: a quiet vertical guide instead of a popup over the chart */}
+          {activePoint && (
+            <line
+              x1={activePoint.svgX}
+              y1={paddingTop}
+              x2={activePoint.svgX}
+              y2={height - paddingBottom}
+              stroke="hsl(var(--primary))"
+              strokeWidth="1"
+              strokeOpacity="0.35"
+              strokeDasharray="3 3"
+              className="pointer-events-none"
+            />
+          )}
+
           {/* Data Points with 44px accessible touch targets */}
           {dailyPoints.map((pt, idx) => {
             const xPos = getX(idx);
@@ -300,20 +314,6 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
                     stroke="hsl(var(--primary))"
                     strokeWidth={isPointActive ? 2.5 : 1.5}
                     className="transition-all duration-150 pointer-events-none"
-                  />
-                )}
-
-                {/* Pulsing ring on active */}
-                {isPointActive && (
-                  <circle
-                    cx={xPos}
-                    cy={yPos}
-                    r={9}
-                    fill="none"
-                    stroke="hsl(var(--primary))"
-                    strokeWidth="1.5"
-                    strokeOpacity="0.45"
-                    className="pointer-events-none animate-ping"
                   />
                 )}
 
@@ -354,53 +354,6 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
           })}
         </svg>
 
-        {/* Tap-Point Popup Tooltip */}
-        <AnimatePresence>
-          {activePoint && (
-            <motion.div
-              key={`popup-${activePoint.timestamp}`}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
-              transition={{ duration: 0.12 }}
-              className="absolute z-30 pointer-events-auto"
-              style={{
-                left: `${Math.max(16, Math.min(84, (activePoint.svgX / svgWidth) * 100))}%`,
-                top: `${Math.max(8, (activePoint.svgY / height) * 100 - 18)}%`,
-                transform: 'translate(-50%, -100%)',
-              }}
-            >
-              {/* Glass Tooltip Card */}
-              <div className="relative rounded-[16px] p-3 surface-glass-elevated border border-border shadow-elevated min-w-[150px] text-left space-y-1.5">
-                {/* Header row with date and close button */}
-                <div className="flex items-center justify-between gap-2 border-b border-border/80 pb-1.5">
-                  <span className="type-caption font-semibold text-muted-foreground">
-                    {activePoint.dateStr}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleDismissTooltip}
-                    className="w-5 h-5 -mr-1 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted/40 flex items-center justify-center transition-colors"
-                    aria-label="Close tooltip"
-                  >
-                    <X size={12} weight="bold" />
-                  </button>
-                </div>
-
-                <div className="type-caption font-medium text-muted-foreground">Daily spend</div>
-
-                <div className="type-headline font-bold font-tabular text-foreground">
-                  {formatINR(activePoint.total, { showDecimals: false })}
-                </div>
-
-                {/* Touch Pointer: Downward pointer caret */}
-                <div
-                  className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-popover border-r border-b border-border pointer-events-none"
-                />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* Selected Point Status Bar */}
@@ -409,7 +362,10 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
           <div className="flex items-center gap-2">
             <ChartLine size={20} className="text-primary" />
             <span className="text-muted-foreground">
-              Daily Spend on <strong className="text-foreground">{activePoint.dateStr}</strong>:
+              Spent on{' '}
+              <strong className="text-foreground">
+                {new Date(activePoint.timestamp).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
+              </strong>
             </span>
             <span className="font-bold font-tabular text-foreground">
               {formatINR(activePoint.total, { showDecimals: false })}

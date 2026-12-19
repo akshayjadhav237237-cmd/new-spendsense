@@ -257,12 +257,14 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
         ? new Date(dueDateStr + 'T12:00:00').getTime()
         : null;
 
-      // Find or create Borrower record
+      // Find or create the person. A borrower record is shared by all of that
+      // person's loans, so editing one loan must never rename the person: if
+      // the name changed, this loan moves to the person with the new name.
+      const sameName = (a?: string | null) =>
+        (a || '').trim().toLowerCase() === trimmedName.toLowerCase();
       let borrowerId = lending?.borrower_id;
-      if (!borrowerId) {
-        const existing = pastBorrowers.find(
-          (b) => b.name.toLowerCase() === trimmedName.toLowerCase()
-        );
+      if (!borrowerId || !sameName(lending?.borrower_name)) {
+        const existing = pastBorrowers.find((b) => sameName(b.name));
         if (existing) {
           borrowerId = existing.id;
           if (cleanedPhone && cleanedPhone !== existing.phone) {
@@ -275,13 +277,9 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           });
           borrowerId = newBorrower.id;
         }
-      } else {
-        // Update borrower details if edited
-        await borrowersRepo.update({
-          id: borrowerId,
-          name: trimmedName,
-          phone: cleanedPhone,
-        });
+      } else if (cleanedPhone && cleanedPhone !== cleanPhoneNumber(lending?.borrower_phone)) {
+        // Same person, new number: that's their number for every loan.
+        await borrowersRepo.update({ id: borrowerId, phone: cleanedPhone });
       }
 
       if (isEditMode && lending) {

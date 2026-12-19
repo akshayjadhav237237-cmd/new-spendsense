@@ -572,10 +572,14 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
         {/* Floating Tooltip Popover */}
         {activePoint && (
           <div
-            className="absolute z-20 pointer-events-none transform -translate-x-1/2 -translate-y-full transition-all duration-75"
+            className={cn(
+              'absolute z-20 pointer-events-none transform -translate-x-1/2 transition-all duration-75',
+              activePoint.y / height < 0.4 ? 'translate-y-3' : '-translate-y-full'
+            )}
             style={{
-              left: `${(activePoint.x / width) * 100}%`,
-              top: `${(activePoint.y / height) * 100 - 4}%`,
+              // Keep the popup inside the chart: clamp sideways, flip below points near the top.
+              left: `${Math.max(18, Math.min(82, (activePoint.x / width) * 100))}%`,
+              top: `${(activePoint.y / height) * 100 + (activePoint.y / height < 0.4 ? 0 : -4)}%`,
             }}
           >
             <div

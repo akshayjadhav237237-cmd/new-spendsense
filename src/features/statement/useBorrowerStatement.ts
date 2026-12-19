@@ -16,9 +16,10 @@ import type { Lending, LendingWithDetails, Payment } from '../../db/types';
 import { buildStatementData } from './ledgerCalculator';
 import {
   generateStatementImage,
+  generateStatementImagePages,
   generateStatementPdf,
-  exportStatementToDevice,
-  shareStatement,
+  saveToPublicDownloads,
+  shareStatementFiles,
   buildStatementShareText,
 } from './statementGenerator';
 import { toast } from '../../ui/useToast';
@@ -136,25 +137,19 @@ export function useBorrowerStatement({
       const title = `Lending Statement - ${statementData.borrower.name}`;
       const text = buildStatementShareText(statementData);
       const mimeType = activeFormat === 'png' ? 'image/png' : 'application/pdf';
+      // Long statements go out as page images so they stay sharp in chat apps.
+      const files =
+        activeFormat === 'png'
+          ? await generateStatementImagePages(statementData, options)
+          : [activeOutput];
 
-      const success = await shareStatement(
-        title,
-        activeOutput.filename,
-        activeOutput.blob,
-        text,
-        { mimeType }
-      );
-
-      if (success) {
-        toast.success('Shared');
-      }
-      return success;
+      return await shareStatementFiles(title, files, text, mimeType);
     } catch (err: any) {
       console.error('[useBorrowerStatement] Share error:', err);
       toast.error("Couldn't open share");
       return false;
     }
-  }, [activeOutput, activeFormat, statementData]);
+  }, [activeOutput, activeFormat, statementData, options]);
 
   // Save to downloads action
   const saveToDownloads = useCallback(async (): Promise<string | null> => {
@@ -165,20 +160,25 @@ export function useBorrowerStatement({
 
     try {
       const mime = activeFormat === 'png' ? 'image/png' : 'application/pdf';
-      const pathOrUrl = await exportStatementToDevice(
-        activeOutput.filename,
-        activeOutput.blob,
-        mime
+      const files =
+        activeFormat === 'png'
+          ? await generateStatementImagePages(statementData, options)
+          : [activeOutput];
+      let where = '';
+      for (const f of files) {
+        where = await saveToPublicDownloads(f.filename, f.blob, mime);
+      }
+      const folder = where.includes('/') ? where.slice(0, where.lastIndexOf('/')) : 'Downloads';
+      toast.success(
+        files.length > 1 ? `Saved ${files.length} pages to ${folder}` : `Saved to ${folder}`
       );
-
-      toast.success(`Saved statement: ${activeOutput.filename}`);
-      return pathOrUrl;
+      return where;
     } catch (err: any) {
       console.error('[useBorrowerStatement] Save error:', err);
       toast.error("Couldn't save");
       return null;
     }
-  }, [activeOutput, activeFormat]);
+  }, [activeOutput, activeFormat, statementData, options]);
 
   return {
     statementData,

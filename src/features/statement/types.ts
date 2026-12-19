@@ -49,6 +49,8 @@ export interface StatementDrawOptions {
   width?: number; // Logical CSS width, e.g. 800
   customNote?: string;
   currencySymbol?: string;
+  /** Draw one page of a long statement (rows already sliced). */
+  page?: { index: number; count: number };
 }
 
 export interface GeneratedStatement {

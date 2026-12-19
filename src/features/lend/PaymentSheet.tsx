@@ -19,6 +19,11 @@ export interface PaymentSheetProps {
   isOpen: boolean;
   onClose: () => void;
   lending: LendingWithDetails | null;
+  /**
+   * All open loans of one person. When given, the payment is spread over
+   * them, oldest first, so "Krishna paid ₹500" needs no loan picking.
+   */
+  group?: LendingWithDetails[];
   onSuccess?: (isFullSettlement: boolean) => void;
 }
 
@@ -26,6 +31,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
   isOpen,
   onClose,
   lending,
+  group,
   onSuccess,
 }) => {
   const { addPayment } = usePayments(lending?.id);
@@ -34,12 +40,27 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
   const [note, setNote] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
+  const remainingOf = (l: LendingWithDetails) =>
+    Math.max(0, l.remaining_amount !== undefined ? l.remaining_amount : l.amount);
+
+  const openGroup = useMemo(
+    () =>
+      (group || [])
+        .filter((l) => remainingOf(l) > 0)
+        .sort((a, b) => a.created_at - b.created_at),
+    [group]
+  );
+  const isGroup = openGroup.length > 1;
+
   const remainingBalance = useMemo(() => {
+    if (isGroup) {
+      return Math.round(openGroup.reduce((s, l) => s + remainingOf(l), 0) * 100) / 100;
+    }
     if (!lending) return 0;
-    return lending.remaining_amount !== undefined
-      ? lending.remaining_amount
-      : lending.amount;
-  }, [lending]);
+    return remainingOf(lending);
+  }, [lending, isGroup, openGroup]);
+
+  const totalLent = isGroup ? openGroup.reduce((s, l) => s + (l.amount || 0), 0) : lending?.amount || 0;
 
   // Reset form when opened or lending changes
   useEffect(() => {
@@ -76,12 +97,29 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
         ? new Date(dateStr + 'T12:00:00').getTime()
         : Date.now();
 
-      await addPayment({
-        lending_id: lending.id,
-        amount: parsedAmount,
-        payment_date: paymentTimestamp,
-        note: note.trim() || undefined,
-      });
+      if (isGroup) {
+        // Oldest loans get paid off first.
+        let left = Math.round(parsedAmount * 100) / 100;
+        for (const loan of openGroup) {
+          if (left <= 0) break;
+          const part = Math.min(left, Math.round(remainingOf(loan) * 100) / 100);
+          if (part <= 0) continue;
+          await addPayment({
+            lending_id: loan.id,
+            amount: part,
+            payment_date: paymentTimestamp,
+            note: note.trim() || undefined,
+          });
+          left = Math.round((left - part) * 100) / 100;
+        }
+      } else {
+        await addPayment({
+          lending_id: lending.id,
+          amount: parsedAmount,
+          payment_date: paymentTimestamp,
+          note: note.trim() || undefined,
+        });
+      }
 
       const isFull = parsedAmount >= remainingBalance;
       toast.success(
@@ -118,7 +156,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
       }
       description={
         <span>
-          Left <strong className="text-[var(--text-primary)] font-tabular">{formatINR(remainingBalance)}</strong> (of {formatINR(lending.amount)})
+          Left <strong className="text-[var(--text-primary)] font-tabular">{formatINR(remainingBalance)}</strong> (of {formatINR(totalLent)}){isGroup ? ` across ${openGroup.length} loans. Oldest are paid off first.` : ''}
         </span>
       }
       footer={

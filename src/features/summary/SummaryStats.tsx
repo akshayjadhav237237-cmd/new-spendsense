@@ -16,6 +16,7 @@ import { TrendDown, TrendUp, Minus } from '@/ui/icons';
 import { useExpenses, useLendings, usePayments, isLendingSettled } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
 import { getPeriodDateRange } from './dateUtils';
+import { MONTH_NAMES } from '../../core/format/date';
 import type { SummaryPeriod } from './types';
 
 export interface SummaryStatsProps {
@@ -56,7 +57,14 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
     if (prev > 0) {
       const diff = spent - prev;
       const pct = Math.round((Math.abs(diff) / prev) * 100);
-      if (diff > 0) {
+      if (pct > 150) {
+        // "794% more" means nothing to anyone; show the amounts instead.
+        trendObj = {
+          direction: diff > 0 ? 'up' : 'down',
+          pct,
+          label: `${diff > 0 ? 'Up' : 'Down'} from ${formatINR(prev, { showDecimals: false })} in ${dateRange.prevLabel}`,
+        };
+      } else if (diff > 0) {
         trendObj = {
           direction: 'up',
           pct,
@@ -130,6 +138,11 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
     { id: 'this-year', tabId: 'tab-this-year', label: String(new Date().getFullYear()) },
   ];
 
+ const heroLabel = useMemo(() => {
+    const d = new Date(dateRange.startDate);
+    return period === 'this-year' ? String(d.getFullYear()) : MONTH_NAMES[d.getMonth()];
+  }, [period, dateRange]);
+
   const skeleton = <span className="inline-block w-16 h-5 bg-muted/60 rounded-[8px]" />;
 
   return (
@@ -138,7 +151,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
       <div
         role="tablist"
         aria-label="Summary time periods"
-        className="flex p-1 rounded-[20px] glass-flat"
+        className="flex p-1 rounded-[20px] bg-[var(--accent-subtle)]"
       >
         {periods.map((p) => (
           <button
@@ -150,7 +163,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
             onClick={() => onPeriodChange(p.id)}
             className={`flex-1 min-h-[44px] px-2 flex items-center justify-center type-footnote font-semibold rounded-[16px] transition-all duration-200 select-none whitespace-nowrap ${
               period === p.id
-                ? 'bg-[var(--bg-glass-strong)] text-foreground shadow-sm'
+                ? 'bg-[var(--bg-glass-strong)] text-[var(--accent)] shadow-[var(--glass-shadow)]'
                 : 'text-muted-foreground'
             }`}
           >
@@ -161,7 +174,9 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
 
       {/* Hero: total spent */}
       <div className="glass-hero rounded-[28px] p-5 min-w-0">
-        <p className="type-footnote font-medium text-[var(--hero-foreground-soft)]">Total spent</p>
+        <p className="type-footnote font-medium text-[var(--hero-foreground-soft)]">
+          Spent in {heroLabel}
+        </p>
         <div className="type-large-title font-tabular font-bold text-[var(--hero-foreground)] mt-1 break-words">
           {isLoading ? skeleton : formatINR(totalSpent, { showDecimals: false })}
         </div>
