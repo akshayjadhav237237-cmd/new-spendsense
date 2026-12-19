@@ -125,9 +125,9 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       case 1:
         return 'bg-[var(--accent-subtle)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent)]';
       case 2:
-        return 'bg-[oklch(0.50_0.05_250_/_0.30)] dark:bg-[oklch(0.74_0.05_250_/_0.35)] border border-[var(--border-glass)] text-[var(--text-primary)] font-medium';
+        return 'bg-[color-mix(in_oklab,var(--accent)_32%,transparent)] border border-[var(--border-glass)] text-[var(--text-primary)] font-medium';
       case 3:
-        return 'bg-[oklch(0.50_0.05_250_/_0.60)] dark:bg-[oklch(0.74_0.05_250_/_0.65)] border border-[var(--accent)] text-[var(--accent-foreground)] font-semibold';
+        return 'bg-[color-mix(in_oklab,var(--accent)_62%,transparent)] border border-[var(--accent)] text-[var(--accent-foreground)] font-semibold';
       case 4:
         return 'bg-[var(--accent)] border border-[var(--accent)] text-[var(--accent-foreground)] font-bold shadow-xs';
       default:
@@ -295,7 +295,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
 
           {/* Level 2 */}
           <div
-            className="w-5 h-5 rounded-md bg-[oklch(0.50_0.05_250_/_0.30)] dark:bg-[oklch(0.74_0.05_250_/_0.35)] border border-[var(--border-glass)]"
+            className="w-5 h-5 rounded-md bg-[color-mix(in_oklab,var(--accent)_32%,transparent)] border border-[var(--border-glass)]"
             role="img"
             title={`Level 2: Medium (≤ ${formatINR(thresholds.q2, { showDecimals: false })})`}
             aria-label={`Level 2: Medium`}
@@ -303,7 +303,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
 
           {/* Level 3 */}
           <div
-            className="w-5 h-5 rounded-md bg-[oklch(0.50_0.05_250_/_0.60)] dark:bg-[oklch(0.74_0.05_250_/_0.65)] border border-[var(--accent)]"
+            className="w-5 h-5 rounded-md bg-[color-mix(in_oklab,var(--accent)_62%,transparent)] border border-[var(--accent)]"
             role="img"
             title={`Level 3: High (≤ ${formatINR(thresholds.q3, { showDecimals: false })})`}
             aria-label={`Level 3: High`}

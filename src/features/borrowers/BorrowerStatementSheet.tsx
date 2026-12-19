@@ -139,7 +139,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         <div className="grid grid-cols-3 gap-2">
           <div className="p-3 rounded-[16px] border border-border bg-card flex flex-col gap-1">
             <span className="text-[12px] font-medium text-muted-foreground">Total lent</span>
-            <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
+            <span className="text-sm font-semibold text-[var(--accent)]">
               {formatINR(totalLent)}
             </span>
           </div>
@@ -196,7 +196,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                     <div
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                         tx.type === 'loan'
-                          ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                          ? 'bg-[var(--accent-subtle)] text-[var(--accent)]'
                           : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                       }`}
                     >
@@ -221,7 +221,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                     <span
                       className={`font-semibold ${
                         tx.type === 'loan'
-                          ? 'text-blue-600 dark:text-blue-400'
+                          ? 'text-[var(--accent)]'
                           : 'text-emerald-600 dark:text-emerald-400'
                       }`}
                     >

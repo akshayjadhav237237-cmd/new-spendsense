@@ -2,6 +2,18 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.1] — December 2026
+
+### Fixed
+- Black colour: every screen was checked in light and dark mode, and the parts that still used purple or blue now follow it:
+  - the calendar heatmap;
+  - the borrower timeline and statement amounts;
+  - the slight purple tint in card shadows and some grey chips;
+  - the phone's own date picker, text cursor and selection handles.
+- The selected suggested category (in add / edit expense) showed a blank chip: the name was drawn in the same colour as the chip.
+- The count on the selected tab in Subscriptions was invisible.
+- Weekly recap showed amounts in a typewriter font.
+
 ## [2.8.0] — December 2026
 
 ### Added

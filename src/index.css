@@ -78,6 +78,16 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Native checkboxes, sliders, text cursor and selection follow the chosen accent */
+  html {
+    accent-color: var(--accent);
+    caret-color: var(--accent);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 24%, transparent);
+  }
+
   html, body, #root {
     font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     overscroll-behavior: none;

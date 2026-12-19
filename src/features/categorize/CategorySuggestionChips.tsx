@@ -52,22 +52,22 @@ const SuggestionChipItem: React.FC<SuggestionChipItemProps> = ({
         'inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all select-none border',
         'cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         isSelected
-          ? 'bg-primary text-primary-foreground border-primary'
-          : 'bg-secondary/60 hover:bg-secondary text-secondary-foreground border-border/80'
+          ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]'
+          : 'bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)]'
       )}
     >
       <span className="leading-none select-none inline-flex items-center" aria-hidden="true">
         <CategoryIcon category={suggestion.categoryId || suggestion.categoryIcon} size={20} />
       </span>
-      <span className="font-medium text-foreground">{suggestion.categoryName}</span>
+      <span className="font-medium">{suggestion.categoryName}</span>
 
       {showConfidence && (
         <span
           className={cn(
-            'text-[12px] px-1.5 py-0.5 rounded-full font-mono font-semibold',
+            'text-[12px] px-1.5 py-0.5 rounded-full font-tabular font-semibold',
             isSelected
-              ? 'bg-primary-foreground/20 text-primary-foreground'
-              : 'bg-muted text-muted-foreground'
+              ? 'bg-[color-mix(in_oklab,currentColor_18%,transparent)] text-inherit'
+              : 'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)]'
           )}
         >
           {percentage}%

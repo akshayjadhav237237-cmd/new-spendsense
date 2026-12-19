@@ -3,7 +3,7 @@
     <!-- SpendSense v2.2.0 Light Palette -->
     <color name="colorPrimary">#1D1D1F</color>
     <color name="colorPrimaryDark">#ECECF0</color>
-    <color name="colorAccent">#4F6B92</color>
+    <color name="colorAccent">#1C1C22</color>
     <color name="splashBackground">#F5F5F7</color>
     <color name="windowBackground">#F5F5F7</color>
 

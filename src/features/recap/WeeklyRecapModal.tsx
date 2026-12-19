@@ -179,7 +179,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
 
               <div className="text-xs text-[var(--text-muted)]">
                 Last week total was{' '}
-                <span className="font-mono text-[var(--text-secondary)] tabular-nums">
+                <span className="font-tabular text-[var(--text-secondary)] tabular-nums">
                   {formatINR(recap.lastWeekTotal, { showDecimals: false })}
                 </span>
                 {recap.changeAmount !== 0 && (
@@ -217,7 +217,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                       className="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0"
                     >
                       {/* Bar Value Tooltip / Label */}
-                      <span className="shrink-0 text-[12px] leading-tight font-mono text-[var(--text-muted)] max-w-full tabular-nums">
+                      <span className="shrink-0 text-[12px] leading-tight font-tabular text-[var(--text-muted)] max-w-full tabular-nums">
                         {item.amount > 0 ? (
                           formatINR(item.amount, { compact: true, showDecimals: false })
                         ) : (
@@ -275,7 +275,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                   <div className="text-sm font-bold text-[var(--text-primary)] truncate">
                     {recap.topCategory?.name || 'None'}
                   </div>
-                  <div className="text-xs font-mono font-medium text-[var(--text-secondary)] tabular-nums">
+                  <div className="text-xs font-tabular font-medium text-[var(--text-secondary)] tabular-nums">
                     {formatINR(recap.topCategory?.amount || 0, { showDecimals: false })}
                   </div>
                 </div>
@@ -294,7 +294,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                   <div className="text-sm font-bold text-[var(--text-primary)] truncate">
                     {recap.bestDay.dayName}
                   </div>
-                  <div className="text-xs font-mono font-medium text-[var(--text-secondary)] tabular-nums">
+                  <div className="text-xs font-tabular font-medium text-[var(--text-secondary)] tabular-nums">
                     {formatINR(recap.bestDay.amount, { showDecimals: false })}
                   </div>
                 </div>
@@ -332,7 +332,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                     Okay to spend today:
                   </span>
                 </div>
-                <span className="font-mono font-bold text-[var(--text-primary)] tabular-nums">
+                <span className="font-tabular font-bold text-[var(--text-primary)] tabular-nums">
                   {formatINR(safeToSpend.safeToSpendToday, { showDecimals: false })}
                   <span className="text-[12px] text-[var(--text-muted)] font-normal tabular-nums">
                     {' '}({safeToSpend.daysRemainingInMonth}d left)

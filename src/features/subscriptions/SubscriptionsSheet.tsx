@@ -158,7 +158,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
           >
             <span>Active</span>
             {activeCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular bg-[var(--bg-glass)] text-[var(--text-primary)]">
+              <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
                 {activeCount}
               </span>
             )}
@@ -177,7 +177,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
           >
             <span>Detected</span>
             {detectedCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular bg-[var(--accent-subtle)] text-[var(--accent)] font-bold">
+              <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
                 {detectedCount}
               </span>
             )}
@@ -196,7 +196,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
           >
             <span>Paused</span>
             {pausedCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular bg-[var(--bg-glass)] text-[var(--text-primary)]">
+              <span className="ml-1 px-1.5 py-0.2 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
                 {pausedCount}
               </span>
             )}

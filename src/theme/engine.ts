@@ -288,6 +288,15 @@ export function accentOverrides(palette: AccentPalette, mode: ResolvedModeType):
       '--primary': '0 0% 93%',
       '--primary-foreground': '240 10% 4%',
       '--ring': '0 0% 93%',
+      // neutral greys for the older Tailwind tokens (the defaults carry a blue-violet tint)
+      '--background': '240 6% 5%',
+      '--card': '240 5% 9%',
+      '--popover': '240 5% 9%',
+      '--secondary': '240 4% 15%',
+      '--muted': '240 4% 15%',
+      '--muted-foreground': '240 4% 72%',
+      '--border': '240 4% 16%',
+      '--input': '240 4% 16%',
     };
   }
   return {
@@ -303,6 +312,14 @@ export function accentOverrides(palette: AccentPalette, mode: ResolvedModeType):
     '--primary': '240 10% 12%',
     '--primary-foreground': '0 0% 100%',
     '--ring': '240 10% 12%',
+    // the default light shadow carries an indigo tint
+    '--shadow-elevated': '0 12px 32px rgba(0, 0, 0, 0.12)',
+    '--background': '240 5% 96%',
+    '--secondary': '240 5% 93%',
+    '--muted': '240 5% 93%',
+    '--muted-foreground': '240 4% 38%',
+    '--border': '240 5% 89%',
+    '--input': '240 5% 89%',
   };
 }
 

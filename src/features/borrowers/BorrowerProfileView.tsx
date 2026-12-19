@@ -484,7 +484,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
           <Chip
             variant="default"
             className="bg-card"
-            icon={<Clock className="w-3.5 h-3.5 text-blue-500" />}
+            icon={<Clock className="w-3.5 h-3.5 text-[var(--accent)]" />}
           >
             {stats?.averageDaysToRepay !== null && stats?.averageDaysToRepay !== undefined
               ? `Pays in ~${stats.averageDaysToRepay} ${stats.averageDaysToRepay === 1 ? 'day' : 'days'}`
@@ -558,7 +558,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                   {/* Timeline dot marker */}
                   <div
                     className={`absolute -left-[31px] top-1 w-4 h-4 rounded-full border-2 border-background flex items-center justify-center ${
-                      isLoan ? 'bg-blue-500' : 'bg-emerald-500'
+                      isLoan ? 'bg-[var(--accent)]' : 'bg-emerald-500'
                     }`}
                   />
 
@@ -568,7 +568,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                           isLoan
-                            ? 'bg-blue-500/15 text-blue-700 dark:text-blue-400'
+                            ? 'bg-[var(--accent-subtle)] text-[var(--accent)]'
                             : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
                         }`}
                       >
@@ -605,7 +605,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                       <span
                         className={`text-sm font-bold ${
                           isLoan
-                            ? 'text-blue-700 dark:text-blue-400'
+                            ? 'text-[var(--accent)]'
                             : 'text-emerald-700 dark:text-emerald-400'
                         }`}
                       >
