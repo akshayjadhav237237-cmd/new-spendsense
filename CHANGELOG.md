@@ -2,6 +2,13 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.2] — December 2026
+
+### Changed
+- Settings rows (Bank SMS, Backups, Category rules and the rest) line their text up with the middle of the icon instead of the top.
+- A person's loan history in Lend is a plain list of cards, without the dots and line down the side.
+- The spending calendar uses three shades instead of four: quiet days, ordinary days and big days.
+
 ## [2.8.1] — December 2026
 
 ### Fixed

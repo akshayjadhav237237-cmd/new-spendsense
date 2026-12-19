@@ -82,7 +82,7 @@ export const GroupedRow: React.FC<GroupedRowProps> = ({
           : ''
       } ${className}`}
     >
-      <div className="flex items-start gap-3 flex-1 min-w-0 py-2">
+      <div className="flex items-center gap-3 flex-1 min-w-0 py-2">
         {icon && (
           <div
             className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}

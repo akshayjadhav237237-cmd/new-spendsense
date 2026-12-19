@@ -107,7 +107,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
   };
 
   /**
-   * Returns single tonal ramp CSS classes based on calm neutral accent (0..4).
+   * Returns CSS classes for a day: empty, or one of three accent shades.
    * Strict adherence to Rule 3: Single tonal ramp, NOT colorful rainbow tiles.
    */
   const getIntensityClasses = (day: HeatmapDay): string => {
@@ -119,15 +119,15 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       return 'opacity-40 border border-dashed border-[var(--border-hairline)] text-[var(--text-tertiary)] bg-transparent cursor-not-allowed';
     }
 
+    // Three shades: quiet days (bottom quarter), ordinary days (middle half), big days (top quarter).
     switch (day.intensity) {
       case 0:
         return 'glass-flat text-[var(--text-tertiary)] hover:bg-[var(--bg-glass-elevated)]';
       case 1:
-        return 'bg-[var(--accent-subtle)] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent)]';
+        return 'bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] border border-[var(--border-hairline)] text-[var(--text-primary)]';
       case 2:
-        return 'bg-[color-mix(in_oklab,var(--accent)_32%,transparent)] border border-[var(--border-glass)] text-[var(--text-primary)] font-medium';
       case 3:
-        return 'bg-[color-mix(in_oklab,var(--accent)_62%,transparent)] border border-[var(--accent)] text-[var(--accent-foreground)] font-semibold';
+        return 'bg-[color-mix(in_oklab,var(--accent)_40%,transparent)] border border-transparent text-[var(--text-primary)] font-semibold';
       case 4:
         return 'bg-[var(--accent)] border border-[var(--accent)] text-[var(--accent-foreground)] font-bold shadow-xs';
       default:
@@ -285,36 +285,25 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             aria-label="Level 0: ₹0 spend"
           />
 
-          {/* Level 1 */}
           <div
-            className="w-5 h-5 rounded-md bg-[var(--accent-subtle)] border border-[var(--border-hairline)]"
+            className="w-5 h-5 rounded-md bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] border border-[var(--border-hairline)]"
             role="img"
-            title={`Level 1: Low (≤ ${formatINR(thresholds.q1, { showDecimals: false })})`}
-            aria-label={`Level 1: Low`}
+            title={`Low (up to ${formatINR(thresholds.q1, { showDecimals: false })})`}
+            aria-label="Low spend"
           />
 
-          {/* Level 2 */}
           <div
-            className="w-5 h-5 rounded-md bg-[color-mix(in_oklab,var(--accent)_32%,transparent)] border border-[var(--border-glass)]"
+            className="w-5 h-5 rounded-md bg-[color-mix(in_oklab,var(--accent)_40%,transparent)] border border-transparent"
             role="img"
-            title={`Level 2: Medium (≤ ${formatINR(thresholds.q2, { showDecimals: false })})`}
-            aria-label={`Level 2: Medium`}
+            title={`Medium (up to ${formatINR(thresholds.q3, { showDecimals: false })})`}
+            aria-label="Medium spend"
           />
 
-          {/* Level 3 */}
-          <div
-            className="w-5 h-5 rounded-md bg-[color-mix(in_oklab,var(--accent)_62%,transparent)] border border-[var(--accent)]"
-            role="img"
-            title={`Level 3: High (≤ ${formatINR(thresholds.q3, { showDecimals: false })})`}
-            aria-label={`Level 3: High`}
-          />
-
-          {/* Level 4 */}
           <div
             className="w-5 h-5 rounded-md bg-[var(--accent)] border border-[var(--accent)] shadow-xs"
             role="img"
-            title={`Level 4: Most (> ${formatINR(thresholds.q3, { showDecimals: false })})`}
-            aria-label={`Level 4: Most`}
+            title={`High (over ${formatINR(thresholds.q3, { showDecimals: false })})`}
+            aria-label="High spend"
           />
 
           <span className="type-caption text-[var(--text-tertiary)]">More</span>

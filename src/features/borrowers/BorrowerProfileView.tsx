@@ -550,18 +550,11 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             </span>
           </div>
         ) : (
-          <div className="relative pl-6 flex flex-col gap-4 border-l-2 border-border/80 ml-3 py-1">
+          <div className="flex flex-col gap-2.5">
             {timeline.map((event) => {
               const isLoan = event.type === 'loan';
               return (
-                <div key={event.id} className="relative flex flex-col gap-1 group">
-                  {/* Timeline dot marker */}
-                  <div
-                    className={`absolute -left-[31px] top-1 w-4 h-4 rounded-full border-2 border-background flex items-center justify-center ${
-                      isLoan ? 'bg-[var(--accent)]' : 'bg-emerald-500'
-                    }`}
-                  />
-
+                <div key={event.id} className="flex flex-col gap-1 group">
                   {/* Event Content Card */}
                   <div className="p-3.5 rounded-[16px] border border-border bg-card shadow-xs flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
