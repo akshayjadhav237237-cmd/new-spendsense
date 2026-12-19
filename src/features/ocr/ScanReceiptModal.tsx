@@ -424,9 +424,10 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const matchedSample = SAMPLE_DEMO_RECEIPTS.find((s) =>
-        file.name.toLowerCase().includes(s.name.toLowerCase().split(' ')[0])
-      );
+      // Development only: a file named after a sample receipt uses its text instead of real OCR.
+      const matchedSample = import.meta.env.DEV
+        ? SAMPLE_DEMO_RECEIPTS.find((s) => file.name.toLowerCase().includes(s.name.toLowerCase().split(' ')[0]))
+        : undefined;
       processFileAndScan(file, matchedSample?.text);
     }
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -545,7 +546,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
             {permissionNotice && (
               <div
                 role="alert"
-                className="p-3.5 rounded-[24px] border border-[var(--semantic-warning)]/40 bg-[var(--semantic-warning-subtle)] space-y-2.5"
+                className="p-3.5 rounded-[24px] border border-[color:color-mix(in_oklab,var(--semantic-warning)_40%,transparent)] bg-[var(--semantic-warning-subtle)] space-y-2.5"
               >
                 <div className="flex items-start gap-2.5">
                   <WarningCircle
@@ -601,7 +602,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
             {captureError && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 p-3 rounded-[16px] border border-[var(--semantic-warning)]/40 bg-[var(--semantic-warning-subtle)] type-caption text-[var(--text-primary)]"
+                className="flex items-start gap-2.5 p-3 rounded-[16px] border border-[color:color-mix(in_oklab,var(--semantic-warning)_40%,transparent)] bg-[var(--semantic-warning-subtle)] type-caption text-[var(--text-primary)]"
               >
                 <WarningCircle size={16} weight="fill" className="text-[var(--semantic-warning)] shrink-0 mt-0.5" />
                 <span>{captureError}</span>
@@ -613,7 +614,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleCaptureSource('camera')}
-                className="flex flex-col items-center justify-center gap-2 p-5 rounded-[24px] border-2 border-dashed border-[var(--border-hairline)] hover:border-[var(--accent)]/50 bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] transition-all text-center min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="flex flex-col items-center justify-center gap-2 p-5 rounded-[24px] border-2 border-dashed border-[var(--border-hairline)] hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] transition-all text-center min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <div className="w-12 h-12 rounded-[16px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">
                   <Camera size={24} weight="regular" />
@@ -627,7 +628,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleCaptureSource('photos')}
-                className="flex flex-col items-center justify-center gap-2 p-5 rounded-[24px] border-2 border-dashed border-[var(--border-hairline)] hover:border-[var(--accent)]/50 bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] transition-all text-center min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="flex flex-col items-center justify-center gap-2 p-5 rounded-[24px] border-2 border-dashed border-[var(--border-hairline)] hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] transition-all text-center min-h-[120px] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <div className="w-12 h-12 rounded-[16px] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] flex items-center justify-center">
                   <UploadSimple size={24} weight="regular" />
@@ -676,7 +677,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                       <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
                       <span className="type-footnote font-medium text-[var(--text-primary)]">{demo.name}</span>
                     </div>
-                    <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent)]/20">
+                    <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
                       Sample
                     </span>
                   </button>
@@ -713,7 +714,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
           <div className="flex flex-col gap-4">
             {/* 1. VISUAL RECEIPT PREVIEW WITH BOUNDING BOX OVERLAY */}
             <div className="relative rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] overflow-hidden">
-              <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)]/60 text-xs">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-hairline)] bg-[color-mix(in_oklab,var(--bg-glass-elevated)_60%,transparent)] text-xs">
                 <div className="flex items-center gap-1.5 type-caption font-medium text-[var(--text-secondary)]">
                   <Receipt size={14} weight="regular" />
                   <span>Receipt</span>
@@ -748,7 +749,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               </div>
 
               {/* Receipt Visual Body */}
-              <div className="relative min-h-[190px] max-h-[260px] overflow-y-auto p-4 flex flex-col items-center justify-start bg-[var(--bg-glass-elevated)]/40 font-mono text-[12px] leading-relaxed select-none">
+              <div className="relative min-h-[190px] max-h-[260px] overflow-y-auto p-4 flex flex-col items-center justify-start bg-[color-mix(in_oklab,var(--bg-glass-elevated)_40%,transparent)] font-mono text-[12px] leading-relaxed select-none">
                 {previewUrl ? (
                   <div className="relative w-full flex justify-center">
                     <img
@@ -780,7 +781,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                       const box = block.boundingBox || { x: 10, y: 10, width: 80, height: 8 };
                       const isSelected = selectedBlockId === block.id;
 
-                      let borderColor = 'border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)]/30';
+                      let borderColor = 'border-[var(--border-hairline)] bg-[color-mix(in_oklab,var(--bg-glass-elevated)_30%,transparent)]';
                       let badge = '';
 
                       if (block.type === 'merchant') {
@@ -836,7 +837,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               <div
                 className={`p-3.5 rounded-[24px] border transition-all ${
                   isLowConfidence(confidence.amount)
-                    ? 'border-[var(--semantic-warning)]/40 bg-[var(--semantic-warning-subtle)]'
+                    ? 'border-[color:color-mix(in_oklab,var(--semantic-warning)_40%,transparent)] bg-[var(--semantic-warning-subtle)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-glass)]'
                 }`}
               >
@@ -846,7 +847,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     <span>Total Amount (₹)</span>
                   </label>
                   {isLowConfidence(confidence.amount) ? (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[var(--semantic-warning)]/30">
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[color:color-mix(in_oklab,var(--semantic-warning)_30%,transparent)]">
                       <WarningCircle size={12} weight="fill" />
                       <span>Verify</span>
                     </span>
@@ -872,7 +873,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               <div
                 className={`p-3.5 rounded-[24px] border transition-all ${
                   isLowConfidence(confidence.merchant)
-                    ? 'border-[var(--semantic-warning)]/40 bg-[var(--semantic-warning-subtle)]'
+                    ? 'border-[color:color-mix(in_oklab,var(--semantic-warning)_40%,transparent)] bg-[var(--semantic-warning-subtle)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-glass)]'
                 }`}
               >
@@ -882,7 +883,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     <span>Paid to</span>
                   </label>
                   {isLowConfidence(confidence.merchant) ? (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[var(--semantic-warning)]/30">
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[color:color-mix(in_oklab,var(--semantic-warning)_30%,transparent)]">
                       <WarningCircle size={12} weight="fill" />
                       <span>Verify</span>
                     </span>
@@ -907,7 +908,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 <div
                   className={`p-3.5 rounded-[24px] border transition-all ${
                     isLowConfidence(confidence.date)
-                      ? 'border-[var(--semantic-warning)]/40 bg-[var(--semantic-warning-subtle)]'
+                      ? 'border-[color:color-mix(in_oklab,var(--semantic-warning)_40%,transparent)] bg-[var(--semantic-warning-subtle)]'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-glass)]'
                   }`}
                 >

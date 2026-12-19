@@ -149,7 +149,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
   };
 
   return (
-    <div className="surface-glass-card rounded-[24px] p-4 space-y-3.5 group shadow-sm">
+    <div className="glass-card rounded-[24px] p-4 space-y-3.5 group shadow-sm">
       {/* Top Row: Icon, Title, Days Left Tag, Action Buttons */}
       <div className="flex items-start justify-between gap-3 relative z-10">
         <div className="flex items-center gap-3 min-w-0">
@@ -292,7 +292,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
             variant="outline"
             size="sm"
             onClick={() => setIsAddFundsOpen(true)}
-            className="w-full min-h-[52px] flex items-center justify-center gap-1.5 type-footnote font-semibold rounded-[12px] surface-glass border-border hover:bg-muted/20 transition-all shadow-xs"
+            className="w-full min-h-[52px] flex items-center justify-center gap-1.5 type-footnote font-semibold rounded-[12px] glass-flat hover:bg-muted/20 transition-all shadow-xs"
           >
             <Plus size={16} weight="bold" />
             <span>Add funds</span>
@@ -327,7 +327,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
                   key={preset}
                   type="button"
                   onClick={() => setFundsAmount(String(preset))}
-                  className="min-h-[44px] px-2 rounded-[12px] surface-glass border border-border type-footnote font-semibold font-tabular text-foreground hover:border-primary hover:text-primary transition-all shadow-xs"
+                  className="min-h-[44px] px-2 rounded-[12px] glass-flat type-footnote font-semibold font-tabular text-foreground hover:border-primary hover:text-primary transition-all shadow-xs"
                 >
                   +{formatINR(preset, { compact: true, showDecimals: false })}
                 </button>

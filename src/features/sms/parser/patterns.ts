@@ -291,7 +291,7 @@ export const CATEGORY_RULES: CategoryRule[] = [
   {
     categoryId: 'cat_food',
     keywords: [
-      'swiggy', 'zomato', 'mcdonalds', 'kfc', 'starbucks', 'burger king',
+      'swiggy', 'zomato', 'mcdonalds', 'kfc', 'burger king',
       'dominos', 'pizza', 'restaurant', 'cafe', 'dining', 'chai', 'tea',
       'baker', 'eats', 'biryani', 'sweet', 'food', 'barbeque', 'haldiram'
     ],

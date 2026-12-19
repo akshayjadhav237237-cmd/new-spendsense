@@ -120,7 +120,7 @@ export function useBorrowerProfile(
 
       // 3. Fetch all payments for these lendings
       const paymentPromises = borrowerLendings.map((l) =>
-        paymentsRepo.getByLendingId(l.id).catch(() => [] as Payment[])
+        paymentsRepo.getByLendingId(l.id)
       );
       const paymentArrays = await Promise.all(paymentPromises);
       const borrowerPayments = paymentArrays.flat();

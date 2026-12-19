@@ -69,7 +69,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
     <aside
       role="alert"
       aria-live="polite"
-      className={`rounded-[24px] border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-4 text-[var(--text-primary)] transition-all ${className}`}
+      className={`rounded-[24px] border border-[color:color-mix(in_oklab,var(--semantic-expense)_25%,transparent)] bg-[var(--semantic-expense-subtle)] p-4 text-[var(--text-primary)] transition-all ${className}`}
     >
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 mt-0.5 text-[var(--semantic-expense)]">

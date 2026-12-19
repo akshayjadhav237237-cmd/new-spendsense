@@ -10,6 +10,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChatCircleDots, Copy, PaperPlaneRight, ArrowCounterClockwise } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
+import { sendWhatsAppMessage } from '../lend/reminders';
 import { Button } from '../../ui/button';
 import { Switch } from '../../ui/Switch';
 import { toast } from '../../ui/useToast';
@@ -21,7 +22,6 @@ import {
   getCooldownRemainingDays,
   DEFAULT_REMINDER_TEMPLATE,
   buildItemizedReminderMessage,
-  getWhatsAppReminderUrl,
   copyToClipboard,
   sendReminder,
   WEEKDAYS,
@@ -175,12 +175,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
   };
 
   const handleWhatsApp = () => {
-    const url = getWhatsAppReminderUrl(lending.borrower_phone, preview);
-    if (typeof window !== 'undefined') {
-      const opened = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!opened) window.location.href = url;
-    }
-    copyToClipboard(preview);
+    void sendWhatsAppMessage({ phone: lending.borrower_phone, message: preview });
   };
 
   const handleCopy = async () => {

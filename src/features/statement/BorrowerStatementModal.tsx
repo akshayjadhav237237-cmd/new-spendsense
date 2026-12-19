@@ -69,6 +69,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
   // State for fetched payments if not supplied
   const [fetchedPayments, setFetchedPayments] = useState<Payment[]>([]);
   const [isFetchingPayments, setIsFetchingPayments] = useState(false);
+  const [paymentsFailed, setPaymentsFailed] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -88,8 +89,9 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
     const fetchPayments = async () => {
       try {
         setIsFetchingPayments(true);
+        setPaymentsFailed(false);
         const paymentPromises = lendings.map((loan) =>
-          paymentsRepo.getByLendingId(loan.id).catch(() => [] as Payment[])
+          paymentsRepo.getByLendingId(loan.id)
         );
         const results = await Promise.all(paymentPromises);
         const combined = results.flat();
@@ -98,6 +100,8 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
         }
       } catch (err) {
         console.warn('[BorrowerStatementModal] Error loading payments:', err);
+        // A statement without payments would show the wrong balance, so don't show one.
+        if (isMounted) setPaymentsFailed(true);
       } finally {
         if (isMounted) setIsFetchingPayments(false);
       }
@@ -207,7 +211,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             variant="outline"
             className="flex-1 min-h-[44px] h-11 text-sm font-medium border-border/80 hover:bg-muted/60"
             onClick={handleSave}
-            disabled={isGenerating || isFetchingPayments || !activeOutput || isSaving}
+            disabled={isGenerating || isFetchingPayments || paymentsFailed || !activeOutput || isSaving}
             isLoading={isSaving}
             leftIcon={<DownloadSimple className="w-4 h-4" />}
           >
@@ -220,7 +224,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             variant="primary"
             className="flex-1 min-h-[44px] h-11 text-sm font-medium shadow-md shadow-primary/20"
             onClick={handleShare}
-            disabled={isGenerating || isFetchingPayments || !activeOutput || isSharing}
+            disabled={isGenerating || isFetchingPayments || paymentsFailed || !activeOutput || isSharing}
             isLoading={isSharing}
             leftIcon={<ShareNetwork className="w-4 h-4" />}
           >
@@ -357,7 +361,12 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           aria-label="Statement document preview"
           className="relative w-full h-[52vh] sm:h-[58vh] overflow-auto rounded-[24px] bg-muted/20 border border-border/60 p-3 sm:p-4 focus:outline-none focus:ring-1 focus:ring-primary/40"
         >
-          {isGenerating || isFetchingPayments ? (
+          {paymentsFailed ? (
+            <div className="flex flex-col items-center justify-center h-full gap-2 py-12 text-center" role="alert">
+              <p className="type-subhead font-medium text-[var(--text-primary)]">Couldn't load the payments</p>
+              <p className="type-footnote text-[var(--text-secondary)]">Close this and try again, so the statement shows the right balance.</p>
+            </div>
+          ) : isGenerating || isFetchingPayments ? (
             <div className="flex flex-col items-center justify-center h-full space-y-3 py-12">
               <div className="w-12 h-12 rounded-[24px] bg-primary/10 flex items-center justify-center text-primary">
                 <Clock size={24} />

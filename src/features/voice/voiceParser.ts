@@ -97,7 +97,6 @@ const NUMBER_WORDS: Record<string, number> = {
   ath: 8,
   आठ: 8,
   nau: 9,
-  no: 9,
   नौ: 9,
   das: 10,
   dus: 10,

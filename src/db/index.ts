@@ -23,7 +23,7 @@ export type { DatabaseInitResult, IntegrityCheckResult } from './connection';
 export * from './types';
 
 // Schema & Migrations
-export { SCHEMA_V1, PRAGMAS, MIGRATIONS_TABLE } from './schema';
+export { SCHEMA_V1, PRAGMAS, MIGRATIONS_TABLE, EXTRA_USER_DATA_TABLES } from './schema';
 export { runMigrations, migrations } from './migrations';
 export type { Migration } from './migrations';
 

@@ -53,9 +53,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
       (c) =>
         c.id === parsed.categoryId ||
         c.name.toLowerCase() === parsed.category?.toLowerCase()
-    )?.id ||
-    parsed.categoryId ||
-    'cat_other';
+    )?.id || 'cat_other';
 
   const [categoryId, setCategoryId] = useState<string>(initialCategory);
   const [dateMs, setDateMs] = useState<number>(parsed.date || Date.now());
@@ -65,7 +63,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
   useEffect(() => {
     setAmountStr(parsed.amount !== null ? String(parsed.amount) : '');
     setDescription(parsed.description || '');
-    if (parsed.categoryId) {
+    if (parsed.categoryId && EXPENSE_CATEGORIES.some((c) => c.id === parsed.categoryId)) {
       setCategoryId(parsed.categoryId);
     } else if (parsed.category) {
       const match = EXPENSE_CATEGORIES.find(
@@ -116,7 +114,10 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
     setDateMs(d.getTime());
   };
 
-  const formattedDate = new Date(dateMs).toISOString().split('T')[0];
+  const formattedDate = (() => {
+    const d = new Date(dateMs);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
 
   return (
     <div
@@ -128,7 +129,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
           <Tag size={14} weight="regular" className="text-[var(--accent)]" />
           <span>Check this</span>
         </div>
-        <span className="type-caption px-2.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] font-medium border border-[var(--accent)]/20">
+        <span className="type-caption px-2.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] font-medium border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
           Look right?
         </span>
       </div>

@@ -245,6 +245,11 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
     e.preventDefault();
     if (isFormInvalid || isSubmitting) return;
 
+    if (phone.trim() && !cleanPhoneNumber(phone)) {
+      toast.error('That phone number looks incomplete. Fix it or leave it empty.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
 
@@ -531,7 +536,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                       <span>{entry.number}</span>
                     </span>
                     {entry.label && (
-                      <span className="type-caption px-2 py-0.5 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] font-medium">
+                      <span className="type-caption px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] font-medium">
                         {entry.label}
                       </span>
                     )}
@@ -548,7 +553,8 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
               type="tel"
               value={phone}
               onChange={(e) => {
-                setPhone(cleanPhoneNumber(e.target.value));
+                // Keep what's typed; it's cleaned and checked on save.
+                setPhone(e.target.value.replace(/[^\d+\s()-]/g, '').slice(0, 20));
                 if (pendingContactNumbers) setPendingContactNumbers(null);
                 if (contactPickerNotice) setContactPickerNotice(null);
               }}

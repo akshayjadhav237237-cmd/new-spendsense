@@ -232,8 +232,8 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                     <div
                       className="w-10 h-10 rounded-[16px] flex items-center justify-center text-lg shrink-0 border"
                       style={{
-                        backgroundColor: cat?.color ? `${cat.color}15` : 'var(--bg-elevated)',
-                        borderColor: cat?.color ? `${cat.color}30` : 'var(--border-subtle)',
+                        backgroundColor: cat?.color ? `color-mix(in oklch, ${cat.color} 9%, transparent)` : 'var(--bg-elevated)',
+                        borderColor: cat?.color ? `color-mix(in oklch, ${cat.color} 19%, transparent)` : 'var(--border-subtle)',
                       }}
                     >
                       <CategoryIcon category={cat?.name || cat?.icon || 'Coins'} size={20} />

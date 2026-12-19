@@ -455,6 +455,17 @@ async function tryOpenWhatsApp(webUrl: string, nativeUrl: string): Promise<boole
   }
 }
 
+/**
+ * Opens a WhatsApp chat with the message filled in, without navigating the app away.
+ * Returns false when there is no valid number or WhatsApp could not be opened.
+ */
+export async function openWhatsAppChat(phone: string | null | undefined, message: string): Promise<boolean> {
+  const waPhone = formatWhatsAppNumber(phone);
+  if (!waPhone) return false;
+  const { url, nativeUrl } = buildWhatsAppUrls(waPhone, message);
+  return tryOpenWhatsApp(url, nativeUrl);
+}
+
 export interface SendWhatsAppOptions {
   phone?: string | null;
   message: string;

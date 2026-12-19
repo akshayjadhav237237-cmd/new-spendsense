@@ -189,7 +189,7 @@ object SmsParsingLogic {
 
     private val CATEGORY_RULES: List<Pair<String, List<String>>> = listOf(
         "cat_food" to listOf(
-            "swiggy", "zomato", "mcdonalds", "kfc", "starbucks", "burger king",
+            "swiggy", "zomato", "mcdonalds", "kfc", "burger king",
             "dominos", "pizza", "restaurant", "cafe", "dining", "chai", "tea",
             "baker", "eats", "biryani", "sweet", "food", "barbeque", "haldiram"
         ),

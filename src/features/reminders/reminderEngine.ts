@@ -19,6 +19,7 @@ import { getDb, saveStoreIfWeb, generateId, settingsRepo } from '../../db';
 import type { LendingWithDetails } from '../../db/types';
 import { formatIndianDate } from '../../core/format/date';
 import { emitDataChange } from '../../core/data/dataEvents';
+import { openWhatsAppChat } from '../lend/reminders';
 import type {
   ReminderRule,
   ReminderLog,
@@ -944,15 +945,9 @@ export async function sendReminder(options: {
       // Fallback if auto
       if (method === 'auto') {
         if (phone) {
-          const waUrl = getWhatsAppReminderUrl(phone, message);
-          if (typeof window !== 'undefined') {
-            const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
-            if (!opened) {
-              window.location.href = waUrl;
-            }
-          }
+          const opened = await openWhatsAppChat(phone, message);
           await copyToClipboard(message);
-          channel = 'whatsapp';
+          channel = opened ? 'whatsapp' : 'clipboard';
           status = 'sent';
           errorMessage = undefined;
         } else {
@@ -964,15 +959,9 @@ export async function sendReminder(options: {
       }
     }
   } else if (method === 'whatsapp') {
-    const waUrl = getWhatsAppReminderUrl(phone, message);
-    if (typeof window !== 'undefined') {
-      const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
-      if (!opened) {
-        window.location.href = waUrl;
-      }
-    }
+    const opened = await openWhatsAppChat(phone, message);
     await copyToClipboard(message);
-    channel = 'whatsapp';
+    channel = opened ? 'whatsapp' : 'clipboard';
     status = 'sent';
   } else if (method === 'clipboard') {
     const copied = await copyToClipboard(message);

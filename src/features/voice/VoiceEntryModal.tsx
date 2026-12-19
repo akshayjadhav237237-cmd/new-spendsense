@@ -319,7 +319,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           <aside
             role="alert"
             aria-live="polite"
-            className="rounded-[24px] border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-4 text-[var(--text-primary)] space-y-2.5"
+            className="rounded-[24px] border border-[color:color-mix(in_oklab,var(--semantic-expense)_25%,transparent)] bg-[var(--semantic-expense-subtle)] p-4 text-[var(--text-primary)] space-y-2.5"
           >
             <div className="flex items-start gap-3">
               <div className="flex-shrink-0 mt-0.5 text-[var(--semantic-expense)]">
@@ -382,7 +382,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           !isSpeechPackMissing && (
             <div
               role="alert"
-              className="rounded-[24px] border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-3 type-footnote text-[var(--semantic-expense)] text-center"
+              className="rounded-[24px] border border-[color:color-mix(in_oklab,var(--semantic-expense)_25%,transparent)] bg-[var(--semantic-expense-subtle)] p-3 type-footnote text-[var(--semantic-expense)] text-center"
             >
               <p>{error}</p>
               <button
@@ -460,7 +460,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               value={manualText}
               onChange={(e) => setManualText(e.target.value)}
               placeholder='e.g. "200 chai" or "Starbucks 320 via UPI"'
-              className="min-w-0 flex-1 min-h-[44px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3.5 type-body text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all"
+              className="min-w-0 flex-1 min-h-[44px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3.5 type-body text-[var(--text-primary)] placeholder:text-[color:color-mix(in_oklab,var(--text-secondary)_60%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all"
             />
             <button
               type="submit"

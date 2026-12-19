@@ -2,6 +2,24 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.3] — December 2026
+
+### Fixed
+- Scanning a receipt or bank SMS on the phone no longer fills in made-up sample data. Samples now appear only in the developer build and the browser preview.
+- Money you borrow shows with a + on Home instead of a −.
+- Voice entry no longer picks a category that doesn't exist, and keeps today's date late at night. Saying "no" is no longer read as the number 9.
+- Lending form: the phone field only takes digits and phone symbols, and an incomplete number is caught before saving.
+- Marking a loan as settled can be tried again if it fails, instead of the button staying stuck.
+- A statement no longer shows the wrong balance when its payments fail to load. You get a clear message, and Save and Share stay off.
+- WhatsApp reminders from the reminder sheet and the reminder engine open the chat the same reliable way, with a clipboard copy as backup.
+- Erase all data and Factory reset now also clear splits, reminders, SMS inbox, subscriptions, budgets, merchant rules and streaks, and the welcome screen shows again afterwards.
+- Making an existing account the default from its edit form works, and a failed save keeps the form open.
+- Starbucks messages count as Coffee, not Food.
+- Theme colours that were silently dropped now show: the Weekly recap Share button, savings goal cards, statement totals, the + button and around 30 tinted badges, banners and buttons.
+- The selected day on the spending calendar has a visible ring again.
+- Recurring payment icons get their category tint back.
+- The test helpers used by automated tests are no longer exposed inside the Android app.
+
 ## [2.8.2] — December 2026
 
 ### Changed

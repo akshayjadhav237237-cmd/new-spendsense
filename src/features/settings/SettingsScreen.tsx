@@ -230,6 +230,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           currency: input.currency,
           balance: input.balance,
         });
+        if (input.is_default && !editingAccount.is_default) {
+          await setDefaultAccount(editingAccount.id);
+        }
         toast.success('Wallet updated');
       } else {
         await addAccount({
@@ -243,8 +246,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       }
       await refreshAccounts();
       setIsAccountSheetOpen(false);
-    } catch {
+    } catch (err) {
       toast.error("Couldn't save wallet");
+      // Let the form stay open with what was typed
+      throw err;
     }
   };
 

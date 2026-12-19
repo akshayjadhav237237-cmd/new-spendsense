@@ -206,7 +206,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
           <label className="block type-caption font-medium text-muted-foreground mb-1.5">
             Icon
           </label>
-          <div className="grid grid-cols-6 gap-2 p-2 rounded-[16px] surface-glass border border-border">
+          <div className="grid grid-cols-6 gap-2 p-2 rounded-[16px] glass-flat">
             {GOAL_EMOJIS.map((emoji) => {
               const isSelected = icon === emoji;
               return (
@@ -234,7 +234,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
           <label className="block type-caption font-medium text-muted-foreground mb-1.5">
             Color
           </label>
-          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-[16px] surface-glass border border-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-[16px] glass-flat">
             {GOAL_COLOR_KEYS.map((cKey) => {
               const isSelected = color === cKey;
               const swatch = GOAL_COLORS[cKey];
@@ -281,7 +281,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
             type="date"
             value={deadlineStr}
             onChange={(e) => setDeadlineStr(e.target.value)}
-            className="w-full min-h-[44px] h-11 px-3 py-2 type-footnote rounded-[12px] surface-glass border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+            className="w-full min-h-[44px] h-11 px-3 py-2 type-footnote rounded-[12px] glass-flat text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
           />
         </div>
 

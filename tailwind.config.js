@@ -42,9 +42,10 @@ export default {
           DEFAULT: 'hsl(var(--muted))',
           foreground: 'hsl(var(--muted-foreground))',
         },
+        // --accent is an oklch/hex colour (set by src/theme/engine.ts), not an HSL triplet
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: 'color-mix(in oklab, var(--accent) calc(<alpha-value> * 100%), transparent)',
+          foreground: 'color-mix(in oklab, var(--accent-foreground) calc(<alpha-value> * 100%), transparent)',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
@@ -53,27 +54,11 @@ export default {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
-        // Semantic financial colors
-        income: {
-          DEFAULT: '#10B981', // Emerald 500
-          light: '#D1FAE5',
-          dark: '#059669',
-        },
-        expense: {
-          DEFAULT: '#EF4444', // Red 500
-          light: '#FEE2E2',
-          dark: '#DC2626',
-        },
-        lend: {
-          DEFAULT: '#3B82F6', // Blue 500
-          light: '#DBEAFE',
-          dark: '#2563EB',
-        },
-        borrow: {
-          DEFAULT: '#F59E0B', // Amber 500
-          light: '#FEF3C7',
-          dark: '#D97706',
-        },
+        // Money colours follow the theme tokens
+        income: { DEFAULT: 'color-mix(in oklab, var(--semantic-success) calc(<alpha-value> * 100%), transparent)', light: 'var(--semantic-success-subtle)', dark: 'color-mix(in oklab, var(--semantic-success) calc(<alpha-value> * 100%), transparent)' },
+        expense: { DEFAULT: 'color-mix(in oklab, var(--semantic-expense) calc(<alpha-value> * 100%), transparent)', light: 'var(--semantic-expense-subtle)', dark: 'color-mix(in oklab, var(--semantic-expense) calc(<alpha-value> * 100%), transparent)' },
+        lend: { DEFAULT: 'color-mix(in oklab, var(--accent) calc(<alpha-value> * 100%), transparent)', light: 'var(--accent-subtle)', dark: 'color-mix(in oklab, var(--accent) calc(<alpha-value> * 100%), transparent)' },
+        borrow: { DEFAULT: 'color-mix(in oklab, var(--semantic-warning) calc(<alpha-value> * 100%), transparent)', light: 'var(--semantic-warning-subtle)', dark: 'color-mix(in oklab, var(--semantic-warning) calc(<alpha-value> * 100%), transparent)' },
       },
       borderRadius: {
         lg: 'var(--radius)',

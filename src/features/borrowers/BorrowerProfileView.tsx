@@ -141,6 +141,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
   const handleOpenStatement = () => {
     if (statement && onGenerateStatement) {
       onGenerateStatement(statement);
+      return;
     }
     setShowStatementSheet(true);
   };

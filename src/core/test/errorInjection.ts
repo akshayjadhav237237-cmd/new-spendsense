@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 /**
  * SpendSense v2.2.2 - Error Injection Test Harness
  * Used for testing ErrorBoundary resilience and recovery across tabs and sheets.
@@ -87,8 +88,8 @@ export function useErrorInjection(target: InjectTarget, active: boolean = true):
   }
 }
 
-// Expose on global window object for Playwright automation
-if (typeof window !== 'undefined') {
+// Expose on global window object for Playwright automation (browser builds only, never in the Android app)
+if (typeof window !== 'undefined' && !Capacitor.isNativePlatform()) {
   (window as any).__SpendSenseErrorInjection__ = {
     injectError,
     clearInjectedError,

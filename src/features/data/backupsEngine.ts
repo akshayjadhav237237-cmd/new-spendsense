@@ -1341,8 +1341,11 @@ export async function deleteBackup(backupId: string): Promise<boolean> {
  * and re-seeds default categories, accounts, and settings.
  */
 export async function factoryResetDatabase(): Promise<void> {
-  const { runInTransaction, seedDatabase } = await import('@/db');
+  const { runInTransaction, seedDatabase, EXTRA_USER_DATA_TABLES } = await import('@/db');
   await runInTransaction(async (txDb) => {
+    for (const table of EXTRA_USER_DATA_TABLES) {
+      await txDb.run(`DELETE FROM ${table};`);
+    }
     await txDb.run('DELETE FROM receipts;');
     await txDb.run('DELETE FROM expenses;');
     await txDb.run('DELETE FROM payments;');
@@ -1360,7 +1363,7 @@ export async function factoryResetDatabase(): Promise<void> {
 
   try {
     sessionStorage.clear();
-    localStorage.removeItem('spendsense_has_onboarded');
+    localStorage.removeItem('spendsense_onboarding_dismissed');
   } catch {
     // Ignore in non-browser or sandbox environments
   }

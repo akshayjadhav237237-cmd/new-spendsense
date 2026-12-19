@@ -73,7 +73,7 @@ export const VoiceMicButton: React.FC<VoiceMicButtonProps> = ({
                 repeat: Infinity,
                 ease: 'easeOut',
               }}
-              className="absolute inset-0 rounded-full bg-[var(--accent)]/30 pointer-events-none"
+              className="absolute inset-0 rounded-full bg-[color-mix(in_oklab,var(--accent)_30%,transparent)] pointer-events-none"
             />
             <motion.div
               initial={{ scale: 0.8, opacity: 0.7 }}
@@ -85,7 +85,7 @@ export const VoiceMicButton: React.FC<VoiceMicButtonProps> = ({
                 delay: 0.5,
                 ease: 'easeOut',
               }}
-              className="absolute inset-0 rounded-full bg-[var(--accent)]/20 pointer-events-none"
+              className="absolute inset-0 rounded-full bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] pointer-events-none"
             />
           </>
         )}

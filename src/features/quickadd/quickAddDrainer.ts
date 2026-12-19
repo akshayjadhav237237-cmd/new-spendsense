@@ -9,7 +9,7 @@
 
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { runInTransaction, saveStoreIfWeb } from '../../db';
-import { dataEvents, emitDataChange } from '../../core/data/dataEvents';
+import { emitDataChange } from '../../core/data/dataEvents';
 import { toast } from '../../ui/useToast';
 import { QuickAddPlugin } from './quickAddPlugin';
 import { categorizeNote } from './categorizer';
@@ -408,7 +408,6 @@ export async function drainQuickAddQueue(options?: DrainOptions): Promise<DrainR
 
       try {
         emitFn('expenses:changed', { count: importedCount, ids: importedIds });
-        dataEvents.emit('expenses:changed', { count: importedCount, ids: importedIds });
       } catch (e) {
         console.warn('[QuickAdd] Event emission warning:', e);
       }

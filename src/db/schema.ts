@@ -248,6 +248,23 @@ CREATE INDEX IF NOT EXISTS idx_split_shares_borrower ON split_shares(borrower_id
 CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
 `;
 
+/**
+ * Tables added after v1 that hold the user's own data. Erase and factory reset clear these
+ * (children before parents) on top of the v1 tables they already clear.
+ */
+export const EXTRA_USER_DATA_TABLES = [
+  'split_shares',
+  'split_groups',
+  'reminder_log',
+  'reminder_rules',
+  'sms_inbox',
+  'subscriptions',
+  'category_budgets',
+  'merchant_map',
+  'streak_state',
+  'quick_add_queue_meta',
+] as const;
+
 export const PRAGMAS = `
 PRAGMA foreign_keys = ON;
 PRAGMA journal_mode = WAL;

@@ -135,7 +135,7 @@ export const GoalsSection: React.FC = () => {
         <div
           role="tablist"
           aria-label="Filter goals"
-          className="flex p-1 rounded-[16px] surface-glass border border-border"
+          className="flex p-1 rounded-[16px] glass-flat"
         >
           <button
             type="button"
@@ -186,7 +186,7 @@ export const GoalsSection: React.FC = () => {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="w-full h-32 rounded-[24px] surface-glass animate-pulse"
+                className="w-full h-32 rounded-[24px] glass-flat animate-pulse"
               />
             ))}
           </div>
@@ -201,7 +201,7 @@ export const GoalsSection: React.FC = () => {
             />
           ))
         ) : (
-          <div className="p-6 rounded-[24px] surface-glass border border-border text-center space-y-2">
+          <div className="p-6 rounded-[24px] glass-flat text-center space-y-2">
             <EmptyState
               title={
                 filter === 'active'

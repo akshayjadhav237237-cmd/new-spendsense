@@ -5,6 +5,7 @@
  * Telephony inbox scan, and intelligent loan repayment matching.
  */
 
+import { Capacitor } from '@capacitor/core';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   expensesRepo,
@@ -464,8 +465,13 @@ export function useSmsInbox(): UseSmsInboxResult {
           };
         }
 
+        // Sample messages are for the browser build and tests only; never put them into a phone's data.
         const rawMessages =
-          customMessages && customMessages.length > 0 ? customMessages : SAMPLE_SCAN_MESSAGES;
+          customMessages && customMessages.length > 0
+            ? customMessages
+            : Capacitor.isNativePlatform()
+              ? []
+              : SAMPLE_SCAN_MESSAGES;
         const parsed = parseSmsBatch(rawMessages);
         const valid = parsed.filter((p) => !p.isIgnored);
 

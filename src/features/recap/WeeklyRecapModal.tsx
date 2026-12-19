@@ -360,7 +360,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 type="button"
                 disabled={isSharing}
                 onClick={handleShare}
-                className="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-[16px] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs active:scale-[0.98] transition-all disabled:opacity-50 select-none shadow-sm"
+                className="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-[16px] bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold text-xs active:scale-[0.98] transition-all disabled:opacity-50 select-none shadow-sm"
                 aria-label="Share recap as image"
               >
                 {isSharing ? (

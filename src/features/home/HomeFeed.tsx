@@ -75,7 +75,7 @@ export const FeedItemRow: React.FC<FeedItemRowProps> = ({ item, onClick }) => {
       </div>
 
       <div className="shrink-0 pl-2 text-right type-subhead font-semibold font-tabular text-[var(--text-primary)]">
-        <PrivacyAmount amount={item.amount} prefix="- " />
+        <PrivacyAmount amount={item.amount} prefix={item.isExpense === false ? "+ " : "- "} />
       </div>
     </div>
   );

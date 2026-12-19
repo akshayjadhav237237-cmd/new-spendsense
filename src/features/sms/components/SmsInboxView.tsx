@@ -96,7 +96,7 @@ export const SmsInboxView: React.FC = () => {
             <div className="flex items-center gap-2">
               <h3 className="type-subhead font-semibold text-[var(--text-primary)]">Bank SMS</h3>
               {autoAddEnabled && (
-                <span className="type-caption font-bold px-1.5 py-0.2 rounded-full bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border border-[var(--semantic-success)]/20">
+                <span className="type-caption font-bold px-1.5 py-0.2 rounded-full bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border border-[color:color-mix(in_oklab,var(--semantic-success)_20%,transparent)]">
                   Auto-Add
                 </span>
               )}
@@ -171,7 +171,7 @@ export const SmsInboxView: React.FC = () => {
             <span className="type-caption font-semibold text-[var(--text-secondary)]">
               To review
             </span>
-            <span className="px-2 py-0.5 rounded-full type-caption font-bold bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent)]/20 font-tabular">
+            <span className="px-2 py-0.5 rounded-full type-caption font-bold bg-[var(--accent-subtle)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] font-tabular">
               {pendingDebits.length}
             </span>
           </div>

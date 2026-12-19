@@ -35,7 +35,8 @@ function wrapTabularNumbers(text: string): React.ReactNode {
   const tokens = text.split(numberRegex);
 
   return tokens.map((token, idx) => {
-    if (numberRegex.test(token)) {
+    // split() with a capturing group puts each matched number at an odd index
+    if (idx % 2 === 1 && token) {
       return (
         <span key={idx} className="font-tabular">
           {token}

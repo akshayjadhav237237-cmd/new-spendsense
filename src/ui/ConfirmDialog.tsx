@@ -152,8 +152,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 className={cn(
                   'w-10 h-10 min-w-[40px] rounded-full flex items-center justify-center shrink-0 border select-none transition-colors',
                   isDestructive
-                    ? 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense)] border-[var(--semantic-expense)]/20'
-                    : 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]/20'
+                    ? 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense)] border-[color:color-mix(in_oklab,var(--semantic-expense)_20%,transparent)]'
+                    : 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]'
                 )}
               >
                 {icon ? (

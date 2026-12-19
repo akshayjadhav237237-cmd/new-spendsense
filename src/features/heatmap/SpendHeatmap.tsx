@@ -253,7 +253,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                     {/* Today badge outline */}
                     {day.isToday && (
                       <span
-                        className="absolute inset-0 rounded-[14px] ring-1.5 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-base)] pointer-events-none"
+                        className="absolute inset-0 rounded-[14px] ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-base)] pointer-events-none"
                         aria-hidden="true"
                       />
                     )}

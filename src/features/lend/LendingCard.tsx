@@ -92,7 +92,7 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
     try {
       setIsSettling(true);
       await onQuickSettle(item);
-    } catch {
+    } finally {
       setIsSettling(false);
     }
   };

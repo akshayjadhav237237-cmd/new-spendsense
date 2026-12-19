@@ -246,7 +246,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
 
   if (loading) {
     return (
-      <div className="w-full h-56 rounded-[16px] surface-glass animate-pulse flex items-center justify-center text-muted-foreground type-caption">
+      <div className="w-full h-56 rounded-[16px] glass-flat animate-pulse flex items-center justify-center text-muted-foreground type-caption">
         Loading...
       </div>
     );
@@ -254,7 +254,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
 
   if (seriesList.length === 0) {
     return (
-      <div className="p-6 rounded-[24px] surface-glass border border-border text-center space-y-2">
+      <div className="p-6 rounded-[24px] glass-flat text-center space-y-2">
         <div className="w-10 h-10 mx-auto rounded-[12px] bg-muted/50 text-muted-foreground border border-border flex items-center justify-center">
           <Stack size={20} weight="regular" />
         </div>
@@ -286,7 +286,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
               className={`min-h-[44px] px-3.5 py-1.5 rounded-[12px] type-caption font-semibold flex items-center gap-2 transition-all duration-200 select-none border ${
                 isHidden
                   ? 'bg-muted/30 border-transparent text-muted-foreground opacity-50'
-                  : 'surface-glass border-border text-foreground shadow-xs'
+                  : 'glass-flat text-foreground shadow-xs'
               }`}
             >
               <span className="inline-flex shrink-0" style={{ color: series.color }}>
@@ -299,7 +299,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
       </div>
 
       {/* Main SVG Chart Canvas Area */}
-      <div className="relative w-full overflow-hidden rounded-[16px] surface-glass border border-border p-2">
+      <div className="relative w-full overflow-hidden rounded-[16px] glass-flat p-2">
         <svg
           viewBox={`0 0 ${svgWidth} ${height}`}
           className="w-full h-auto overflow-visible select-none"
@@ -467,7 +467,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
 
       {/* Selected Point Status Bar */}
       {activePoint && (
-        <div className="flex items-center justify-between px-3.5 py-2 rounded-[16px] surface-glass border border-border type-caption shadow-xs">
+        <div className="flex items-center justify-between px-3.5 py-2 rounded-[16px] glass-flat type-caption shadow-xs">
           <div className="flex items-center gap-2">
             <ChartBar size={20} className="text-primary" />
             <span className="text-muted-foreground">

@@ -383,7 +383,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                   variant="outline"
                   size="md"
                   onClick={handleTriggerUndo}
-                  className="min-h-[44px] rounded-[16px] text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] border-[var(--semantic-expense)]/30"
+                  className="min-h-[44px] rounded-[16px] text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] border-[color:color-mix(in_oklab,var(--semantic-expense)_30%,transparent)]"
                   aria-label="Undo split"
                   title="Remove split"
                 >
@@ -570,7 +570,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                   <div
                     key={share.borrowerId}
                     className={`flex items-center justify-between p-3 gap-3 transition-colors ${
-                      isPayer ? 'bg-[var(--accent-subtle)]/30' : 'hover:bg-[var(--bg-glass-elevated)]/50'
+                      isPayer ? 'bg-[color-mix(in_oklab,var(--accent-subtle)_30%,transparent)]' : 'hover:bg-[color-mix(in_oklab,var(--bg-glass-elevated)_50%,transparent)]'
                     }`}
                   >
                     {/* Participant Details */}
@@ -582,7 +582,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                             {share.name}
                           </span>
                           {isPayer && (
-                            <span className="text-[12px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent)]/20">
+                            <span className="text-[12px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
                               PAYER
                             </span>
                           )}
@@ -711,7 +711,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
 
             {/* Validation alert message if invalid */}
             {!calculation.isValid && calculation.validationMessage && (
-              <div className="p-2.5 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense)]/25 text-[var(--semantic-expense)] type-footnote font-medium flex items-center gap-2">
+              <div className="p-2.5 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[color:color-mix(in_oklab,var(--semantic-expense)_25%,transparent)] text-[var(--semantic-expense)] type-footnote font-medium flex items-center gap-2">
                 <WarningCircle size={16} weight="fill" className="shrink-0" />
                 <span>{calculation.validationMessage}</span>
               </div>

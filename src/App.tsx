@@ -72,9 +72,10 @@ import {
 import { generateBackupPayload, generateManifestPayload, importDataFromString } from './features/data/exportImport';
 import { dataEvents } from './core/data/dataEvents';
 import { injectError, clearInjectedError } from './core/test/errorInjection';
+import { Capacitor } from '@capacitor/core';
 
-// Test harness bridge for native SQLite instrumentation & end-to-end verification
-if (typeof window !== 'undefined') {
+// Test harness bridge for browser end-to-end tests. Never exposed inside the Android app.
+if (typeof window !== 'undefined' && !Capacitor.isNativePlatform()) {
   (window as any).__SpendSense__ = {
     getDb,
     expensesRepo,

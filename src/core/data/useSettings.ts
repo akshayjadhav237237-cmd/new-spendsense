@@ -9,6 +9,7 @@ import {
   runInTransaction,
   seedDatabase,
   DEFAULT_SETTINGS,
+  EXTRA_USER_DATA_TABLES,
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
@@ -101,6 +102,9 @@ export function useSettings(): UseSettingsResult {
   const clearAllData = useCallback(async (): Promise<void> => {
     await runInTransaction(async (txDb) => {
       // Clear user data tables in transaction
+      for (const table of EXTRA_USER_DATA_TABLES) {
+        await txDb.run(`DELETE FROM ${table};`);
+      }
       await txDb.run('DELETE FROM receipts;');
       await txDb.run('DELETE FROM expenses;');
       await txDb.run('DELETE FROM payments;');
