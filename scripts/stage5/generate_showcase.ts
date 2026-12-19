@@ -88,7 +88,7 @@ async function renderMockupRow(browser: Browser, mode: 'light' | 'dark', screens
     .cap { font-size: 18px; font-weight: 600; letter-spacing: 0.01em; color: ${cardText}; }
   </style></head><body>
     <div class="hdr">
-      <h1 class="title">SpendSense v${PKG_VERSION} — ${mode === 'light' ? 'Light' : 'Dark'} Experience</h1>
+      <h1 class="title">SpendSense ${PKG_VERSION}</h1>
       <p class="sub">Expenses, money you lend, and nothing leaves your phone</p>
     </div>
     <div class="row">
@@ -111,6 +111,7 @@ async function captureShowcaseScreens(browser: Browser) {
     const context = await browser.newContext({
       viewport: { width: 430, height: 932 },
       deviceScaleFactor: 1,
+      timezoneId: 'Asia/Kolkata',
       hasTouch: true,
       isMobile: true,
     });
@@ -241,6 +242,7 @@ async function recordDemoWalkthrough(browser: Browser) {
   const context = await browser.newContext({
     viewport: { width: 432, height: 932 },
     deviceScaleFactor: 1,
+    timezoneId: 'Asia/Kolkata',
     hasTouch: true,
     isMobile: true,
   });
