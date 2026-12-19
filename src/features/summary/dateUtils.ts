@@ -29,7 +29,7 @@ export function getPeriodDateRange(period: SummaryPeriod, referenceDate = new Da
       endDate,
       prevStartDate,
       prevEndDate,
-      label: 'This Month',
+      label: 'This month',
       prevLabel,
     };
   }
@@ -50,13 +50,13 @@ export function getPeriodDateRange(period: SummaryPeriod, referenceDate = new Da
       endDate,
       prevStartDate,
       prevEndDate,
-      label: 'Last Month',
+      label: 'Last month',
       prevLabel,
     };
   }
 
-  // year-2026
-  const targetYear = 2026;
+  // this-year: always the current calendar year
+  const targetYear = currentYear;
   const startDate = new Date(targetYear, 0, 1, 0, 0, 0, 0).getTime();
   const endDate = new Date(targetYear, 11, 31, 23, 59, 59, 999).getTime();
 
@@ -69,7 +69,7 @@ export function getPeriodDateRange(period: SummaryPeriod, referenceDate = new Da
     endDate,
     prevStartDate,
     prevEndDate,
-    label: 'Year 2026',
-    prevLabel: '2025',
+    label: String(targetYear),
+    prevLabel: String(targetYear - 1),
   };
 }

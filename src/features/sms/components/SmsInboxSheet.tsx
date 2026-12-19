@@ -1,5 +1,5 @@
 /**
- * SpendSense v2 - Detected SMS Inbox BottomSheet
+ * SpendSense v2 - Bank SMS BottomSheet
  * Review pending transactions, bulk approve, configure auto-add mode,
  * rescan inbox, and approve intelligent repayment matches.
  * Liquid Glass styling with tokens and Phosphor icons.
@@ -14,6 +14,7 @@ import {
 } from '@/ui/icons';
 import { BottomSheet } from '../../../ui/BottomSheet';
 import { Button } from '../../../ui/button';
+import { toast } from '../../../ui/useToast';
 import { PermissionRationaleModal } from '../../../core/permissions/PermissionRationaleModal';
 import { useSmsInbox } from '../useSmsInbox';
 import { RepaymentSuggestionCard } from './RepaymentSuggestionCard';
@@ -35,6 +36,8 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
     permissionStatus,
     showPermissionModal,
     setShowPermissionModal,
+    smsAccessBlocked,
+    requestSmsAccessAndScan,
     approveItem,
     rejectItem,
     bulkApprove,
@@ -76,7 +79,10 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
 
   const handlePermissionConfirm = async () => {
     setShowPermissionModal(false);
-    await rescanInbox();
+    const granted = await requestSmsAccessAndScan();
+    if (!granted) {
+      toast.show('SMS access is off. You can still add expenses yourself.', { variant: 'info' });
+    }
   };
 
   return (
@@ -86,7 +92,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
         onClose={onClose}
         title={
           <div className="flex items-center gap-2">
-            <span className="type-headline font-bold text-[var(--text-primary)]">SMS Inbox</span>
+            <span className="type-headline font-bold text-[var(--text-primary)]">SMS inbox</span>
             {items.length > 0 && (
               <span className="px-2 py-0.5 type-caption font-semibold rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] font-tabular">
                 {items.length}
@@ -94,7 +100,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
             )}
           </div>
         }
-        description="Detected bank and UPI alerts"
+        description="From your bank and UPI SMS"
         maxHeight="92vh"
       >
         <div className="space-y-4 pb-4">
@@ -124,7 +130,12 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                 role="switch"
                 aria-checked={autoAddEnabled}
                 aria-label="Toggle auto add mode"
-                onClick={() => toggleAutoAdd(!autoAddEnabled)}
+                onClick={() => {
+                  if (!autoAddEnabled && permissionStatus !== 'granted') {
+                    setShowPermissionModal(true);
+                  }
+                  toggleAutoAdd(!autoAddEnabled);
+                }}
                 className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   autoAddEnabled ? 'bg-[var(--accent)]' : 'bg-[color-mix(in_srgb,var(--text-muted)_45%,transparent)]'
                 }`}
@@ -183,7 +194,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                 leftIcon={<Checks size={20} weight="regular" />}
                 className="type-footnote min-h-[44px] px-3.5 rounded-[16px]"
               >
-                Approve All ({pendingDebits.length})
+                Approve all ({pendingDebits.length})
               </Button>
             </div>
           )}
@@ -224,7 +235,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                   leftIcon={<ArrowClockwise size={20} weight="regular" />}
                   className="w-full min-h-[44px] rounded-[16px]"
                 >
-                  Rescan Inbox
+                  Check again
                 </Button>
               </div>
             </div>
@@ -236,6 +247,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
       <PermissionRationaleModal
         isOpen={showPermissionModal}
         permission="sms"
+        isPermanentlyDenied={smsAccessBlocked}
         onConfirm={handlePermissionConfirm}
         onCancel={() => setShowPermissionModal(false)}
       />

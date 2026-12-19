@@ -123,8 +123,8 @@ export const ChatScreen: React.FC = () => {
         isOpen={isClearDialogOpen}
         onClose={() => setIsClearDialogOpen(false)}
         onConfirm={handleClearChatConfirm}
-        title="Clear Conversation?"
-        description="All messages in this conversation will be permanently deleted from this device."
+        title="Clear this chat?"
+        description="This can't be undone."
         confirmText="Clear"
         cancelText="Cancel"
         isDestructive={true}

@@ -18,7 +18,7 @@ export interface AccountFormSheetProps {
 
 const ACCOUNT_TYPES: { id: string; label: string; icon: React.FC<{ className?: string }>; desc: string }[] = [
   { id: 'cash', label: 'Cash', icon: Money, desc: 'Physical currency' },
-  { id: 'wallet', label: 'UPI / Wallet', icon: Wallet, desc: 'GPay, PhonePe, Paytm' },
+  { id: 'wallet', label: 'UPI / wallet', icon: Wallet, desc: 'GPay, PhonePe, Paytm' },
   { id: 'card', label: 'Card', icon: CreditCard, desc: 'Credit / Debit cards' },
   { id: 'bank', label: 'Savings', icon: Bank, desc: 'Bank account' },
 ];
@@ -95,7 +95,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
       onClose();
     } catch (err) {
       console.error('[AccountFormSheet] Failed to save account:', err);
-      setError(err instanceof Error ? err.message : 'Failed to save account.');
+      setError(err instanceof Error ? err.message : "Couldn't save account.");
     } finally {
       setIsSubmitting(false);
     }
@@ -106,7 +106,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={isEditing ? 'Edit Account / Wallet' : 'Add Account / Wallet'}
-      description="Manage cash, UPI wallets, bank savings, and credit accounts."
+      description="Cash, UPI, bank or card."
       maxHeight="90vh"
       footer={
         <div className="flex items-center gap-3 w-full">
@@ -140,9 +140,9 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
 
         {/* 1. Account Name */}
         <Input
-          label="Account / Wallet Name"
+          label="Name"
           type="text"
-          placeholder="e.g. HDFC Salary, Pocket Cash, Paytm UPI"
+          placeholder="e.g. HDFC salary, pocket cash, Paytm UPI"
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -151,7 +151,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
         {/* 2. Account Type Selector */}
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-muted-foreground select-none">
-            Account Type
+            Account type
           </label>
           <div className="grid grid-cols-2 gap-2">
             {ACCOUNT_TYPES.map((t) => {
@@ -193,24 +193,24 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
           prefixText={defaultCurrency}
           value={balance}
           onChange={(e) => setBalance(e.target.value)}
-          helperText="Balance is adjusted automatically with each transaction."
+          helperText="Goes up and down as you add expenses."
         />
 
         {/* 4. Set Default Account */}
         <div className="p-3 rounded-[16px] bg-card border border-border flex items-center justify-between gap-2">
           <div className="space-y-0.5 pr-2 min-w-0">
             <span className="text-xs font-semibold text-foreground">
-              Make Default Wallet
+              Use by default
             </span>
             <p className="text-[12px] text-muted-foreground">
-              Used automatically when adding new transactions.
+              New expenses use this account.
             </p>
           </div>
           <button
             type="button"
             role="checkbox"
             aria-checked={isDefault}
-            aria-label="Make Default Wallet"
+            aria-label="Use by default"
             onClick={() => setIsDefault(!isDefault)}
             className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-[16px] hover:bg-[var(--accent-subtle)] transition-colors cursor-pointer"
           >

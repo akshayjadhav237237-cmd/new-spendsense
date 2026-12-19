@@ -35,7 +35,7 @@ export const LendScreen: React.FC = () => {
   // W2-18 Reminder Sheet State
   const [reminderTarget, setReminderTarget] = useState<LendingWithDetails | null>(null);
 
-  // W2-19 Borrower Profile State
+  // W2-19 Profile State
   const [profileBorrowerId, setProfileBorrowerId] = useState<string | null>(null);
 
   // W2-20 Statement Generator State
@@ -85,7 +85,7 @@ export const LendScreen: React.FC = () => {
       toast.success('Loan deleted');
       setLendingToDelete(null);
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to delete loan');
+      toast.error(err?.message || "Couldn't delete loan");
     } finally {
       setIsDeletingLending(false);
     }
@@ -110,7 +110,7 @@ export const LendScreen: React.FC = () => {
   return (
     <div className="relative flex min-h-full flex-col text-[var(--text-primary)]">
       <div className="pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.75rem)]" aria-hidden="true" />
-      <h1 className="sr-only">Peer Loans</h1>
+      <h1 className="sr-only">Lend</h1>
 
       {/* Main Content Area with strict 16px screen padding (px-4) */}
       <main className="mx-auto w-full max-w-[430px] flex-1 px-4 py-2">
@@ -138,7 +138,7 @@ export const LendScreen: React.FC = () => {
           </div>
         ) : error ? (
           <div className="p-6 text-center rounded-[24px] bg-[var(--semantic-expense-bg)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense)] space-y-3">
-            <p className="type-headline font-semibold">Unable to load loans</p>
+            <p className="type-headline font-semibold">Couldn't load loans</p>
             <p className="type-footnote text-[var(--text-secondary)]">An unexpected error occurred while loading your peer loans: {error.message}</p>
             <Button
               size="sm"
@@ -147,7 +147,7 @@ export const LendScreen: React.FC = () => {
               leftIcon={<ArrowsClockwise size={16} weight="bold" />}
               className="rounded-[12px]"
             >
-              Try Again
+              Try again
             </Button>
           </div>
         ) : (
@@ -170,7 +170,7 @@ export const LendScreen: React.FC = () => {
         isOpen={Boolean(lendingToDelete)}
         onClose={() => setLendingToDelete(null)}
         onConfirm={handleConfirmDeleteLending}
-        title="Delete Loan?"
+        title="Delete loan?"
         description={
           lendingToDelete ? (
             <span>
@@ -222,7 +222,7 @@ export const LendScreen: React.FC = () => {
         </Suspense>
       )}
 
-      {/* W2-19 Borrower Profile Modal (lazy-mounted on open) */}
+      {/* W2-19 Profile Modal (lazy-mounted on open) */}
       {profileBorrowerId && (
         <Suspense fallback={null}>
           <LazyBorrowerProfileModal

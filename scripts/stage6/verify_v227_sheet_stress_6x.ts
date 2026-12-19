@@ -70,7 +70,7 @@ const SHEETS: SheetSpec[] = [
     id: 'add-loan-sheet',
     tab: 'lend',
     open: async (p) => {
-      await p.locator('button[aria-label="Add New Loan"]').first().click();
+      await p.locator('button[aria-label="Add loan"]').first().click();
     },
     hasInput: true,
     underlyingTarget: '#nav-tab-lend',

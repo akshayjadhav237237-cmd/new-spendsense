@@ -12,6 +12,7 @@ import {
   DeviceMobile,
 } from '@/ui/icons';
 import { Button } from '../../../ui/button';
+import { toast } from '../../../ui/useToast';
 import { PermissionRationaleModal } from '../../../core/permissions/PermissionRationaleModal';
 import { useSmsInbox } from '../useSmsInbox';
 import { RepaymentSuggestionCard } from './RepaymentSuggestionCard';
@@ -28,6 +29,8 @@ export const SmsInboxView: React.FC = () => {
     permissionStatus,
     showPermissionModal,
     setShowPermissionModal,
+    smsAccessBlocked,
+    requestSmsAccessAndScan,
     approveItem,
     rejectItem,
     bulkApprove,
@@ -70,7 +73,10 @@ export const SmsInboxView: React.FC = () => {
 
   const handlePermissionConfirm = async () => {
     setShowPermissionModal(false);
-    await rescanInbox();
+    const granted = await requestSmsAccessAndScan();
+    if (!granted) {
+      toast.show('SMS access is off. You can still add expenses yourself.', { variant: 'info' });
+    }
   };
 
   return (
@@ -88,7 +94,7 @@ export const SmsInboxView: React.FC = () => {
 
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="type-subhead font-semibold text-[var(--text-primary)]">SMS Auto-Read</h3>
+              <h3 className="type-subhead font-semibold text-[var(--text-primary)]">Bank SMS</h3>
               {autoAddEnabled && (
                 <span className="type-caption font-bold px-1.5 py-0.2 rounded-full bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border border-[var(--semantic-success)]/20">
                   Auto-Add
@@ -96,7 +102,7 @@ export const SmsInboxView: React.FC = () => {
               )}
             </div>
             <p className="type-caption text-[var(--text-secondary)] mt-0.5">
-              Reads bank and UPI debit alerts.
+              Turns bank and UPI SMS into expenses.
             </p>
           </div>
         </div>
@@ -109,7 +115,12 @@ export const SmsInboxView: React.FC = () => {
               role="switch"
               aria-checked={autoAddEnabled}
               aria-label="Toggle auto add mode"
-              onClick={() => toggleAutoAdd(!autoAddEnabled)}
+              onClick={() => {
+                  if (!autoAddEnabled && permissionStatus !== 'granted') {
+                    setShowPermissionModal(true);
+                  }
+                  toggleAutoAdd(!autoAddEnabled);
+                }}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 autoAddEnabled ? 'bg-[var(--accent)]' : 'bg-[var(--text-tertiary)]'
               }`}
@@ -130,7 +141,7 @@ export const SmsInboxView: React.FC = () => {
             leftIcon={<ArrowClockwise size={14} weight="bold" className={scanning ? 'animate-spin' : ''} />}
             className="type-footnote min-h-[44px] px-3.5 rounded-[16px] border-[var(--border-hairline)]"
           >
-            Rescan Inbox
+            Check again
           </Button>
         </div>
       </div>
@@ -158,7 +169,7 @@ export const SmsInboxView: React.FC = () => {
         <div className="flex items-center justify-between px-1 pt-1">
           <div className="flex items-center gap-2">
             <span className="type-caption font-semibold text-[var(--text-secondary)]">
-              Pending Transactions
+              To review
             </span>
             <span className="px-2 py-0.5 rounded-full type-caption font-bold bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent)]/20 font-tabular">
               {pendingDebits.length}
@@ -173,7 +184,7 @@ export const SmsInboxView: React.FC = () => {
             leftIcon={<Checks size={20} weight="regular" />}
             className="type-footnote min-h-[44px] px-3.5 rounded-[16px]"
           >
-            Approve All ({pendingDebits.length})
+            Approve all ({pendingDebits.length})
           </Button>
         </div>
       )}
@@ -214,7 +225,7 @@ export const SmsInboxView: React.FC = () => {
           <div className="max-w-xs space-y-1">
             <h3 className="type-headline font-semibold text-[var(--text-primary)]">Inbox is empty</h3>
             <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-              No bank or UPI transactions pending review.
+              Nothing to review.
             </p>
           </div>
 
@@ -226,7 +237,7 @@ export const SmsInboxView: React.FC = () => {
               leftIcon={<ArrowClockwise size={20} weight="regular" />}
               className="w-full min-h-[44px] rounded-[16px]"
             >
-              Scan for SMS
+              Check SMS
             </Button>
           </div>
         </div>
@@ -236,6 +247,7 @@ export const SmsInboxView: React.FC = () => {
       <PermissionRationaleModal
         isOpen={showPermissionModal}
         permission="sms"
+        isPermanentlyDenied={smsAccessBlocked}
         onConfirm={handlePermissionConfirm}
         onCancel={() => setShowPermissionModal(false)}
       />

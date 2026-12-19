@@ -615,7 +615,7 @@ function stripKotlinComments(source: string): string {
     assert.strictEqual(resAllowed.success, true);
   });
 
-  test('evaluateDueReminders sends once per borrower in same sweep and parses 9:00 vs 10:00 numerically', async () => {
+  test('evaluateDueReminders flags once per borrower in same sweep and parses 9:00 vs 10:00 numerically', async () => {
     resetReminderTablesCache();
     const mock = new MockReminderSQLiteConnection({
       precreateReminderTables: true,
@@ -695,10 +695,12 @@ function stripKotlinComments(source: string): string {
     const results = await evaluateDueReminders(now, mock.asConn());
     const byId = Object.fromEntries(results.map((r) => [r.lendingId, r]));
 
-    assert.strictEqual(byId['lend_a1'].actionTaken, 'sent');
+    assert.strictEqual(byId['lend_a1'].actionTaken, 'due');
     assert.strictEqual(byId['lend_a2'].actionTaken, 'skipped');
     assert.match(byId['lend_a2'].reason || '', /cooldown/i);
-    assert.strictEqual(byId['lend_b1'].actionTaken, 'sent');
+    assert.strictEqual(byId['lend_b1'].actionTaken, 'due');
+    // The sweep never sends on its own, so nothing is logged as sent.
+    assert.strictEqual(mock.logs.length, 0);
   });
 
   test('canSendReminder enforces custom quietHours and borrowerLastSentAt', () => {

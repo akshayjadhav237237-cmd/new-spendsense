@@ -225,7 +225,7 @@ export async function executeQuickAddNotificationToggle(
     };
   } catch (err) {
     console.error('[QuickAdd] Failed to toggle notification:', err);
-    toastApi.error('Could not update notification setting');
+    toastApi.error("Couldn't update notification setting");
     return {
       enabled: params.currentEnabled,
       permissionState: 'prompt',
@@ -330,7 +330,7 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
       await plugin.openSettings();
     } catch (err) {
       console.error('[QuickAdd] Failed to open notification settings:', err);
-      toast.error('Could not open app settings');
+      toast.error("Couldn't open app settings");
     }
   }, [plugin]);
 
@@ -350,7 +350,7 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="type-subhead font-medium text-[var(--text-primary)] break-words leading-snug">
-              Quick Add Notification
+              Quick add from notifications
             </h3>
           </div>
         </div>

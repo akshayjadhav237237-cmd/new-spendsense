@@ -88,14 +88,14 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
   const handleSaveEdit = async () => {
     if (!editName.trim()) {
-      toast.error('Borrower name cannot be empty');
+      toast.error('Add a name');
       return;
     }
 
     const trimmedPhone = editPhone.trim();
     const normalizedPhone = trimmedPhone ? normalizeStoredPhone(trimmedPhone) : '';
     if (trimmedPhone && !normalizedPhone) {
-      toast.error('Please enter a valid phone number');
+      toast.error('That phone number looks wrong');
       return;
     }
 
@@ -108,10 +108,10 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         notes: editNotes.trim() || null,
       });
       setIsEditing(false);
-      toast.success('Borrower details updated successfully');
+      toast.success('Saved');
     } catch (err: any) {
       console.error('[BorrowerProfileView] Update failed:', err);
-      toast.error(err.message || 'Failed to update borrower details');
+      toast.error(err.message || "Couldn't update borrower details");
     } finally {
       setIsSaving(false);
     }
@@ -122,7 +122,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
     if (!borrower || isReminding) return;
     const outstanding = stats?.outstandingBalance || 0;
     const formattedOutstanding = formatINR(outstanding);
-    const message = `Hi ${borrower.name}, friendly reminder about the outstanding balance of ${formattedOutstanding} with SpendSense. Please settle when convenient!`;
+    const message = `Hi ${borrower.name.trim().split(/\s+/)[0]}, quick reminder that ${formattedOutstanding} is still pending between us. Send it whenever you can. Thanks!`;
 
     try {
       setIsReminding(true);
@@ -130,8 +130,8 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         phone: borrower.phone,
         message,
         successToast: `Opening WhatsApp reminder for ${borrower.name}`,
-        fallbackToast: 'WhatsApp unavailable — reminder message copied to clipboard!',
-        noPhoneToast: 'Reminder message copied to clipboard!',
+        fallbackToast: "WhatsApp isn't installed, so the message was copied",
+        noPhoneToast: 'Message copied',
       });
     } finally {
       setIsReminding(false);
@@ -171,7 +171,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       <div className="p-6">
         <EmptyState
           icon={<AlertCircle className="w-10 h-10 text-destructive" />}
-          title="Borrower Not Found"
+          title="Person not found"
           description={error?.message || "Could not retrieve the requested borrower's profile."}
           action={
             onClose
@@ -203,7 +203,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
     },
     poor: {
       badge: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30',
-      label: 'At Risk',
+      label: 'Often late',
     },
   }[grade];
 
@@ -240,7 +240,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
           <div className="flex items-center gap-1">
             <IconButton
-              aria-label="Edit Borrower"
+              aria-label="Edit borrower"
               variant="ghost"
               size="md"
               onClick={() => (isEditing ? setIsEditing(false) : startEditing())}
@@ -270,12 +270,12 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               className="min-h-[44px]"
               leftIcon={<Bell className="w-4 h-4" />}
             >
-              Remind Borrower ({formatINR(stats.outstandingBalance)})
+              Remind ({formatINR(stats.outstandingBalance, { showDecimals: false })})
             </Button>
           ) : (
             <div className="w-full py-2.5 px-3 rounded-[16px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center gap-2 text-xs font-medium">
               <CheckCircle2 className="w-4 h-4" />
-              <span>All loans settled • No outstanding balance</span>
+              <span>All settled</span>
             </div>
           )}
         </div>
@@ -286,7 +286,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         <div className="p-4 rounded-[24px] border border-primary/30 bg-primary/5 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-primary uppercase">
-              Edit Borrower Details
+              Edit details
             </span>
             <button
               onClick={() => setIsEditing(false)}
@@ -297,14 +297,14 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
           </div>
 
           <Input
-            label="Full Name"
+            label="Full name"
             value={editName}
             onChange={(e) => setEditName(e.target.value)}
             placeholder="Borrower name"
           />
 
           <Input
-            label="Phone (WhatsApp)"
+            label="Phone"
             value={editPhone}
             onChange={(e) => setEditPhone(e.target.value)}
             placeholder="10-digit mobile number"
@@ -312,7 +312,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
           />
 
           <Input
-            label="Email Address (Optional)"
+            label="Email (optional)"
             type="email"
             value={editEmail}
             onChange={(e) => setEditEmail(e.target.value)}
@@ -325,7 +325,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             <textarea
               value={editNotes}
               onChange={(e) => setEditNotes(e.target.value)}
-              placeholder="e.g. Colleague, reliable, prefer UPI"
+              placeholder="Anything to remember"
               rows={2}
               className="w-full rounded-[16px] border border-input bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
@@ -348,7 +348,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               className="flex-1 min-h-[44px]"
               leftIcon={<Check className="w-4 h-4" />}
             >
-              Save Changes
+              Save changes
             </Button>
           </div>
         </div>
@@ -360,7 +360,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
           <div className="flex items-center gap-2">
             <CheckCircle size={20} className="text-primary" />
             <span className="font-semibold text-sm text-foreground">
-              Borrower Reliability
+              Pays back
             </span>
           </div>
 
@@ -368,10 +368,10 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             type="button"
             onClick={() => setShowFormulaInfo(!showFormulaInfo)}
             className="min-h-[44px] min-w-[44px] px-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors inline-flex items-center justify-center gap-1 text-xs"
-            aria-label="Score calculation formula info"
+            aria-label="How this score works"
           >
             <HelpCircle className="w-4 h-4" />
-            <span className="text-[12px] underline">Formula</span>
+            <span className="text-[12px] underline">How?</span>
           </button>
         </div>
 
@@ -386,14 +386,14 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-semibold text-foreground">
-                {scoreColors.label} Credit Profile
+                {scoreColors.label}
               </span>
               <span className="text-xs text-muted-foreground">
                 {score >= 80
-                  ? 'Consistent on-time repayments'
+                  ? 'Pays back on time'
                   : score >= 50
-                  ? 'Moderate repayment delays observed'
-                  : 'High delay / unpaid loans detected'}
+                  ? 'Sometimes pays late'
+                  : 'Has late or unpaid loans'}
               </span>
             </div>
           </div>
@@ -403,7 +403,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         {showFormulaInfo && (
           <div className="p-3.5 rounded-[16px] border border-primary/25 bg-primary/5 text-xs flex flex-col gap-2">
             <div className="flex items-center justify-between font-semibold text-foreground">
-              <span>Deterministic Reliability Formula</span>
+              <span>How this score works</span>
               <button
                 type="button"
                 aria-label="Close formula info"
@@ -415,33 +415,33 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             </div>
             <div className="text-muted-foreground leading-relaxed flex flex-col gap-1">
               <div>
-                • <strong>Base Score:</strong> Starts at 100 points
+                • <strong>Starts at</strong> 100 points
               </div>
               <div>
-                • <strong>On-Time Settlement:</strong> +5 points per loan settled on/before due date
+                • <strong>Paid on time</strong> +5 points per loan settled on/before due date
               </div>
               <div>
-                • <strong>Overdue Days:</strong> -10 points per overdue day
+                • <strong>Each day late</strong> -10 points per overdue day
               </div>
               <div>
-                • <strong>Unpaid Overdue Loan:</strong> -15 points per active overdue loan
+                • <strong>Still overdue</strong> -15 points per active overdue loan
               </div>
-              <div>• Clamped strictly between 0 and 100 points</div>
+              <div>• Never goes below 0 or above 100</div>
             </div>
 
             {breakdown && (
               <div className="mt-1 pt-2 border-t border-border/60 text-[12px] flex flex-col gap-1 text-foreground">
                 <span className="font-semibold text-muted-foreground text-[12px]">
-                  Breakdown for {borrower.name}:
+                  For {borrower.name}
                 </span>
                 <div className="flex justify-between">
-                  <span>Base Score:</span>
+                  <span>Starts at</span>
                   <span className="font-mono">100 pts</span>
                 </div>
                 {breakdown.onTimeSettlementBonus > 0 && (
                   <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
                     <span>
-                      On-Time Settlements ({breakdown.onTimeSettlementsCount}):
+                      Paid on time ({breakdown.onTimeSettlementsCount})
                     </span>
                     <span className="font-mono">+{breakdown.onTimeSettlementBonus} pts</span>
                   </div>
@@ -449,7 +449,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                 {breakdown.overdueDaysPenalty > 0 && (
                   <div className="flex justify-between text-rose-600 dark:text-rose-400">
                     <span>
-                      Overdue Days ({breakdown.totalOverdueDays} days):
+                      Days late ({breakdown.totalOverdueDays})
                     </span>
                     <span className="font-mono">-{breakdown.overdueDaysPenalty} pts</span>
                   </div>
@@ -457,13 +457,13 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                 {breakdown.unpaidOverduePenalty > 0 && (
                   <div className="flex justify-between text-rose-600 dark:text-rose-400">
                     <span>
-                      Unpaid Overdue Loans ({breakdown.unpaidOverdueLoansCount}):
+                      Still overdue ({breakdown.unpaidOverdueLoansCount})
                     </span>
                     <span className="font-mono">-{breakdown.unpaidOverduePenalty} pts</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold pt-1 border-t border-border/40">
-                  <span>Final Clamped Score:</span>
+                  <span>Score</span>
                   <span className="font-mono">{score}/100</span>
                 </div>
               </div>
@@ -478,7 +478,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             className="bg-card"
             icon={<CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
           >
-            On-Time: {stats?.onTimePercentage ?? 100}%
+            {stats?.onTimePercentage ?? 100}% on time
           </Chip>
 
           <Chip
@@ -486,18 +486,17 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             className="bg-card"
             icon={<Clock className="w-3.5 h-3.5 text-blue-500" />}
           >
-            Avg Repay:{' '}
             {stats?.averageDaysToRepay !== null && stats?.averageDaysToRepay !== undefined
-              ? `${stats.averageDaysToRepay}d`
-              : 'N/A'}
+              ? `Pays in ~${stats.averageDaysToRepay} ${stats.averageDaysToRepay === 1 ? 'day' : 'days'}`
+              : 'No repayments yet'}
           </Chip>
 
           <Chip variant="default" className="bg-card">
-            Active: {breakdown?.activeLoansCount ?? 0}
+            {breakdown?.activeLoansCount ?? 0} open
           </Chip>
 
           <Chip variant="default" className="bg-card">
-            Settled: {breakdown?.settledLoansCount ?? 0}
+            {breakdown?.settledLoansCount ?? 0} settled
           </Chip>
         </div>
       </div>
@@ -528,7 +527,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         leftIcon={<FileText className="w-4 h-4 text-primary" />}
         rightIcon={<ExternalLink className="w-4 h-4 text-muted-foreground" />}
       >
-        <span>Generate Statement & Ledger</span>
+        <span>Make a statement</span>
       </Button>
 
       {/* 5. Unified Chronological Timeline */}
@@ -547,7 +546,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               No transactions recorded
             </span>
             <span className="text-xs text-muted-foreground">
-              Loans and installment payments for this borrower will appear here.
+              Loans and repayments will show up here.
             </span>
           </div>
         ) : (

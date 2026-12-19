@@ -275,7 +275,7 @@ export function renderRecapToCanvas(
   // 2. Best Day
   const bestDayName = recap.bestDay.dayName;
   const bestDayAmount = formatINR(recap.bestDay.amount, { showDecimals: false });
-  const bestDaySub = recap.bestDay.isZeroSpend ? 'No spend recorded!' : 'Lowest spend day';
+  const bestDaySub = recap.bestDay.isZeroSpend ? 'Spent nothing' : 'Lowest spend day';
   drawStatBox(
     margin + 40 + colW + 16,
     'BEST DAY',
@@ -356,14 +356,14 @@ export async function exportCanvasToBlob(canvas: HTMLCanvasElement): Promise<Blo
         try {
           resolve(pngDataUrlToBlob(canvas.toDataURL('image/png')));
         } catch (err) {
-          reject(err instanceof Error ? err : new Error('Failed to convert canvas to PNG blob'));
+          reject(err instanceof Error ? err : new Error("Couldn't convert canvas to PNG blob"));
         }
       }, 'image/png');
     } else {
       try {
         resolve(pngDataUrlToBlob(canvas.toDataURL('image/png')));
       } catch (err) {
-        reject(err instanceof Error ? err : new Error('Failed to convert canvas to PNG blob'));
+        reject(err instanceof Error ? err : new Error("Couldn't convert canvas to PNG blob"));
       }
     }
   });

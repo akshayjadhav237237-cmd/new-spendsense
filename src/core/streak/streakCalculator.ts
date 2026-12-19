@@ -1,5 +1,5 @@
 /**
- * SpendSense - Pure Local-Calendar Logging Streak Calculator
+ * SpendSense - Pure Local-Calendar Streak Calculator
  * Zero XP, level, badge, or database coupling.
  */
 

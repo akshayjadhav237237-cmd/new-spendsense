@@ -354,8 +354,8 @@ async function main() {
     await page2.locator('button[aria-label^="Actions for "]').first().click();
     await page2.locator('[role="menu"] [role="menuitem"]:has-text("Edit")').waitFor({ state: 'visible', timeout: 4000 });
     await page2.locator('[role="menu"] [role="menuitem"]:has-text("Edit")').click();
-    await page2.locator('[data-sheet-root="true"] button:has-text("Delete Loan")').waitFor({ state: 'visible', timeout: 4000 });
-    await page2.locator('[data-sheet-root="true"] button:has-text("Delete Loan")').click();
+    await page2.locator('[data-sheet-root="true"] button:has-text("Delete loan")').waitFor({ state: 'visible', timeout: 4000 });
+    await page2.locator('[data-sheet-root="true"] button:has-text("Delete loan")').click();
     await page2.locator('[role="alertdialog"]').waitFor({ state: 'visible', timeout: 4000 });
     const loanPortal = await inspectTopConfirmDialog(page2);
     await page2.locator('[role="alertdialog"] button:has-text("Delete")').click();
@@ -389,10 +389,10 @@ async function main() {
     await page2.locator('#nav-tab-home').click();
     await delay(300);
     await page2.locator('button[aria-label="Settings"]').first().click();
-    await page2.locator('[role="button"]:has-text("Backups, Export & Restore")').first().waitFor({ state: 'visible', timeout: 5000 });
-    await page2.locator('[role="button"]:has-text("Backups, Export & Restore")').first().click();
-    await page2.getByRole('button', { name: 'Backup Now', exact: true }).waitFor({ state: 'visible', timeout: 5000 });
-    await page2.getByRole('button', { name: 'Backup Now', exact: true }).click();
+    await page2.locator('[role="button"]:has-text("Backups")').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page2.locator('[role="button"]:has-text("Backups")').first().click();
+    await page2.getByRole('button', { name: 'Backup now', exact: true }).waitFor({ state: 'visible', timeout: 5000 });
+    await page2.getByRole('button', { name: 'Backup now', exact: true }).click();
     await delay(1000);
 
     await page2.locator('button[title="Restore this backup"]').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -418,7 +418,7 @@ async function main() {
       return Number(r.values?.[0]?.c ?? 0);
     });
 
-    await page2.locator('button[title="Delete backup snapshot"]').first().click();
+    await page2.locator('button[title="Delete backup"]').first().click();
     await page2.locator('[role="alertdialog"] button:has-text("Delete")').waitFor({ state: 'visible', timeout: 4000 });
     await page2.locator('[role="alertdialog"] button:has-text("Delete")').click(); // NO force!
     await delay(600);
@@ -466,11 +466,11 @@ async function main() {
       );
     });
     await page2.locator('button:has-text("History")').first().click();
-    await page2.locator('button:has-text("Clear History")').first().waitFor({ state: 'visible', timeout: 4000 });
-    await page2.locator('button:has-text("Clear History")').first().click();
-    await page2.locator('[role="alertdialog"] button:has-text("Clear History")').waitFor({ state: 'visible', timeout: 4000 });
+    await page2.locator('button:has-text("Clear history")').first().waitFor({ state: 'visible', timeout: 4000 });
+    await page2.locator('button:has-text("Clear history")').first().click();
+    await page2.locator('[role="alertdialog"] button:has-text("Clear history")').waitFor({ state: 'visible', timeout: 4000 });
     const remPortal = await inspectTopConfirmDialog(page2);
-    await page2.locator('[role="alertdialog"] button:has-text("Clear History")').click(); // NO force!
+    await page2.locator('[role="alertdialog"] button:has-text("Clear history")').click(); // NO force!
     await delay(500);
     const logsLeft = await page2.evaluate(async () => {
       const db = await (window as any).__SpendSense__.getDb();
@@ -482,7 +482,7 @@ async function main() {
     await delay(300);
 
     // Reset All Data?
-    await page2.locator('button:has-text("Reset All Data")').first().click();
+    await page2.locator('button:has-text("Erase all data")').first().click();
     await page2.locator('[role="alertdialog"] button:has-text("Reset")').waitFor({ state: 'visible', timeout: 4000 });
     const resetPortal = await inspectTopConfirmDialog(page2);
     await page2.locator('[role="alertdialog"] button:has-text("Reset")').click(); // NO force!

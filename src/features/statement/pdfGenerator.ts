@@ -370,7 +370,7 @@ export function generatePdfStatement(
       // Header Title & Badge
       drawText('SpendSense', margin, currentY + 12, 10, true, palette.textPrimary);
       drawText(
-        'SpendSense Lending Statement',
+        'Statement',
         margin,
         currentY + 34,
         20,
@@ -388,7 +388,7 @@ export function generatePdfStatement(
       );
       currentY += 50;
 
-      // --- Borrower Profile Box ---
+      // --- Profile Box ---
       const borrowerBoxH = 60;
       fillRect(margin, currentY, contentWidth, borrowerBoxH, palette.cardBackground);
       strokeRect(margin, currentY, contentWidth, borrowerBoxH, palette.cardBorder);
@@ -532,7 +532,7 @@ export function generatePdfStatement(
       fillRect(margin, currentY, contentWidth, 36, palette.cardBackground);
       strokeRect(margin, currentY, contentWidth, 36, palette.tableBorder);
       drawText(
-        'No transactions recorded for this borrower.',
+        'Nothing here yet.',
         margin + contentWidth / 2,
         currentY + 22,
         10,

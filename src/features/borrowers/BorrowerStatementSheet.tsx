@@ -59,9 +59,9 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
     const ok = await copyToClipboard(text);
     if (ok) {
       markCopied();
-      toast.success('Statement copied to clipboard!');
+      toast.success('Copied');
     } else {
-      toast.error('Failed to copy statement');
+      toast.error("Couldn't copy");
     }
   };
 
@@ -75,8 +75,8 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         phone: borrower.phone,
         message: text,
         successToast: `Opening WhatsApp for ${borrower.name}...`,
-        fallbackToast: 'WhatsApp unavailable — statement copied to clipboard!',
-        noPhoneToast: 'Statement copied to clipboard!',
+        fallbackToast: "WhatsApp isn't installed, so the statement was copied",
+        noPhoneToast: 'Copied',
       });
       if (result.method === 'clipboard' && result.success) {
         markCopied();
@@ -93,7 +93,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
       title={
         <div className="flex items-center gap-2">
           <FileText className="w-5 h-5 text-primary" />
-          <span className="font-semibold text-foreground">Borrower Statement</span>
+          <span className="font-semibold text-foreground">Borrower statement</span>
         </div>
       }
       description={`Generated for ${borrower.name} on ${formatIndianDate(generatedAt, 'medium')}`}
@@ -138,7 +138,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         {/* Financial Summary 3-Box Grid */}
         <div className="grid grid-cols-3 gap-2">
           <div className="p-3 rounded-[16px] border border-border bg-card flex flex-col gap-1">
-            <span className="text-[12px] font-medium text-muted-foreground">Total Lent</span>
+            <span className="text-[12px] font-medium text-muted-foreground">Total lent</span>
             <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
               {formatINR(totalLent)}
             </span>
@@ -166,11 +166,11 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         {/* Reliability & On-Time Performance */}
         <div className="flex items-center justify-between p-3 rounded-[16px] border border-border bg-secondary/30 text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="text-muted-foreground">Reliability Score:</span>
+            <span className="text-muted-foreground">Score</span>
             <span className="font-bold text-foreground">{reliabilityScore}/100</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-muted-foreground">On-Time Repayment:</span>
+            <span className="text-muted-foreground">On time</span>
             <span className="font-bold text-foreground">{onTimePercentage}%</span>
           </div>
         </div>
@@ -185,7 +185,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
 
           {transactions.length === 0 ? (
             <div className="p-6 text-center text-xs text-muted-foreground border border-dashed border-border rounded-[16px]">
-              No transactions recorded for this borrower.
+              Nothing here yet.
             </div>
           ) : (
             <div className="border border-border rounded-[16px] overflow-hidden divide-y divide-border bg-card">

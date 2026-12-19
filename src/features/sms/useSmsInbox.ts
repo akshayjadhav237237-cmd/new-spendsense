@@ -26,6 +26,7 @@ import { parseSms, parseSmsBatch } from './parser/smsParser';
 import { inferCategory } from './parser/patterns';
 import {
   capacitorSmsBridge,
+  requestSmsReadAccess,
   syncNativeSms,
   type SmsSyncDependencies,
 } from './smsQueueSync';
@@ -58,6 +59,10 @@ export interface UseSmsInboxResult {
   permissionStatus: 'granted' | 'denied' | 'prompt';
   showPermissionModal: boolean;
   setShowPermissionModal: (show: boolean) => void;
+  /** True when Android won't show the SMS prompt again. */
+  smsAccessBlocked: boolean;
+  /** Asks Android for SMS access, then scans. Call after the disclosure. */
+  requestSmsAccessAndScan: () => Promise<boolean>;
   refresh: () => Promise<void>;
   approveItem: (item: SmsInboxItem, overrides?: ApproveItemOverrides) => Promise<void>;
   rejectItem: (id: string) => Promise<void>;
@@ -65,6 +70,13 @@ export interface UseSmsInboxResult {
   recordRepayment: (smsItem: SmsInboxItem, lendingId: string) => Promise<void>;
   rescanInbox: (customMessages?: RawSmsMessage[]) => Promise<{ scanned: number; newItems: number }>;
   toggleAutoAdd: (enabled: boolean) => Promise<void>;
+}
+
+async function checkSmsStatus(): Promise<'granted' | 'denied' | 'prompt'> {
+  if (capacitorSmsBridge.isNativeAvailable()) {
+    return (await capacitorSmsBridge.checkReadPermission()) ? 'granted' : 'prompt';
+  }
+  return checkPermission('sms');
 }
 
 export const DEFAULT_SYNC_DEPS: SmsSyncDependencies = {
@@ -117,6 +129,7 @@ export function useSmsInbox(): UseSmsInboxResult {
   const [scanning, setScanning] = useState<boolean>(false);
   const [permissionStatus, setPermissionStatus] = useState<'granted' | 'denied' | 'prompt'>('prompt');
   const [showPermissionModal, setShowPermissionModal] = useState<boolean>(false);
+  const [smsAccessBlocked, setSmsAccessBlocked] = useState<boolean>(false);
 
   // Keep references to avoid race conditions
   const autoAddRef = useRef(autoAddEnabled);
@@ -215,7 +228,7 @@ export function useSmsInbox(): UseSmsInboxResult {
       }
     };
 
-    checkPermission('sms')
+    checkSmsStatus()
       .then((status) => {
         if (active) setPermissionStatus(status);
       })
@@ -229,7 +242,7 @@ export function useSmsInbox(): UseSmsInboxResult {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
         return;
       }
-      checkPermission('sms')
+      checkSmsStatus()
         .then((status) => {
           if (active) setPermissionStatus(status);
         })
@@ -554,6 +567,19 @@ export function useSmsInbox(): UseSmsInboxResult {
     []
   );
 
+  const requestSmsAccessAndScan = useCallback(async (): Promise<boolean> => {
+    const result = await requestSmsReadAccess();
+    if (result !== 'granted') {
+      setSmsAccessBlocked(result === 'blocked');
+      setPermissionStatus('denied');
+      return false;
+    }
+    setSmsAccessBlocked(false);
+    setPermissionStatus('granted');
+    await rescanInbox();
+    return true;
+  }, [rescanInbox]);
+
   return {
     items,
     repaymentSuggestions,
@@ -565,6 +591,8 @@ export function useSmsInbox(): UseSmsInboxResult {
     permissionStatus,
     showPermissionModal,
     setShowPermissionModal,
+    smsAccessBlocked,
+    requestSmsAccessAndScan,
     refresh,
     approveItem,
     rejectItem,

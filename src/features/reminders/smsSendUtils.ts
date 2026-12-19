@@ -603,8 +603,8 @@ export function resolveSmsFallbackDecision(
     canOpenWhatsApp: true,
     userMessage:
       errorText.trim().length > 0
-        ? `Could not send SMS (${errorText.trim()}). Message copied — use WhatsApp or paste manually.`
-        : 'Could not send SMS. Message copied — use WhatsApp or paste manually.',
+        ? `Couldn't send SMS (${errorText.trim()}). Message copied — use WhatsApp or paste manually.`
+        : "Couldn't send SMS. Message copied — use WhatsApp or paste manually.",
   };
 }
 

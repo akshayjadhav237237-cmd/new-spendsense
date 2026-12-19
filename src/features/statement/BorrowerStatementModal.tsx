@@ -191,7 +191,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             <FileText className="w-4 h-4 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-foreground">Lending Statement</h2>
+            <h2 className="text-base font-semibold text-foreground">Lending statement</h2>
             <p className="text-xs text-muted-foreground font-normal">
               {borrower.name} • {statementData.items.length} transactions
             </p>
@@ -223,7 +223,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             isLoading={isSharing}
             leftIcon={<ShareNetwork className="w-4 h-4" />}
           >
-            Share Statement
+            Share statement
           </Button>
         </div>
       }
@@ -265,7 +265,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               )}
             >
               <FileText className="w-4 h-4 stroke-[2]" />
-              PDF Document
+              PDF document
             </button>
           </div>
 
@@ -320,7 +320,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
         <div className="grid grid-cols-3 gap-2 p-3 bg-muted/30 rounded-[24px] border border-border/50">
           <div>
             <span className="text-[12px] font-semibold text-muted-foreground">
-              Total Lent
+              Total lent
             </span>
             <div className="text-xs sm:text-sm font-bold text-lend mt-0.5 tabular-nums">
               {formatCurrencyString(statementData.summary.totalLent)}
@@ -328,7 +328,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           </div>
           <div>
             <span className="text-[12px] font-semibold text-muted-foreground">
-              Total Paid
+              Total paid
             </span>
             <div className="text-xs sm:text-sm font-bold text-income mt-0.5 tabular-nums">
               {formatCurrencyString(statementData.summary.totalPaid)}
@@ -361,9 +361,9 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               <div className="w-12 h-12 rounded-[24px] bg-primary/10 flex items-center justify-center text-primary">
                 <Clock size={24} />
               </div>
-              <p className="text-sm font-medium text-foreground">Rendering Statement...</p>
+              <p className="text-sm font-medium text-foreground">Making statement...</p>
               <p className="text-xs text-muted-foreground">
-                Preparing ledger
+                One moment
               </p>
               <div className="w-48 space-y-2 pt-2">
                 <Skeleton className="h-3 w-full" />
@@ -399,7 +399,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
                   <div className="bg-primary/10 text-primary text-[12px] font-semibold px-3 py-1.5 flex items-center justify-between border-b border-primary/20">
                     <span className="flex items-center gap-1.5">
                       <FileText size={20} />
-                      PDF Format Ready
+                      PDF ready
                     </span>
                     <span className="text-[12px] font-mono text-muted-foreground tabular-nums">
                       {generatedPdf.filename}
@@ -418,7 +418,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
                     {generatedPdf.filename}
                   </div>
                   <div className="text-xs text-muted-foreground max-w-sm">
-                    PDF ready. Tap Share or Save below to export.
+                    Share it or save it.
                   </div>
                 </div>
               )}
@@ -426,9 +426,9 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-2">
               <WarningCircle className="w-8 h-8 text-muted-foreground" />
-              <p className="text-sm font-medium text-foreground">No Statement Available</p>
+              <p className="text-sm font-medium text-foreground">No statement</p>
               <p className="text-xs text-muted-foreground">
-                Could not load statement for this borrower.
+                Couldn't make a statement for this person.
               </p>
             </div>
           )}

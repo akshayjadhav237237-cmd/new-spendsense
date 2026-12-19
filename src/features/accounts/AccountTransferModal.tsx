@@ -144,7 +144,7 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title="Transfer Funds"
+      title="Transfer"
       description="Move money between accounts"
       maxHeight="92vh"
       footer={
@@ -290,11 +290,11 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
           </div>
         </div>
 
-        {/* Projected Balances Preview Card */}
+        {/* After transfer Preview Card */}
         {parsedAmount > 0 && sourceAccount && destAccount && fromAccountId !== toAccountId && (
           <div className="p-3.5 rounded-[24px] glass-flat space-y-2 type-footnote">
             <span className="font-medium text-[var(--text-secondary)] block type-caption">
-              Projected Balances
+              After transfer
             </span>
             <div className="flex items-center justify-between">
               <span className="text-[var(--text-primary)]">{sourceAccount.name}:</span>

@@ -32,8 +32,8 @@ export async function runSweepVerification(ctx: {
     await seedRealisticDataInPage(page);
 
     await page.locator('#nav-tab-lend').click();
-    await page.waitForSelector('button[aria-label="Add New Loan"]', { timeout: 6000 });
-    await page.locator('button[aria-label="Add New Loan"]').click();
+    await page.waitForSelector('button[aria-label="Add loan"]', { timeout: 6000 });
+    await page.locator('button[aria-label="Add loan"]').click();
     await page.waitForSelector('input[placeholder*="9876543210"]', { timeout: 6000 });
     await assertNoBlankScreen(page, 'S7 LendingFormSheet');
 

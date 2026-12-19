@@ -174,7 +174,7 @@ export async function checkAndProcessRecurring(): Promise<CheckAndProcessResult>
           result.processedCount > 1 ? 's' : ''
         }: ${names}`,
         {
-          title: 'Recurring Scheduled',
+          title: 'Recurring',
           duration: 4000,
         }
       );

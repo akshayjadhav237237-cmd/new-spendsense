@@ -66,7 +66,7 @@ export async function runSweepVerification(ctx: {
 
     // Type manual voice fallback phrase & parse
     await page.locator('#voice-manual-input').fill('Spent 450 on Stage1 Coffee via UPI');
-    await page.locator('button[aria-label="Parse expense phrase"]').click();
+    await page.locator('button[aria-label="Read this"]').click();
     await page.waitForSelector('#voice-amount-input', { timeout: 6000 });
 
     const parsedAmt = await page.locator('#voice-amount-input').inputValue();

@@ -27,7 +27,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
     try {
       setStatusMessage('Restoring tables and validating integrity...');
       await restoreFromLatestBackup();
-      toast.success('Database successfully restored from backup!');
+      toast.success('Restored from backup');
       if (onRestored) {
         onRestored();
       }
@@ -73,10 +73,10 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
               </div>
               <div>
                 <span className="text-[12px] font-bold text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-500/20">
-                  Critical Reliability Alert
+                  Something's wrong with your data
                 </span>
                 <h2 id="integrity-modal-title" className="text-lg font-bold text-[var(--text-primary,hsl(var(--foreground)))] mt-1 leading-tight">
-                  Database integrity issue detected
+                  SpendSense couldn't read part of your data
                 </h2>
               </div>
             </div>
@@ -86,11 +86,11 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
               SQLite integrity check reported a database anomaly or corruption. To prevent data corruption or transaction loss, you can immediately restore your database from the last healthy snapshot.
             </p>
 
-            {/* Error Details Box */}
+            {/* Details Box */}
             {errorMessage && (
               <div className="mb-5 rounded-lg bg-red-500/10 dark:bg-black/60 border border-red-500/30 p-3 font-mono text-xs text-red-700 dark:text-red-300 break-words max-h-24 overflow-y-auto">
                 <div className="flex items-center gap-1.5 font-bold text-red-600 dark:text-red-400 mb-1">
-                  <Database size={14} /> Diagnostic Error:
+                  <Database size={14} /> Details
                 </div>
                 {errorMessage}
               </div>
@@ -112,7 +112,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
                 leftIcon={!isRestoring ? <ArrowCounterClockwise size={18} weight="bold" /> : undefined}
                 data-testid="restore-last-backup-btn"
               >
-                {isRestoring ? 'Restoring Database...' : 'Restore from Last Backup'}
+                {isRestoring ? 'Restoring Database...' : 'Restore last backup'}
               </Button>
               <Button
                 variant="secondary"

@@ -84,7 +84,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
     if (copied) {
       toast.show('Copied to clipboard', { variant: 'info' });
     } else {
-      toast.error('Unable to copy message');
+      toast.error("Couldn't copy");
     }
   };
 
@@ -93,11 +93,11 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
     try {
       setIsClearing(true);
       await reminderLogRepo.clear(lendingId);
-      toast.success('Logs cleared');
+      toast.success('Cleared');
       setLogs([]);
       setIsConfirmClearOpen(false);
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to clear logs');
+      toast.error(err?.message || "Couldn't clear logs");
     } finally {
       setIsClearing(false);
     }
@@ -114,9 +114,9 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="type-headline text-[var(--text-primary)]">Reminder History</h2>
+              <h2 className="type-headline text-[var(--text-primary)]">Reminder history</h2>
               <p className="type-caption text-[var(--text-secondary)]">
-                Audit log of sent payment nudges
+                Reminders you've sent
               </p>
             </div>
           </div>
@@ -132,7 +132,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
               disabled={logs.length === 0}
             >
               <Trash className="w-3.5 h-3.5 mr-1.5" />
-              Clear History
+              Clear history
             </Button>
             <Button
               type="button"
@@ -155,7 +155,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search history..."
+                placeholder="Search"
                 className="w-full min-h-[44px] pl-9 pr-3.5 py-2 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-primary)] type-caption placeholder:text-[var(--text-tertiary)] focus:outline-none"
               />
             </div>
@@ -164,7 +164,6 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
             <div className="flex flex-wrap items-center gap-2 pb-1">
               {[
                 { id: 'all', label: 'All' },
-                { id: 'delivered', label: 'Delivered' },
                 { id: 'sent', label: 'Sent' },
                 { id: 'failed', label: 'Failed' },
               ].map((tab) => {
@@ -192,7 +191,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
             <div className="py-8">
               <EmptyState
                 icon={<FileText className="w-7 h-7" />}
-                title="No Reminders Logged"
+                title="No reminders sent yet"
                 description={
                   searchQuery
                     ? 'No reminder logs matched your search.'
@@ -275,9 +274,9 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
         isOpen={isConfirmClearOpen}
         onClose={() => setIsConfirmClearOpen(false)}
         onConfirm={handleConfirmClear}
-        title="Clear History?"
-        description="Are you sure you want to clear all reminder logs?"
-        confirmText="Clear History"
+        title="Clear history?"
+        description="Your reminder history will be deleted."
+        confirmText="Clear history"
         isDestructive={true}
         isLoading={isClearing}
       />

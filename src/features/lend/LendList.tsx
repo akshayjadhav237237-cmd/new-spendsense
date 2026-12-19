@@ -153,7 +153,7 @@ export const LendList: React.FC<LendListProps> = ({
           <button
             type="button"
             onClick={onAddNew}
-            aria-label="Add New Loan"
+            aria-label="Add loan"
             className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_18px_-6px_var(--accent)] outline-none transition-transform focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:scale-95"
           >
             <Plus size={22} weight="regular" />
@@ -212,10 +212,10 @@ export const LendList: React.FC<LendListProps> = ({
           {activeTab === 'pending' && (
             <EmptyState
               icon={<CheckCircle size={28} weight="fill" className="text-[var(--semantic-success)]" />}
-              title="All Loans Settled"
-              description="You have no pending balances to collect or repay."
+              title="All settled"
+              description="Nobody owes you, and you owe nobody."
               action={{
-                label: 'Add New Loan',
+                label: 'Add loan',
                 onClick: onAddNew,
                 variant: 'primary',
               }}
@@ -225,10 +225,10 @@ export const LendList: React.FC<LendListProps> = ({
           {activeTab === 'returned' && (
             <EmptyState
               icon={<HandCoins size={28} weight="regular" className="text-[var(--accent)]" />}
-              title="No Settled Loans Yet"
-              description="Completed and fully settled loans will appear here."
+              title="Nothing settled yet"
+              description="Paid-back loans show up here."
               action={{
-                label: 'Add Loan',
+                label: 'Add loan',
                 onClick: onAddNew,
                 variant: 'secondary',
               }}
@@ -238,10 +238,10 @@ export const LendList: React.FC<LendListProps> = ({
           {activeTab === 'all' && (
             <EmptyState
               icon={<HandCoins size={28} weight="regular" className="text-[var(--text-secondary)]" />}
-              title="No Loans Tracked"
-              description="Track money lent to or borrowed from others."
+              title="No loans yet"
+              description="Keep track of money you lend or borrow."
               action={{
-                label: 'Add First Loan',
+                label: 'Add loan',
                 onClick: onAddNew,
                 variant: 'primary',
                 icon: <Plus size={16} weight="bold" />,

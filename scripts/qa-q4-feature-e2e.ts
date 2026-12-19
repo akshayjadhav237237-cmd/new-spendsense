@@ -660,7 +660,7 @@ async function runQ4FeatureE2E() {
 
     // 1. Message formatting
     const msg = buildReminderMessage(mockLoanWithPhone);
-    const expectedFormat = msg.includes('Rohit Sharma') && msg.includes('₹5,000') && msg.includes('Dinner split') && msg.includes('₹3,000');
+    const expectedFormat = msg.includes('Hi Rohit,') && msg.includes('₹5,000') && msg.includes('Dinner split') && msg.includes('₹3,000');
 
     // 2. WhatsApp URL & phone clean
     const { url, phone } = getWhatsAppReminderUrl(mockLoanWithPhone);

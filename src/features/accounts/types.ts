@@ -109,45 +109,45 @@ export const ACCOUNT_TYPE_CONFIG: Record<
   }
 > = {
   cash: {
-    label: 'Cash Wallet',
+    label: 'Cash wallet',
     defaultIcon: 'Money',
     defaultColor: 'var(--semantic-success)',
-    description: 'Physical cash, paper bills & coins',
+    description: 'Notes and coins',
   },
   bank: {
-    label: 'Bank Account',
+    label: 'Bank account',
     defaultIcon: 'Bank',
     defaultColor: 'var(--accent)',
-    description: 'Checking or salary account with debit card / net banking',
+    description: 'Salary or savings account',
   },
   wallet: {
-    label: 'Digital Wallet',
+    label: 'Digital wallet',
     defaultIcon: 'Wallet',
     defaultColor: 'var(--accent)',
-    description: 'Paytm, PhonePe, Amazon Pay, UPI balance',
+    description: 'Paytm, PhonePe, Amazon Pay',
   },
   credit: {
-    label: 'Credit Card',
+    label: 'Credit card',
     defaultIcon: 'CreditCard',
     defaultColor: 'var(--semantic-warning)',
-    description: 'Revolving line of credit or credit card',
+    description: 'Credit card',
   },
   savings: {
     label: 'Savings / FD',
     defaultIcon: 'PiggyBank',
     defaultColor: 'var(--semantic-success)',
-    description: 'High-yield savings or fixed deposit reserve',
+    description: 'Savings or fixed deposit',
   },
   investment: {
     label: 'Investment',
     defaultIcon: 'TrendUp',
     defaultColor: 'var(--accent)',
-    description: 'Stocks, mutual funds, or crypto holdings',
+    description: 'Stocks and mutual funds',
   },
   other: {
     label: 'Other',
     defaultIcon: 'CurrencyInr',
     defaultColor: 'var(--text-secondary)',
-    description: 'Custom financial reserve or miscellaneous',
+    description: 'Anything else',
   },
 };

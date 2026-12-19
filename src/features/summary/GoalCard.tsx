@@ -97,7 +97,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
 
   const handleAddFundsSubmit = async (amountToAdd: number) => {
     if (amountToAdd <= 0 || isNaN(amountToAdd)) {
-      toast.error('Please enter a valid amount greater than 0');
+      toast.error('Enter an amount');
       return;
     }
 
@@ -117,7 +117,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
       setFundsAmount('');
     } catch (err) {
       console.error('[GoalCard] Failed to add funds:', err);
-      toast.error(err instanceof Error ? err.message : 'Failed to add funds');
+      toast.error(err instanceof Error ? err.message : "Couldn't add funds");
     } finally {
       setIsAddingFunds(false);
     }
@@ -131,7 +131,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
       setIsDeleteOpen(false);
     } catch (err) {
       console.error('[GoalCard] Failed to delete goal:', err);
-      toast.error('Failed to delete goal');
+      toast.error("Couldn't delete goal");
     } finally {
       setIsDeleting(false);
     }
@@ -252,7 +252,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
         <div className="flex items-center justify-between type-caption text-muted-foreground pt-0.5">
           <span className="font-medium">
             {isAchieved
-              ? 'Target achieved!'
+              ? 'Done'
               : `₹${remaining.toLocaleString('en-IN')} remaining`}
           </span>
           {percentage < 100 && (
@@ -274,7 +274,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
             className="w-full min-h-[52px] flex items-center justify-center gap-1.5 type-footnote font-semibold rounded-[12px] surface-glass border-border hover:bg-muted/20 transition-all shadow-xs"
           >
             <Plus size={16} weight="bold" />
-            <span>Add Funds</span>
+            <span>Add funds</span>
           </Button>
         ) : (
           <div className="min-h-[44px] px-3 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-footnote font-semibold flex items-center justify-center gap-1.5">
@@ -298,7 +298,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           {/* Quick preset chips - 44px min touch targets, concentric control radii 12px */}
           <div>
             <label className="block type-caption font-medium text-muted-foreground mb-2">
-              Quick Deposit Amount
+              Amount
             </label>
             <div className="grid grid-cols-4 gap-2">
               {[500, 1000, 2000, 5000].map((preset) => (
@@ -316,7 +316,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
 
           <div>
             <label className="block type-caption font-medium text-muted-foreground mb-1.5">
-              Custom Amount (₹)
+              Custom amount (₹)
             </label>
             <Input
               type="number"
@@ -361,9 +361,9 @@ export const GoalCard: React.FC<GoalCardProps> = ({
         onClose={() => setIsDeleteOpen(false)}
         onConfirm={handleDeleteConfirm}
         title={`Delete Goal "${goal.name}"?`}
-        description="This will permanently delete this savings goal. Your logged transactions will remain untouched."
+        description="Your expenses won't be affected."
         confirmText={isDeleting ? 'Deleting...' : 'Delete Goal'}
-        cancelText="Keep Goal"
+        cancelText="Keep goal"
         isDestructive={true}
       />
     </div>

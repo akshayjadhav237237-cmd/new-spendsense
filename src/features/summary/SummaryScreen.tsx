@@ -72,7 +72,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
     <div className="flex flex-col min-h-full w-full max-w-[430px] mx-auto text-foreground">
       {/* iOS Liquid Glass Large Title Header (collapses on scroll) */}
       <div className="pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]" aria-hidden="true" />
-      <h1 className="sr-only">Spending Summary</h1>
+      <h1 className="sr-only">Spending summary</h1>
 
       {/* Main Scrollable Content (staged progressive hydration across frames) */}
       <div className="flex-1 px-4 py-5 space-y-4 pb-4 ss-screen-pad">
@@ -112,7 +112,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
             <span className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-primary flex items-center justify-center shrink-0">
               <ChartBar size={20} weight="regular" />
             </span>
-            <span className="flex-1 min-w-0 type-subhead font-semibold text-foreground truncate">Weekly Recap</span>
+            <span className="flex-1 min-w-0 type-subhead font-semibold text-foreground truncate">Weekly recap</span>
             <CaretRight size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
           </button>
         </div>

@@ -91,7 +91,7 @@ async function run() {
     // Open Settings -> Backups, Export & Restore
     await page.locator('button[aria-label="Settings"]').first().click();
     await page.waitForTimeout(300);
-    const dmBtn = page.getByText('Backups, Export & Restore').first();
+    const dmBtn = page.getByText('Backups').first();
     await dmBtn.scrollIntoViewIfNeeded();
     await dmBtn.click();
     await page.waitForTimeout(350);
@@ -157,7 +157,7 @@ async function run() {
       buffer: Buffer.from(fixtureJson),
     });
     await page.waitForSelector('[data-testid="import-preview-summary"]', { timeout: 5000 });
-    await page.locator('button', { hasText: 'Confirm & Restore' }).click();
+    await page.locator('button', { hasText: 'Restore' }).click();
     await page.waitForFunction(
       () => !document.querySelector('[data-testid="import-preview-summary"]'),
       { timeout: 10000 }
@@ -190,7 +190,7 @@ async function run() {
     const dupNum = parseInt(dupCountText.trim(), 10);
     check(dupNum >= 4, 'second_preview_reports_duplicates_count', `dupes=${dupNum}`);
 
-    await page.locator('button', { hasText: 'Confirm & Restore' }).click();
+    await page.locator('button', { hasText: 'Restore' }).click();
     await page.waitForFunction(
       () => !document.querySelector('[data-testid="import-preview-summary"]'),
       { timeout: 10000 }

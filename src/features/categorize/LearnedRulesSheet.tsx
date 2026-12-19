@@ -259,13 +259,13 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
       title={
         <div className="flex items-center gap-2">
           <Brain className="w-5 h-5 text-primary stroke-[2]" />
-          <span>Learned Category Rules</span>
+          <span>Category rules</span>
           <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-mono font-medium">
             {rules.length}
           </span>
         </div>
       }
-      description="Smart rules auto-learned from your category assignments"
+      description="Made from the categories you pick"
       maxHeight="85vh"
     >
       <div className="flex flex-col gap-4 pb-6">
@@ -275,7 +275,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground stroke-[2]" />
             <Input
               type="text"
-              placeholder="Search merchants or categories..."
+              placeholder="Search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-11 min-h-[44px] text-xs bg-muted/40"
@@ -300,7 +300,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-2 text-muted-foreground">
             <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs">Loading learned rules...</span>
+            <span className="text-xs">Loading...</span>
           </div>
         ) : filteredRules.length === 0 ? (
           <EmptyState

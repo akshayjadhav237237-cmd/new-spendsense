@@ -164,7 +164,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
       }
     } catch (err) {
       console.error('[ExpenseFormSheet] Receipt capture failed:', err);
-      toast.error('Could not capture receipt photo');
+      toast.error("Couldn't take the photo");
     }
   };
 
@@ -179,7 +179,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
       }
     } catch (err) {
       console.error('[ExpenseFormSheet] File pick failed:', err);
-      toast.error('Could not attach file');
+      toast.error("Couldn't attach that file");
     }
   };
 
@@ -270,7 +270,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
       onClose();
     } catch (err) {
       console.error('[ExpenseFormSheet] Failed to save expense:', err);
-      toast.error('Failed to save expense');
+      toast.error("Couldn't save expense");
       hapticNotification('error');
     } finally {
       setIsSubmitting(false);
@@ -311,7 +311,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             className="flex-1 min-h-[44px] px-3 py-2 rounded-[16px] glass-flat text-[var(--text-primary)] type-footnote font-medium flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
             <Microphone size={16} weight="regular" className="text-[var(--accent)]" />
-            <span>Voice Entry</span>
+            <span>Voice entry</span>
           </button>
 
           <button
@@ -321,7 +321,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             className="flex-1 min-h-[44px] px-3 py-2 rounded-[16px] glass-flat text-[var(--text-primary)] type-footnote font-medium flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
             <Scan size={16} weight="regular" className="text-[var(--accent)]" />
-            <span>Scan Receipt</span>
+            <span>Scan receipt</span>
           </button>
         </div>
 
@@ -409,7 +409,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             </span>
           </div>
           <Input
-            placeholder="e.g. Groceries, Lunch, Uber cab"
+            placeholder="What was it for?"
             value={note}
             maxLength={60}
             onChange={(e) => setNote(e.target.value)}
@@ -456,7 +456,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
           <label className="type-footnote font-medium text-[var(--text-secondary)] select-none block">
             Paid with
           </label>
-          <div className="flex p-1 rounded-[20px] glass-flat" role="radiogroup" aria-label="Payment Mode">
+          <div className="flex p-1 rounded-[20px] glass-flat" role="radiogroup" aria-label="Payment mode">
             {PAYMENT_MODES.map((mode) => {
               const isSelected = paymentMode === mode.id;
               return (
@@ -513,7 +513,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                   <p className="type-footnote font-semibold text-[var(--text-primary)] truncate">
                     {receiptPreviewName || 'Receipt Attached'}
                   </p>
-                  <p className="type-caption text-[var(--accent)]">Saved to storage</p>
+                  <p className="type-caption text-[var(--accent)]">Saved</p>
                 </div>
               </div>
 
@@ -539,7 +539,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             <div className="p-3.5 rounded-[16px] border border-dashed border-[var(--glass-border)] flex items-center justify-between gap-2">
               <span className="type-caption text-[var(--text-secondary)] flex items-center gap-1.5">
                 <ReceiptIcon size={16} weight="regular" />
-                <span>No receipt attached</span>
+                <span>No receipt</span>
               </span>
 
               <div className="flex items-center gap-2">
@@ -551,7 +551,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                   leftIcon={<Camera size={14} weight="regular" />}
                   className="type-caption min-h-[36px]"
                 >
-                  Camera Photo
+                  Camera
                 </Button>
                 <Button
                   type="button"
@@ -561,7 +561,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                   leftIcon={<UploadSimple size={14} weight="regular" />}
                   className="type-caption min-h-[36px]"
                 >
-                  Upload File
+                  Files
                 </Button>
               </div>
             </div>

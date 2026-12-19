@@ -48,7 +48,7 @@ export function useReceiptOcr(options: UseReceiptOcrOptions = {}): UseReceiptOcr
         return result;
       } catch (err: any) {
         logPluginError('OCR', err, { context: 'scanText' });
-        const msg = err?.message || 'Failed to process receipt text';
+        const msg = err?.message || "Couldn't process receipt text";
         setError(msg);
         throw err;
       } finally {
@@ -101,7 +101,7 @@ export function useReceiptOcr(options: UseReceiptOcrOptions = {}): UseReceiptOcr
       } catch (err: any) {
         logPluginError('OCR', err, { context: 'scanImage' });
         console.error('[useReceiptOcr] OCR Scan failed:', err);
-        const msg = err?.message || 'Could not process receipt image';
+        const msg = err?.message || "Couldn't process receipt image";
         setError(msg);
         return null;
       } finally {

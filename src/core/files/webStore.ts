@@ -37,7 +37,7 @@ function getIDB(): Promise<IDBDatabase> {
     };
 
     request.onerror = () => {
-      reject(request.error || new Error('Failed to open IndexedDB for files'));
+      reject(request.error || new Error("Couldn't open IndexedDB for files"));
     };
   });
 

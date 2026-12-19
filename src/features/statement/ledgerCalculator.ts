@@ -144,13 +144,13 @@ export function buildStatementData({
   if (!settlementNote) {
     if (settlementStatus === 'settled') {
       settlementNote =
-        'All loans and repayments have been fully settled. Thank you for keeping our finances transparent and honoring all commitments!';
+        "Everything's been paid back and we're fully settled. Thanks!";
     } else if (settlementStatus === 'overdue') {
       settlementNote =
-        'Kindly review the outstanding balance above. One or more items are past the agreed due date. Please let me know when we can settle this balance. Thank you!';
+        "Some of this is past the date we agreed on. Let me know when you can send the balance. Thanks!";
     } else {
       settlementNote =
-        'Thank you for keeping our transactions clear and transparent! If you have any questions or notice any discrepancy in this statement, please feel free to reach out.';
+        'Here is everything so far. If anything looks off, just tell me.';
     }
   }
 

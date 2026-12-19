@@ -157,7 +157,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
         onClose={() => setDeleteTargetId(null)}
         onConfirm={handleDeleteConfirm}
         title="Delete payment?"
-        description="This will restore the remaining loan balance."
+        description="The amount goes back on the loan."
         confirmText="Delete"
         cancelText="Cancel"
         isDestructive

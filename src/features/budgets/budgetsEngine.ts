@@ -305,7 +305,7 @@ export function calculateBudgetStatus(spent: number, limit: number): BudgetStatu
         percentage: 100,
         status: 'over_budget',
         isOverBudget: true,
-        label: 'Over Budget',
+        label: 'Over',
         color: 'var(--semantic-expense)',
         textColor: 'text-[var(--semantic-expense)]',
         bgColor: 'bg-[var(--semantic-expense-subtle)]',
@@ -322,7 +322,7 @@ export function calculateBudgetStatus(spent: number, limit: number): BudgetStatu
       percentage: 0,
       status: 'normal',
       isOverBudget: false,
-      label: 'No Limit',
+      label: 'No limit',
       color: 'var(--semantic-success)',
       textColor: 'text-[var(--semantic-success)]',
       bgColor: 'bg-[var(--semantic-success-subtle)]',
@@ -349,7 +349,7 @@ export function calculateBudgetStatus(spent: number, limit: number): BudgetStatu
 
   if (isOverBudget) {
     status = 'over_budget';
-    label = 'Over Budget';
+    label = 'Over';
     color = 'var(--semantic-expense)';
     textColor = 'text-[var(--semantic-expense)]';
     bgColor = 'bg-[var(--semantic-expense-subtle)]';
@@ -691,9 +691,9 @@ export async function checkExpenseOverBudget(
     // In-app toast
     if (showToastNotification) {
       toast.error(
-        `Over budget for ${categoryName}! Spent ${formattedSpent} of ${formattedLimit} (Exceeded by ${formattedExcess})`,
+        `${categoryName} is over budget: ${formattedSpent} of ${formattedLimit}`,
         {
-          title: 'Budget Alert',
+          title: 'Budget',
           duration: 4500,
         }
       );
@@ -707,7 +707,7 @@ export async function checkExpenseOverBudget(
       Notification.permission === 'granted'
     ) {
       try {
-        new Notification(`SpendSense: ${categoryName} Over Budget!`, {
+        new Notification(`${categoryName} is over budget`, {
           body: `You have spent ${formattedSpent} against your ${period} limit of ${formattedLimit} (Exceeded by ${formattedExcess}).`,
           icon: '/favicon.ico',
         });

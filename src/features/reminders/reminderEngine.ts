@@ -8,7 +8,8 @@
  * - Enforces cooldown rate limit (max 1 message per borrower per 7 days).
  * - Global kill switch via SQLite settings.
  * - Interpolates Wave 1 itemized message templates.
- * - Sends reminders via Capacitor SmsSenderPlugin with WhatsApp & Clipboard fallbacks.
+ * - Opens the user's SMS app (or WhatsApp) with the reminder typed in. The user
+ *   always presses Send themselves; SpendSense never sends a text on its own.
  * - Evaluates due reminders and writes audit trail to reminder_log.
  */
 
@@ -58,7 +59,11 @@ export const SETTINGS_GLOBAL_KILL_SWITCH_KEY = 'reminders_global_enabled';
  * Standard Wave 1 itemized reminder format.
  */
 export const DEFAULT_REMINDER_TEMPLATE =
-  'Hi {name}, friendly reminder regarding outstanding amount of {amount} for {reason}. Total repaid so far: {repaid}. Remaining balance: {remaining}. Please settle when convenient!';
+  "Hi {name}, quick reminder about the {original} for {reason}. You've paid back {repaid} so far, so {remaining} is left. Send it whenever you can. Thanks!";
+
+/** Used instead of the default when nothing has been paid back yet. */
+export const DEFAULT_REMINDER_TEMPLATE_UNPAID =
+  'Hi {name}, quick reminder about the {remaining} for {reason}. Send it whenever you can. Thanks!';
 
 /**
  * ISO Weekdays (1 = Monday, 7 = Sunday).
@@ -83,7 +88,7 @@ export interface SmsSenderPlugin {
     phoneNumber: string;
     message: string;
     simIndex?: number;
-  }): Promise<{ success: boolean; partsSent?: number }>;
+  }): Promise<{ success: boolean; composed?: boolean; error?: string }>;
 }
 
 /**
@@ -625,7 +630,8 @@ export function formatReminderTemplate(
   template: string,
   vars: ReminderTemplateVariables
 ): string {
-  const name = vars.name?.trim() || 'friend';
+  // People text each other by first name, so use only that.
+  const name = vars.name?.trim().split(/\s+/)[0] || 'friend';
 
   const formatVal = (val?: number | string) => {
     if (val === undefined || val === null) return '₹0';
@@ -658,7 +664,13 @@ export function buildItemizedReminderMessage(
   lending: LendingWithDetails,
   customTemplate?: string | null
 ): string {
-  const template = customTemplate?.trim() || DEFAULT_REMINDER_TEMPLATE;
+  const nothingRepaid = !lending.total_paid || lending.total_paid <= 0;
+  const usingDefault = !customTemplate?.trim() || customTemplate.trim() === DEFAULT_REMINDER_TEMPLATE;
+  const template = usingDefault
+    ? nothingRepaid
+      ? DEFAULT_REMINDER_TEMPLATE_UNPAID
+      : DEFAULT_REMINDER_TEMPLATE
+    : customTemplate!.trim();
   const remaining =
     lending.remaining_amount !== undefined
       ? lending.remaining_amount
@@ -769,7 +781,8 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 // ============================================================================
 
 /**
- * Dispatches an SMS using native Android Capacitor plugin.
+ * Opens the phone's SMS app with the reminder already typed in. Nothing is
+ * sent until the user taps Send in their own messaging app.
  */
 export async function sendViaSms(
   phoneNumber: string,
@@ -784,15 +797,7 @@ export async function sendViaSms(
     if (!Capacitor.isNativePlatform()) {
       return {
         success: false,
-        error: 'Native SMS is only available on Android devices. Use WhatsApp or Clipboard fallback on web.',
-      };
-    }
-
-    const perm = await SmsSender.checkPermission();
-    if (!perm?.granted) {
-      return {
-        success: false,
-        error: 'SEND_SMS Android permission not granted',
+        error: 'SMS only works in the Android app',
       };
     }
 
@@ -801,11 +806,11 @@ export async function sendViaSms(
       message,
     });
 
-    return { success: !!res?.success };
+    return { success: !!res?.success, error: res?.error };
   } catch (err: any) {
     return {
       success: false,
-      error: err?.message || 'Failed to dispatch native SMS',
+      error: err?.message || "Couldn't open your SMS app",
     };
   }
 }
@@ -933,7 +938,7 @@ export async function sendReminder(options: {
     const smsRes = await sendViaSms(phone, message);
     if (smsRes.success) {
       channel = 'sms';
-      status = 'delivered';
+      status = 'sent';
     } else {
       errorMessage = smsRes.error;
       // Fallback if auto
@@ -973,7 +978,7 @@ export async function sendReminder(options: {
     const copied = await copyToClipboard(message);
     channel = 'clipboard';
     status = copied ? 'sent' : 'failed';
-    if (!copied) errorMessage = 'Failed to copy to clipboard';
+    if (!copied) errorMessage = "Couldn't copy to clipboard";
   }
 
   // 6. Record in SQLite reminder_log (transaction = false so outer transactions never fail)
@@ -1497,41 +1502,19 @@ export async function evaluateDueReminders(
       continue;
     }
 
-    // All conditions met: execute send
-    try {
-      const outcome = await sendReminder({
-        lending,
-        rule,
-        force: false,
-        method: 'auto',
-        db: conn,
-        now,
-        quietHours: options?.quietHours,
-      });
-
-      if (outcome.success && lending.borrower_id) {
-        sentBorrowersThisRun.set(lending.borrower_id, nowMs);
-      }
-
-      results.push({
-        ruleId: rule.id,
-        lendingId: lending.id,
-        borrowerName,
-        due: true,
-        actionTaken: outcome.success ? 'sent' : 'failed',
-        reason: outcome.error,
-        message: outcome.message,
-      });
-    } catch (err: any) {
-      results.push({
-        ruleId: rule.id,
-        lendingId: lending.id,
-        borrowerName,
-        due: true,
-        actionTaken: 'failed',
-        reason: err?.message || 'Send execution error',
-      });
+    // Due. SpendSense can't send texts by itself, so we only report it and
+    // the user sends it from the reminder sheet (prefilled SMS or WhatsApp).
+    if (lending.borrower_id) {
+      sentBorrowersThisRun.set(lending.borrower_id, nowMs);
     }
+    results.push({
+      ruleId: rule.id,
+      lendingId: lending.id,
+      borrowerName,
+      due: true,
+      actionTaken: 'due',
+      message: buildItemizedReminderMessage(lending, rule.template),
+    });
   }
 
   return results;

@@ -348,7 +348,7 @@ export async function canUndoSplit(
   if (!groupRes.values || groupRes.values.length === 0) {
     return {
       canUndo: false,
-      message: 'No split record found for this expense',
+      message: "This expense isn't split",
       paymentsCount: 0,
       totalPaid: 0,
     };

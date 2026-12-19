@@ -173,7 +173,7 @@ async function main() {
           await closeSheet(); await closeSheet();
         };
         await page.locator('#nav-tab-lend').click(); await delay(400);
-        await tryOverlay('ov-lend-form', async () => { await page.locator('button[aria-label="Add New Loan"]').first().click(); });
+        await tryOverlay('ov-lend-form', async () => { await page.locator('button[aria-label="Add loan"]').first().click(); });
         await tryOverlay('ov-payment', async () => { await page.getByRole('button', { name: 'Payment', exact: true }).first().click(); });
         await tryOverlay('ov-lend-menu', async () => { await page.locator('[data-testid="borrower-profile-btn"]').first().waitFor(); await page.locator('button[aria-haspopup="menu"]').first().click(); });
         await page.locator('#nav-tab-summary').click(); await delay(400);
@@ -182,7 +182,7 @@ async function main() {
         await page.locator('#nav-tab-expenses').click(); await delay(400);
         await tryOverlay('ov-exp-menu', async () => { await page.locator('button[aria-haspopup="menu"]').first().click(); });
         // Secondary sheets reachable from Settings
-        const settingsRows = ['Category Budgets', 'Detected SMS Inbox', 'Recurring Expenses', 'Lending Reminders', 'Backups, Export & Restore', 'Categorizer Rules', 'Reminder History', 'Add Wallet'];
+        const settingsRows = ['Category Budgets', 'Bank SMS', 'Recurring Expenses', 'Lending Reminders', 'Backups', 'Category rules', 'Reminder History', 'Add wallet'];
         for (const row of settingsRows) {
           await page.locator('#nav-tab-home').click(); await delay(300);
           await tryOverlay(`ov-set-${row.split(/[ ,]/)[0].toLowerCase()}-${row.split(' ').pop()!.toLowerCase()}`, async () => {
@@ -204,7 +204,9 @@ async function main() {
         await page.locator('#nav-tab-lend').click(); await delay(400);
         await tryOverlay('ov-borrower', async () => { await page.locator('[data-testid="borrower-profile-btn"]').first().click(); });
         await tryOverlay('ov-payment2', async () => { await page.getByText('Payment', { exact: true }).first().click(); });
-        await tryOverlay('ov-remind', async () => { await page.getByText('Remind', { exact: true }).first().click(); });
+        await tryOverlay('ov-remind-sheet', async () => { await page.locator('#nav-tab-lend').scrollIntoViewIfNeeded(); await page.locator('button[aria-haspopup="menu"]').first().click(); await delay(250); await page.getByRole('menuitem', { name: /^Remind/ }).first().click(); });
+        await tryOverlay('ov-sms-disclosure', async () => { await page.locator('#nav-tab-expenses').click(); await delay(400); const b = page.getByRole('button', { name: /bank sms|sms inbox|from sms/i }).first(); await b.click(); await delay(500); const allow = page.getByRole('button', { name: /scan|allow|turn on|read/i }).first(); if (await allow.count()) await allow.click(); });
+        await page.locator('#nav-tab-lend').click(); await delay(400);
         await tryOverlay('ov-filter', async () => { await page.locator('button[aria-label^="Filter"]').first().click(); });
         // Summary: goals
         await page.locator('#nav-tab-summary').click(); await delay(400);

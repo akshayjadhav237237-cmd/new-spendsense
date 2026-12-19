@@ -233,7 +233,7 @@ async function runTestSuite() {
 
   test('DEFAULT_REMINDER_TEMPLATE contains required Wave 1 itemized placeholders', () => {
     assert.match(DEFAULT_REMINDER_TEMPLATE, /\{name\}/);
-    assert.match(DEFAULT_REMINDER_TEMPLATE, /\{amount\}/);
+    assert.match(DEFAULT_REMINDER_TEMPLATE, /\{original\}/);
     assert.match(DEFAULT_REMINDER_TEMPLATE, /\{reason\}/);
     assert.match(DEFAULT_REMINDER_TEMPLATE, /\{repaid\}/);
     assert.match(DEFAULT_REMINDER_TEMPLATE, /\{remaining\}/);

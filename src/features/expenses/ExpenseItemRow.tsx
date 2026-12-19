@@ -64,7 +64,7 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
       },
       {
         id: 'receipt',
-        label: 'View Receipt',
+        label: 'View receipt',
         icon: <Camera size={16} weight="regular" />,
         disabled: !hasReceipt || !onViewReceipt,
         onSelect: () => onViewReceipt?.(expense),

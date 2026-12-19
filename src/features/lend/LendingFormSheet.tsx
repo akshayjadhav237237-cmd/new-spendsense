@@ -207,7 +207,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
       }
     } catch (err) {
       console.warn('[ContactPicker] Unexpected error:', err);
-      toast.error('Could not access contacts');
+      toast.error("Couldn't access contacts");
     } finally {
       setIsPickingContact(false);
     }
@@ -223,7 +223,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
   const handleOpenContactSettings = async () => {
     const opened = await openContactPickerAppSettings();
     if (!opened) {
-      toast.info('Open Android Settings > Apps > SpendSense > Permissions > Contacts');
+      toast.info('Type the number instead');
     }
   };
 
@@ -351,7 +351,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                 className="h-11 min-h-[44px] px-4 type-caption font-semibold rounded-[12px]"
                 leftIcon={<Trash size={16} weight="regular" />}
               >
-                Delete Loan
+                Delete loan
               </Button>
             )}
 
@@ -373,7 +373,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           {/* Lent vs Borrowed Switcher with Section Label */}
           <div>
             <label className="type-footnote font-medium text-[var(--text-secondary)] block mb-1.5">
-              Loan Direction *
+              Who paid?
             </label>
             <div className="flex flex-wrap gap-2 p-1 rounded-[16px] glass-flat select-none">
               <button
@@ -407,7 +407,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           {pastBorrowers.length > 0 && (
             <div>
               <div className="type-footnote font-medium text-[var(--text-secondary)] mb-1.5">
-                Recent Contacts
+                Recent
               </div>
               <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto">
                 {pastBorrowers.slice(0, 8).map((b) => (
@@ -485,7 +485,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                     onClick={handleOpenContactSettings}
                     className="min-h-[44px] px-3 py-1.5 rounded-[10px] glass-flat type-caption font-semibold text-[var(--accent)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   >
-                    Open App Settings
+                    Open settings
                   </button>
                 )}
               </div>
@@ -546,7 +546,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           {/* Phone Number */}
           <div>
             <Input
-              label="Phone Number (for WhatsApp reminders)"
+              label="Phone (for reminders)"
               type="tel"
               value={phone}
               onChange={(e) => {
@@ -556,14 +556,14 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
               }}
               prefixIcon={<Phone size={16} weight="regular" className="text-[var(--text-secondary)]" />}
               placeholder="e.g. 9876543210"
-              helperText="10-digit mobile number for WhatsApp reminder messages"
+              helperText="Used to send reminders"
             />
           </div>
 
           {/* Amount */}
           <div>
             <Input
-              label="Principal Amount (₹) *"
+              label="Amount (₹)"
               type="number"
               step="any"
               min="1"
@@ -571,7 +571,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
               onChange={(e) => setAmountStr(e.target.value)}
               prefixIcon={<CurrencyInr size={16} weight="bold" className="text-[var(--text-secondary)]" />}
               placeholder="0.00"
-              helperText="Enter the total loan amount in ₹"
+              helperText="How much?"
               required
             />
           </div>
@@ -579,12 +579,12 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           {/* Reason / Note */}
           <div>
             <Input
-              label="Loan Note / Purpose (Optional)"
+              label="What for? (optional)"
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               prefixIcon={<Note size={16} weight="regular" className="text-[var(--text-secondary)]" />}
-              placeholder="e.g. Dinner split, tickets, emergency fund"
+              placeholder="e.g. Goa trip, concert tickets"
             />
           </div>
 
@@ -596,7 +596,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                 className="type-footnote font-medium text-[var(--text-secondary)] flex items-center gap-1 mb-1.5"
               >
                 <Calendar size={12} weight="regular" />
-                <span>Date Given *</span>
+                <span>Date</span>
               </label>
               <input
                 id="loan-date-given"
@@ -633,7 +633,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDelete}
         title="Delete loan?"
-        description="Permanently deletes this loan and recorded payments."
+        description="Its payments will be deleted too."
         confirmText="Delete"
         cancelText="Cancel"
         isDestructive

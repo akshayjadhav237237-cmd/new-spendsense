@@ -182,7 +182,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
       setSettingsHint(
         canOpenNativeSettings
           ? 'Microphone permission is blocked. Tap "App Settings" to enable it, or type below.'
-          : 'Allow Microphone access in your browser address bar site settings, or type your expense below.'
+          : 'Allow microphone access in your browser address bar site settings, or type your expense below.'
       );
     }
   };
@@ -226,7 +226,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           </div>
           <div>
             <h3 className="type-headline font-bold text-[var(--text-primary)] tracking-tight leading-tight">
-              Voice Expense
+              Voice expense
             </h3>
             <p className="type-caption text-[var(--text-secondary)]">
               English, Hindi, or Hinglish
@@ -284,7 +284,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               </div>
               <div className="space-y-1">
                 <h4 className="type-subhead font-semibold text-[var(--text-primary)]">
-                  Voice Input Unavailable
+                  Voice isn't available
                 </h4>
                 <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
                   Speech recognition isn&apos;t available on this device or browser. Type or paste
@@ -295,7 +295,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           </aside>
         )}
 
-        {/* Microphone Permission Denied Inline Recovery Banner */}
+        {/* Microphone is off Inline Recovery Banner */}
         {!voiceUnavailable && isPermissionDenied && (
           <aside
             role="alert"
@@ -308,10 +308,10 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               </div>
               <div className="flex-1 space-y-1.5">
                 <h4 className="type-subhead font-semibold text-[var(--text-primary)]">
-                  Microphone Permission Denied
+                  Microphone is off
                 </h4>
                 <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  Allow microphone access to speak expenses, or type or paste your expense below.
+                  Allow the microphone, or type it below.
                 </p>
                 {settingsHint && (
                   <p className="type-caption font-medium text-[var(--semantic-expense)]">
@@ -339,7 +339,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--accent)] text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
               >
                 <ArrowClockwise size={14} weight="bold" />
-                <span>Allow Microphone</span>
+                <span>Allow microphone</span>
               </button>
             </div>
           </aside>
@@ -422,7 +422,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
             className="type-caption font-semibold text-[var(--text-secondary)] flex items-center gap-1.5"
           >
             <Keyboard size={20} weight="regular" />
-            <span>Type or paste phrase</span>
+            <span>Or type it</span>
           </label>
 
           <div className="flex items-center gap-2">
@@ -438,7 +438,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
             <button
               type="submit"
               disabled={!manualText.trim()}
-              aria-label="Parse expense phrase"
+              aria-label="Read this"
               className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] min-w-[44px] rounded-[16px] bg-[var(--accent)] text-white type-footnote font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
             >
               <PaperPlaneRight size={15} weight="bold" />

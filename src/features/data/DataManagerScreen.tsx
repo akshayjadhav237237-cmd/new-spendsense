@@ -126,7 +126,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
   // Receipt compression setting: true if auto-compression active (preserve original == '0')
   const isPreserveOriginal = getSetting('receipt_preserve_original', '0') === '1';
 
-  // Crash & Diagnostic Logs State
+  // Error logs State
   const [logSummary, setLogSummary] = useState<{ totalBytes: number; fileCount: number }>({
     totalBytes: 0,
     fileCount: 0,
@@ -199,7 +199,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     try {
       parsed = JSON.parse(text);
     } catch {
-      toast.error('The selected file is not valid JSON.');
+      toast.error("That file isn't a SpendSense backup.");
       return;
     }
 
@@ -232,7 +232,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       const res = await exportLogs();
       if (res.success) {
         if (res.method === 'share') {
-          toast.success('Logs exported via Share');
+          toast.success('Error log shared');
         } else {
           toast.success(`Logs exported (${formatBytes(res.totalBytes)})`);
         }
@@ -248,7 +248,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     setIsClearingLogs(true);
     try {
       const res = await clearAllLogs();
-      toast.success(res.deletedCount > 0 ? `Cleared ${res.deletedCount} log file(s)` : 'Logs cleared');
+      toast.success(res.deletedCount > 0 ? `Cleared ${res.deletedCount} ${res.deletedCount === 1 ? 'log file' : 'log files'}` : 'Cleared');
       await refreshLogsSummary();
     } catch (err: any) {
       toast.error(`Clear failed: ${err?.message || 'Unknown error'}`);
@@ -267,7 +267,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           : 'Preserve raw original receipts enabled'
       );
     } catch {
-      toast.error('Failed to update receipt compression setting');
+      toast.error("Couldn't change that setting");
     }
   };
 
@@ -277,10 +277,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       const res = await cleanupOrphanReceipts();
       if (res.cleanedCount > 0) {
         toast.success(
-          `Cleaned ${res.cleanedCount} orphan receipt(s), freed ${formatBytes(res.bytesFreed)}`
+          `Removed ${res.cleanedCount} ${res.cleanedCount === 1 ? 'unused file' : 'unused files'}, freed ${formatBytes(res.bytesFreed)}`
         );
       } else {
-        toast.info('No orphan receipts found. Receipts directory is clean.');
+        toast.info('Nothing to clean up');
       }
       setRefreshTrigger((prev) => prev + 1);
     } catch (err: any) {
@@ -296,10 +296,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       const res = await runReceiptPoolGarbageCollection();
       if (res.deletedCount > 0) {
         toast.success(
-          `Garbage collected ${res.deletedCount} unused chunk(s), freed ${formatBytes(res.freedBytes)}`
+          `Trimmed old backups, freed ${formatBytes(res.freedBytes)}`
         );
       } else {
-        toast.info('Backup receipt pool is fully optimized.');
+        toast.info('Nothing to trim');
       }
       setRefreshTrigger((prev) => prev + 1);
     } catch (err: any) {
@@ -316,10 +316,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       const totalCleaned = res.orphanResult.cleanedCount + res.poolResult.deletedCount;
       if (totalCleaned > 0) {
         toast.success(
-          `Storage cleanup complete: freed ${formatBytes(res.totalBytesFreed)} across ${totalCleaned} file(s)`
+          `Freed ${formatBytes(res.totalBytesFreed)}`
         );
       } else {
-        toast.info('All storage directories are already optimal.');
+        toast.info('Already tidy');
       }
       setRefreshTrigger((prev) => prev + 1);
     } catch (err: any) {
@@ -334,20 +334,20 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     setOperationProgress({
       stage: 'checking_storage',
       percent: 15,
-      message: 'Checking available device storage...',
+      message: 'Checking space...',
     });
     try {
       await checkFreeStorage(true);
       setOperationProgress({
         stage: 'preparing',
         percent: 55,
-        message: 'Bundling SQLite records and receipts into JSON...',
+        message: 'Packing your data...',
       });
       await exportAllData();
       setOperationProgress({
         stage: 'complete',
         percent: 100,
-        message: 'Full JSON export completed!',
+        message: 'Exported',
       });
     } catch (err) {
       console.error('[DataManagerScreen] Export error:', err);
@@ -362,7 +362,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     setOperationProgress({
       stage: 'checking_storage',
       percent: 5,
-      message: 'Starting device folder backup...',
+      message: 'Backing up...',
     });
     try {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -376,7 +376,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       toast.success(`Backup saved to Documents/${DEVICE_BACKUP_FOLDER}/${filename}`);
       setRefreshTrigger((prev) => prev + 1);
     } catch (err: any) {
-      toast.error(`Device backup failed: ${err?.message || 'Could not write to Documents folder.'}`);
+      toast.error(`Device backup failed: ${err?.message || "Couldn't write to Documents folder."}`);
     } finally {
       setIsExportingDeviceFolder(false);
       setTimeout(() => setOperationProgress(null), 2200);
@@ -388,7 +388,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     setOperationProgress({
       stage: 'checking_storage',
       percent: 15,
-      message: 'Checking storage & preparing shareable backup...',
+      message: 'Preparing backup...',
     });
     try {
       await checkFreeStorage(true);
@@ -396,7 +396,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       setOperationProgress({
         stage: 'writing',
         percent: 70,
-        message: 'Opening system Share sheet...',
+        message: 'Opening share...',
       });
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       const filename = `spendsense_backup_${stamp}.json`;
@@ -404,11 +404,11 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       setOperationProgress({
         stage: 'complete',
         percent: 100,
-        message: 'Backup ready to save or share!',
+        message: 'Backup ready',
       });
       toast.success(`Backup prepared for sharing (${filename})`);
     } catch (err: any) {
-      toast.error(`Share failed: ${err?.message || 'Could not share backup file.'}`);
+      toast.error(`Share failed: ${err?.message || "Couldn't share backup file."}`);
     } finally {
       setIsSharingBackup(false);
       setTimeout(() => setOperationProgress(null), 1800);
@@ -421,7 +421,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       const jsonText = await readBackupFromDeviceFolder(entry.relativePath);
       await openRestorePreviewFromJson(jsonText, `Documents/${entry.relativePath}`);
     } catch (err: any) {
-      toast.error(err?.message || `Could not read ${entry.fileName}. Try Pick Backup File (.json).`);
+      toast.error(err?.message || `Couldn't read ${entry.fileName}. Try Choose backup file.`);
     } finally {
       setLoadingDeviceFile(null);
     }
@@ -446,7 +446,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       if (result) {
         toast.success(`Auto-backup completed (${formatBytes(result.size)})`);
       } else {
-        toast.info('Auto-backup completed.');
+        toast.info('Backed up');
       }
       setRefreshTrigger((prev) => prev + 1);
     } catch (err: any) {
@@ -494,14 +494,14 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     setImportProgress({
       stage: 'validating',
       percent: 10,
-      message: 'Verifying checksum and schema before restoring...',
+      message: 'Checking the file...',
     });
     try {
       const result = await restoreBackupFromJsonString(previewRawJson, {
         onProgress: (p) => setImportProgress(p),
       });
       toast.success(
-        `Restored ${result.summary.totalRecords} records and ${result.restoredReceiptsCount} receipt(s)!`
+        `Restored ${result.summary.totalRecords} ${result.summary.totalRecords === 1 ? 'item' : 'items'}`
       );
       setPreviewRawJson('');
       setPreviewPayload(null);
@@ -540,7 +540,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5 stroke-[2]" />
             <div className="space-y-0.5 text-xs">
               <p className="font-semibold text-foreground">
-                Low Device Storage
+                Phone storage is low
                 {lowStorageInfo.freeBytes !== null
                   ? ` (${formatBytes(lowStorageInfo.freeBytes)} free)`
                   : ' (< 200 MB)'}
@@ -588,10 +588,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           <div className="p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between">
             <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
               <CheckCircle size={20} className="text-primary" />
-              Auto-Pruning
+              Keeps
             </span>
             <div className="mt-2">
-              <span className="text-sm font-semibold text-foreground">Last 5 Kept</span>
+              <span className="text-sm font-semibold text-foreground">Last 5</span>
             </div>
           </div>
 
@@ -609,12 +609,12 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               className="w-full text-xs h-8 gap-1.5 font-medium"
             >
               <Database className="w-3.5 h-3.5 stroke-[2]" />
-              Backup Now
+              Back up now
             </Button>
           </div>
         </section>
 
-        {/* Device Folder Backup & Restore After Reinstall (Scoped Storage) */}
+        {/* Backup file After Reinstall (Scoped Storage) */}
         <section
           className="p-4 rounded-[16px] bg-card border border-border space-y-4 shadow-sm"
           data-testid="device-folder-backup-card"
@@ -627,15 +627,12 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                    Device Folder Backup & Restore
+                    Backup file
                   </h3>
-                  <Pill variant="neutral" size="sm" className="text-[12px]">
-                    Documents/{DEVICE_BACKUP_FOLDER}
-                  </Pill>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Saved to <strong className="text-foreground">Documents/{DEVICE_BACKUP_FOLDER}/</strong>, so
-                  backups survive an uninstall.
+                  Goes to <strong className="text-foreground">Documents/{DEVICE_BACKUP_FOLDER}</strong>,
+                  so it stays even if you uninstall the app.
                 </p>
               </div>
             </div>
@@ -681,7 +678,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           <div className="space-y-2.5 pt-1 border-t border-border">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-foreground">
-                Detected in Documents/{DEVICE_BACKUP_FOLDER}
+                Backups on this phone
               </span>
               <Button
                 variant="ghost"
@@ -692,7 +689,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 data-testid="refresh-device-folder-btn"
               >
                 <RefreshCw className="w-3.5 h-3.5 stroke-[1.75]" />
-                Scan Folder
+                Find backups
               </Button>
             </div>
 
@@ -731,8 +728,8 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             ) : (
               <p className="text-xs text-muted-foreground">
                 {scopedStorageRestricted || !deviceFolderAccessible
-                  ? `Direct folder listing is restricted by Android Scoped Storage for files owned by earlier app installs.`
-                  : `No current-install backups detected in Documents/${DEVICE_BACKUP_FOLDER}/.`}
+                  ? `Android hides backups made before a reinstall. Use Choose backup file below.`
+                  : `None found in Documents/${DEVICE_BACKUP_FOLDER} yet.`}
               </p>
             )}
 
@@ -741,11 +738,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               <div className="flex items-start gap-2 min-w-0">
                 <Info className="w-4 h-4 text-primary shrink-0 mt-0.5 stroke-[2]" />
                 <p className="text-[12px] text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">Restoring after uninstall/reinstall?</strong> On
-                  Android 11–15, Scoped Storage isolates files created before reinstalling. Pick your{' '}
-                  <code className="text-foreground">.json</code> file from{' '}
-                  <strong className="text-foreground">Documents/{DEVICE_BACKUP_FOLDER}</strong> via the
-                  system picker to restore reliably.
+                  <strong className="text-foreground">Reinstalled the app?</strong> Pick your
+                  backup file from{' '}
+                  <strong className="text-foreground">Documents/{DEVICE_BACKUP_FOLDER}</strong> yourself.
+                  Android won't let the app see it on its own.
                 </p>
               </div>
               <Button
@@ -756,7 +752,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 data-testid="pick-backup-file-btn"
               >
                 <FileJson className="w-3.5 h-3.5 stroke-[2]" />
-                Pick Backup File (.json)
+                Choose backup file
               </Button>
             </div>
           </div>
@@ -772,14 +768,14 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                    Storage & Maintenance
+                    Storage
                   </h3>
                   <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                     100 MB Budget
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Monitor SQLite database footprint, compressed receipt images, and prune unreferenced chunks.
+                  See how much space SpendSense uses and clear out leftovers.
                 </p>
               </div>
             </div>
@@ -789,7 +785,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           {storageAudit && (
             <div className="space-y-2 pt-1">
               <div className="flex justify-between items-baseline text-xs">
-                <span className="text-muted-foreground font-medium">Device Footprint:</span>
+                <span className="text-muted-foreground font-medium">Using</span>
                 <span className="font-semibold text-foreground">
                   <span className="text-primary font-bold">{formatBytes(storageAudit.totalFootprintBytes)}</span> of 100 MB ({storageAudit.budgetPercent.toFixed(1)}%)
                 </span>
@@ -806,7 +802,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="p-2.5 rounded-lg bg-muted/40 border border-border flex flex-col justify-between">
                   <span className="text-muted-foreground font-medium flex items-center gap-1">
                     <Database className="w-3 h-3 text-primary stroke-[1.5]" />
-                    SQLite DB
+                    Data
                   </span>
                   <span className="font-semibold text-foreground mt-1">
                     {formatBytes(storageAudit.sqliteDatabaseBytes)}
@@ -816,7 +812,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="p-2.5 rounded-lg bg-muted/40 border border-border flex flex-col justify-between">
                   <span className="text-muted-foreground font-medium flex items-center gap-1">
                     <Receipt className="w-3 h-3 text-primary stroke-[1.5]" />
-                    Active Receipts
+                    Receipts
                   </span>
                   <div className="mt-1 flex items-baseline justify-between">
                     <span className="font-semibold text-foreground">
@@ -831,7 +827,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="p-2.5 rounded-lg bg-muted/40 border border-border flex flex-col justify-between">
                   <span className="text-muted-foreground font-medium flex items-center gap-1">
                     <Layers className="w-3 h-3 text-primary stroke-[1.5]" />
-                    Backup Pool
+                    Backups
                   </span>
                   <div className="mt-1 flex items-baseline justify-between">
                     <span className="font-semibold text-foreground">
@@ -850,7 +846,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           <div className="p-3 rounded-lg bg-muted/30 border border-border flex items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0 pr-2">
               <span className="text-xs font-semibold text-foreground block">
-                Compress Receipts on Save
+                Shrink receipt photos
               </span>
               <p className="text-[12px] text-muted-foreground leading-normal">
                 Downscale long edge to &le;1600px at 80% JPEG quality (~250 KB vs ~4 MB). Crisp for OCR.
@@ -859,7 +855,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             <Switch
               checked={!isPreserveOriginal}
               onChange={handleToggleCompression}
-              ariaLabel="Compress Receipts on Save"
+              ariaLabel="Shrink receipt photos"
             />
           </div>
 
@@ -874,7 +870,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 className="text-xs min-h-[44px] py-2 gap-1.5 font-medium"
               >
                 <Trash className="w-3.5 h-3.5 stroke-[2]" />
-                Clean Orphan Files
+                Remove unused files
               </Button>
 
               <Button
@@ -885,7 +881,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 className="text-xs min-h-[44px] py-2 gap-1.5 font-medium"
               >
                 <RefreshCw className="w-3.5 h-3.5 stroke-[2]" />
-                Prune Backup Pool
+                Trim old backups
               </Button>
             </div>
 
@@ -897,7 +893,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               className="text-xs min-h-[44px] py-2 gap-1.5 font-semibold ml-auto"
             >
               <ArrowsClockwise className="w-3.5 h-3.5 stroke-[2]" />
-              Full Cleanup
+              Clean up everything
             </Button>
           </div>
         </section>
@@ -905,7 +901,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         {/* W1-17: Export & Import Actions */}
         <section className="space-y-3">
           <h2 className="text-xs font-bold text-muted-foreground px-1">
-            Data Portability
+            Export and import
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -916,7 +912,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                   <Download className="w-4 h-4 stroke-[2]" />
                 </div>
                 <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                  Export All Data JSON
+                  Export all data
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Export all expenses, accounts, categories, lendings, and receipt image attachments
@@ -932,7 +928,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 className="w-full text-xs font-semibold gap-1.5 hover:border-primary/50 hover:text-primary"
               >
                 <Download className="w-4 h-4 stroke-[2]" />
-                Export Data JSON
+                Export data
               </Button>
             </div>
 
@@ -943,7 +939,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                   <Upload className="w-4 h-4 stroke-[2]" />
                 </div>
                 <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                  Import Data JSON
+                  Import data
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Restore data from a SpendSense backup file. Includes schema &amp; checksum verification,
@@ -954,7 +950,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="mt-2.5 p-2.5 rounded-lg bg-primary/5 border border-primary/20 flex items-start gap-2">
                   <Info size={20} className="text-primary shrink-0 mt-0.5" />
                   <p className="text-[12px] leading-relaxed text-muted-foreground">
-                    Supports v1 and v2 backup JSON files.
+                    Works with any SpendSense backup file.
                   </p>
                 </div>
               </div>
@@ -966,7 +962,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 className="w-full text-xs font-semibold gap-1.5"
               >
                 <FileJson className="w-4 h-4 stroke-[2]" />
-                Select Backup File
+                Choose file
               </Button>
             </div>
           </div>
@@ -981,7 +977,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               </div>
               <div className="space-y-1">
                 <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                  Automatic App-Launch Backups
+                  Daily backups
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   SpendSense takes an automated snapshot whenever you open the app. The system
@@ -1005,7 +1001,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               className="text-xs gap-1.5 font-medium"
             >
               <RefreshCw className="w-3.5 h-3.5 stroke-[2]" />
-              Run Auto-Backup Now
+              Back up now
             </Button>
           </div>
         </section>
@@ -1035,17 +1031,17 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-semibold text-foreground tracking-tight">
-                    Crash & Diagnostic Logs
+                    Error logs
                   </h3>
                   <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
-                    Rolling 500 KB
+                    Up to 500 KB
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Rolling error logs (3 files, 500 KB max) with amounts, names, phones, and SMS text redacted.
                 </p>
                 <div className="pt-1 flex items-center gap-2 text-xs">
-                  <span className="text-muted-foreground font-medium">Log Footprint:</span>
+                  <span className="text-muted-foreground font-medium">Size</span>
                   <span className="font-semibold text-foreground">
                     {logSummary.totalBytes > 0
                       ? `${formatBytes(logSummary.totalBytes)} (${logSummary.fileCount} file${logSummary.fileCount === 1 ? '' : 's'})`
@@ -1066,7 +1062,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               data-testid="clear-logs-btn"
             >
               <Trash className="w-3.5 h-3.5 stroke-[2]" />
-              Clear Logs
+              Clear logs
             </Button>
             <Button
               variant="primary"
@@ -1077,7 +1073,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               data-testid="export-logs-btn"
             >
               <Share2 className="w-3.5 h-3.5 stroke-[2]" />
-              Export Logs
+              Export logs
             </Button>
           </div>
         </section>
@@ -1096,7 +1092,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Restore Backup Preview"
+            aria-label="Restore this backup?"
             className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[24px] bg-card border border-border p-5 shadow-2xl space-y-4"
           >
             {/* Modal Header */}
@@ -1107,7 +1103,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-base font-semibold text-foreground tracking-tight">
-                    Restore Backup Preview
+                    Restore this backup?
                   </h3>
                   <p className="text-xs text-muted-foreground truncate max-w-[200px]">
                     {previewFileName}
@@ -1128,27 +1124,27 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             {/* Metadata Summary Banner */}
             <div className="p-3 rounded-[16px] bg-muted/50 border border-border space-y-1.5 text-xs" data-testid="import-preview-summary">
               <div className="flex justify-between text-muted-foreground">
-                <span>Detected Format:</span>
+                <span>Format</span>
                 <span className="font-medium text-foreground">
                   {previewSummary.detectedFormat === 'v1_legacy' ? 'v1 Legacy Export' : `v${previewSummary.version} Backup`}
                 </span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Backup Created:</span>
+                <span>Made on</span>
                 <span className="font-medium text-foreground">
                   {formatDateTime(previewSummary.exportedAt)}
                 </span>
               </div>
               {previewSummary.dateRange && (
                 <div className="flex justify-between text-muted-foreground gap-2">
-                  <span>Date Range:</span>
+                  <span>Covers</span>
                   <span className="font-medium text-foreground text-right">
                     {formatIndianDate(previewSummary.dateRange.min, 'short')} – {formatIndianDate(previewSummary.dateRange.max, 'short')}
                   </span>
                 </div>
               )}
               <div className="flex justify-between text-muted-foreground">
-                <span>Total Items Found:</span>
+                <span>Items</span>
                 <span className="font-semibold text-primary">
                   {previewSummary.totalRecords} records
                 </span>
@@ -1160,7 +1156,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 </span>
               </div>
               <div className="flex justify-between items-center text-muted-foreground">
-                <span>Integrity Check:</span>
+                <span>File check</span>
                 <Pill
                   variant={previewChecksum?.hasChecksum ? 'success' : 'neutral'}
                   size="sm"
@@ -1176,7 +1172,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             {/* Counts Breakdown Grid */}
             <div className="space-y-1.5">
               <span className="text-[12px] font-semibold text-muted-foreground">
-                Items to be Imported
+                What's inside
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
@@ -1271,29 +1267,29 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               </div>
             </div>
 
-            {/* Reconciliation Totals */}
+            {/* Totals */}
             {previewSummary.reconciliation && (
               <div
                 className="p-3 rounded-[16px] bg-muted/40 border border-border space-y-1.5 text-xs"
                 data-testid="import-reconciliation-preview"
               >
                 <span className="text-[12px] font-semibold text-muted-foreground block">
-                  Reconciliation Totals
+                  Totals
                 </span>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Expenses Total:</span>
+                  <span>Expenses</span>
                   <span className="font-semibold font-tabular text-foreground">
                     {formatINR(previewSummary.reconciliation.totalExpensesAmount)}
                   </span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Lendings Principal:</span>
+                  <span>Lent</span>
                   <span className="font-semibold font-tabular text-foreground">
                     {formatINR(previewSummary.reconciliation.totalLendingsPrincipal)}
                   </span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Payments Recorded:</span>
+                  <span>Paid back</span>
                   <span className="font-semibold font-tabular text-foreground">
                     {formatINR(previewSummary.reconciliation.totalPaymentsAmount)}
                   </span>
@@ -1307,7 +1303,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 className="p-3 rounded-[16px] bg-amber-500/10 border border-amber-500/30 text-xs space-y-1"
                 data-testid="import-preview-warnings"
               >
-                <span className="font-semibold text-foreground block">Import Notices</span>
+                <span className="font-semibold text-foreground block">Notes</span>
                 {previewSummary.warnings.map((w, idx) => (
                   <p key={idx} className="text-muted-foreground leading-snug break-words">
                     • {w}
@@ -1356,7 +1352,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 className="gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4 stroke-[2]" />
-                Confirm & Restore
+                Restore
               </Button>
             </div>
           </div>

@@ -65,16 +65,16 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
 
       if (result.success) {
         if (result.method === 'download') {
-          setShareFeedback('Recap image saved to downloads!');
+          setShareFeedback('Saved to Downloads');
         } else {
-          setShareFeedback('Shared successfully!');
+          setShareFeedback('Shared');
         }
       } else if (result.error && result.error !== 'Share cancelled') {
         setShareFeedback('Sharing unavailable. Image downloaded.');
       }
     } catch (err) {
       console.error('[WeeklyRecapModal] Share failed:', err);
-      setShareFeedback('Unable to share recap');
+      setShareFeedback("Couldn't share recap");
     } finally {
       setIsSharing(false);
       setTimeout(() => setShareFeedback(null), 3500);
@@ -121,7 +121,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               </div>
               <div>
                 <h2 id="weekly-recap-title" className="text-base font-bold leading-tight">
-                  Weekly Recap
+                  Weekly recap
                 </h2>
                 <p className="text-[12px] text-[var(--text-muted)] font-medium">
                   {recap.dateRangeFormatted}
@@ -134,7 +134,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               type="button"
               onClick={onClose}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] active:scale-95 transition-all"
-              aria-label="Close Weekly Recap"
+              aria-label="Close weekly recap"
             >
               <X className="w-5 h-5" />
             </button>
@@ -145,7 +145,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
             {/* 1. Hero Metric Card */}
             <div className="p-4 rounded-[24px] glass-flat space-y-3">
               <span className="text-xs font-semibold text-[var(--text-muted)]">
-                Total Spent This Week
+                Spent this week
               </span>
 
               <div className="flex items-baseline justify-between gap-2">
@@ -199,7 +199,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
             <div className="p-4 rounded-[24px] glass-flat space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[var(--text-secondary)]">
-                  Daily Spending Pattern
+                  By day
                 </span>
                 <span className="text-[12px] text-[var(--text-muted)]">
                   Best Day: <strong className="text-[var(--text-primary)] font-semibold">{recap.bestDay.dayName}</strong>
@@ -269,7 +269,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] mb-1">
                   <Stack className="w-3.5 h-3.5" />
-                  <span>Top Category</span>
+                  <span>Top category</span>
                 </div>
                 <div className="my-1">
                   <div className="text-sm font-bold text-[var(--text-primary)] truncate">
@@ -288,7 +288,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mb-1">
                   <CalendarBlank className="w-3.5 h-3.5" />
-                  <span>Best Day</span>
+                  <span>Best day</span>
                 </div>
                 <div className="my-1">
                   <div className="text-sm font-bold text-[var(--text-primary)] truncate">
@@ -307,7 +307,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mb-1">
                   <Flame className="w-3.5 h-3.5" />
-                  <span>Logging Streak</span>
+                  <span>Streak</span>
                 </div>
                 <div className="my-1">
                   <div className="text-sm font-bold text-[var(--text-primary)] tabular-nums">
@@ -329,7 +329,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 <div className="flex items-center gap-2">
                   <CalendarBlank className="w-4 h-4 text-[var(--text-secondary)]" />
                   <span className="text-[var(--text-secondary)] font-medium">
-                    Safe allowance today:
+                    Okay to spend today:
                   </span>
                 </div>
                 <span className="font-mono font-bold text-[var(--text-primary)] tabular-nums">
@@ -361,17 +361,17 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 disabled={isSharing}
                 onClick={handleShare}
                 className="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-[16px] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs active:scale-[0.98] transition-all disabled:opacity-50 select-none shadow-sm"
-                aria-label="Share Weekly Recap as Image"
+                aria-label="Share recap as image"
               >
                 {isSharing ? (
                   <>
                     <CircleNotch className="w-4 h-4 animate-spin" />
-                    <span>Generating Image...</span>
+                    <span>Making image...</span>
                   </>
                 ) : (
                   <>
                     <ShareNetwork className="w-4 h-4" />
-                    <span>Share Recap Graphic</span>
+                    <span>Share</span>
                   </>
                 )}
               </button>

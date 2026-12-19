@@ -167,7 +167,7 @@ async function captureShowcaseScreens(browser: Browser) {
       await delay(250);
     };
 
-    const smsRow = page.locator('text="Detected SMS Inbox"').first();
+    const smsRow = page.locator('text="Bank SMS"').first();
     assert(await smsRow.isVisible(), 'SMS Inbox row should be visible inside Settings');
     await smsRow.click();
     await delay(450);
@@ -185,7 +185,7 @@ async function captureShowcaseScreens(browser: Browser) {
     await page.locator('button[aria-haspopup="menu"]').first().click();
     await delay(300);
     const splitItem = page.getByRole('menuitem', { name: /Split/ }).first();
-    assert(await splitItem.isVisible(), 'Split action should be available on Toast Bistro Dinner');
+    assert(await splitItem.isVisible(), 'Split action should be available on the dinner expense');
     await splitItem.click();
     await delay(450);
     await snap('split-bill');
@@ -284,7 +284,7 @@ async function recordDemoWalkthrough(browser: Browser) {
   if (await voiceInput.isVisible().catch(() => false)) {
     await voiceInput.fill('200 chai via UPI');
     await delay(500);
-    await page.locator('button[aria-label="Parse expense phrase"]').first().click();
+    await page.locator('button[aria-label="Read this"]').first().click();
     await delay(1000);
   }
   // Close VoiceEntryModal safely (Escape closes stacked sheets, so re-open Add if needed)
@@ -292,19 +292,19 @@ async function recordDemoWalkthrough(browser: Browser) {
     await page.keyboard.press('Escape');
   });
   await delay(500);
-  if (!(await page.locator('button:has-text("Scan Receipt")').first().isVisible().catch(() => false))) {
+  if (!(await page.locator('button:has-text("Scan receipt")').first().isVisible().catch(() => false))) {
     await page.locator('button[aria-label="Add"]').first().click();
     await delay(600);
   }
 
   // Scan Receipt -> Sample Receipt
-  await page.locator('button:has-text("Scan Receipt")').first().click();
+  await page.locator('button:has-text("Scan receipt")').first().click();
   await delay(700);
   const sampleBtn = page.locator('button:has-text("Sample")').first();
   if (await sampleBtn.isVisible().catch(() => false)) {
     await sampleBtn.click();
     await delay(1600);
-    const applyBtn = page.locator('button:has-text("Apply to Expense")').first();
+    const applyBtn = page.locator('button:has-text("Use this")').first();
     if (await applyBtn.isVisible().catch(() => false)) {
       await applyBtn.click();
       await delay(700);

@@ -149,7 +149,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
       onClose();
     } catch (err) {
       console.error('[RecurringFormSheet] Save failed:', err);
-      setError(err instanceof Error ? err.message : 'Failed to save recurring rule.');
+      setError(err instanceof Error ? err.message : "Couldn't save recurring rule.");
     } finally {
       setIsSubmitting(false);
     }
@@ -160,7 +160,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={isEditing ? 'Edit Recurring Expense' : 'Add Recurring Expense'}
-      description="Automate repetitive expenses with instant balance deduction on due date."
+      description="Added for you on the due date."
       maxHeight="92vh"
       footer={
         <div className="flex items-center gap-3 w-full">
@@ -194,7 +194,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
         {/* 1. Amount */}
         <Input
-          label="Recurring Amount"
+          label="Amount"
           type="number"
           step="any"
           min="1"
@@ -232,14 +232,14 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
           </div>
         </div>
 
-        {/* 3. Next Due Date */}
+        {/* 3. Next due */}
         <div className="space-y-1.5">
           <label
             htmlFor="rec-next-due-date"
             className="text-xs font-semibold text-muted-foreground select-none flex items-center gap-1.5"
           >
             <Calendar className="w-3.5 h-3.5 stroke-[2]" />
-            <span>Next Due Date</span>
+            <span>Next due</span>
           </label>
           <input
             id="rec-next-due-date"
@@ -285,7 +285,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-muted-foreground select-none flex items-center gap-1.5">
             <Wallet className="w-3.5 h-3.5 stroke-[2]" />
-            <span>Deduct From Wallet / Account</span>
+            <span>Paid from</span>
           </label>
           <div className="grid grid-cols-2 gap-2">
             {accounts.map((acc) => {
@@ -317,9 +317,9 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
         {/* 6. Note / Description */}
         <Input
-          label="Label / Note (e.g. Rent, Netflix)"
+          label="Name"
           type="text"
-          placeholder="e.g. Flat Rent, Spotify Premium, Internet Bill"
+          placeholder="e.g. Rent, Netflix, WiFi"
           prefixIcon={<FileText className="w-4 h-4 stroke-[2]" />}
           value={note}
           onChange={(e) => setNote(e.target.value)}

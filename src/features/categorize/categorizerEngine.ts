@@ -181,7 +181,7 @@ async function queryLearnedRulesForText(
     checkMemory(t);
   }
 
-  // 2. Query SQLite DB if accessible
+  // 2. Query Data if accessible
   const conn = await safeGetDb();
   if (conn) {
     try {

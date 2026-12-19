@@ -76,7 +76,7 @@ export const ExpensesScreen: React.FC = () => {
 
   return (
     <div className="relative flex min-h-full flex-col text-[var(--text-primary)]">
-      <h1 className="sr-only">Daily Spending</h1>
+      <h1 className="sr-only">Daily spending</h1>
 
       {/* Expenses List View */}
       <main className="flex-1">

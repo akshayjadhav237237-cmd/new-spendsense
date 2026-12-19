@@ -45,6 +45,7 @@ import {
 import { toast } from './ui/useToast';
 import { useQuickAddDrainer } from './features/quickadd';
 import { useSmsBackgroundSync } from './features/sms/useSmsBackgroundSync';
+import { useDueReminderNudge } from './features/reminders/useDueReminderNudge';
 import {
   initDatabase,
   getDb,
@@ -151,6 +152,7 @@ const AppContent: React.FC = () => {
 
   // Drain SMS received while the app was closed, on open and on every return to foreground
   useSmsBackgroundSync(dbStatus === 'ready');
+  useDueReminderNudge(dbStatus === 'ready');
 
   useEffect(() => {
     (window as any).__SpendSenseTriggerIntegrityAlert = (errMsg?: string) => {

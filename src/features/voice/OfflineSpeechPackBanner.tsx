@@ -55,7 +55,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
     const opened = await onOpenSettings();
     if (opened === false) {
       setSettingsFeedback(
-        'Could not open system settings directly — open Settings manually using the steps above.'
+        "Couldn't open system settings directly — open Settings manually using the steps above."
       );
     }
   };
@@ -92,12 +92,12 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
               Setup:
             </p>
             <p className="leading-normal">
-              Android: <span className="font-medium text-[var(--text-primary)]">Settings → System → Languages → Speech Recognition</span> → Download{' '}
+              Android: <span className="font-medium text-[var(--text-primary)]">Settings → system → languages → speech recognition</span> → Download{' '}
               <span className="font-medium text-[var(--text-primary)]">English (India)</span> or{' '}
               <span className="font-medium text-[var(--text-primary)]">Hindi</span>.
             </p>
             <p className="leading-normal opacity-90">
-              Older Android: <span className="font-medium text-[var(--text-primary)]">Google app → Settings → Voice → Speech recognition</span>.
+              Older Android: <span className="font-medium text-[var(--text-primary)]">Google app → Settings → voice → speech recognition</span>.
             </p>
           </div>
 

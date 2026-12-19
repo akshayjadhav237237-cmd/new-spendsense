@@ -11,7 +11,7 @@ export const EmptySubscriptions: React.FC<IllustrationProps> = ({
   <Repeat
     size={size}
     role="img"
-    aria-label="No recurring subscriptions"
+    aria-label="No subscriptions"
     className={`text-[var(--text-secondary)] ${className}`}
     {...(props as any)}
   />

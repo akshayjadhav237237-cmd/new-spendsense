@@ -123,10 +123,10 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
   const handleSaveItem = async (input: any) => {
     if (editingItem) {
       await updateRecurring(input);
-      toast.success('Recurring expense updated successfully');
+      toast.success('Saved');
     } else {
       await addRecurring(input);
-      toast.success('Recurring expense created successfully');
+      toast.success('Added');
     }
   };
 
@@ -139,7 +139,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
       setItemToDelete(null);
     } catch (err) {
       console.error('[RecurringSection] Delete failed:', err);
-      toast.error('Failed to delete recurring expense');
+      toast.error("Couldn't delete recurring expense");
     } finally {
       setIsDeleting(false);
     }
@@ -152,7 +152,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
       toast.info(willBeActive ? 'Recurring expense resumed' : 'Recurring expense paused');
     } catch (err) {
       console.error('[RecurringSection] Toggle failed:', err);
-      toast.error('Failed to update recurring status');
+      toast.error("Couldn't update recurring status");
     }
   };
 
@@ -163,10 +163,10 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
         <div>
           <h2 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
             <Repeat className="w-4 h-4 stroke-[2] text-primary" />
-            <span>Recurring Expenses</span>
+            <span>Recurring expenses</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Auto-generate expenses on due date without manual entry.
+            Rent, bills and subscriptions, added on the day.
           </p>
         </div>
 
@@ -178,7 +178,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
           onClick={handleOpenAdd}
           className="shrink-0 whitespace-nowrap"
         >
-          Add Rule
+          Add rule
         </Button>
       </div>
 
@@ -196,7 +196,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
           <div>
             <h3 className="text-sm font-semibold text-foreground">No recurring expenses set</h3>
             <p className="text-xs text-muted-foreground max-w-xs mx-auto mt-1">
-              Add subscriptions, rent, gym memberships, or utility bills to automate tracking.
+              Add rent, bills or subscriptions and they'll be added on the due date.
             </p>
           </div>
           <Button
@@ -206,7 +206,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
             onClick={handleOpenAdd}
             leftIcon={<Plus className="w-3.5 h-3.5 stroke-[2]" />}
           >
-            Create First Rule
+            Add one
           </Button>
         </div>
       ) : (
@@ -271,7 +271,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                   </div>
                 </div>
 
-                {/* Bottom Row: Next Due Date & Controls */}
+                {/* Bottom Row: Next due & Controls */}
                 <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-xs">
                   {/* Due Date & Badge */}
                   <div className="flex items-center gap-2 flex-wrap">
@@ -368,7 +368,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
         isOpen={Boolean(itemToDelete)}
         onClose={() => setItemToDelete(null)}
         onConfirm={handleConfirmDelete}
-        title="Delete Recurring Expense?"
+        title="Delete recurring expense?"
         description={
           itemToDelete ? (
             <span>
@@ -378,7 +378,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
             </span>
           ) : undefined
         }
-        confirmText="Delete Rule"
+        confirmText="Delete rule"
         cancelText="Cancel"
         isDestructive={true}
         isLoading={isDeleting}

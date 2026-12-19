@@ -2,7 +2,7 @@
  * SpendSense v2 - Summary Types & Constants
  */
 
-export type SummaryPeriod = 'this-month' | 'last-month' | 'year-2026';
+export type SummaryPeriod = 'this-month' | 'last-month' | 'this-year';
 
 export interface PeriodDateRange {
   startDate: number;

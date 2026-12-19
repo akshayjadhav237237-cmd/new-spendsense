@@ -52,7 +52,7 @@ export const TypingIndicator: React.FC<TypingIndicatorProps> = ({
       className={cn('flex items-start gap-2.5 justify-start w-full my-1', className)}
       role="status"
       aria-live="polite"
-      aria-label="Preparing response"
+      aria-label="Typing"
     >
       {/* Liquid Glass Assistant Avatar */}
       <div

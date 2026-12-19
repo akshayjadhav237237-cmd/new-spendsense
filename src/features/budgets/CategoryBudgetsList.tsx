@@ -98,7 +98,7 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
         <button
           type="button"
           onClick={handleOpenNewBudget}
-          aria-label="Add Budget"
+          aria-label="Add budget"
           className="w-11 h-11 -mr-1 rounded-full flex items-center justify-center text-[var(--accent)] active:bg-[var(--accent-subtle)] transition-colors"
         >
           <Plus className="w-5 h-5" />
@@ -173,7 +173,7 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
           <p className="type-footnote text-[var(--text-secondary)]">No categories to show.</p>
         </div>
       ) : (
-        <div className="glass-flat rounded-[24px] divide-y divide-[var(--glass-border)] overflow-hidden" role="list" aria-label="Category Budgets">
+        <div className="glass-flat rounded-[24px] divide-y divide-[var(--glass-border)] overflow-hidden" role="list" aria-label="Category budgets">
           {filteredList.map((item) => (
             <div key={item.categoryId} role="listitem" className="ss-list-row">
               <CategoryBudgetItemRow item={item} onEdit={() => handleOpenEdit(item)} statusTone={statusTone(item.status)} />

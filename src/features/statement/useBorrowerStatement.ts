@@ -94,7 +94,7 @@ export function useBorrowerStatement({
       if (runId !== generationIdRef.current) return;
       console.error('[useBorrowerStatement] Generation error:', err);
       setError(err instanceof Error ? err : new Error(String(err)));
-      toast.error('Failed to generate statement');
+      toast.error("Couldn't generate statement");
     } finally {
       if (runId === generationIdRef.current) {
         setIsGenerating(false);
@@ -128,7 +128,7 @@ export function useBorrowerStatement({
   // Share action
   const share = useCallback(async (): Promise<boolean> => {
     if (!activeOutput) {
-      toast.error('Statement is still generating. Please wait a moment.');
+      toast.error('Still making it. One second.');
       return false;
     }
 
@@ -146,12 +146,12 @@ export function useBorrowerStatement({
       );
 
       if (success) {
-        toast.success('Statement shared successfully');
+        toast.success('Shared');
       }
       return success;
     } catch (err: any) {
       console.error('[useBorrowerStatement] Share error:', err);
-      toast.error('Could not open share dialog');
+      toast.error("Couldn't open share");
       return false;
     }
   }, [activeOutput, activeFormat, statementData]);
@@ -159,7 +159,7 @@ export function useBorrowerStatement({
   // Save to downloads action
   const saveToDownloads = useCallback(async (): Promise<string | null> => {
     if (!activeOutput) {
-      toast.error('Statement is still generating. Please wait a moment.');
+      toast.error('Still making it. One second.');
       return null;
     }
 
@@ -175,7 +175,7 @@ export function useBorrowerStatement({
       return pathOrUrl;
     } catch (err: any) {
       console.error('[useBorrowerStatement] Save error:', err);
-      toast.error('Failed to save statement to device');
+      toast.error("Couldn't save");
       return null;
     }
   }, [activeOutput, activeFormat]);

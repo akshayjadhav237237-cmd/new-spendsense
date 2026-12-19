@@ -115,7 +115,7 @@ async function runQ10PermissionSuite() {
     app: AppPermissionName;
     label: string;
   }[] = [
-    { android: 'READ_SMS', app: 'sms', label: 'SMS Auto-Read' },
+    { android: 'READ_SMS', app: 'sms', label: 'Bank SMS' },
     { android: 'SEND_SMS', app: 'sms_send', label: 'Send SMS Payment Reminders' },
     { android: 'RECORD_AUDIO', app: 'microphone', label: 'Offline Voice Expense Entry' },
     { android: 'CAMERA', app: 'camera', label: 'Receipt Camera & Offline OCR' },

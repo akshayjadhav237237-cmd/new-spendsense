@@ -248,7 +248,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       toast.success(`Added ${created.name}`);
     } catch (err) {
       console.error('[SplitBillSheet] Failed to create friend:', err);
-      toast.error('Failed to add friend');
+      toast.error("Couldn't add friend");
     } finally {
       setIsSavingFriend(false);
     }
@@ -280,7 +280,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       onClose();
     } catch (err: any) {
       console.error('[SplitBillSheet] Execution error:', err);
-      toast.error(err.message || 'Failed to split expense');
+      toast.error(err.message || "Couldn't split expense");
     } finally {
       setIsSubmitting(false);
     }
@@ -295,13 +295,13 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       if (!check.canUndo) {
         setBlockedUndoMessage(
           check.message ||
-            'Payments have already been recorded against linked loans. Please settle or delete those payments first.'
+            'Someone already paid you back for this. Delete those payments first.'
         );
         return;
       }
       setShowUndoConfirm(true);
     } catch (err: any) {
-      toast.error(err.message || 'Unable to verify split status');
+      toast.error(err.message || "Couldn't verify split status");
     }
   };
 
@@ -318,7 +318,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       onClose();
     } catch (err: any) {
       console.error('[SplitBillSheet] Undo error:', err);
-      toast.error(err.message || 'Failed to undo split');
+      toast.error(err.message || "Couldn't undo split");
     } finally {
       setIsUndoing(false);
     }
@@ -384,8 +384,8 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                   size="md"
                   onClick={handleTriggerUndo}
                   className="min-h-[44px] rounded-[16px] text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] border-[var(--semantic-expense)]/30"
-                  aria-label="Undo Split"
-                  title="Remove split and linked friend loans"
+                  aria-label="Undo split"
+                  title="Remove split"
                 >
                   <ArrowCounterClockwise size={16} weight="bold" />
                 </Button>
@@ -425,7 +425,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                   className="inline-flex items-center gap-1 type-footnote font-semibold text-[var(--accent)] hover:underline min-h-[44px] px-2"
                 >
                   <UserPlus size={14} weight="regular" />
-                  <span>Add Friend</span>
+                  <span>Add friend</span>
                 </button>
               )}
             </div>
@@ -437,7 +437,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                 className="p-3 glass-flat rounded-[24px] space-y-2.5 animate-in fade-in slide-in-from-top-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="type-footnote font-semibold text-[var(--text-primary)]">Add Friend</span>
+                  <span className="type-footnote font-semibold text-[var(--text-primary)]">Add friend</span>
                   <button
                     type="button"
                     onClick={() => setIsAddingFriend(false)}
@@ -470,7 +470,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                     disabled={!newFriendName.trim() || isSavingFriend}
                     className="min-h-[44px] rounded-[16px]"
                   >
-                    Save & Add
+                    Save & add
                   </Button>
                 </div>
               </form>
@@ -481,7 +481,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
               {/* You (Payer) Chip - Always selected */}
               <div
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full type-footnote font-semibold select-none border bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)] shadow-sm"
-                aria-label="You (Payer)"
+                aria-label="You (payer)"
               >
                 <Check size={14} weight="bold" />
                 <span>You (Payer)</span>
@@ -521,7 +521,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             {friendsCount === 0 && (
               <p className="type-caption text-[var(--semantic-warning)] font-medium flex items-center gap-1">
                 <WarningCircle size={14} weight="fill" className="shrink-0" />
-                Select at least one friend above to split this bill.
+                Pick who you're splitting with.
               </p>
             )}
           </div>
@@ -529,7 +529,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
           {/* Section 2: Mode Tabs */}
           <div className="space-y-1.5">
             <label className="type-caption font-semibold text-[var(--text-secondary)]">
-              Split Mode
+              Split mode
             </label>
             <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-2 p-1.5 bg-[var(--bg-glass)] rounded-[24px] border border-[var(--border-hairline)]">
               {MODES.map((m) => {
@@ -731,11 +731,11 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
         onConfirm={handleConfirmUndo}
         isLoading={isUndoing}
         isDestructive
-        title="Undo Expense Split?"
+        title="Undo split?"
         description={
           <div>
             <p>
-              Are you sure you want to remove this split?
+              The loans it made will be removed too.
             </p>
             <p className="mt-1 type-caption text-[var(--text-secondary)]">
               All linked friend loans ({existingSplit?.friendShares.length || 0}) will be deleted.
@@ -743,8 +743,8 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             </p>
           </div>
         }
-        confirmText="Undo Split"
-        cancelText="Keep Split"
+        confirmText="Undo split"
+        cancelText="Keep split"
       />
 
       {/* Blocked Undo Informative Dialog */}
@@ -752,7 +752,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
         isOpen={Boolean(blockedUndoMessage)}
         onClose={() => setBlockedUndoMessage(null)}
         onConfirm={() => setBlockedUndoMessage(null)}
-        title="Cannot Undo Split"
+        title="Can't undo yet"
         description={
           <div className="space-y-2">
             <p className="type-body text-[var(--text-primary)]">{blockedUndoMessage}</p>

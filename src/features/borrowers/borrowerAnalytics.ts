@@ -442,7 +442,7 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
 
   const dateStr = formatIndianDate(generatedAt, 'medium');
   const gradeLabel =
-    reliabilityScore >= 80 ? 'Excellent' : reliabilityScore >= 50 ? 'Fair' : 'At Risk';
+    reliabilityScore >= 80 ? 'Excellent' : reliabilityScore >= 50 ? 'Fair' : 'Often late';
 
   const lines: string[] = [
     `*SPENDSENSE ACCOUNT STATEMENT*`,
@@ -465,8 +465,8 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
     `• Total Lent: ${formatINR(totalLent)}`,
     `• Total Returned: ${formatINR(totalReturned)}`,
     `• Outstanding Balance: ${formatINR(outstandingBalance)}`,
-    `• Reliability Score: ${reliabilityScore}/100 (${gradeLabel})`,
-    `• On-Time Rate: ${onTimePercentage}%`,
+    `• Score ${reliabilityScore}/100 (${gradeLabel})`,
+    `• Paid on time: ${onTimePercentage}%`,
     `----------------------------------------`,
     `*Transaction History:*`
   );

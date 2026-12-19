@@ -33,8 +33,8 @@ export async function runSweepVerification(ctx: {
 
     // Navigate to Lend -> Open Add New Loan sheet -> Open stacked Confirm or test sheet close -> tab back -> Home exit
     await page.locator('#nav-tab-lend').click();
-    await page.waitForSelector('button[aria-label="Add New Loan"]', { timeout: 6000 });
-    await page.locator('button[aria-label="Add New Loan"]').click();
+    await page.waitForSelector('button[aria-label="Add loan"]', { timeout: 6000 });
+    await page.locator('button[aria-label="Add loan"]').click();
     await page.waitForSelector('[role="dialog"][data-state="open"]', { timeout: 6000 });
     await page.waitForTimeout(150);
 

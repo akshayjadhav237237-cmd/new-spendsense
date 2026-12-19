@@ -90,9 +90,9 @@ export const DayTransactionsSheet: React.FC<DayTransactionsSheetProps> = ({
             <div className="w-12 h-12 rounded-[24px] bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent)] mb-3">
               <Calendar size={24} />
             </div>
-            <h4 className="type-headline text-[var(--text-primary)] mb-1">Zero Spend</h4>
+            <h4 className="type-headline text-[var(--text-primary)] mb-1">Nothing spent</h4>
             <p className="type-footnote text-[var(--text-secondary)] max-w-xs">
-              No transactions recorded for this day.
+              Nothing spent this day.
             </p>
           </div>
         ) : (

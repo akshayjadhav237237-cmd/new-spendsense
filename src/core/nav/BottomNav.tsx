@@ -99,7 +99,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <nav
       role="tablist"
-      aria-label="App Navigation"
+      aria-label="App navigation"
       onKeyDown={handleKeyDown}
       className={cn(
         'w-full px-4 pt-1 pb-[calc(var(--ss-inset-bottom,env(safe-area-inset-bottom,0px))+12px)] select-none z-50 pointer-events-none',

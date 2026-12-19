@@ -149,7 +149,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
       onClose();
     } catch (err) {
       console.error('[EditBudgetModal] Failed to save budget:', err);
-      setError('Failed to save budget limit.');
+      setError("Couldn't save budget limit.");
       hapticNotification('error');
     } finally {
       setIsSubmitting(false);
@@ -168,7 +168,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
       onClose();
     } catch (err) {
       console.error('[EditBudgetModal] Failed to remove budget:', err);
-      setError('Failed to delete budget.');
+      setError("Couldn't delete budget.");
       hapticNotification('error');
     } finally {
       setIsDeleting(false);
@@ -316,7 +316,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
         {/* Budget Limit Input */}
         <div>
           <Input
-            label="Spending Limit (₹)"
+            label="Limit (₹)"
             type="number"
             inputMode="numeric"
             step="100"
@@ -342,7 +342,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
         {/* Quick Amount Chips */}
         <div className="space-y-1.5">
           <label className="type-caption text-[var(--text-secondary)] select-none">
-            Quick Suggestions
+            Suggestions
           </label>
           <div className="flex flex-wrap gap-2">
             {QUICK_CHIP_AMOUNTS.map((amt) => {
@@ -369,7 +369,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
             <div className="flex items-center justify-between font-semibold">
               <span className="flex items-center gap-1.5 text-[var(--text-primary)]">
                 <TrendUp className="w-3.5 h-3.5" />
-                Current Period
+                Current period
               </span>
               <span
                 className={`px-2 py-0.5 rounded-full border type-caption font-bold ${livePreview.badgeClass}`}

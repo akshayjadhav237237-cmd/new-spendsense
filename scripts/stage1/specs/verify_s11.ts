@@ -125,8 +125,8 @@ export async function runSweepVerification(ctx: {
     await page.locator('button[aria-label="Actions for Rahul Sharma"]').first().click();
     await page.locator('[role="menu"] [role="menuitem"]:has-text("Statement")').waitFor({ state: 'visible', timeout: 4000 });
     await page.locator('[role="menu"] [role="menuitem"]:has-text("Statement")').click();
-    await page.waitForSelector('button:has-text("PDF Document")', { timeout: 6000 });
-    await page.waitForSelector('button:has-text("Share Statement")', { timeout: 6000 });
+    await page.waitForSelector('button:has-text("PDF document")', { timeout: 6000 });
+    await page.waitForSelector('button:has-text("Share statement")', { timeout: 6000 });
     await page.waitForTimeout(500);
     await assertNoBlankScreen(page, 'S11 BorrowerStatementModal');
 
@@ -180,7 +180,7 @@ export async function runSweepVerification(ctx: {
     });
 
     // Switch to PDF tab & verify JSON export round-trip count match
-    await page.locator('button:has-text("PDF Document")').click();
+    await page.locator('button:has-text("PDF document")').click();
     await page.waitForTimeout(350);
     const jsonRoundTrip = await page.evaluate(async () => {
       const api = (window as any).__SpendSense__;

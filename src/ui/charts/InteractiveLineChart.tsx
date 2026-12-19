@@ -144,7 +144,7 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
   emptyStateTitle = 'No chart data available',
   emptyStateDescription = 'Add transactions or adjust your date filters to see financial trends.',
   className,
-  ariaLabel = 'Interactive financial line chart',
+  ariaLabel = 'Line chart',
 }) => {
   const [internalHoverPoint, setInternalHoverPoint] = useState<PointSelectEvent | null>(null);
   const [hiddenSeriesIds, setHiddenSeriesIds] = useState<Set<string>>(new Set());
@@ -611,7 +611,7 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
           <thead>
             <tr>
               <th scope="col">Series</th>
-              <th scope="col">Date / Period</th>
+              <th scope="col">Date / period</th>
               <th scope="col">Value</th>
             </tr>
           </thead>

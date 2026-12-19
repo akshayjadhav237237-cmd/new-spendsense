@@ -470,7 +470,7 @@ export async function readBackupSnapshot(filePath: string): Promise<string> {
     return await webFile.blob.text();
   }
 
-  throw new Error(`Unable to read backup snapshot from path: ${filePath}`);
+  throw new Error(`Couldn't read backup snapshot from path: ${filePath}`);
 }
 
 /**
@@ -713,7 +713,7 @@ export async function createManualBackup(): Promise<BackupRecord> {
 
     return record;
   } catch (err: any) {
-    let errorMsg = err?.message || 'Failed to create manual backup.';
+    let errorMsg = err?.message || "Couldn't create manual backup.";
     if (isStorageExhaustedError(err)) {
       errorMsg = 'Storage quota exceeded. Please free up space on your device or delete older backups.';
     }
@@ -841,7 +841,7 @@ export async function exportBackupToDeviceFolder(
   onProgress?.({
     stage: 'checking_storage',
     percent: 10,
-    message: 'Checking available device storage...',
+    message: 'Checking space...',
   });
 
   await checkFreeStorage(true);
@@ -856,13 +856,13 @@ export async function exportBackupToDeviceFolder(
     onProgress?.({
       stage: 'preparing',
       percent: 35,
-      message: 'Preparing self-contained backup bundle...',
+      message: 'Packing your data...',
     });
     const bundlePayload = await generateBackupPayload({ mode: 'bundle' });
     onProgress?.({
       stage: 'checksum',
       percent: 55,
-      message: 'Computing SHA-256 verification checksum...',
+      message: 'Checking the file...',
     });
     const checksummed = await attachBackupChecksum(bundlePayload);
     jsonString = options?.pretty ? JSON.stringify(checksummed, null, 2) : JSON.stringify(checksummed);
@@ -911,7 +911,7 @@ export async function exportBackupToDeviceFolder(
 
       const reason = isScopedStorageAccessError(err)
         ? `Permission or scoped storage blocked writing to Documents/${relativePath}. Use Share Backup or system file picker instead.`
-        : err?.message || `Failed to write backup to Documents/${relativePath}.`;
+        : err?.message || `Couldn't write backup to Documents/${relativePath}.`;
       throw new Error(reason);
     }
   }
@@ -961,7 +961,7 @@ export async function exportBackupRecordToDeviceFolder(
   options?.onProgress?.({
     stage: 'preparing',
     percent: 20,
-    message: 'Reading snapshot and hydrating receipt attachments...',
+    message: 'Reading backup...',
   });
 
   const rawJson = await readBackupSnapshot(backup.file_path);
@@ -1041,7 +1041,7 @@ export async function listDeviceFolderBackups(): Promise<DeviceFolderBackupsList
         accessible: false,
         scopedStorageRestricted: false,
         files: [],
-        error: msg || 'Could not inspect Documents/SpendSenseBackups folder.',
+        error: msg || "Couldn't inspect Documents/SpendSenseBackups folder.",
       };
     }
   }
@@ -1143,8 +1143,8 @@ export async function readBackupFromDeviceFolder(filePathOrName: string): Promis
         return await readBackupSnapshot(safeName);
       } catch {
         const msg = isScopedStorageAccessError(docErr)
-          ? `Cannot directly read "${relativePath}" due to Android Scoped Storage restrictions (files from a previous install require picking via the system file picker).`
-          : `Could not read "${relativePath}" from Documents. If this backup was created before reinstalling the app, please select it using "Pick Backup File (.json)".`;
+          ? `Android won't let the app open "${relativePath}" directly. Tap Choose backup file and pick it yourself.`
+          : `Couldn't open "${relativePath}". If you made it before reinstalling, tap Choose backup file and pick it yourself.`;
         throw new Error(msg);
       }
     }
@@ -1183,20 +1183,20 @@ export async function restoreBackupFromJsonString(
   onProgress?.({
     stage: 'parsing',
     percent: 15,
-    message: 'Parsing backup JSON...',
+    message: 'Reading backup...',
   });
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonString);
   } catch {
-    throw new Error('Failed to parse JSON backup: Invalid file format.');
+    throw new Error("Couldn't parse JSON backup: Invalid file format.");
   }
 
   onProgress?.({
     stage: 'validating',
     percent: 35,
-    message: 'Validating backup schema and SHA-256 checksum...',
+    message: 'Checking the file...',
   });
 
   const validation = validateBackupPayload(parsed);
@@ -1223,7 +1223,7 @@ export async function restoreBackupFromJsonString(
     onProgress?.({
       stage: 'verifying',
       percent: 90,
-      message: 'Verifying SQLite database integrity...',
+      message: 'Almost done...',
     });
     const { checkDatabaseIntegrity } = await import('@/db');
     const integrity = await checkDatabaseIntegrity();
@@ -1235,7 +1235,7 @@ export async function restoreBackupFromJsonString(
   onProgress?.({
     stage: 'complete',
     percent: 100,
-    message: `Restored ${result.summary.totalRecords} records successfully!`,
+    message: `Restored ${result.summary.totalRecords} ${result.summary.totalRecords === 1 ? 'item' : 'items'}`,
   });
 
   return result;
@@ -1272,7 +1272,7 @@ export async function restoreBackupFromDeviceFolder(
   options?.onProgress?.({
     stage: 'parsing',
     percent: 5,
-    message: 'Reading backup from device folder...',
+    message: 'Reading backup...',
   });
   const jsonString = await readBackupFromDeviceFolder(filePathOrName);
   return await restoreBackupFromJsonString(jsonString, options);
@@ -1303,7 +1303,7 @@ export async function restoreBackup(
       verifyIntegrity: true,
     });
   } catch (err: any) {
-    const errorMsg = err?.message || 'Failed to restore backup snapshot.';
+    const errorMsg = err?.message || "Couldn't restore backup snapshot.";
     toast.error(`Restore failed: ${errorMsg}`);
     throw err;
   }
@@ -1326,10 +1326,10 @@ export async function deleteBackup(backupId: string): Promise<boolean> {
     await backupsRepo.delete(backupId);
     // Garbage-collect receipt pool to free any unreferenced files
     await runReceiptPoolGarbageCollection();
-    toast.info('Backup removed successfully.');
+    toast.info('Backup deleted');
     return true;
   } catch (err: any) {
-    const errorMsg = err?.message || 'Failed to delete backup.';
+    const errorMsg = err?.message || "Couldn't delete backup.";
     toast.error(errorMsg);
     throw err;
   }

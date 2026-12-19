@@ -135,7 +135,7 @@ async function runWebReleaseSmoke(browser: Browser) {
     if (await nameInput.isVisible().catch(() => false)) {
       await nameInput.fill('Aarav');
     }
-    const nextBtn = page.locator('button:has-text("Next"), button:has-text("Get Started")').first();
+    const nextBtn = page.locator('button:has-text("Next"), button:has-text("Get started")').first();
     if (await nextBtn.isVisible().catch(() => false)) {
       await nextBtn.click();
       await delay(450);
@@ -445,7 +445,7 @@ async function runAxeAndManualContrast(browser: Browser) {
     await page.locator('button[aria-label="Settings"]').first().click();
     await auditCurrentView('settings');
 
-    const smsRow = page.locator('text="Detected SMS Inbox"').first();
+    const smsRow = page.locator('text="Bank SMS"').first();
     if (await smsRow.isVisible().catch(() => false)) {
       await smsRow.click();
       await auditCurrentView('sms-inbox');
@@ -467,7 +467,7 @@ async function runAxeAndManualContrast(browser: Browser) {
 
     await page.locator('#nav-tab-lend').click();
     await delay(300);
-    await page.locator('button[aria-label="Add New Loan"]').first().click();
+    await page.locator('button[aria-label="Add loan"]').first().click();
     await auditCurrentView('add-loan');
     await closeModals();
 

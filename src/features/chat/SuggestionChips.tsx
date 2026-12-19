@@ -31,17 +31,17 @@ const CHIP_ICON_COMPONENTS = [
 ];
 
 export const DEFAULT_SUGGESTIONS = [
-  "Summarize this month's spending",
-  'How can I save more money?',
-  "What is my biggest expense?",
-  'Compare spending with last month',
+  'How much did I spend this month?',
+  'How can I save more?',
+  "What's my biggest expense?",
+  'Who owes me money?',
 ] as const;
 
 export const SuggestionChips: React.FC<SuggestionChipsProps> = ({
   suggestions = DEFAULT_SUGGESTIONS,
   onSelectSuggestion,
   className,
-  title = 'Suggested Prompts',
+  title = 'Try asking',
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const [activeTapped, setActiveTapped] = useState<string | null>(null);
@@ -59,15 +59,15 @@ export const SuggestionChips: React.FC<SuggestionChipsProps> = ({
       <div className="flex items-center justify-between px-4 mb-2 type-caption font-medium text-[var(--text-muted)] select-none">
         <div className="flex items-center gap-1.5">
           <Tag size={20} weight="regular" className="text-[var(--accent)]" />
-          <span>{title || 'Suggested Prompts'}</span>
+          <span>{title || 'Try asking'}</span>
         </div>
-        <span className="type-caption text-[var(--text-muted)] normal-case">Quick Questions</span>
+        <span className="type-caption text-[var(--text-muted)] normal-case">Try asking</span>
       </div>
 
       <div
         className="flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-1.5 scroll-smooth"
         role="group"
-        aria-label="Suggested quick financial prompts"
+        aria-label="Suggested questions"
       >
         <AnimatePresence>
           {suggestions.map((suggestion, index) => {

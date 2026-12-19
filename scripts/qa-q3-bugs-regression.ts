@@ -325,7 +325,7 @@ async function runQ3BugRegression() {
         // 3. add-loan
         await page.locator('#nav-tab-lend').click();
         await new Promise((r) => setTimeout(r, 300));
-        await page.locator('button[aria-label="Add New Loan"]').first().click();
+        await page.locator('button[aria-label="Add loan"]').first().click();
         await verifyOpenSheetStacking('add-loan');
 
         // 4. record-payment

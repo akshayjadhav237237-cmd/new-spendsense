@@ -150,7 +150,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
             size="sm"
             variant="primary"
             onClick={() => onNavigateTab?.('expenses')}
-            aria-label="Record transaction"
+            aria-label="Add"
             className="mt-2"
           >
             <Plus size={14} weight="bold" className="mr-1.5" />

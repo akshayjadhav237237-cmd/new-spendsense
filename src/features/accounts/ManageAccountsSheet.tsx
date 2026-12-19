@@ -103,17 +103,17 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
       hapticNotification('success');
       toast.success(`${acc.name} set as default`);
     } catch (err: any) {
-      toast.error('Failed to set default');
+      toast.error("Couldn't set default");
     }
   };
 
   const handleDelete = async (acc: AccountWithBalance) => {
     if (acc.is_default === 1) {
-      toast.error('Cannot delete default account');
+      toast.error("You can't delete your main account");
       return;
     }
     if (accounts.length <= 1) {
-      toast.error('Must keep at least one account');
+      toast.error('You need at least one account');
       return;
     }
 
@@ -123,7 +123,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
         hapticNotification('success');
         toast.success(`Deleted ${acc.name}`);
       } catch (err: any) {
-        toast.error('Failed to delete account');
+        toast.error("Couldn't delete account");
       }
     }
   };
@@ -204,7 +204,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
               onClick={handleOpenAdd}
               leftIcon={<Plus className="w-4 h-4" />}
             >
-              Add Account
+              Add account
             </Button>
           </div>
         ) : (
@@ -349,7 +349,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
           <div>
             <Input
               label="Name"
-              placeholder="e.g. HDFC Salary, Cash, Paytm"
+              placeholder="e.g. HDFC salary, cash, Paytm"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -401,14 +401,14 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
           {view === 'add' && (
             <div>
               <Input
-                label="Opening Balance"
+                label="Opening balance"
                 type="number"
                 step="any"
                 placeholder="0.00"
                 prefixText="₹"
                 value={openingBalance}
                 onChange={(e) => setOpeningBalance(e.target.value)}
-                helperText="Initial balance in this account"
+                helperText="How much is in it now"
               />
             </div>
           )}
@@ -416,7 +416,7 @@ export const ManageAccountsSheet: React.FC<ManageAccountsSheetProps> = ({
           {/* Color Picker Chips */}
           <div className="space-y-1.5">
             <label className="type-caption text-[var(--text-secondary)] select-none">
-              Color Token
+              Color
             </label>
             <div className="flex flex-wrap gap-2.5">
               {ACCOUNT_PALETTE_COLORS.map((c) => {

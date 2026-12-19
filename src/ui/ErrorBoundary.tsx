@@ -5,7 +5,7 @@
  * Provides resilient, non-destructive recovery:
  * - "Try Again": Clears error state and attempts re-render.
  * - "Reset App": Safely checks local backups first; prompts user to
- *   "Restore from Last Backup" (recommended) or "Reset to Factory" (destructive),
+ *   "Restore last backup" (recommended) or "Reset to Factory" (destructive),
  *   or offer Emergency Data Export if no backups exist.
  * Styled in high-contrast Apple/visionOS Liquid Glass with WCAG AA compliance.
  */
@@ -175,7 +175,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isRestoring: false,
         actionMessage: {
           type: 'error',
-          text: err?.message || 'Failed to restore backup snapshot.',
+          text: err?.message || "Couldn't restore backup snapshot.",
         },
       });
     }
@@ -207,7 +207,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isResetting: false,
         actionMessage: {
           type: 'error',
-          text: err?.message || 'Failed to reset database.',
+          text: err?.message || "Couldn't reset database.",
         },
       });
     }
@@ -241,7 +241,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isExporting: false,
         actionMessage: {
           type: 'error',
-          text: err?.message || 'Failed to export emergency backup.',
+          text: err?.message || "Couldn't export emergency backup.",
         },
       });
     }
@@ -272,14 +272,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             </h2>
 
             <p className="mt-2 text-xs sm:text-sm text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed max-w-xs">
-              SpendSense hit an unexpected error. Back up your database or reload to continue.
+              Try again. If it keeps happening, restore your last backup.
             </p>
 
             {/* Collapsible Error Technical Stack */}
             {this.state.error && (
               <details className="mt-4 w-full text-left bg-black/5 dark:bg-black/40 rounded-[16px] p-3 text-[12px] font-mono text-[var(--text-secondary,hsl(var(--muted-foreground)))] overflow-x-auto border border-[var(--border-subtle,hsl(var(--border)))]">
                 <summary className="cursor-pointer font-semibold text-[var(--text-primary,hsl(var(--foreground)))] select-none">
-                  Error Details
+                  Details
                 </summary>
                 <p className="mt-2 text-red-600 dark:text-red-400 whitespace-pre-wrap break-all select-text font-mono text-[12px] leading-relaxed">
                   {this.state.error.toString()}
@@ -297,7 +297,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 data-testid="try-again-button"
                 leftIcon={<RefreshCw className="w-4 h-4 stroke-[1.5]" />}
               >
-                Try Again
+                Try again
               </Button>
               <Button
                 variant="primary"
@@ -307,7 +307,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 data-testid="reset-app-button"
                 leftIcon={<RotateCcw className="w-4 h-4 stroke-[1.5]" />}
               >
-                Reset App
+                Reset app
               </Button>
             </div>
 
@@ -379,7 +379,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   <div className="py-8 flex flex-col items-center justify-center text-center">
                     <CircleNotch className="w-6 h-6 animate-spin text-primary mb-2" />
                     <p className="text-xs text-[var(--text-secondary,hsl(var(--muted-foreground)))]">
-                      Checking local backup snapshots...
+                      Looking for backups...
                     </p>
                   </div>
                 ) : this.state.confirmFactoryReset ? (
@@ -389,7 +389,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                       <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                       <div>
                         <p className="font-semibold text-red-800 dark:text-red-200">
-                          Are you absolutely sure?
+                          Erase everything?
                         </p>
                         <p className="mt-1 text-red-700/90 dark:text-red-300/90 leading-relaxed">
                           This will permanently delete all expenses, loans, receipts,
@@ -426,11 +426,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   <div className="py-4 space-y-3.5">
                     {this.state.backupsList.length > 0 ? (
                       <>
-                        {/* Option 1: Restore from Last Backup (Recommended) */}
+                        {/* Option 1: Restore last backup (Recommended) */}
                         <div className="rounded-[24px] bg-emerald-500/10 border border-emerald-500/25 p-4 relative overflow-hidden">
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
-                              Recommended
+                              Best option
                             </span>
                             <span className="text-[12px] text-[var(--text-muted,hsl(var(--muted-foreground)))] flex items-center gap-1">
                               <ClockCounterClockwise className="w-3.5 h-3.5" />
@@ -440,7 +440,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
                           <h4 className="text-sm font-semibold text-[var(--text-primary,hsl(var(--foreground)))] flex items-center gap-1.5">
                             <RotateCcw className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                            Restore from Last Backup
+                            Restore last backup
                           </h4>
 
                           <p className="mt-1 text-xs text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed">
@@ -461,7 +461,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                           >
                             {this.state.isRestoring
                               ? 'Restoring Backup...'
-                              : 'Restore from Last Backup'}
+                              : 'Restore last backup'}
                           </Button>
                         </div>
 
@@ -469,10 +469,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         <div className="rounded-[24px] bg-[var(--bg-surface,hsl(var(--secondary)))] border border-[var(--border-subtle,hsl(var(--border)))] p-4">
                           <h4 className="text-xs font-semibold text-[var(--text-primary,hsl(var(--foreground)))] flex items-center gap-1.5">
                             <Trash className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-                            Reset to Factory Defaults
+                            Erase and start over
                           </h4>
                           <p className="mt-1 text-[12px] text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed">
-                            Permanently wipes local database and seeds defaults. Requires explicit confirmation.
+                            Deletes all your data on this phone. You'll be asked to confirm.
                           </p>
                           <Button
                             variant="outline"
@@ -482,20 +482,20 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             onClick={() => this.setState({ confirmFactoryReset: true })}
                             data-testid="initiate-factory-reset-btn"
                           >
-                            Reset to Factory...
+                            Erasing...
                           </Button>
                         </div>
                       </>
                     ) : (
-                      /* No Local Backups Found Branch */
+                      /* No backups found Branch */
                       <>
                         <div className="rounded-[24px] bg-amber-500/10 border border-amber-500/25 p-4 text-amber-800 dark:text-amber-200">
                           <div className="flex items-center gap-2 font-semibold text-xs text-amber-800 dark:text-amber-300 mb-1">
                             <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                            No Local Backups Found
+                            No backups found
                           </div>
                           <p className="text-[12px] text-amber-800/90 dark:text-amber-200/80 leading-relaxed">
-                            No backup snapshots were found in local storage. Resetting the app now will permanently erase all local records.
+                            There's no backup on this phone, so erasing can't be undone.
                           </p>
                         </div>
 
@@ -503,10 +503,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         <div className="rounded-[24px] bg-[var(--bg-surface,hsl(var(--secondary)))] border border-[var(--border-subtle,hsl(var(--border)))] p-4">
                           <h4 className="text-xs font-semibold text-[var(--text-primary,hsl(var(--foreground)))] flex items-center gap-1.5">
                             <DownloadSimple className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                            Export Data First
+                            Export your data first
                           </h4>
                           <p className="mt-1 text-[12px] text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed">
-                            Download a JSON file of your current data before wiping to prevent total loss.
+                            Save a copy before you erase anything.
                           </p>
                           <Button
                             variant="outline"
@@ -526,7 +526,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         <div className="rounded-[24px] bg-red-500/5 border border-red-500/15 p-4">
                           <h4 className="text-xs font-semibold text-red-600 dark:text-red-400 flex items-center gap-1.5">
                             <Trash className="w-3.5 h-3.5" />
-                            Wipe & Reset to Factory
+                            Erase everything
                           </h4>
                           <Button
                             variant="outline"
@@ -536,7 +536,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             onClick={() => this.setState({ confirmFactoryReset: true })}
                             data-testid="initiate-factory-reset-btn"
                           >
-                            Reset to Factory...
+                            Erasing...
                           </Button>
                         </div>
                       </>

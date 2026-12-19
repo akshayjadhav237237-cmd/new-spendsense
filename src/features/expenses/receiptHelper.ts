@@ -63,16 +63,16 @@ export function getPermissionDeniedCopy(source: ReceiptCaptureSource): {
 } {
   if (source === 'camera') {
     return {
-      title: 'Camera Access Denied',
-      message: 'SpendSense does not have permission to use your camera.',
+      title: 'Camera is off',
+      message: 'Allow camera access to take receipt photos.',
       rationale:
         'Allow Camera access in App Settings, pick a photo from your files, or enter the expense manually.',
     };
   }
 
   return {
-    title: 'Photo Gallery Access Denied',
-    message: 'SpendSense does not have permission to access your photo library.',
+    title: 'Photos are off',
+    message: 'Allow photo access to attach receipts.',
     rationale:
       'Allow Photos access in App Settings, browse files directly, or enter the expense manually.',
   };
@@ -235,7 +235,7 @@ export async function captureReceiptDetailed(
             (err as any)?.message ||
             (source === 'camera'
               ? 'Camera is unavailable on this device. You can choose a file or enter details manually.'
-              : 'Could not open photo gallery. You can choose a file or enter details manually.'),
+              : "Couldn't open photo gallery. You can choose a file or enter details manually."),
         };
       }
     }
@@ -269,7 +269,7 @@ export async function captureReceiptDetailed(
       status: 'error',
       file: null,
       source,
-      message: (err as any)?.message || 'Failed to pick receipt file.',
+      message: (err as any)?.message || "Couldn't pick receipt file.",
     };
   }
 }

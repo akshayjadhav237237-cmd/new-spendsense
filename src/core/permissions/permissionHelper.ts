@@ -181,51 +181,48 @@ export interface PermissionRationale {
   title: string;
   description: string;
   benefits: string[];
+  /** What happens to the data. Shown on the disclosure screen before the system prompt. */
+  privacy: string;
 }
 
 export const PERMISSION_RATIONALES: Record<AppPermissionName, PermissionRationale> = {
   sms: {
-    title: 'SMS Auto-Read',
-    description: 'Read bank and UPI transaction alerts to record expenses automatically.',
+    title: 'Read bank SMS',
+    description:
+      'SpendSense reads the SMS your bank and UPI apps send when money leaves your account, and turns them into expenses.',
     benefits: [
-      'Captures UPI, card, and ATM spends',
-      'Detects loan repayments',
+      'Card, UPI and ATM spends show up without typing',
+      'Repayments from friends get matched to their loans',
+      'Personal chats and OTPs are skipped',
     ],
+    privacy:
+      'Messages are read on this phone only. SpendSense has no internet access, so nothing is uploaded or shared.',
   },
   sms_send: {
-    title: 'Send SMS Reminders',
-    description: 'Send scheduled SMS payment reminders to borrowers.',
-    benefits: [
-      'Weekly reminders at your chosen time',
-      'Editable reminder templates',
-      'Dual-SIM carrier support',
-    ],
+    title: 'Send reminders',
+    description:
+      'Reminders open your SMS app or WhatsApp with the message typed in. You press send.',
+    benefits: ['You see every message before it goes', 'Edit the wording any time'],
+    privacy: 'SpendSense never sends a text on its own.',
   },
   camera: {
-    title: 'Receipt Camera & OCR',
-    description: 'Capture paper receipts to extract amounts and attach proof to expenses.',
-    benefits: [
-      'Text recognition for amount and merchant',
-      'Saves receipt photos to app storage',
-    ],
+    title: 'Camera',
+    description: 'Take a photo of a paper bill to fill in the amount and keep it with the expense.',
+    benefits: ['Reads the total and shop name', 'Keeps the photo as proof'],
+    privacy: 'Photos stay in the app on this phone.',
   },
   microphone: {
-    title: 'Voice Entry',
-    description: 'Speak expenses in English, Hindi, or Hinglish (e.g., "200 chai").',
-    benefits: [
-      'Fast voice expense entry',
-      'Understands spoken amounts and dates',
-    ],
+    title: 'Microphone',
+    description: 'Say an expense out loud, like "200 chai" or "auto 80 kal".',
+    benefits: ['English, Hindi and Hinglish', 'Understands amounts and days'],
+    privacy: 'Audio is processed by your phone and not saved.',
   },
   notifications: {
-    title: 'Reminders & Quick-Add',
-    description: 'Enable notifications for budget alerts, lending due dates, and quick entry.',
-    benefits: [
-      'Budget threshold alerts',
-      'Lending due date reminders',
-      'Quick-add notification',
-    ],
-  }
+    title: 'Notifications',
+    description: 'Get a heads-up when a budget is nearly used up or a loan reminder is due.',
+    benefits: ['Budget alerts', 'Loan reminder nudges', 'Quick-add from the notification shade'],
+    privacy: 'Notifications are created on this phone.',
+  },
 };
 
 /**

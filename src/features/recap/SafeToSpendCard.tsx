@@ -87,7 +87,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] min-w-0">
           <Coins className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
-          <span>Safe to Spend Today</span>
+          <span>Okay to spend today</span>
         </div>
 
         {/* Status Pill Badge */}
@@ -158,7 +158,7 @@ export const SafeToSpendCard: React.FC<SafeToSpendCardProps> = ({
             <div className="w-6 h-6 rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">
               <ChartBar size={20} />
             </div>
-            <span>Weekly Recap</span>
+            <span>Weekly recap</span>
           </div>
           <div className="flex items-center gap-1 text-[var(--text-secondary)]">
             <span className="type-caption">Insights</span>

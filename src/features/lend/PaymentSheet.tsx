@@ -110,7 +110,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
       defaultDetent="half"
       title={
         <div className="flex items-center gap-2">
-          <span>Record Loan Payment</span>
+          <span>Record payment</span>
           <span className="type-caption px-2 py-0.5 rounded-[12px] bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] font-medium">
             {lending.borrower_name || 'Borrower'}
           </span>
@@ -118,7 +118,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
       }
       description={
         <span>
-          Remaining Balance: <strong className="text-[var(--text-primary)] font-tabular">{formatINR(remainingBalance)}</strong> (of {formatINR(lending.amount)})
+          Left <strong className="text-[var(--text-primary)] font-tabular">{formatINR(remainingBalance)}</strong> (of {formatINR(lending.amount)})
         </span>
       }
       footer={
@@ -139,7 +139,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
         {/* Amount Input */}
         <div>
           <Input
-            label="Payment Amount (₹) *"
+            label="Amount (₹)"
             type="number"
             step="any"
             min="1"
@@ -211,7 +211,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
             className="type-footnote font-medium text-[var(--text-secondary)] select-none flex items-center gap-1.5 mb-1.5"
           >
             <Calendar size={14} weight="regular" />
-            <span>Payment Date *</span>
+            <span>Date</span>
           </label>
           <input
             id="payment-date-input"
@@ -225,19 +225,19 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
         {/* Optional Note */}
         <div>
           <Input
-            label="Payment Note / Mode (Optional)"
+            label="Note (optional)"
             type="text"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             prefixIcon={<Note size={16} weight="regular" className="text-[var(--text-secondary)]" />}
-            placeholder="e.g. Paid via Google Pay, Cash, Bank Transfer"
+            placeholder="e.g. GPay, cash"
           />
         </div>
 
         {/* Balance After Payment Preview */}
         {!isInvalid && (
           <div className="p-3.5 rounded-[16px] glass-flat type-footnote flex items-center justify-between">
-            <span className="text-[var(--text-secondary)]">Remaining Balance After Payment:</span>
+            <span className="text-[var(--text-secondary)]">Left after this</span>
             <span className="font-semibold text-[var(--text-primary)] font-tabular">
               {formatINR(Math.max(0, remainingBalance - parsedAmount))}
               {parsedAmount >= remainingBalance && (

@@ -115,7 +115,7 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
       },
       {
         id: 'settle',
-        label: isSettled ? 'Undo Settle' : 'Settle in Full',
+        label: isSettled ? 'Mark as unpaid' : 'Mark as paid',
         icon: isSettled
           ? <ArrowCounterClockwise size={16} weight="regular" />
           : <Check size={16} weight="regular" />,
@@ -136,7 +136,7 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
       },
       {
         id: 'reminder',
-        label: 'Auto Reminders',
+        label: 'Remind',
         icon: <Calendar size={16} weight="regular" />,
         disabled: isSettled || item.type !== 'lent' || !onScheduleReminder,
         onSelect: () => onScheduleReminder?.(item),

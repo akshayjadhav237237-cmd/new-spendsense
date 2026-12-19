@@ -44,9 +44,9 @@ export const RepaymentSuggestionCard: React.FC<RepaymentSuggestionCardProps> = (
           </div>
 
           <div className="flex-1 min-w-0">
-            <p className="type-caption text-[var(--text-secondary)]">Loan repayment match</p>
+            <p className="type-caption text-[var(--text-secondary)]">Looks like a repayment</p>
             <h4 className="type-subhead font-semibold text-[var(--text-primary)] mt-0.5 leading-snug">
-              <span className="font-tabular">{formatINR(smsItem.amount)}</span> from{' '}
+              <span className="font-tabular">{formatINR(smsItem.amount, { showDecimals: false })}</span> from{' '}
               <span>{borrowerName}</span>
             </h4>
           </div>
@@ -69,7 +69,7 @@ export const RepaymentSuggestionCard: React.FC<RepaymentSuggestionCardProps> = (
           disabled={isRecording}
           className="type-footnote min-h-[44px] px-3.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-[16px]"
         >
-          Not Now
+          Not now
         </Button>
 
         <Button
@@ -79,7 +79,7 @@ export const RepaymentSuggestionCard: React.FC<RepaymentSuggestionCardProps> = (
           isLoading={isRecording}
           className="min-h-[44px] px-4 rounded-[16px] type-footnote"
         >
-          Record Payment
+          Record payment
         </Button>
       </div>
     </div>

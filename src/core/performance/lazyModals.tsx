@@ -23,7 +23,7 @@ export interface PreloadableComponent<TProps> extends React.FC<TProps> {
  * Accessible, lightweight skeleton/spinner fallback while heavyweight modal chunk streams in
  */
 export const ModalLoadingFallback: React.FC<{ label?: string }> = ({
-  label = 'Loading feature...',
+  label = 'Loading...',
 }) => (
   <div
     role="status"

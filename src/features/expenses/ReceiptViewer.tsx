@@ -119,7 +119,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       console.error('[ReceiptViewer] Failed to load receipt:', err);
       setImageLoadError(true);
       assignImageUrl(null);
-      toast.error('Failed to load receipt');
+      toast.error("Couldn't load receipt");
     } finally {
       setLoading(false);
     }
@@ -182,7 +182,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       toast.success('Saved to device');
     } catch (err) {
       console.error('[ReceiptViewer] Export error:', err);
-      toast.error('Could not save receipt');
+      toast.error("Couldn't save receipt");
     } finally {
       setIsSaving(false);
     }
@@ -227,7 +227,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       }
 
       if (captureResult.status === 'error') {
-        toast.error(captureResult.message || 'Could not capture receipt');
+        toast.error(captureResult.message || "Couldn't capture receipt");
         return;
       }
 
@@ -238,7 +238,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       await applyNewReceiptFile(captureResult.file);
     } catch (err) {
       console.error('[ReceiptViewer] Failed to change photo:', err);
-      toast.error('Failed to update receipt');
+      toast.error("Couldn't update receipt");
     }
   };
 
@@ -251,14 +251,14 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       await applyNewReceiptFile(picked);
     } catch (err) {
       console.error('[ReceiptViewer] File fallback failed:', err);
-      toast.error('Failed to attach receipt file');
+      toast.error("Couldn't attach receipt file");
     }
   };
 
   const handleOpenSettings = async () => {
     const opened = await openReceiptPermissionSettings();
     if (!opened) {
-      toast.info('Open your device Settings > Apps > SpendSense > Permissions to allow access.');
+      toast.info('Turn it on in Android Settings > Apps > SpendSense > permissions.');
     }
   };
 
@@ -274,7 +274,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       onClose();
     } catch (err) {
       console.error('[ReceiptViewer] Delete error:', err);
-      toast.error('Failed to remove receipt');
+      toast.error("Couldn't remove receipt");
     } finally {
       setIsDeleting(false);
     }
@@ -348,7 +348,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
                   onClick={() => handleChangePhoto(permissionPrompt.source)}
                   className="type-caption min-h-[36px]"
                 >
-                  Try Again
+                  Try again
                 </Button>
                 <Button
                   size="sm"
@@ -356,7 +356,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
                   onClick={handleFileFallback}
                   className="type-caption min-h-[36px]"
                 >
-                  Choose File
+                  Choose file
                 </Button>
                 <Button
                   size="sm"
@@ -382,9 +382,9 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
                 <div className="w-14 h-14 rounded-[16px] glass-card border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] mx-auto">
                   <ReceiptIcon size={28} weight="regular" />
                 </div>
-                <p className="type-subhead font-medium text-[var(--text-primary)]">PDF Receipt Attached</p>
+                <p className="type-subhead font-medium text-[var(--text-primary)]">PDF receipt</p>
                 <p className="type-caption text-[var(--text-secondary)]">
-                  Use Save below to export this PDF receipt to your device documents.
+                  Tap Save to keep a copy in your files.
                 </p>
               </div>
             ) : imageUrl && !imageLoadError ? (
@@ -432,7 +432,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
                     onClick={handleFileFallback}
                     className="type-caption min-h-[36px]"
                   >
-                    Choose File
+                    Choose file
                   </Button>
                 </div>
               </div>
@@ -533,8 +533,8 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
         isOpen={isConfirmDeleteOpen}
         onClose={() => setIsConfirmDeleteOpen(false)}
         onConfirm={handleConfirmDelete}
-        title="Remove Receipt?"
-        description="Are you sure you want to remove this receipt?"
+        title="Remove receipt?"
+        description="The photo will be deleted."
         confirmText="Remove"
         cancelText="Cancel"
         isDestructive

@@ -284,7 +284,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
       setExpenseToDelete(null);
     } catch (err) {
       console.error('[ExpensesList] Failed to delete expense:', err);
-      toast.error('Failed to delete expense');
+      toast.error("Couldn't delete expense");
     } finally {
       setIsDeleting(false);
     }
@@ -305,7 +305,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
       setIsBulkDeleteOpen(false);
     } catch (err) {
       console.error('[ExpensesList] Bulk delete failed:', err);
-      toast.error('Failed to delete selected expenses');
+      toast.error("Couldn't delete selected expenses");
     } finally {
       setIsDeleting(false);
     }
@@ -330,7 +330,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <IconButton
-              aria-label="Previous Month"
+              aria-label="Previous month"
               variant="ghost"
               size="sm"
               onClick={handlePrevMonth}
@@ -344,7 +344,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             </span>
 
             <IconButton
-              aria-label="Next Month"
+              aria-label="Next month"
               variant="ghost"
               size="sm"
               onClick={handleNextMonth}
@@ -519,9 +519,9 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             <EmptyState
               icon={<Receipt size={32} weight="regular" className="text-[var(--text-secondary)]" />}
               title="No expenses this month"
-              description="Add your first expense to get started."
+              description="Tap + to add one."
               action={{
-                label: 'Add Expense',
+                label: 'Add expense',
                 onClick: onAddExpense,
                 variant: 'primary',
                 icon: <Plus size={16} weight="regular" />,
@@ -616,7 +616,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           setExpenseToDelete(null);
         }}
         onConfirm={handleConfirmSingleDelete}
-        title="Delete Expense?"
+        title="Delete expense?"
         description={
           expenseToDelete ? (
             <span>

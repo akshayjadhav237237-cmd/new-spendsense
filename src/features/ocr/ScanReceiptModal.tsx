@@ -346,7 +346,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
       hapticImpact('medium');
     } catch (err: any) {
       console.error('[ScanReceiptModal] Scan failed:', err);
-      setCaptureError(err?.message || 'Could not process this receipt. Please try another file or enter manually.');
+      setCaptureError(err?.message || "Couldn't process this receipt. Please try another file or enter manually.");
       setStep('capture');
     }
   };
@@ -374,7 +374,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
       hapticImpact('medium');
     } catch (err: any) {
       console.error('[ScanReceiptModal] Text scan failed:', err);
-      setCaptureError(err?.message || 'Failed to parse receipt text.');
+      setCaptureError(err?.message || "Couldn't parse receipt text.");
       setStep('capture');
     }
   };
@@ -402,7 +402,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
 
     if (captureResult.status === 'error') {
       setCaptureError(
-        captureResult.message || 'Unable to access media source. Choose a file or enter manually.'
+        captureResult.message || "Couldn't access media source. Choose a file or enter manually."
       );
       return;
     }
@@ -517,7 +517,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
           </div>
           <div>
             <h3 className="type-headline font-bold text-[var(--text-primary)] leading-tight">
-              Scan Receipt
+              Scan receipt
             </h3>
             <p className="type-caption text-[var(--text-secondary)]">
               {step === 'review' ? 'Verify extracted fields' : 'Receipt OCR scan'}
@@ -568,7 +568,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                       onClick={handleOpenSettings}
                       className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] min-h-[36px]"
                     >
-                      Open App Settings
+                      Open settings
                     </button>
                   )}
                   <button
@@ -576,7 +576,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     onClick={() => handleCaptureSource(permissionNotice.source)}
                     className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] min-h-[36px]"
                   >
-                    Try Again
+                    Try again
                   </button>
                   <button
                     type="button"
@@ -590,7 +590,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     onClick={handleManualEntry}
                     className="px-3 py-1.5 rounded-[16px] bg-[var(--accent)] text-white type-caption font-semibold hover:opacity-90 min-h-[36px]"
                   >
-                    Enter Manually
+                    Type it in
                   </button>
                 </div>
               </div>
@@ -618,7 +618,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                   <Camera size={24} weight="regular" />
                 </div>
                 <div>
-                  <div className="type-subhead font-semibold text-[var(--text-primary)]">Take Photo</div>
+                  <div className="type-subhead font-semibold text-[var(--text-primary)]">Take photo</div>
                   <div className="type-caption text-[var(--text-secondary)]">Camera</div>
                 </div>
               </button>
@@ -633,7 +633,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 </div>
                 <div>
                   <div className="type-subhead font-semibold text-[var(--text-primary)]">Gallery</div>
-                  <div className="type-caption text-[var(--text-secondary)]">Choose Photo</div>
+                  <div className="type-caption text-[var(--text-secondary)]">Choose photo</div>
                 </div>
               </button>
             </div>
@@ -646,21 +646,22 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] type-caption font-medium text-[var(--text-primary)] min-h-[44px]"
               >
                 <FileText size={20} weight="regular" />
-                <span>Browse Files / PDF</span>
+                <span>Files</span>
               </button>
               <button
                 type="button"
                 onClick={handleManualEntry}
                 className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] type-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] min-h-[44px]"
               >
-                <span>Enter Manually</span>
+                <span>Type it in</span>
               </button>
             </div>
 
-            {/* Sample Indian Receipts Presets for Quick Testing */}
+            {/* Sample receipts: development builds only */}
+            {import.meta.env.DEV && (
             <div className="flex flex-col gap-2 pt-2">
               <div className="type-caption font-semibold text-[var(--text-secondary)] px-1">
-                Sample Receipts
+                Sample receipts
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {SAMPLE_DEMO_RECEIPTS.map((demo, idx) => (
@@ -681,6 +682,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 ))}
               </div>
             </div>
+            )}
           </div>
         )}
 
@@ -691,9 +693,9 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               <ArrowClockwise size={24} weight="bold" className="animate-spin" />
             </div>
             <div>
-              <h3 className="type-headline font-semibold text-[var(--text-primary)]">Analyzing Receipt...</h3>
+              <h3 className="type-headline font-semibold text-[var(--text-primary)]">Reading receipt...</h3>
               <p className="type-caption text-[var(--text-secondary)] mt-1">
-                Reading receipt fields
+                Looking for the total
               </p>
             </div>
             <div className="w-full max-w-xs glass-flat rounded-full h-2 overflow-hidden">
@@ -713,7 +715,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)]/60 text-xs">
                 <div className="flex items-center gap-1.5 type-caption font-medium text-[var(--text-secondary)]">
                   <Receipt size={14} weight="regular" />
-                  <span>Receipt Layout</span>
+                  <span>Receipt</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -724,12 +726,12 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     {showOverlay ? (
                       <>
                         <EyeSlash size={14} weight="regular" />
-                        <span>Hide Boxes</span>
+                        <span>Hide boxes</span>
                       </>
                     ) : (
                       <>
                         <Eye size={14} weight="regular" />
-                        <span>Show Boxes</span>
+                        <span>Show boxes</span>
                       </>
                     )}
                   </button>
@@ -876,7 +878,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                     <Buildings size={14} weight="regular" className="text-[var(--accent)]" />
-                    <span>Merchant / Note</span>
+                    <span>Paid to</span>
                   </label>
                   {isLowConfidence(confidence.merchant) ? (
                     <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[var(--semantic-warning)]/30">
@@ -915,7 +917,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     </label>
                     {isLowConfidence(confidence.date) && (
                       <span className="text-[12px] font-semibold text-[var(--semantic-warning)]">
-                        Check Date
+                        Check date
                       </span>
                     )}
                   </div>
@@ -983,7 +985,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 className="flex-[2] h-12 px-4 rounded-[16px] bg-[var(--accent)] text-white font-semibold type-body transition-all hover:opacity-90 active:scale-[0.98] min-h-[44px] flex items-center justify-center gap-2 shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <CheckCircle size={18} weight="bold" />
-                <span>Apply to Expense</span>
+                <span>Use this</span>
               </button>
             </div>
           </div>

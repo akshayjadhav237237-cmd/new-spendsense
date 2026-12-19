@@ -34,8 +34,8 @@ export async function runSweepVerification(ctx: {
     await page.locator('#nav-tab-lend').click();
     await page.waitForSelector('button[aria-label="Actions for Rahul Sharma"]', { timeout: 6000 });
     await page.locator('button[aria-label="Actions for Rahul Sharma"]').first().click();
-    await page.locator('[role="menu"] [role="menuitem"]:has-text("Auto Reminders")').waitFor({ state: 'visible', timeout: 4000 });
-    await page.locator('[role="menu"] [role="menuitem"]:has-text("Auto Reminders")').click();
+    await page.locator('[role="menu"] [role="menuitem"]:has-text("Remind")').waitFor({ state: 'visible', timeout: 4000 });
+    await page.locator('[role="menu"] [role="menuitem"]:has-text("Remind")').click();
     await page.waitForTimeout(450);
     await assertNoBlankScreen(page, 'S3 LendingReminderSheet');
 

@@ -107,8 +107,8 @@ export async function runSweepVerification(ctx: {
 
     // 2. Add Loan Sheet at 360x640 + keyboard open
     await page.locator('#nav-tab-lend').click();
-    await page.waitForSelector('button[aria-label="Add New Loan"]', { timeout: 6000 });
-    await page.locator('button[aria-label="Add New Loan"]').click();
+    await page.waitForSelector('button[aria-label="Add loan"]', { timeout: 6000 });
+    await page.locator('button[aria-label="Add loan"]').click();
     await page.waitForSelector('[role="dialog"] input[type="number"]', { timeout: 6000 });
     const lendCheck = await checkSheetKeyboardFit(
       page,

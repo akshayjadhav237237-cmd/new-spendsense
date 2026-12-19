@@ -101,7 +101,7 @@ export const CategorySuggestionChips: React.FC<CategorySuggestionChipsProps> = (
         </span>
         {isLoading && (
           <span className="text-[12px] text-muted-foreground animate-pulse font-mono">
-            Analyzing...
+            Thinking...
           </span>
         )}
       </div>

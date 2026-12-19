@@ -24,7 +24,7 @@ export type ChatIntent =
   | 'fallback';
 
 export const QUICK_SUGGESTIONS = [
-  "Summarize this month's spending",
+  'How much did I spend this month?',
   'How can I save more?',
   "What's my biggest expense?",
   'Compare with last month',
@@ -133,350 +133,222 @@ async function handleSummarize(query: string): Promise<string> {
   const stats = await expensesRepo.getMonthlyStats(currentYear, currentMonth);
 
   if (stats.total === 0 || stats.count === 0) {
-    return `**${monthName} ${currentYear} Spending Overview**\n\nNo expenses recorded for ${monthName} yet.`;
+    return `Nothing logged for ${monthName} yet. Add an expense and ask me again.`;
   }
 
   const daysElapsed = Math.max(1, now.getDate());
   const dailyAvg = Math.round(stats.total / daysElapsed);
-  const formattedTotal = formatINR(stats.total, { showDecimals: false });
-  const formattedAvg = formatINR(dailyAvg, { showDecimals: false });
+  const money = (n: number) => formatINR(n, { showDecimals: false });
 
-  // Check if user asked for a specific category (e.g. food, shopping)
   const q = query.toLowerCase();
-  const matchedCategory = stats.byCategory.find((c) =>
-    q.includes(c.categoryName.toLowerCase())
-  );
-
-  let categorySection = '';
-  if (matchedCategory) {
-    const catPct = ((matchedCategory.total / stats.total) * 100).toFixed(1);
-    categorySection = `**${matchedCategory.categoryName} Focus:**\nSpent **${formatINR(matchedCategory.total, { showDecimals: false })}** across ${matchedCategory.count} transaction${matchedCategory.count === 1 ? '' : 's'} (${catPct}% of total ${monthName} spend).\n\n`;
+  const matched = stats.byCategory.find((c) => q.includes(c.categoryName.toLowerCase()));
+  if (matched) {
+    const pct = Math.round((matched.total / stats.total) * 100);
+    return (
+      `You've spent **${money(matched.total)}** on ${matched.categoryName.toLowerCase()} in ${monthName}, ` +
+      `over ${plural(matched.count, 'expense')}. That's ${pct}% of everything this month.`
+    );
   }
 
-  const topCategories = stats.byCategory.slice(0, 5);
-  const catLines = topCategories
-    .map((c) => {
-      const pct = ((c.total / stats.total) * 100).toFixed(1);
-      return `• **${c.categoryName}**: ${formatINR(c.total, { showDecimals: false })} (${pct}%)`;
-    })
+  const top = stats.byCategory.slice(0, 3);
+  const lines = top
+    .map((c) => `• ${c.categoryName}: ${money(c.total)} (${Math.round((c.total / stats.total) * 100)}%)`)
     .join('\n');
 
   return (
-    `**${monthName} ${currentYear} Spending Overview**\n\n` +
-    `• **Total Spent:** **${formattedTotal}** across ${stats.count} transaction${stats.count === 1 ? '' : 's'}\n` +
-    `• **Daily Average:** **${formattedAvg}**/day (${daysElapsed} days elapsed)\n\n` +
-    categorySection +
-    `**Top Categories:**\n${catLines}`
+    `So far in ${monthName} you've spent **${money(stats.total)}** across ${plural(stats.count, 'expense')}, ` +
+    `about ${money(dailyAvg)} a day.\n\nWhere it went:\n${lines}`
   );
+}
+
+function plural(n: number, word: string): string {
+  return `${n} ${n === 1 ? word : `${word}s`}`;
 }
 
 /**
  * Handle: Save / Budget / Advice
- * Checks spend against monthly budget and provides smart savings advice based on highest category.
  */
 async function handleSaveBudget(): Promise<string> {
   const now = new Date();
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
-  const monthName = MONTH_NAMES[now.getMonth()];
 
   const [stats, rawBudget] = await Promise.all([
     expensesRepo.getMonthlyStats(currentYear, currentMonth),
     settingsRepo.get('monthly_budget'),
   ]);
+  const money = (n: number) => formatINR(n, { showDecimals: false });
 
-  // Default monthly budget if user hasn't set one yet
-  const budget = rawBudget ? Math.max(1000, Number(rawBudget)) : 25000;
+  const hasBudget = Boolean(rawBudget && Number(rawBudget) > 0);
+  const budget = hasBudget ? Number(rawBudget) : 0;
   const spent = stats.total;
-  const remaining = budget - spent;
-  const utilPct = Math.round((spent / budget) * 100);
-
-  // Total days in current month
   const totalDaysInMonth = new Date(currentYear, currentMonth, 0).getDate();
   const daysLeft = Math.max(1, totalDaysInMonth - now.getDate());
 
-  let budgetStatus = '';
-  if (remaining > 0) {
-    const dailyAllowance = Math.round(remaining / daysLeft);
-    budgetStatus =
-      `• **Monthly Target:** ${formatINR(budget, { showDecimals: false })}\n` +
-      `• **Spent:** ${formatINR(spent, { showDecimals: false })} (${utilPct}% utilized)\n` +
-      `• **Remaining:** **${formatINR(remaining, { showDecimals: false })}** (${formatINR(dailyAllowance, { showDecimals: false })}/day for ${daysLeft} days in ${monthName})`;
-  } else {
-    budgetStatus =
-      `• **Monthly Target:** ${formatINR(budget, { showDecimals: false })}\n` +
-      `• **Spent:** ${formatINR(spent, { showDecimals: false })} (${utilPct}% utilized)\n` +
-      `• **Status:** Over budget by ${formatINR(Math.abs(remaining), { showDecimals: false })}`;
+  if (spent === 0) {
+    return "You haven't logged anything this month yet, so there's nothing to cut. Add a few expenses and ask again.";
   }
 
-  // Tailored advice based on highest category
-  let advice = '';
-  if (stats.byCategory.length > 0) {
-    const topCat = stats.byCategory[0];
-    const catPct = ((topCat.total / Math.max(1, spent)) * 100).toFixed(0);
-    const potentialSavings = Math.round(topCat.total * 0.15);
-
-    advice =
-      `**Savings Analysis:**\n` +
-      `Largest expense category: **${topCat.categoryName}** at **${formatINR(topCat.total, { showDecimals: false })}** (${catPct}% of all spending).\n\n` +
-      `**Recommendations:**\n` +
-      `• **15% Trim Target:** Reducing non-essential ${topCat.categoryName} expenses by 15% saves **${formatINR(potentialSavings, { showDecimals: false })}** this month.\n` +
-      (remaining > 0
-        ? `• **Daily Discretionary Limit:** Keep daily spend under **${formatINR(Math.round(remaining / daysLeft), { showDecimals: false })}** to maintain your surplus.\n`
-        : `• **Discretionary Hold:** Pause non-essential purchases in ${topCat.categoryName} for the remainder of the month.\n`) +
-      `• Audit recurring subscriptions to remove unused services.`;
+  let opening = '';
+  if (hasBudget) {
+    const remaining = budget - spent;
+    opening =
+      remaining > 0
+        ? `You have **${money(remaining)}** left of your ${money(budget)} budget. That's about ${money(Math.round(remaining / daysLeft))} a day for the next ${plural(daysLeft, 'day')}.`
+        : `You're **${money(Math.abs(remaining))}** over your ${money(budget)} budget this month.`;
   } else {
-    advice =
-      `**Savings Guidance:**\n` +
-      `No expenses recorded this month yet. Suggested allocation: 50% needs, 30% wants, 20% savings.`;
+    opening = `You've spent ${money(spent)} this month. Set a monthly budget in Settings and I can tell you how much is left.`;
   }
 
-  return `**Budget Health & Savings**\n\n${budgetStatus}\n\n${advice}`;
+  const topCat = stats.byCategory[0];
+  if (!topCat) return opening;
+  const tenPct = Math.round(topCat.total * 0.1);
+  return (
+    `${opening}\n\n` +
+    `Most of it went on ${topCat.categoryName.toLowerCase()} (${money(topCat.total)}). ` +
+    `Spending 10% less there would save you ${money(tenPct)} this month.`
+  );
 }
 
 /**
  * Handle: Top / Biggest / Highest Expense
- * Identifies largest single expense and largest category.
  */
 async function handleTopExpense(): Promise<string> {
   const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
   const monthName = MONTH_NAMES[now.getMonth()];
-
-  const startOfMonth = new Date(currentYear, now.getMonth(), 1, 0, 0, 0, 0).getTime();
-  const endOfMonth = new Date(currentYear, now.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).getTime();
+  const money = (n: number) => formatINR(n, { showDecimals: false });
 
   let expenses = await expensesRepo.getAll({ startDate: startOfMonth, endDate: endOfMonth });
-  let isAllTimeFallback = false;
-
+  let allTime = false;
   if (expenses.length === 0) {
     expenses = await expensesRepo.getAll({ limit: 50 });
-    isAllTimeFallback = true;
+    allTime = true;
   }
-
   if (expenses.length === 0) {
-    return `**Highest Expenses**\n\nNo expenses recorded in the database.`;
+    return "You haven't added any expenses yet.";
   }
 
   const sorted = [...expenses].sort((a, b) => b.amount - a.amount);
-  const largest = sorted[0];
-  const second = sorted[1];
+  const [first, second] = sorted;
+  const label = (e: typeof first) => e.note?.trim() || e.category_name || 'an expense';
 
-  const stats = await expensesRepo.getMonthlyStats(currentYear, currentMonth);
-  const topCat = stats.byCategory[0];
-
-  const periodLabel = isAllTimeFallback ? 'All-Time' : `${monthName} ${currentYear}`;
-
-  let singleExpenseDetails =
-    `**Largest Single Transaction (${periodLabel}):**\n` +
-    `• **${largest.category_name || 'Expense'}**: **${formatINR(largest.amount, { showDecimals: false })}**\n` +
-    `  ${largest.note ? `Note: "${largest.note}" • ` : ''}Date: ${formatIndianDate(largest.date, 'medium')}${largest.payment_mode ? ` • ${largest.payment_mode.toUpperCase()}` : ''}`;
-
+  let reply =
+    `Your biggest ${allTime ? 'recent' : `${monthName}`} expense was **${money(first.amount)}** on ${label(first)}, ` +
+    `${formatIndianDate(first.date, 'medium')}.`;
   if (second) {
-    singleExpenseDetails +=
-      `\n\n**Second Largest:**\n` +
-      `• **${second.category_name || 'Expense'}**: **${formatINR(second.amount, { showDecimals: false })}**${second.note ? ` ("${second.note}")` : ''} on ${formatIndianDate(second.date, 'medium')}`;
+    reply += ` Next was ${money(second.amount)} on ${label(second)}.`;
   }
-
-  let catDetails = '';
-  if (topCat) {
-    const totalSpent = Math.max(1, stats.total);
-    const catPct = ((topCat.total / totalSpent) * 100).toFixed(1);
-    catDetails =
-      `\n\n**Top Spending Category:**\n` +
-      `• **${topCat.categoryName}**: **${formatINR(topCat.total, { showDecimals: false })}** across ${topCat.count} transaction${topCat.count === 1 ? '' : 's'} (${catPct}% of monthly spend)`;
-  }
-
-  return `**Highest Expense Breakdown**\n\n${singleExpenseDetails}${catDetails}`;
+  return reply;
 }
 
 /**
  * Handle: Compare / Last Month / Trend
- * Compares current month spend against previous month.
  */
 async function handleCompareMonth(): Promise<string> {
   const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1; // 1-12
   const monthName = MONTH_NAMES[now.getMonth()];
-
-  const prevDate = new Date(currentYear, now.getMonth() - 1, 1);
-  const prevYear = prevDate.getFullYear();
-  const prevMonth = prevDate.getMonth() + 1;
+  const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const prevMonthName = MONTH_NAMES[prevDate.getMonth()];
+  const money = (n: number) => formatINR(n, { showDecimals: false });
 
-  const [currStats, prevStats] = await Promise.all([
-    expensesRepo.getMonthlyStats(currentYear, currentMonth),
-    expensesRepo.getMonthlyStats(prevYear, prevMonth),
+  const [curr, prev] = await Promise.all([
+    expensesRepo.getMonthlyStats(now.getFullYear(), now.getMonth() + 1),
+    expensesRepo.getMonthlyStats(prevDate.getFullYear(), prevDate.getMonth() + 1),
   ]);
 
-  if (currStats.total === 0 && prevStats.total === 0) {
-    return `**Month-over-Month Comparison**\n\nNo expense data recorded for ${monthName} or ${prevMonthName}.`;
+  if (curr.total === 0 && prev.total === 0) {
+    return `There's nothing logged for ${prevMonthName} or ${monthName} yet.`;
+  }
+  if (prev.total === 0) {
+    return `You've spent ${money(curr.total)} in ${monthName}. There's nothing from ${prevMonthName} to compare with.`;
   }
 
-  const currTotalFormatted = formatINR(currStats.total, { showDecimals: false });
-  const prevTotalFormatted = formatINR(prevStats.total, { showDecimals: false });
-  const diff = currStats.total - prevStats.total;
-  const absDiffFormatted = formatINR(Math.abs(diff), { showDecimals: false });
-
-  let trendMessage = '';
-  if (prevStats.total > 0) {
-    const pctChange = ((diff / prevStats.total) * 100).toFixed(1);
-    if (diff < 0) {
-      trendMessage = `Spending is **${absDiffFormatted} lower** (${Math.abs(Number(pctChange))}% reduction) compared to last month.`;
-    } else if (diff > 0) {
-      trendMessage = `Spending is **${absDiffFormatted} higher** (+${pctChange}%) compared to ${prevMonthName}.`;
-    } else {
-      trendMessage = `Spending is identical to last month.`;
-    }
-  } else {
-    trendMessage = `No recorded transactions for ${prevMonthName} to calculate baseline variance.`;
-  }
-
-  return (
-    `**Month-over-Month Comparison: ${monthName} vs ${prevMonthName}**\n\n` +
-    `• **This Month (${monthName}):** ${currTotalFormatted} (${currStats.count} transactions)\n` +
-    `• **Last Month (${prevMonthName}):** ${prevTotalFormatted} (${prevStats.count} transactions)\n\n` +
-    `${trendMessage}`
-  );
+  const diff = curr.total - prev.total;
+  const pct = Math.round((Math.abs(diff) / prev.total) * 100);
+  const head = `${monthName}: ${money(curr.total)}\n${prevMonthName}: ${money(prev.total)}\n\n`;
+  if (diff === 0) return `${head}Exactly the same so far.`;
+  return diff < 0
+    ? `${head}You're **${money(Math.abs(diff))} lower** than ${prevMonthName} (${pct}% less). Nice.`
+    : `${head}You're **${money(diff)} higher** than ${prevMonthName} (${pct}% more). The month isn't over yet, though.`;
 }
 
 /**
  * Handle: Lend / Owe / Borrow / Debt
- * Lists all pending borrowers, individual amounts, and total pending.
  */
 async function handleLendOwe(): Promise<string> {
-  const [lendings, summary] = await Promise.all([
-    lendingsRepo.getAll(),
-    lendingsRepo.getSummary(),
-  ]);
+  const lendings = await lendingsRepo.getAll();
+  const money = (n: number) => formatINR(n, { showDecimals: false });
+  const left = (l: (typeof lendings)[number]) => l.remaining_amount ?? l.amount - (l.total_paid ?? 0);
 
-  const pendingLent = lendings.filter(
-    (l) =>
-      l.type === 'lent' &&
-      !isLendingSettled(l) &&
-      (l.remaining_amount ?? (l.amount - (l.total_paid ?? 0))) > 0
-  );
+  const lent = lendings.filter((l) => l.type === 'lent' && !isLendingSettled(l) && left(l) > 0);
+  const borrowed = lendings.filter((l) => l.type === 'borrowed' && !isLendingSettled(l) && left(l) > 0);
 
-  const pendingBorrowed = lendings.filter(
-    (l) =>
-      l.type === 'borrowed' &&
-      !isLendingSettled(l) &&
-      (l.remaining_amount ?? (l.amount - (l.total_paid ?? 0))) > 0
-  );
-
-  if (pendingLent.length === 0 && pendingBorrowed.length === 0) {
-    return `**Lendings & Debts**\n\nAll balances are settled. No pending lent amounts to collect or debts to repay.`;
+  if (lent.length === 0 && borrowed.length === 0) {
+    return "Nobody owes you anything, and you don't owe anyone. All settled.";
   }
 
-  let lentSection = '';
-  if (pendingLent.length > 0) {
-    const totalPendingLent = formatINR(summary.pendingLent, { showDecimals: false });
-    const list = pendingLent
+  const parts: string[] = [];
+  if (lent.length > 0) {
+    const total = lent.reduce((s, l) => s + left(l), 0);
+    const lines = lent
+      .sort((a, b) => left(b) - left(a))
       .map((l) => {
-        const remaining = formatINR(
-          l.remaining_amount ?? (l.amount - (l.total_paid ?? 0)),
-          { showDecimals: false }
-        );
-        const isOverdue = l.due_date && l.due_date < Date.now();
-        const due = l.due_date ? ` (Due ${formatIndianDate(l.due_date, 'short')})` : '';
-        const overdueBadge = isOverdue ? ' *[Overdue]*' : '';
-        return `• **${l.borrower_name || 'Contact'}**: ${remaining}${due}${overdueBadge}`;
+        const late = l.due_date && l.due_date < Date.now() ? ', overdue' : '';
+        return `• ${l.borrower_name || 'Someone'}: ${money(left(l))}${late}`;
       })
       .join('\n');
-    lentSection = `**Money Lent (To Collect):**\nTotal: **${totalPendingLent}** across ${pendingLent.length} record${pendingLent.length === 1 ? '' : 's'}\n${list}\n\n`;
-  } else {
-    lentSection = `**Money Lent:** No pending amounts to collect.\n\n`;
+    parts.push(`People owe you **${money(total)}**:\n${lines}`);
   }
-
-  let borrowedSection = '';
-  if (pendingBorrowed.length > 0) {
-    const totalPendingBorrowed = formatINR(summary.pendingBorrowed, { showDecimals: false });
-    const list = pendingBorrowed
-      .map((l) => {
-        const remaining = formatINR(
-          l.remaining_amount ?? (l.amount - (l.total_paid ?? 0)),
-          { showDecimals: false }
-        );
-        const due = l.due_date ? ` (Due ${formatIndianDate(l.due_date, 'short')})` : '';
-        return `• To **${l.borrower_name || 'Lender'}**: ${remaining}${due}`;
-      })
-      .join('\n');
-    borrowedSection = `**Money Borrowed (To Repay):**\nTotal: **${totalPendingBorrowed}** across ${pendingBorrowed.length} record${pendingBorrowed.length === 1 ? '' : 's'}\n${list}`;
-  } else {
-    borrowedSection = `**Money Borrowed:** No debts pending repayment.`;
+  if (borrowed.length > 0) {
+    const total = borrowed.reduce((s, l) => s + left(l), 0);
+    const lines = borrowed.map((l) => `• ${l.borrower_name || 'Someone'}: ${money(left(l))}`).join('\n');
+    parts.push(`You owe **${money(total)}**:\n${lines}`);
   }
-
-  return `**Lendings & Debts Breakdown**\n\n${lentSection}${borrowedSection}`;
+  return parts.join('\n\n');
 }
 
 /**
  * Handle: Goal / Targets
- * Reports progress on active goals, amounts left, and days remaining.
  */
 async function handleGoals(): Promise<string> {
-  const allGoals = await goalsRepo.getAll();
-  const activeGoals = allGoals.filter((g) => g.status === 'active');
+  const goals = (await goalsRepo.getAll()).filter((g) => g.status === 'active');
+  const money = (n: number) => formatINR(n, { showDecimals: false });
 
-  if (activeGoals.length === 0) {
-    return `**Savings Goals**\n\nNo active savings goals found.`;
+  if (goals.length === 0) {
+    return "You don't have any savings goals yet. You can add one from Summary.";
   }
 
   const now = Date.now();
-  let totalTarget = 0;
-  let totalSaved = 0;
-
-  const goalLines = activeGoals
+  const lines = goals
     .map((g) => {
-      totalTarget += g.target_amount;
-      totalSaved += g.current_amount;
-
       const pct = Math.min(100, Math.round((g.current_amount / Math.max(1, g.target_amount)) * 100));
-      const remaining = Math.max(0, g.target_amount - g.current_amount);
-
-      let deadlineInfo = '';
+      const togo = Math.max(0, g.target_amount - g.current_amount);
+      let when = '';
       if (g.deadline) {
-        const daysDiff = Math.ceil((g.deadline - now) / (1000 * 60 * 60 * 24));
-        if (daysDiff > 0) {
-          deadlineInfo = ` • ${daysDiff} days left`;
-        } else if (daysDiff === 0) {
-          deadlineInfo = ` • Due today`;
-        } else {
-          deadlineInfo = ` • Overdue by ${Math.abs(daysDiff)} days`;
-        }
+        const days = Math.ceil((g.deadline - now) / 86_400_000);
+        when = days > 0 ? `, ${plural(days, 'day')} left` : days === 0 ? ', due today' : ', past the date';
       }
-
-      return (
-        `• **${g.name}**\n` +
-        `  Progress: **${pct}%** (${formatINR(g.current_amount, { showDecimals: false })} / ${formatINR(g.target_amount, { showDecimals: false })})\n` +
-        `  Remaining: **${formatINR(remaining, { showDecimals: false })}**${deadlineInfo}`
-      );
+      return togo === 0
+        ? `• ${g.name}: done`
+        : `• ${g.name}: ${pct}%, ${money(togo)} to go${when}`;
     })
-    .join('\n\n');
-
-  const overallPct = Math.min(100, Math.round((totalSaved / Math.max(1, totalTarget)) * 100));
-
-  return (
-    `**Active Savings Goals Progress**\n\n` +
-    `• **Combined Progress:** **${overallPct}%** (${formatINR(totalSaved, { showDecimals: false })} of ${formatINR(totalTarget, { showDecimals: false })})\n\n` +
-    `${goalLines}`
-  );
+    .join('\n');
+  return `Here's where your goals are:\n${lines}`;
 }
 
 /**
  * Handle: Fallback Reply
- * Explanation of queries the assistant can handle, with interactive example suggestions.
  */
 function handleFallback(): string {
   return (
-    `Ask a question to inspect your finances:\n\n` +
-    `• **"Summarize this month's spending"** — Total spend and category breakdown\n` +
-    `• **"How can I save more?"** — Budget health and savings recommendations\n` +
-    `• **"What's my biggest expense?"** — Top individual transaction and category\n` +
-    `• **"Compare with last month"** — Spending trends and month-over-month changes\n` +
-    `• **"Who owes me money?"** — Outstanding lent and borrowed balances\n` +
-    `• **"How are my savings goals doing?"** — Goal progress and milestones`
+    "I can only answer a few things about your own data so far. Try one of these:\n\n" +
+    '• **"How much did I spend this month?"**\n' +
+    '• **"What\'s my biggest expense?"**\n' +
+    '• **"Compare with last month"**\n' +
+    '• **"Who owes me money?"**\n' +
+    '• **"How are my goals doing?"**'
   );
 }
 

@@ -78,7 +78,16 @@ export const SummaryInsights: React.FC = () => {
         const diff = topCat.amount - prevCatSpent;
         const pct = Math.round((Math.abs(diff) / prevCatSpent) * 100);
 
-        if (diff < 0) {
+        const nowStr = formatINR(topCat.amount, { showDecimals: false });
+        const prevStr = formatINR(prevCatSpent, { showDecimals: false });
+        if (pct > 150 || prevCatSpent < 500) {
+          // Percentages get silly when last month was tiny. Show amounts instead.
+          comparisonType = diff < 0 ? 'decrease' : diff > 0 ? 'increase' : 'flat';
+          comparisonText =
+            diff === 0
+              ? `Same as ${prevMonthName} on ${topCat.name}.`
+              : `${nowStr} on ${topCat.name} this month, ${diff > 0 ? 'up' : 'down'} from ${prevStr} in ${prevMonthName}.`;
+        } else if (diff < 0) {
           comparisonType = 'decrease';
           comparisonText = `You spent ${pct}% less on ${topCat.name} than in ${prevMonthName}.`;
         } else if (diff > 0) {
@@ -86,11 +95,11 @@ export const SummaryInsights: React.FC = () => {
           comparisonText = `You spent ${pct}% more on ${topCat.name} than in ${prevMonthName}.`;
         } else {
           comparisonType = 'flat';
-          comparisonText = `Your ${topCat.name} spending is identical to ${prevMonthName}.`;
+          comparisonText = `Same as ${prevMonthName} on ${topCat.name}.`;
         }
       } else {
         comparisonType = 'new';
-        comparisonText = `You spent ${formatINR(topCat.amount, { showDecimals: false })} on ${topCat.name} (first active month).`;
+        comparisonText = `You spent ${formatINR(topCat.amount, { showDecimals: false })} on ${topCat.name} so far. Nothing here last month.`;
       }
     }
 

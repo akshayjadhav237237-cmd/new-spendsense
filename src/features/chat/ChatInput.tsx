@@ -61,7 +61,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
               'focus:outline-none focus:ring-1 focus:ring-[var(--accent)]',
               'transition-all duration-150'
             )}
-            aria-label="Type your financial question or query"
+            aria-label="Ask about your spending"
           />
         </div>
 

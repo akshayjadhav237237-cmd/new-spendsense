@@ -125,7 +125,7 @@ async function resolveReceiptToDataUrl(filePath: string): Promise<string | null>
           if (typeof reader.result === 'string') {
             resolve(reader.result);
           } else {
-            reject(new Error('Failed to read blob as data URL string'));
+            reject(new Error("Couldn't read blob as data URL string"));
           }
         };
         reader.onerror = reject;
@@ -400,7 +400,7 @@ export async function exportAllData(options?: {
       if (!savedUri) {
         throw lastErr instanceof Error
           ? lastErr
-          : new Error('Failed to write backup JSON to device storage.');
+          : new Error("Couldn't write backup JSON to device storage.");
       }
 
       let shared = false;
@@ -415,7 +415,7 @@ export async function exportAllData(options?: {
                     : writeUtf8FileSafe(filesystem, `backups/${filename}`, Directory.Data, jsonString)
               );
           await sharePlugin.share({
-            title: 'SpendSense Data Backup',
+            title: 'SpendSense data backup',
             text: `SpendSense JSON backup (${formatBytes(sizeInBytes)})`,
             files: [shareUri],
             dialogTitle: 'Export SpendSense Backup',
@@ -463,7 +463,7 @@ export async function exportAllData(options?: {
       if (navShare.canShare({ files: [file] })) {
         try {
           await navShare.share({
-            title: 'SpendSense Data Backup',
+            title: 'SpendSense data backup',
             text: `SpendSense JSON backup (${formatBytes(sizeInBytes)})`,
             files: [file],
           });
@@ -502,7 +502,7 @@ export async function exportAllData(options?: {
       method: 'download',
     };
   } catch (err: any) {
-    const errorMsg = err?.message || 'Failed to export data.';
+    const errorMsg = err?.message || "Couldn't export data.";
     toast.error(`Export failed: ${errorMsg}`);
     throw err;
   }
@@ -1441,7 +1441,7 @@ export async function importDataFromString(jsonStr: string): Promise<ImportResul
   try {
     parsed = JSON.parse(jsonStr);
   } catch {
-    const errorMsg = 'Failed to parse JSON backup: Invalid file format.';
+    const errorMsg = "Couldn't parse JSON backup: Invalid file format.";
     toast.error(errorMsg);
     throw new Error(errorMsg);
   }
@@ -1455,7 +1455,7 @@ export async function importDataFromString(jsonStr: string): Promise<ImportResul
 
   try {
     const { restoredCount } = await mergeImportData(validation.payload);
-    toast.success('Data imported successfully!');
+    toast.success('Imported');
     return {
       success: true,
       importedAt: Date.now(),
@@ -1477,7 +1477,7 @@ export async function importDataFromFile(file: File): Promise<ImportResult> {
     const text = await file.text();
     return await importDataFromString(text);
   } catch (err: any) {
-    const errorMsg = err?.message || 'Failed to read backup file.';
+    const errorMsg = err?.message || "Couldn't read backup file.";
     toast.error(errorMsg);
     throw err;
   }

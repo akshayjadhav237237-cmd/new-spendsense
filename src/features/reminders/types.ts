@@ -77,7 +77,7 @@ export interface ReminderEvaluationResult {
   lendingId: string;
   borrowerName: string;
   due: boolean;
-  actionTaken: 'sent' | 'skipped' | 'failed';
+  actionTaken: 'due' | 'sent' | 'skipped' | 'failed';
   reason?: string;
   message?: string;
 }

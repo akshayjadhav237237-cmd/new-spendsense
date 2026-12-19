@@ -65,9 +65,9 @@ export async function runSweepVerification(ctx: {
         '[role="status"]',
         '[aria-live="polite"]',
         'button[class*="bg-[var(--accent)]"]',
-        'button[aria-label*="Settle in Full"]',
+        'button[aria-label*="Mark as paid"]',
         'button[aria-label*="Fully settle"]',
-        'button[aria-label="Add New Loan"]',
+        'button[aria-label="Add loan"]',
       ],
     });
     screenshots.push(lightPath);

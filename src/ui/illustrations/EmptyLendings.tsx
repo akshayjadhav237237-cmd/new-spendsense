@@ -11,7 +11,7 @@ export const EmptyLendings: React.FC<IllustrationProps> = ({
   <HandCoins
     size={size}
     role="img"
-    aria-label="No active lendings or debts"
+    aria-label="No loans"
     className={`text-[var(--text-secondary)] ${className}`}
     {...(props as any)}
   />

@@ -85,12 +85,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           aria-labelledby="onboarding-title"
         >
           <h1 id="onboarding-title" className="type-title font-bold text-[var(--text-primary)]">
-            Setup SpendSense
+            Welcome
           </h1>
 
           <div className="space-y-4">
             <Input
-              label="Display Name"
+              label="Display name"
               placeholder="e.g. Rahul Sharma"
               value={profileName}
               onChange={(e) => setProfileName(e.target.value)}
@@ -142,7 +142,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             rightIcon={<Check size={20} />}
             className="w-full min-h-[44px]"
           >
-            Get Started
+            Get started
           </Button>
         </motion.div>
       </div>

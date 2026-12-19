@@ -98,7 +98,7 @@ export const AlwaysCategorizeDialog: React.FC<AlwaysCategorizeDialogProps> = ({
                   <h3 id="always-cat-title" className="text-base font-semibold text-foreground">
                     Save as rule?
                   </h3>
-                  <p className="text-xs text-muted-foreground">Smart auto-categorization</p>
+                  <p className="text-xs text-muted-foreground">Use this category every time</p>
                 </div>
               </div>
 

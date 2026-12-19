@@ -407,7 +407,7 @@ async function resolveInput(
     if (fileOrBlob.startsWith('blob:') || fileOrBlob.startsWith('http://') || fileOrBlob.startsWith('https://')) {
       const res = await fetch(fileOrBlob);
       if (!res.ok) {
-        throw new Error(`Failed to read receipt URI (${res.status})`);
+        throw new Error(`Couldn't read receipt URI (${res.status})`);
       }
       const blob = await res.blob();
       const mime = blob.type || inferMimeTypeFromPath(fileOrBlob);
@@ -434,7 +434,7 @@ async function resolveInput(
           const converted = Capacitor.convertFileSrc(fileOrBlob);
           const res = await fetch(converted);
           if (!res.ok) {
-            throw new Error(`Failed to read native receipt file: ${fileOrBlob}`);
+            throw new Error(`Couldn't read native receipt file: ${fileOrBlob}`);
           }
           const blob = await res.blob();
           const finalMime = blob.type || mime;
@@ -580,7 +580,7 @@ export async function compressReceiptImage(
         const img = await new Promise<HTMLImageElement>((resolve, reject) => {
           const image = new Image();
           image.onload = () => resolve(image);
-          image.onerror = (err) => reject(new Error('Failed to load image for compression: ' + err));
+          image.onerror = (err) => reject(new Error("Couldn't load image for compression: " + err));
           image.src = objectUrl!;
         });
         sourceElement = img;

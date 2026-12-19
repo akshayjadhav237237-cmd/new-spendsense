@@ -142,7 +142,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={isEditing ? 'Edit Goal' : 'New Goal'}
-      description="Track savings milestones and target deadlines."
+      description="Save up for something."
       maxHeight="92vh"
     >
       <form onSubmit={handleSubmit} className="p-4 space-y-4 pb-8">
@@ -152,7 +152,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
             Goal Title *
           </label>
           <Input
-            placeholder="e.g. Emergency Fund, New Laptop, Vacation"
+            placeholder="e.g. New phone, goa trip"
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -187,7 +187,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
 
           <div>
             <label className="block type-caption font-medium text-muted-foreground mb-1.5">
-              Current Saved (₹)
+              Saved so far (₹)
             </label>
             <Input
               type="number"
@@ -232,7 +232,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         {/* 6 Color Swatches */}
         <div>
           <label className="block type-caption font-medium text-muted-foreground mb-1.5">
-            Color Accent (6 Swatches)
+            Color
           </label>
           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-[16px] surface-glass border border-border">
             {GOAL_COLOR_KEYS.map((cKey) => {

@@ -541,7 +541,7 @@ export async function exportLogs(): Promise<ExportLogsResult> {
       const canShareRes = await Share.canShare();
       if (canShareRes.value) {
         await Share.share({
-          title: 'SpendSense Diagnostic Logs',
+          title: 'SpendSense error log',
           text: compiled.slice(0, 4000), // snippet in body
           url: uriResult.uri,
           dialogTitle: 'Share SpendSense Logs',
@@ -583,7 +583,7 @@ export async function exportLogs(): Promise<ExportLogsResult> {
   if (typeof navigator !== 'undefined' && navigator.share) {
     try {
       await navigator.share({
-        title: 'SpendSense Diagnostic Logs',
+        title: 'SpendSense error log',
         text: compiled,
       });
       return {

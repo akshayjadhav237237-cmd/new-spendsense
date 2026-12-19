@@ -171,11 +171,11 @@ export function formatWhatsAppNumber(phone?: string | null): string {
 }
 
 /**
- * Builds the exact itemized reminder message required by W1-9:
- * "Hi [Name], friendly reminder about the ₹[Original] for [Reason] on [Date]. Total repaid so far: ₹[Repaid]. Remaining balance: ₹[Remaining]. Please settle when convenient!"
+ * Builds the reminder text a user sends to a borrower. It reads like a normal
+ * message from a friend: what it was for, what's been paid, what's left.
  */
 export function buildReminderMessage(lending: LendingWithDetails): string {
-  const name = lending.borrower_name?.trim() || 'friend';
+  const name = lending.borrower_name?.trim().split(/\s+/)[0] || 'friend';
   const original = (lending.amount || 0).toLocaleString('en-IN');
   const reason = lending.note?.trim() || 'the loan';
   const date = formatIndianDate(lending.created_at, 'medium');
@@ -184,7 +184,10 @@ export function buildReminderMessage(lending: LendingWithDetails): string {
     lending.remaining_amount !== undefined ? lending.remaining_amount : lending.amount || 0
   ).toLocaleString('en-IN');
 
-  return `Hi ${name}, friendly reminder about the ₹${original} for ${reason} on ${date}. Total repaid so far: ₹${repaid}. Remaining balance: ₹${remaining}. Please settle when convenient!`;
+  if (!lending.total_paid || lending.total_paid <= 0) {
+    return `Hi ${name}, quick reminder about the ₹${original} for ${reason} (${date}). Send it whenever you can. Thanks!`;
+  }
+  return `Hi ${name}, quick reminder about the ₹${original} for ${reason} (${date}). You've paid back ₹${repaid} so far, so ₹${remaining} is left. Send it whenever you can. Thanks!`;
 }
 
 /**
@@ -546,7 +549,7 @@ export async function sendBatchReminders(
   let copied = 0;
   const copiedMessages: string[] = [];
 
-  toast.info('Sending reminders...');
+  toast.info('Opening...');
 
   for (let i = 0; i < pendingLoans.length; i++) {
     const loan = pendingLoans[i];

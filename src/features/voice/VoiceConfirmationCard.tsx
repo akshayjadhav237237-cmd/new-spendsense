@@ -126,10 +126,10 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 type-caption font-semibold text-[var(--text-secondary)]">
           <Tag size={14} weight="regular" className="text-[var(--accent)]" />
-          <span>Parsed Expense</span>
+          <span>Check this</span>
         </div>
         <span className="type-caption px-2.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] font-medium border border-[var(--accent)]/20">
-          Ready to save
+          Look right?
         </span>
       </div>
 
@@ -173,7 +173,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="e.g. Chai, Petrol, Grocery"
+          placeholder="e.g. chai, petrol, groceries"
           className="w-full min-h-[44px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3.5 type-body font-medium text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all"
         />
       </div>
@@ -264,7 +264,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
       <div className="space-y-1.5">
         <label className="type-caption font-medium text-[var(--text-secondary)] flex items-center gap-1">
           <Wallet size={12} weight="regular" />
-          <span>Payment Mode</span>
+          <span>Payment mode</span>
         </label>
         <div className="flex items-center gap-2">
           {PAYMENT_MODES.map((mode) => {
@@ -307,7 +307,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
           className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[16px] bg-[var(--accent)] type-body font-semibold text-white hover:opacity-90 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 transition-all"
         >
           <Check size={18} weight="bold" />
-          <span>Add Expense</span>
+          <span>Add expense</span>
         </button>
       </div>
     </div>

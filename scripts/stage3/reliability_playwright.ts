@@ -296,7 +296,7 @@ async function runReliabilitySuite() {
           nav: async () => {
             await page.locator('#nav-tab-lend').click();
             await delay(300);
-            await page.locator('button[aria-label="Add New Loan"]').first().click();
+            await page.locator('button[aria-label="Add loan"]').first().click();
           },
         },
         {
@@ -330,7 +330,7 @@ async function runReliabilitySuite() {
           await delay(400);
           assert(await page.locator('[data-testid="restore-from-backup-dialog"]').isVisible(), '[C2 FAIL] Restore dialog missing');
           assert(await page.locator('[data-testid="restore-last-backup-btn"]').isVisible(), '[C2 FAIL] Restore Last Backup CTA missing');
-          assert(await page.locator('text="Recommended"').first().isVisible(), '[C2 FAIL] Recommended badge missing');
+          assert(await page.locator('text="Best option"').first().isVisible(), '[C2 FAIL] Recommended badge missing');
           await page.screenshot({ path: path.join(SCREEN_DIR, 'stage3-c2-restore-dialog-light.png') });
           await page.locator('[data-testid="dialog-close-btn"]').click();
           await delay(250);

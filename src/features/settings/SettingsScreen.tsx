@@ -156,7 +156,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       await setSetting('user_name', name.trim());
       toast.success('Name updated');
     } catch {
-      toast.error('Failed to update name');
+      toast.error("Couldn't update name");
     } finally {
       setIsNameSaving(false);
     }
@@ -169,7 +169,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       await setSetting('currency_symbol', newSymbol);
       toast.success(`Currency set to ${newSymbol}`);
     } catch {
-      toast.error('Failed to update currency');
+      toast.error("Couldn't update currency");
     }
   };
 
@@ -185,7 +185,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       await setSetting('monthly_budget', String(num));
       toast.success('Budget updated');
     } catch {
-      toast.error('Failed to update budget');
+      toast.error("Couldn't update budget");
     } finally {
       setIsBudgetSaving(false);
     }
@@ -198,7 +198,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       await refreshAccounts();
       toast.success('Default wallet updated');
     } catch {
-      toast.error('Failed to update default wallet');
+      toast.error("Couldn't update default wallet");
     }
   };
 
@@ -238,7 +238,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       await refreshAccounts();
       setIsAccountSheetOpen(false);
     } catch {
-      toast.error('Failed to save wallet');
+      toast.error("Couldn't save wallet");
     }
   };
 
@@ -252,7 +252,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       toast.success(`Deleted ${accountToDelete.name}`);
       setAccountToDelete(null);
     } catch {
-      toast.error('Failed to delete wallet');
+      toast.error("Couldn't delete wallet");
     } finally {
       setIsDeletingAccount(false);
     }
@@ -267,10 +267,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       setName('');
       setCurrency('₹');
       setBudget('30000');
-      toast.success('Database reset to defaults');
+      toast.success('All data erased');
       setIsResetConfirmOpen(false);
     } catch {
-      toast.error('Failed to reset database');
+      toast.error("Couldn't erase data");
     } finally {
       setIsResetting(false);
     }
@@ -282,12 +282,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     try {
       const res = await exportLogs();
       if (res.success) {
-        toast.success('Diagnostic logs exported');
+        toast.success('Error log exported');
       } else {
-        toast.error('Could not export logs');
+        toast.error("Couldn't export logs");
       }
     } catch {
-      toast.error('Could not export logs');
+      toast.error("Couldn't export logs");
     } finally {
       setIsExportingLogs(false);
     }
@@ -347,10 +347,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <div className="flex flex-wrap items-end gap-2 min-w-0">
                 <div className="flex-1 min-w-[160px]">
                   <Input
-                    label="Display Name"
+                    label="Display name"
                     placeholder="Your name"
                     value={name}
-                    aria-label="Display Name"
+                    aria-label="Display name"
                     prefixIcon={<User className="w-4 h-4" />}
                     onChange={(e) => setName(e.target.value)}
                     onKeyDown={(e) => {
@@ -372,7 +372,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
               <div
                 role="radiogroup"
-                aria-label="Currency Selector"
+                aria-label="Currency"
                 className="grid grid-cols-3 gap-2 pt-1"
               >
                 {CURRENCY_OPTIONS.map((curr) => {
@@ -400,8 +400,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </div>
           </GroupedList>
 
-          {/* 2. Appearance & Display */}
-          <GroupedList title="Appearance & Display">
+          {/* 2. Appearance */}
+          <GroupedList title="Appearance">
             <div className="p-3">
               <SegmentedControl
                 options={[
@@ -418,40 +418,40 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <GroupedRow
               icon={<Lock size={20} />}
-              title="Block Screenshots"
+              title="Block screenshots"
               rightElement={
                 <Switch
                   checked={isScreenshotSafe}
                   onChange={toggleScreenshotSafe}
-                  ariaLabel="Toggle Screenshot & App Switcher Masking"
+                  ariaLabel="Block screenshots"
                 />
               }
             />
 
             <GroupedRow
               icon={<EyeSlash className="w-5 h-5" />}
-              title="Hide Amounts"
+              title="Hide amounts"
               rightElement={
                 <Switch
                   checked={isAmountsHidden}
                   onChange={toggleAmountsHidden}
-                  ariaLabel="Toggle Hide Balance and Sensitive Amounts"
+                  ariaLabel="Hide amounts"
                 />
               }
             />
           </GroupedList>
 
           {/* 3. Money & Wallets */}
-          <GroupedList title="Money & Wallets">
+          <GroupedList title="Money & wallets">
             <div className="p-3.5">
               <div className="flex flex-wrap items-end gap-2 min-w-0">
                 <div className="flex-1 min-w-[160px]">
                   <Input
-                    label={`Monthly Budget (${currency})`}
+                    label={`Monthly budget (${currency})`}
                     type="number"
                     placeholder="30000"
                     value={budget}
-                    aria-label="Monthly Budget Target"
+                    aria-label="Monthly budget"
                     onChange={(e) => setBudget(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') handleSaveBudget();
@@ -473,7 +473,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <GroupedRow
               icon={<SlidersHorizontal className="w-5 h-5" />}
-              title="Category Budgets"
+              title="Category budgets"
               rightElement={
                 <span className="type-footnote text-[var(--text-secondary)] font-tabular truncate">
                   {formatINR(parsedBudget, { showDecimals: false })}
@@ -512,7 +512,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       onClick={() => handleSetDefaultAccount(acc.id)}
                       className="min-h-[44px] px-2.5 rounded-lg type-caption font-medium text-[var(--accent)] hover:bg-[var(--accent-subtle)] cursor-pointer"
                     >
-                      Set Default
+                      Set default
                     </button>
                   )}
                   <button
@@ -549,7 +549,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 onClick={handleOpenAddAccount}
                 className="w-full min-h-[44px]"
               >
-                Add Wallet
+                Add wallet
               </Button>
             </div>
           </GroupedList>
@@ -562,7 +562,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <GroupedRow
               icon={<ChatCircleDots className="w-5 h-5" />}
-              title="Detected SMS Inbox"
+              title="Bank SMS"
               onClick={() => {
                 triggerHaptic(8);
                 setIsSmsSheetOpen(true);
@@ -571,7 +571,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <GroupedRow
               icon={<Repeat className="w-5 h-5" />}
-              title="Recurring Expenses"
+              title="Recurring expenses"
               onClick={() => {
                 triggerHaptic(8);
                 setIsRecurringSheetOpen(true);
@@ -580,7 +580,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <GroupedRow
               icon={<Clock className="w-5 h-5" />}
-              title="Lending Reminders"
+              title="Lending reminders"
               onClick={() => {
                 triggerHaptic(8);
                 setIsRemindersSheetOpen(true);
@@ -589,10 +589,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </GroupedList>
 
           {/* 5. Backup & Restore */}
-          <GroupedList title="Backup & Restore">
+          <GroupedList title="Backup & restore">
             <GroupedRow
               icon={<Database className="w-5 h-5" />}
-              title="Backups, Export & Restore"
+              title="Backups"
               onClick={() => {
                 triggerHaptic(10);
                 setIsDataManagerOpen(true);
@@ -604,7 +604,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <GroupedList title="Advanced">
             <GroupedRow
               icon={<BookOpen className="w-5 h-5" />}
-              title="Categorizer Rules"
+              title="Category rules"
               onClick={() => {
                 triggerHaptic(8);
                 setIsLearnedRulesOpen(true);
@@ -613,7 +613,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <GroupedRow
               icon={<Clock className="w-5 h-5" />}
-              title="Reminder History"
+              title="Reminder history"
               rightElement={
                 <Button
                   type="button"
@@ -629,7 +629,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <GroupedRow
               icon={<FileText className="w-5 h-5" />}
-              title="Export Diagnostic Logs"
+              title="Export error log"
               rightElement={
                 isExportingLogs ? (
                   <span className="type-caption text-[var(--text-secondary)]">Exporting...</span>
@@ -640,7 +640,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <div className="type-subhead font-medium text-[var(--semantic-expense)] min-w-0">
-                Reset All App Data
+                Erase all data
               </div>
               <Button
                 type="button"
@@ -653,7 +653,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   setIsResetConfirmOpen(true);
                 }}
               >
-                Reset All Data
+                Erase all data
               </Button>
             </div>
           </GroupedList>
@@ -674,7 +674,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         isOpen={Boolean(accountToDelete)}
         onClose={() => setAccountToDelete(null)}
         onConfirm={handleConfirmDeleteAccount}
-        title="Delete Account?"
+        title="Delete account?"
         description={
           accountToDelete ? (
             <span>
@@ -688,13 +688,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         isLoading={isDeletingAccount}
       />
 
-      {/* Reset All Data Confirm Dialog */}
+      {/* Erase all data Confirm Dialog */}
       <ConfirmDialog
         isOpen={isResetConfirmOpen}
         onClose={() => setIsResetConfirmOpen(false)}
         onConfirm={handleResetDatabase}
-        title="Reset All Data?"
-        description="Permanently delete all records and restore defaults."
+        title="Erase all data?"
+        description="Everything on this phone will be deleted. This can't be undone."
         confirmText="Reset"
         cancelText="Cancel"
         isDestructive={true}
@@ -705,7 +705,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <BottomSheet
         isOpen={isDataManagerOpen}
         onClose={() => setIsDataManagerOpen(false)}
-        title="Data & Backups"
+        title="Data & backups"
         maxHeight="95vh"
       >
         <DataManagerScreen onBack={() => setIsDataManagerOpen(false)} />
@@ -714,7 +714,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <BottomSheet
         isOpen={isBudgetsSheetOpen}
         onClose={() => setIsBudgetsSheetOpen(false)}
-        title="Category Budgets"
+        title="Category budgets"
         maxHeight="92vh"
       >
         <BudgetsSettingsSection />
@@ -723,7 +723,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <BottomSheet
         isOpen={isRecurringSheetOpen}
         onClose={() => setIsRecurringSheetOpen(false)}
-        title="Recurring Expenses"
+        title="Recurring expenses"
         maxHeight="92vh"
       >
         <RecurringSection currencySymbol={currency} />
@@ -732,7 +732,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <BottomSheet
         isOpen={isRemindersSheetOpen}
         onClose={() => setIsRemindersSheetOpen(false)}
-        title="Lending Reminders"
+        title="Lending reminders"
         maxHeight="92vh"
       >
         <RemindersSettingsSection />

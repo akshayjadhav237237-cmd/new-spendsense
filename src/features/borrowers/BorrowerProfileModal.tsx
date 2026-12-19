@@ -1,6 +1,6 @@
 /**
  * SpendSense v2 - BorrowerProfileModal Component
- * Full bottom sheet modal presenting the comprehensive Borrower Profile Screen.
+ * Full bottom sheet modal presenting the comprehensive Profile Screen.
  */
 
 import React from 'react';
@@ -23,7 +23,7 @@ export const BorrowerProfileModal: React.FC<BorrowerProfileModalProps> = ({
       title={
         <div className="flex items-center gap-2">
           <User className="w-5 h-5 text-primary" />
-          <span className="font-semibold text-foreground">Borrower Profile</span>
+          <span className="font-semibold text-foreground">Profile</span>
         </div>
       }
       maxHeight="95vh"

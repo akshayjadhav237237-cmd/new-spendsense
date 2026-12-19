@@ -179,7 +179,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
   if (loading) {
     return (
       <div className="w-full h-56 rounded-[16px] surface-glass animate-pulse flex items-center justify-center text-muted-foreground type-caption">
-        Loading 90-day trajectory...
+        Loading...
       </div>
     );
   }
@@ -192,7 +192,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
         </div>
         <h4 className="type-headline text-foreground">0 Transactions in 90 Days</h4>
         <p className="type-caption text-muted-foreground max-w-xs mx-auto">
-          No transactions found within the last 90 days. Log expenses to view daily trajectories.
+          Nothing in the last 90 days yet.
         </p>
       </div>
     );
@@ -206,7 +206,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
           viewBox={`0 0 ${svgWidth} ${height}`}
           className="w-full h-auto overflow-visible select-none"
           role="img"
-          aria-label="90-day daily spend trajectory line chart"
+          aria-label="Daily spending, last 90 days"
         >
           {/* Grid lines */}
           <g className="grid-lines" strokeDasharray="3 3">
@@ -387,7 +387,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
                   </button>
                 </div>
 
-                <div className="type-caption font-medium text-muted-foreground">Daily Spend</div>
+                <div className="type-caption font-medium text-muted-foreground">Daily spend</div>
 
                 <div className="type-headline font-bold font-tabular text-foreground">
                   {formatINR(activePoint.total, { showDecimals: false })}

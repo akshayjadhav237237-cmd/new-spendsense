@@ -31,10 +31,10 @@ export const SummaryGraphs: React.FC = () => {
         className="flex p-1 rounded-[20px] bg-[var(--accent-subtle)]"
       >
         <button type="button" role="tab" aria-selected={graphMode === 'category'} onClick={() => setGraphMode('category')} className={tabCls(graphMode === 'category')}>
-          Category Lines
+          By category
         </button>
         <button type="button" role="tab" aria-selected={graphMode === '90day'} onClick={() => setGraphMode('90day')} className={tabCls(graphMode === '90day')}>
-          90-Day Trend
+          Last 90 days
         </button>
       </div>
 

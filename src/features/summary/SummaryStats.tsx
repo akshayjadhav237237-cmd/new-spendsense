@@ -1,7 +1,7 @@
 /**
  * SpendSense v2.2.0 - SummaryStats (Design Reset)
  * 
- * Period selector ("This Month", "Last Month", "Year 2026")
+ * Period selector (this month, last month, this year)
  * Liquid Glass 2×2 metric grid:
  *  1. Total Spent with animated MoM trend arrow
  *  2. Total Lent with subtle primary accent
@@ -125,9 +125,9 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
   }, [lendingSummary, lendings]);
 
   const periods: { id: SummaryPeriod; tabId: string; label: string }[] = [
-    { id: 'this-month', tabId: 'tab-this-month', label: 'This Month' },
-    { id: 'last-month', tabId: 'tab-last-month', label: 'Last Month' },
-    { id: 'year-2026', tabId: 'tab-year-2026', label: 'Year 2026' },
+    { id: 'this-month', tabId: 'tab-this-month', label: 'This month' },
+    { id: 'last-month', tabId: 'tab-last-month', label: 'Last month' },
+    { id: 'this-year', tabId: 'tab-this-year', label: String(new Date().getFullYear()) },
   ];
 
   const skeleton = <span className="inline-block w-16 h-5 bg-muted/60 rounded-[8px]" />;
@@ -161,7 +161,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
 
       {/* Hero: total spent */}
       <div className="glass-hero rounded-[28px] p-5 min-w-0">
-        <p className="type-footnote font-medium text-[var(--hero-foreground-soft)]">Total Spent</p>
+        <p className="type-footnote font-medium text-[var(--hero-foreground-soft)]">Total spent</p>
         <div className="type-large-title font-tabular font-bold text-[var(--hero-foreground)] mt-1 break-words">
           {isLoading ? skeleton : formatINR(totalSpent, { showDecimals: false })}
         </div>

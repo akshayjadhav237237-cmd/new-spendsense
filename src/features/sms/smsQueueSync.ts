@@ -57,6 +57,8 @@ const DISALLOWED_RAW_KEYS = [
 
 export interface SmsReaderPluginNative {
   checkSmsPermission(): Promise<{ granted: boolean; readGranted?: boolean; receiveGranted?: boolean }>;
+  /** Built into every Capacitor plugin; shows the Android prompt for the declared alias. */
+  requestPermissions(options?: { permissions: string[] }): Promise<{ sms?: string }>;
   getMessages(options: { since?: number; limit?: number }): Promise<{ messages: RawSmsMessage[] }>;
   getPendingQueue(): Promise<{ items: Array<Record<string, unknown>>; count?: number }>;
   ackPendingQueue(options: { ids?: string[]; hashes?: string[] }): Promise<SmsQueueAckResult>;
@@ -130,6 +132,25 @@ export interface SyncNativeSmsResult {
 }
 
 const SmsReaderNative = registerPlugin<SmsReaderPluginNative>('SmsReader');
+
+export type SmsAccessResult = 'granted' | 'denied' | 'blocked';
+
+/**
+ * Shows the Android SMS permission prompt. Call this only after the user has
+ * seen the in-app disclosure and tapped Continue.
+ * 'blocked' means Android won't show the prompt again; send them to Settings.
+ */
+export async function requestSmsReadAccess(): Promise<SmsAccessResult> {
+  if (!capacitorSmsBridge.isNativeAvailable()) return 'granted';
+  try {
+    if (await capacitorSmsBridge.checkReadPermission()) return 'granted';
+    const res = await SmsReaderNative.requestPermissions({ permissions: ['sms'] });
+    if (res?.sms === 'granted') return 'granted';
+    return res?.sms === 'denied' ? 'blocked' : 'denied';
+  } catch {
+    return 'denied';
+  }
+}
 
 export const capacitorSmsBridge: SmsNativeBridge = {
   isNativeAvailable(): boolean {

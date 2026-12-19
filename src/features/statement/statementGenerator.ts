@@ -107,7 +107,7 @@ export function buildStatementShareText(data: StatementData): string {
   const outstanding = formatCurrencyString(data.summary.outstandingBalance, currency);
   const lent = formatCurrencyString(data.summary.totalLent, currency);
   const paid = formatCurrencyString(data.summary.totalPaid, currency);
-  return `SpendSense Lending Statement for ${name}. Total Lent: ${lent}, Paid: ${paid}, Outstanding balance: ${outstanding}`;
+  return `Statement for ${name}. Total Lent: ${lent}, Paid: ${paid}, Outstanding balance: ${outstanding}`;
 }
 
 /**
@@ -123,7 +123,7 @@ export function buildStatementHtml(data: StatementData): string {
 
   const rowsHtml =
     data.items.length === 0
-      ? `<tr><td colspan="6">No transactions recorded for this borrower.</td></tr>`
+      ? `<tr><td colspan="6">Nothing here yet.</td></tr>`
       : data.items
           .map((item) => {
             const desc = escapeHtml(
@@ -145,9 +145,9 @@ export function buildStatementHtml(data: StatementData): string {
 
   return `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8" /><title>SpendSense Lending Statement - ${name}</title></head>
+<head><meta charset="utf-8" /><title>Statement - ${name}</title></head>
 <body>
-  <h1>SpendSense Lending Statement</h1>
+  <h1>Statement</h1>
   <p>Statement Date: ${dateStr}</p>
   <p>Borrower: ${name}${phone ? ` | Phone: ${phone}` : ''}${email ? ` | Email: ${email}` : ''}</p>
   <p>Total Lent: ${escapeHtml(formatCurrencyString(data.summary.totalLent, currency))} | Total Paid: ${escapeHtml(formatCurrencyString(data.summary.totalPaid, currency))} | Outstanding: ${escapeHtml(formatCurrencyString(data.summary.outstandingBalance, currency))}</p>
@@ -354,7 +354,7 @@ export async function generateStatementImage(
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('Failed to acquire 2D canvas context');
+    throw new Error("Couldn't acquire 2D canvas context");
   }
 
   // High-DPI Crisp 2x coordinate scaling
@@ -388,7 +388,7 @@ export async function generateStatementImage(
   currentY += 38;
   ctx.font = '700 26px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textPrimary;
-  ctx.fillText('SpendSense Lending Statement', layout.padding, currentY + 20);
+  ctx.fillText('Statement', layout.padding, currentY + 20);
 
   ctx.font = '400 13px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
@@ -566,7 +566,7 @@ export async function generateStatementImage(
     ctx.font = '400 13px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillStyle = palette.textMuted;
     ctx.fillText(
-      'No transactions recorded for this borrower.',
+      'Nothing here yet.',
       layout.padding + contentWidth / 2,
       currentY + 26
     );
@@ -927,7 +927,7 @@ export async function exportStatementToDevice(
 
     throw lastError instanceof Error
       ? lastError
-      : new Error('Failed to save statement on native device storage');
+      : new Error("Couldn't save statement on native device storage");
   }
 
   // Web Browser / DOM download fallback

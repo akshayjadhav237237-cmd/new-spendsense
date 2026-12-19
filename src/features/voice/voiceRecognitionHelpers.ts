@@ -142,7 +142,7 @@ export function mapVoiceRecognitionError(
     return {
       code: 'not-allowed',
       message:
-        'Microphone permission was denied. Enable Microphone in App Settings or type your expense below.',
+        'The microphone is off. Turn it on in App Settings, or type it below.',
       isSpeechPackMissing: false,
       isPermissionDenied: true,
       isRecognizerUnavailable: false,
@@ -163,7 +163,7 @@ export function mapVoiceRecognitionError(
     return {
       code: 'recognition-unavailable',
       message:
-        'Speech recognition is unavailable on this device. Type or paste your expense below instead.',
+        "Voice doesn't work on this phone. Type or paste it below instead.",
       isSpeechPackMissing: false,
       isPermissionDenied: false,
       isRecognizerUnavailable: true,
@@ -199,7 +199,7 @@ export function mapVoiceRecognitionError(
   if (code === 'no-speech' || code === 'no-match') {
     return {
       code,
-      message: 'No speech detected. Tap the microphone to try again or type your expense below.',
+      message: "Didn't catch that. Tap the mic and try again.",
       isSpeechPackMissing: false,
       isPermissionDenied: false,
       isRecognizerUnavailable: false,
@@ -211,7 +211,7 @@ export function mapVoiceRecognitionError(
     return {
       code,
       message:
-        'Microphone audio capture failed. Check if another app is using the mic, or type below.',
+        'The mic is busy. Close other apps using it, or type below.',
       isSpeechPackMissing: false,
       isPermissionDenied: false,
       isRecognizerUnavailable: false,
@@ -222,7 +222,7 @@ export function mapVoiceRecognitionError(
   if (code === 'recognizer-busy' || code === 'too-many-requests') {
     return {
       code,
-      message: 'Speech recognizer is busy. Wait a moment and tap retry, or type below.',
+      message: 'Busy. Try again in a second.',
       isSpeechPackMissing: false,
       isPermissionDenied: false,
       isRecognizerUnavailable: false,

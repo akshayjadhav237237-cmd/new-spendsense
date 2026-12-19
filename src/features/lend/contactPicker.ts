@@ -103,7 +103,7 @@ export type PickContactOutcome =
     };
 
 export const NO_NUMBER_MESSAGE =
-  'Selected contact has no phone number — enter one manually';
+  'That contact has no number. Type it in.';
 
 export const PERMISSION_DENIED_MESSAGE =
   'Contacts permission was denied. Allow Contacts access when prompted to pick a contact.';
@@ -252,7 +252,7 @@ function buildOutcomeFromContact(
 function classifyNativeError(err: unknown): PickContactOutcome {
   const anyErr = err as { code?: string; message?: string; name?: string } | null;
   const code = (anyErr?.code || '').toUpperCase();
-  const message = anyErr?.message || 'Could not access contacts';
+  const message = anyErr?.message || "Couldn't access contacts";
   const lowerMsg = message.toLowerCase();
 
   if (anyErr?.name === 'AbortError' || code === 'CANCELLED' || code === 'CANCELED') {
@@ -278,7 +278,7 @@ function classifyNativeError(err: unknown): PickContactOutcome {
   if (code === 'UNIMPLEMENTED' || code === 'CONTACTS_UNAVAILABLE') {
     return {
       status: 'unavailable',
-      message: 'Contacts picker is unavailable on this device.',
+      message: "Contacts aren't available on this phone.",
     };
   }
 
@@ -392,7 +392,7 @@ export async function pickContactWithFlow(
     }
     return {
       status: 'error',
-      message: 'Could not access contacts',
+      message: "Couldn't access contacts",
     };
   }
 }

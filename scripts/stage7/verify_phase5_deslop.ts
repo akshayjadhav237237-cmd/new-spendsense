@@ -166,7 +166,7 @@ async function main() {
           title: document.getElementById('onboarding-title')?.textContent?.trim(),
           hasStepCounter: /\d+\/\d+/.test(txt),
           hasNextButton: txt.includes('Next'),
-          hasGetStarted: txt.includes('Get Started'),
+          hasGetStarted: txt.includes('Get started'),
           hasFluff: /Private|Offline|zero cloud|Track daily/i.test(txt),
           emojiMatch: txt.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u)?.[0] || null,
         };
@@ -174,7 +174,7 @@ async function main() {
       record(
         checks,
         'onboarding_single_step',
-        onboardingInfo.title === 'Setup SpendSense' &&
+        onboardingInfo.title === 'Welcome' &&
           !onboardingInfo.hasStepCounter &&
           !onboardingInfo.hasNextButton &&
           onboardingInfo.hasGetStarted &&
@@ -219,8 +219,8 @@ async function main() {
           const chatAudit = await page.evaluate(() => {
             const h1 = document.querySelector('h1')?.textContent?.trim();
             const clearBtn = document.querySelector('button[aria-label="Clear chat history"]');
-            const input = document.querySelector('input[aria-label="Type your financial question or query"]');
-            const hasChips = document.body.innerText.includes('Suggested Prompts') || document.body.innerText.includes('Suggestions');
+            const input = document.querySelector('input[aria-label="Ask about your spending"]');
+            const hasChips = document.body.innerText.includes('Try asking') || document.body.innerText.includes('Suggestions');
             const hasOfflineBadge = /Offline Mode|100% On-Device|SpendSense AI/i.test(document.body.innerText);
             return { h1, hasClearBtn: Boolean(clearBtn), hasInput: Boolean(input), hasChips, hasOfflineBadge };
           });

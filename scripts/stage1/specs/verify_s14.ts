@@ -44,7 +44,7 @@ export async function runSweepVerification(ctx: {
           'button[class*="bg-[var(--accent)]"]',
           'button[aria-label*="Fully settle"]',
           'button[aria-label="Add"]',
-          'button[aria-label="Add New Loan"]',
+          'button[aria-label="Add loan"]',
           'button[aria-label="Send message"]',
           '[aria-label="Message from You"]',
         ],

@@ -1,46 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- Soft neutral glass glow behind mark -->
+    <!-- SpendSense mark: three bars, shortest last, like money going out -->
     <path
-        android:pathData="M54,30 C68,30 78,40 78,54 C78,68 68,78 54,78 C40,78 30,68 30,54 C30,40 40,30 54,30 Z"
-        android:fillColor="#15FFFFFF" />
-
-    <!-- Outer Neutral Glass Medallion Border -->
+        android:fillColor="#FFF4F4F6"
+        android:pathData="M38.5,34 H69.5 A5.5,5.5 0 0 1 69.5,45 H38.5 A5.5,5.5 0 0 1 38.5,34 Z" />
     <path
-        android:pathData="M54,24 C69,24 82,37 82,53 C82,69 69,82 54,82 C39,82 26,69 26,53 C26,37 39,24 54,24 Z"
-        android:strokeWidth="1.8"
-        android:strokeColor="#33FFFFFF"
-        android:fillColor="#0DFFFFFF" />
-
-    <!-- Indian Rupee Emblem - Neutral Glyph -->
-    <!-- Top Bar -->
+        android:fillColor="#FFA7A9F0"
+        android:pathData="M38.5,49.5 H54.5 A5.5,5.5 0 0 1 54.5,60.5 H38.5 A5.5,5.5 0 0 1 38.5,49.5 Z" />
     <path
-        android:pathData="M39,37 L69,37"
-        android:strokeWidth="4"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round" />
-
-    <!-- Second Bar -->
-    <path
-        android:pathData="M39,45 L62,45"
-        android:strokeWidth="4"
-        android:strokeColor="#E2E8F0"
-        android:strokeLineCap="round" />
-
-    <!-- Stem & Curved Head & Lower Diagonal Leg -->
-    <path
-        android:pathData="M48,37 L48,57 C50,62 61,62 63,56 C64,52 62,45 48,45 M52,56 L69,75"
-        android:strokeWidth="4"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-
-    <!-- Neutral Spark Accent (Upper Right) -->
-    <path
-        android:pathData="M73,27 L74.5,31.5 L79,33 L74.5,34.5 L73,39 L71.5,34.5 L67,33 L71.5,31.5 Z"
-        android:fillColor="#F8FAFC" />
+        android:fillColor="#59F4F4F6"
+        android:pathData="M38.5,65 H41.5 A5.5,5.5 0 0 1 41.5,76 H38.5 A5.5,5.5 0 0 1 38.5,65 Z" />
 </vector>

@@ -112,7 +112,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
         <div className="flex items-center justify-between p-4 rounded-[24px] glass-flat">
           <div>
             <div className="type-caption font-medium text-[var(--text-secondary)]">
-              Monthly Cost
+              Monthly cost
             </div>
             <div className="type-title font-bold text-[var(--text-primary)] mt-0.5 font-tabular">
               {formatINR(monthlyCost, { showDecimals: false })}
@@ -214,7 +214,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
                     No active subscriptions
                   </p>
                   <p className="type-caption text-[var(--text-secondary)] mt-1 max-w-xs mx-auto">
-                    Check Detected for recurring charges.
+                    Look under Detected.
                   </p>
                 </div>
               ) : (
@@ -237,10 +237,10 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
                 <div className="text-center py-10 px-4 rounded-[24px] glass-flat">
                   <Repeat size={24} className="mx-auto text-[var(--text-tertiary)] mb-2" />
                   <p className="font-semibold text-[var(--text-primary)] type-body">
-                    No detected patterns
+                    Nothing found yet
                   </p>
                   <p className="type-caption text-[var(--text-secondary)] mt-1 max-w-xs mx-auto">
-                    Regular payments appear here as expenses are recorded.
+                    Payments you make every month will show up here.
                   </p>
                 </div>
               ) : (

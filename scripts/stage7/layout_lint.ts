@@ -313,12 +313,12 @@ export async function auditPageLayout(
           // A circular floating FAB overlays scrollable list rows ([data-expense-id]/[data-lending-id]); static controls like select[Sort] still fail if overlapped
           const isFabPair =
             a.el.getAttribute('aria-label') === 'Add' ||
-            a.el.getAttribute('aria-label') === 'Add New Loan' ||
+            a.el.getAttribute('aria-label') === 'Add loan' ||
             b.el.getAttribute('aria-label') === 'Add' ||
-            b.el.getAttribute('aria-label') === 'Add New Loan';
+            b.el.getAttribute('aria-label') === 'Add loan';
           if (isFabPair) {
             const other =
-              a.el.getAttribute('aria-label') === 'Add' || a.el.getAttribute('aria-label') === 'Add New Loan'
+              a.el.getAttribute('aria-label') === 'Add' || a.el.getAttribute('aria-label') === 'Add loan'
                 ? b.el
                 : a.el;
             if (other.closest('[data-expense-id], [data-lending-id]')) continue;
@@ -607,7 +607,7 @@ async function runSuite(): Promise<void> {
             await page.waitForTimeout(160);
             allViolations.push(...(await auditPageLayout(page, `${vp.label}/${themeMode}/Settings`, insetOpts)));
 
-            const dmBtn = page.locator('button', { hasText: 'Backups, Export & Restore' }).first();
+            const dmBtn = page.locator('button', { hasText: 'Backups' }).first();
             if (await dmBtn.isVisible().catch(() => false)) {
               await dmBtn.click();
               await page.waitForTimeout(180);
@@ -616,7 +616,7 @@ async function runSuite(): Promise<void> {
             }
 
             if (vp.label === '320x568' || vp.label === '412x915' || vp.label === '800x360-land') {
-              for (const subTitle of ['Category Budgets', 'Recurring Expenses', 'Lending Reminders', 'Categorizer Rules']) {
+              for (const subTitle of ['Category Budgets', 'Recurring Expenses', 'Lending Reminders', 'Category rules']) {
                 const subBtn = page.locator('button', { hasText: subTitle }).first();
                 if (await subBtn.isVisible().catch(() => false)) {
                   await subBtn.click();
@@ -627,7 +627,7 @@ async function runSuite(): Promise<void> {
                   await closeTopModalIfAny(page);
                 }
               }
-              const resetBtn = page.locator('button', { hasText: 'Reset All Data' }).first();
+              const resetBtn = page.locator('button', { hasText: 'Erase all data' }).first();
               if (await resetBtn.isVisible().catch(() => false)) {
                 await resetBtn.click();
                 await page.waitForTimeout(150);
@@ -665,7 +665,7 @@ async function runSuite(): Promise<void> {
 
               await page.locator('nav[aria-label="App Navigation"] [role="tab"]', { hasText: 'Lend' }).first().click();
               await page.waitForTimeout(130);
-              await page.locator('button[aria-label="Add New Loan"]').first().click();
+              await page.locator('button[aria-label="Add loan"]').first().click();
               await page.waitForTimeout(160);
               allViolations.push(...(await auditPageLayout(page, `${vp.label}/${themeMode}/LendingFormSheet`, insetOpts)));
               await closeTopModalIfAny(page);

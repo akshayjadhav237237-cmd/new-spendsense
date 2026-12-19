@@ -521,7 +521,7 @@ export function migrateV1ToV2Detailed(v1: V1LocalStorageExport): DetailedV1Migra
     }
   }
   if (skippedExpenses > 0) {
-    warnings.push(`Skipped ${skippedExpenses} unparseable expense row(s).`);
+    warnings.push(`Skipped ${skippedExpenses} ${skippedExpenses === 1 ? 'expense' : 'expenses'} that couldn't be read.`);
   }
 
   // 5. Lendings, Borrowers & Payments
@@ -681,7 +681,7 @@ export function migrateV1ToV2Detailed(v1: V1LocalStorageExport): DetailedV1Migra
     }
   }
   if (skippedLendings > 0) {
-    warnings.push(`Skipped ${skippedLendings} unparseable lending row(s).`);
+    warnings.push(`Skipped ${skippedLendings} ${skippedLendings === 1 ? 'loan' : 'loans'} that couldn't be read.`);
   }
 
   const borrowers = Array.from(borrowersMap.values());
@@ -920,7 +920,7 @@ export async function importV1Data(v1PayloadOrJson: unknown): Promise<ImportResu
     try {
       v1Object = JSON.parse(v1PayloadOrJson);
     } catch {
-      throw new Error('Failed to parse v1 migration payload: Invalid JSON format.');
+      throw new Error("Couldn't parse v1 migration payload: Invalid JSON format.");
     }
   } else if (v1PayloadOrJson && typeof v1PayloadOrJson === 'object') {
     v1Object = v1PayloadOrJson as V1LocalStorageExport;

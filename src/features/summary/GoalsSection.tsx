@@ -71,7 +71,7 @@ export const GoalsSection: React.FC = () => {
           deadline: data.deadline,
           status: data.current_amount >= data.target_amount ? 'achieved' : 'active',
         });
-        toast.success(`Goal "${data.name}" updated!`);
+        toast.success(`Saved ${data.name}`);
       } else {
         await addGoal({
           name: data.name,
@@ -82,11 +82,11 @@ export const GoalsSection: React.FC = () => {
           deadline: data.deadline,
           status: data.current_amount >= data.target_amount ? 'achieved' : 'active',
         });
-        toast.success(`Goal "${data.name}" created!`);
+        toast.success(`Added ${data.name}`);
       }
     } catch (err) {
       console.error('[GoalsSection] Failed to save goal:', err);
-      toast.error('Failed to save goal');
+      toast.error("Couldn't save goal");
       throw err;
     }
   };
@@ -109,7 +109,7 @@ export const GoalsSection: React.FC = () => {
           </div>
           <div>
             <h3 className="type-headline text-foreground">
-              Savings Goals
+              Savings goals
             </h3>
             <p className="type-caption text-muted-foreground">
               {activeGoals.length} active &bull; {achievedGoals.length} achieved
@@ -126,7 +126,7 @@ export const GoalsSection: React.FC = () => {
           className="min-h-[44px] flex items-center gap-1.5 type-footnote font-semibold px-3.5 rounded-[12px] shadow-sm"
         >
           <Plus size={14} weight="bold" />
-          <span>New Goal</span>
+          <span>New goal</span>
         </Button>
       </div>
 
@@ -134,7 +134,7 @@ export const GoalsSection: React.FC = () => {
       {goals.length > 0 && (
         <div
           role="tablist"
-          aria-label="Filter financial goals"
+          aria-label="Filter goals"
           className="flex p-1 rounded-[16px] surface-glass border border-border"
         >
           <button
@@ -214,11 +214,11 @@ export const GoalsSection: React.FC = () => {
                 filter === 'active'
                   ? 'All goals completed! Create a new one to keep saving.'
                   : filter === 'achieved'
-                  ? 'Add funds to your active goals to hit your targets!'
+                  ? 'Add money to a goal when you save some'
                   : 'Set financial targets (Emergency fund, Laptop, Trip) to track your progress.'
               }
               action={{
-                label: 'Create New Goal',
+                label: 'New goal',
                 onClick: handleOpenCreate,
               }}
             />

@@ -53,16 +53,16 @@ export const ACCOUNT_ICON_MAP: Record<string, Icon> = {
 };
 
 export const AVAILABLE_ACCOUNT_ICONS: Array<{ name: string; label: string; icon: Icon }> = [
-  { name: 'Money', label: 'Cash / Bill', icon: Money },
-  { name: 'Bank', label: 'Bank / Branch', icon: Bank },
-  { name: 'Buildings', label: 'Financial Institution', icon: Buildings },
+  { name: 'Money', label: 'Cash', icon: Money },
+  { name: 'Bank', label: 'Bank', icon: Bank },
+  { name: 'Buildings', label: 'Building', icon: Buildings },
   { name: 'Wallet', label: 'Wallet', icon: Wallet },
-  { name: 'CreditCard', label: 'Credit / Debit Card', icon: CreditCard },
-  { name: 'PiggyBank', label: 'Savings Reserve', icon: PiggyBank },
+  { name: 'CreditCard', label: 'Card', icon: CreditCard },
+  { name: 'PiggyBank', label: 'Savings', icon: PiggyBank },
   { name: 'TrendUp', label: 'Investment', icon: TrendUp },
   { name: 'Coins', label: 'Coins', icon: Coins },
   { name: 'CurrencyInr', label: 'Currency', icon: CurrencyInr },
-  { name: 'Lock', label: 'Emergency Reserve', icon: Lock },
+  { name: 'Lock', label: 'Emergency', icon: Lock },
 ];
 
 export interface AccountIconProps extends IconProps {

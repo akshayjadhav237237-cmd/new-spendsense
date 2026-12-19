@@ -230,7 +230,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
   if (loading) {
     return (
       <div className="w-full h-56 rounded-[16px] surface-glass animate-pulse flex items-center justify-center text-muted-foreground type-caption">
-        Loading category trends...
+        Loading...
       </div>
     );
   }
@@ -241,7 +241,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
         <div className="w-10 h-10 mx-auto rounded-[12px] bg-muted/50 text-muted-foreground border border-border flex items-center justify-center">
           <Stack size={20} weight="regular" />
         </div>
-        <h4 className="type-headline text-foreground">No Category Spending</h4>
+        <h4 className="type-headline text-foreground">Nothing spent yet</h4>
         <p className="type-caption text-muted-foreground max-w-xs mx-auto">
           No expenses recorded for {SHORT_MONTH_NAMES[currentMonth]} {currentYear}. Add transactions to view trends.
         </p>

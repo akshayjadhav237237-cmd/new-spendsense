@@ -85,7 +85,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
     setRestoreProgress({
       stage: 'parsing',
       percent: 5,
-      message: 'Preparing snapshot restore...',
+      message: 'Getting the backup ready...',
     });
     try {
       await restoreBackup(restoreTarget.id, {
@@ -126,7 +126,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         `Saved ${exported.fileName} to Documents/${DEVICE_BACKUP_FOLDER}/ (${formatBytes(exported.size)})`
       );
     } catch (err: any) {
-      toast.error(`Export failed: ${err?.message || 'Could not export snapshot file.'}`);
+      toast.error(`Export failed: ${err?.message || "Couldn't export snapshot file."}`);
     } finally {
       setDownloadingId(null);
     }
@@ -146,8 +146,8 @@ export const BackupsList: React.FC<BackupsListProps> = ({
       <div className={cn('py-6', className)}>
         <EmptyState
           icon={<HardDrive className="w-9 h-9 text-muted-foreground stroke-[1.5]" />}
-          title="No Backups Found"
-          description="Automatic snapshots are taken on app launch. You can also create a manual backup or restore a file from Documents/SpendSenseBackups."
+          title="No backups yet"
+          description="SpendSense saves a backup each day you open it. You can also make one now."
         />
       </div>
     );
@@ -243,7 +243,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                 size="sm"
                 className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                 onClick={() => setDeleteTarget(bkp)}
-                title="Delete backup snapshot"
+                title="Delete backup"
               >
                 <Trash2 className="w-4 h-4 stroke-[1.75]" />
               </Button>
@@ -262,7 +262,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
           }
         }}
         onConfirm={handleConfirmRestore}
-        title="Restore Backup"
+        title="Restore backup"
         description={
           restoreTarget ? (
             <div className="space-y-2 text-xs text-muted-foreground">
@@ -299,13 +299,13 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                 </div>
               ) : (
                 <p className="text-destructive font-medium">
-                  Checksum and schema will be verified before records are atomically merged into SQLite.
+                  We'll check the file first, then add its records to what's already here.
                 </p>
               )}
             </div>
           ) : undefined
         }
-        confirmText="Restore Backup"
+        confirmText="Restore backup"
         cancelText="Cancel"
         isDestructive={true}
         isLoading={isRestoring}
@@ -317,7 +317,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title="Delete Backup Snapshot"
+        title="Delete backup"
         description={
           deleteTarget ? (
             <span>

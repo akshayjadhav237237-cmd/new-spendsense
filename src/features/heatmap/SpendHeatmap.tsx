@@ -248,7 +248,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
 
       {/* 3. Single Tonal Ramp Legend Bar (0 -> Max) */}
       <div className="flex items-center justify-between pt-1 border-t border-[var(--border-hairline)] type-caption text-[var(--text-secondary)]">
-        <span className="font-medium">Intensity</span>
+        <span className="font-medium">Less</span>
 
         <div
           className="flex items-center gap-1.5"
@@ -261,7 +261,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
           <div
             className="w-5 h-5 rounded-md glass-flat"
             role="img"
-            title="₹0 (No spend)"
+            title="₹0"
             aria-label="Level 0: ₹0 spend"
           />
 
@@ -293,11 +293,11 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
           <div
             className="w-5 h-5 rounded-md bg-[var(--accent)] border border-[var(--accent)] shadow-xs"
             role="img"
-            title={`Level 4: Max (> ${formatINR(thresholds.q3, { showDecimals: false })})`}
-            aria-label={`Level 4: Max`}
+            title={`Level 4: Most (> ${formatINR(thresholds.q3, { showDecimals: false })})`}
+            aria-label={`Level 4: Most`}
           />
 
-          <span className="type-caption text-[var(--text-tertiary)]">Max</span>
+          <span className="type-caption text-[var(--text-tertiary)]">More</span>
         </div>
       </div>
 
@@ -310,11 +310,11 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       {showSummaryCard && (
         <div className="pt-1">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {/* Peak Day */}
+            {/* Biggest day */}
             <div className="p-3 rounded-[24px] glass-flat">
               <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
                 <Flame className="w-3.5 h-3.5 text-[var(--semantic-expense)]" />
-                <span>Peak Day</span>
+                <span>Biggest day</span>
               </div>
               <p className="type-subhead font-bold text-[var(--text-primary)] truncate">
                 {summary.peakSpendDay ? `${summary.peakSpendDay.dayOfMonth} ${monthName}` : 'None'}
@@ -324,11 +324,11 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
               </p>
             </div>
 
-            {/* Active Days */}
+            {/* Days spent */}
             <div className="p-3 rounded-[24px] glass-flat">
               <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
                 <TrendUp className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>Active Days</span>
+                <span>Days spent</span>
               </div>
               <p className="type-subhead font-bold text-[var(--text-primary)] font-tabular">
                 {summary.activeSpendingDaysCount}{' '}
@@ -347,7 +347,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             <div className="col-span-2 sm:col-span-1 p-3 rounded-[24px] glass-flat">
               <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
                 <Info className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>Daily Avg</span>
+                <span>Per day</span>
               </div>
               <p className="type-subhead font-bold text-[var(--text-primary)] font-tabular">
                 {formatINR(summary.dailyAverageSpend, { showDecimals: false })}

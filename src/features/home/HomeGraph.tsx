@@ -243,7 +243,7 @@ export const HomeGraph: React.FC<HomeGraphProps> = ({ className }) => {
           onPointSelect={(event) => setSelectedEvent(event)}
           emptyStateTitle="No recent activity"
           emptyStateDescription="Log daily expenses or peer loans to view your 30-day activity trend chart."
-          ariaLabel="30-day expenses and lendings trend chart"
+          ariaLabel="Spending and lending over 30 days"
         />
       </div>
 

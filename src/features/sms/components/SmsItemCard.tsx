@@ -143,7 +143,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
 
             <div>
               <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
-                Merchant / Note
+                Paid to
               </label>
               <Input
                 type="text"
@@ -193,7 +193,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
 
           <div>
             <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
-              Custom Note (optional)
+              Note (optional)
             </label>
             <Input
               type="text"
@@ -220,7 +220,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               isLoading={isApproving}
               className="min-h-[44px] type-footnote rounded-[16px]"
             >
-              Save & Approve
+              Save
             </Button>
           </div>
         </div>
