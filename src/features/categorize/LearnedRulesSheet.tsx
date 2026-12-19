@@ -20,6 +20,7 @@ import { BottomSheet } from '@/ui/BottomSheet';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/Input';
 import { EmptyState } from '@/ui/EmptyState';
+import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { CategoryIcon } from '@/ui/CategoryIcon';
 import { cn } from '@/ui/utils';
 import {
@@ -201,6 +202,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [editingToken, setEditingToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isConfirmClearOpen, setIsConfirmClearOpen] = useState<boolean>(false);
 
   const loadRules = useCallback(async () => {
     setIsLoading(true);
@@ -235,11 +237,10 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
   };
 
   const handleClearAll = async () => {
-    if (window.confirm('Are you sure you want to delete all learned merchant rules?')) {
-      await clearAllLearnedRules();
-      await loadRules();
-      onRulesChanged?.();
-    }
+    await clearAllLearnedRules();
+    await loadRules();
+    onRulesChanged?.();
+    setIsConfirmClearOpen(false);
   };
 
   const filteredRules = useMemo(() => {
@@ -287,7 +288,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
               type="button"
               variant="outline"
               size="sm"
-              onClick={handleClearAll}
+              onClick={() => setIsConfirmClearOpen(true)}
               className="h-11 min-h-[44px] px-3 text-xs text-destructive hover:bg-destructive/10 border-destructive/30 shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5 mr-1 stroke-[2]" />
@@ -329,6 +330,15 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
           </div>
         )}
       </div>
+      <ConfirmDialog
+        isOpen={isConfirmClearOpen}
+        onClose={() => setIsConfirmClearOpen(false)}
+        onConfirm={handleClearAll}
+        title="Reset all learned rules?"
+        description="SpendSense will forget which merchants go in which category."
+        confirmText="Reset"
+        isDestructive
+      />
     </BottomSheet>
   );
 };

@@ -35,6 +35,8 @@ public class MainActivity extends BridgeActivity {
 
     private String currentTheme = "system";
     private String lastInsetsPayloadJson = null;
+    // JS bridges are registered once; onResume only re-runs the (guarded) observer script
+    private boolean jsBridgesRegistered = false;
 
     private static final String[] LOG_FILES = {"app_log_1.log", "app_log_2.log", "app_log_3.log"};
     private static final long MAX_FILE_SIZE = 160 * 1024; // 160 KB
@@ -204,7 +206,7 @@ public class MainActivity extends BridgeActivity {
 
     public void updateSystemBars(boolean isDark) {
         runOnUiThread(() -> {
-            int barColor = isDark ? 0xFF0B0B0D : 0xFFF5F5F7;
+            int barColor = isDark ? 0xFF0A0A0D : 0xFFF2F2F6;
             View decorView = getWindow().getDecorView();
             decorView.setBackgroundColor(barColor);
             View contentView = findViewById(android.R.id.content);
@@ -320,9 +322,12 @@ public class MainActivity extends BridgeActivity {
     private void setupWebViewThemeObserver() {
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView webView = getBridge().getWebView();
-            webView.addJavascriptInterface(new ThemeJavascriptInterface(), "AndroidThemeBridge");
-            webView.addJavascriptInterface(new SecurityJavascriptInterface(), "AndroidSecurityBridge");
-            webView.addJavascriptInterface(new StorageJavascriptInterface(), "AndroidStorageBridge");
+            if (!jsBridgesRegistered) {
+                webView.addJavascriptInterface(new ThemeJavascriptInterface(), "AndroidThemeBridge");
+                webView.addJavascriptInterface(new SecurityJavascriptInterface(), "AndroidSecurityBridge");
+                webView.addJavascriptInterface(new StorageJavascriptInterface(), "AndroidStorageBridge");
+                jsBridgesRegistered = true;
+            }
 
             String cachedInsetsSync = lastInsetsPayloadJson != null
                 ? "if(window.__SPENDSENSE_INSETS__===undefined){" +

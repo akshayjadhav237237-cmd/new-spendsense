@@ -103,7 +103,7 @@ export const HomeQuickAdd: React.FC = () => {
             hapticImpact('medium');
             setMenuOpen((o) => !o);
           }}
-          className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_10px_24px_-8px_var(--accent)] ring-4 ring-[var(--bg-base)] outline-none transition-transform active:scale-90 focus-visible:ring-[var(--accent-subtle)]"
+          className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_10px_24px_-8px_var(--accent-glow)] ring-4 ring-[var(--bg-base)] outline-none transition-transform active:scale-90 focus-visible:ring-[var(--accent-subtle)]"
         >
           <Plus size={26} weight="bold" className={`transition-transform duration-200 ${menuOpen ? 'rotate-45' : ''}`} />
         </button>

@@ -3,16 +3,10 @@ package com.spendsense.app.plugins.reminders
 import android.content.Context
 import android.content.SharedPreferences
 import android.database.sqlite.SQLiteDatabase
-import android.os.Environment
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 class ReminderWorker(
     context: Context,
@@ -20,14 +14,12 @@ class ReminderWorker(
 ) : Worker(context, workerParams) {
 
     override fun doWork(): Result {
-        // 1. Scheduled daily backup to accessible device folder (Documents/SpendSenseBackups/)
-        try {
-            performDailyBackup(applicationContext)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        // Backups are made by the app itself (JSON files in Documents/SpendSenseBackups, which the
+        // Backups screen can list and restore). This worker used to also copy the raw database file
+        // into public storage: that copy was unreadable by the app, failed under scoped storage,
+        // and left an unprotected copy of the data where other apps could see it, so it was removed.
 
-        // 2. Lending reminders policy gate (API 34+ safe: standard Worker, no ForegroundInfo)
+        // Lending reminders policy gate (API 34+ safe: standard Worker, no ForegroundInfo)
         val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (!isGlobalRemindersEnabled(applicationContext, prefs)) {
             return Result.success()
@@ -59,33 +51,6 @@ class ReminderWorker(
         // Any future native notification/dispatch path must pass canSendReminder(...) so quiet hours
         // and 7-day per-lending / per-borrower cooldowns are always enforced.
         return Result.success()
-    }
-
-    fun performDailyBackup(context: Context): Boolean {
-        try {
-            val backupDir = File(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
-                "SpendSenseBackups"
-            )
-            if (!backupDir.exists()) {
-                backupDir.mkdirs()
-            }
-
-            val primaryDb = findPrimaryDatabaseFile(context) ?: return false
-
-            val dateStr = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
-            val destFile = File(backupDir, "spendsense_daily_${dateStr}.db")
-
-            FileInputStream(primaryDb).use { input ->
-                FileOutputStream(destFile).use { output ->
-                    input.copyTo(output)
-                }
-            }
-            return true
-        } catch (e: Exception) {
-            e.printStackTrace()
-            return false
-        }
     }
 
     companion object {

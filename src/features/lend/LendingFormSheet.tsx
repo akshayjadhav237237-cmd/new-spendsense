@@ -28,6 +28,7 @@ import { Chip } from '../../ui/Chip';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/useToast';
 import { cleanPhoneNumber } from './reminders';
+import { toLocalDateInputValue } from '../../core/format/date';
 import {
   isContactPickerAvailable,
   openContactPickerAppSettings,
@@ -108,11 +109,11 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
         setAmountStr(String(lending.amount));
         setNote(lending.note || '');
 
-        const createdDate = new Date(lending.created_at).toISOString().split('T')[0];
+        const createdDate = toLocalDateInputValue(lending.created_at);
         setDateStr(createdDate);
 
         const dueDate = lending.due_date
-          ? new Date(lending.due_date).toISOString().split('T')[0]
+          ? toLocalDateInputValue(lending.due_date)
           : '';
         setDueDateStr(dueDate);
       } else {
@@ -121,7 +122,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
         setPhone('');
         setAmountStr('');
         setNote('');
-        setDateStr(new Date().toISOString().split('T')[0]);
+        setDateStr(toLocalDateInputValue());
         setDueDateStr('');
       }
     }

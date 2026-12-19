@@ -4,8 +4,8 @@
     <color name="colorPrimary">#1D1D1F</color>
     <color name="colorPrimaryDark">#ECECF0</color>
     <color name="colorAccent">#1C1C22</color>
-    <color name="splashBackground">#F5F5F7</color>
-    <color name="windowBackground">#F5F5F7</color>
+    <color name="splashBackground">#F2F2F6</color>
+    <color name="windowBackground">#F2F2F6</color>
 
     <!-- Widget Colors (Light) -->
     <color name="widget_background">#F5F5F7</color>

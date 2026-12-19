@@ -2,6 +2,30 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.4] — December 2026
+
+### Fixed
+- Black theme, dark mode: switches that are on now show a dark knob instead of a white knob on a white track. Pressed buttons in the account and recurring payment forms no longer turn white-on-white.
+- The + buttons and send button no longer cast a white glow in Black dark mode.
+- Delete buttons have readable text in dark mode, and "Overdue" on statements is readable on the dark statement.
+- The second line in the spending chart and the green savings goal bar show again.
+- The crash screen's erase button says "Erase all data" instead of "Erasing..." before you tap it, and the crash screen now appears above any open sheet.
+- Split expenses count only your share in budget alerts, the highest/lowest sort and the total of selected expenses. The split icon no longer shows on expenses that aren't split.
+- Borrowed loans say "borrowed" instead of "lent" on the loan card.
+- Loan and payment dates no longer jump back a day between midnight and 5:30 am.
+- Choosing AED during setup now selects it in Settings too.
+- "Category budgets" in Settings no longer shows your overall monthly budget next to it.
+- If there is no wallet to save an expense to, you now see a message instead of nothing happening.
+- Chat answers appear faster.
+- Weekly recap says "Saved to Documents" when it saves instead of sharing, and no longer claims an image was downloaded when nothing was saved.
+- Statements no longer print a random "Verification ID" that changed every time.
+- Resetting learned category rules uses the app's own confirm dialog. The two "Back up now" buttons on the Backups screen now have different names.
+- The home screen widget's buttons are taller and its small text is easier to read.
+
+### Removed
+- The background job no longer copies the raw database file into public Documents. The app couldn't restore from that copy, and it left your data where other apps could see it. Your normal backups are unchanged.
+- Nine unused screens and helpers, and two duplicate widget drawables.
+
 ## [2.8.3] — December 2026
 
 ### Fixed

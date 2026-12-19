@@ -165,7 +165,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
                   className={`p-3 rounded-[16px] border text-left flex items-start gap-2.5 transition-all ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Icon className="w-5 h-5 stroke-[2] shrink-0 mt-0.5" />

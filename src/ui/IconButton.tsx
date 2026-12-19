@@ -43,7 +43,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
               variant === 'outline',
             'text-[var(--text-primary)] hover:bg-[rgba(0,0,0,0.04)] dark:hover:bg-[rgba(255,255,255,0.04)]':
               variant === 'ghost',
-            'bg-[var(--semantic-expense)] text-white hover:opacity-95 shadow-sm focus-visible:ring-[var(--semantic-expense)]':
+            'bg-[var(--semantic-expense)] text-[var(--semantic-expense-foreground)] hover:opacity-95 shadow-sm focus-visible:ring-[var(--semantic-expense)]':
               isDestructive,
           },
           {

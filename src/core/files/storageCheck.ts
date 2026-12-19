@@ -35,12 +35,6 @@ export async function getAvailableStorageBytes(): Promise<number | null> {
         if (!isNaN(bytes) && bytes >= 0) return bytes;
       } catch {}
     }
-    if (globalObj.AndroidThemeBridge?.getFreeDiskSpaceBytes) {
-      try {
-        const bytes = Number(globalObj.AndroidThemeBridge.getFreeDiskSpaceBytes());
-        if (!isNaN(bytes) && bytes >= 0) return bytes;
-      } catch {}
-    }
   }
 
   // 2. Web / WebView navigator.storage.estimate()

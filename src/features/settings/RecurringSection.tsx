@@ -312,8 +312,8 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       onClick={() => handleToggleActive(item)}
                       className={`p-1.5 rounded-lg border transition-colors ${
                         isPaused
-                          ? 'border-border bg-card text-primary hover:bg-accent'
-                          : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
+                          ? 'border-border bg-card text-primary hover:bg-[var(--accent-subtle)]'
+                          : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {isPaused ? (
@@ -329,7 +329,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       aria-label="Edit recurring rule"
                       title="Edit rule"
                       onClick={() => handleOpenEdit(item)}
-                      className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                      className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)] transition-colors"
                     >
                       <Edit2 className="w-3.5 h-3.5 stroke-[2]" />
                     </button>

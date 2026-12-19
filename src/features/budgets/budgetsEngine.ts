@@ -646,7 +646,7 @@ export async function checkExpenseOverBudget(
   );
 
   const previousSpent = currentExpenses.reduce(
-    (acc, curr) => acc + (Number(curr.amount) || 0),
+    (acc, curr) => acc + spentAmount(curr),
     0
   );
 

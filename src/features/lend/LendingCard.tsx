@@ -244,7 +244,7 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
             <span className="truncate">
               {totalPaid > 0
                 ? `${formatINR(totalPaid, { showDecimals: false })} of ${formatINR(originalAmount, { showDecimals: false })}`
-                : `${formatINR(originalAmount, { showDecimals: false })} lent`}
+                : `${formatINR(originalAmount, { showDecimals: false })} ${item.type === 'borrowed' ? 'borrowed' : 'lent'}`}
             </span>
             <button
               type="button"

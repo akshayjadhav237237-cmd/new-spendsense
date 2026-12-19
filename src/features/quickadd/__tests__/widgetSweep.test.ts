@@ -380,8 +380,6 @@ describe('Stage 1 Suspect 8: Android Widget Sweep', () => {
         path.join(ANDROID_RES_DIR, 'layout', 'widget_layout.xml'),
         path.join(ANDROID_RES_DIR, 'drawable', 'widget_background.xml'),
         path.join(ANDROID_RES_DIR, 'drawable', 'widget_chip_background.xml'),
-        path.join(ANDROID_RES_DIR, 'drawable-night', 'widget_background.xml'),
-        path.join(ANDROID_RES_DIR, 'drawable-night', 'widget_chip_background.xml'),
         path.join(ANDROID_RES_DIR, 'drawable', 'ic_widget_glyph.xml'),
       ];
 

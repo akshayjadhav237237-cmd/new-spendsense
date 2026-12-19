@@ -238,6 +238,8 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       hapticNotification('error');
+      // The form has no wallet picker, so this error would otherwise be invisible
+      if (newErrors.account) toast.error('No wallet to save this to. Add one in Settings, then try again.');
       return;
     }
 
@@ -409,7 +411,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                   }}
                   className={`inline-flex items-center gap-2 min-h-[44px] pl-3 pr-3.5 rounded-full type-footnote font-medium active:scale-95 transition-all select-none ${
                     isSelected
-                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_16px_-8px_var(--accent)]'
+                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_16px_-8px_var(--accent-glow)]'
                       : 'glass-flat text-[var(--text-primary)]'
                   }`}
                 >

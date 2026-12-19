@@ -433,13 +433,11 @@ export async function generateStatementImage(
   const statusBadgeText = isSettled ? 'SETTLED' : isOverdue ? 'OVERDUE' : 'PENDING';
   const statusBg = isSettled
     ? palette.badgePaidBg
-    : isOverdue
-    ? 'rgba(0,0,0,0.06)'
     : palette.badgeLentBg;
   const statusText = isSettled
     ? palette.badgePaidText
     : isOverdue
-    ? '#4B5563'
+    ? palette.textSecondary
     : palette.badgeLentText;
 
   ctx.font = '700 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -698,9 +696,7 @@ export async function generateStatementImage(
 
   ctx.textAlign = 'right';
   ctx.fillText(
-    isLastPage
-      ? 'Verification ID: ' + Math.random().toString(36).substring(2, 10).toUpperCase()
-      : 'Continued on next page',
+    isLastPage ? '' : 'Continued on next page',
     layout.padding + contentWidth,
     currentY + 20
   );

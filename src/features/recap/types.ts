@@ -265,7 +265,7 @@ export interface RecapShareOptions {
 
 export interface RecapShareResult {
   success: boolean;
-  method: 'capacitor' | 'navigator' | 'download' | 'clipboard' | 'none';
+  method: 'capacitor' | 'navigator' | 'download' | 'saved' | 'clipboard' | 'none';
   dataUrl?: string;
   error?: string;
 }

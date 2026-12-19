@@ -255,7 +255,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
       return (
         <div
-          className="fixed inset-0 z-50 min-h-screen w-full flex items-center justify-center p-4 bg-[var(--bg-base,hsl(var(--background)))] text-[var(--text-primary,hsl(var(--foreground)))] select-none overflow-y-auto"
+          className="fixed inset-0 z-[var(--z-error-boundary)] min-h-screen w-full flex items-center justify-center p-4 bg-[var(--bg-base,hsl(var(--background)))] text-[var(--text-primary,hsl(var(--foreground)))] select-none overflow-y-auto"
           data-testid="error-boundary-screen"
           role="alert"
           aria-live="assertive"
@@ -335,7 +335,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           {/* Safe Recovery & Restore Dialog */}
           {this.state.showResetModal && (
             <div
-              className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 dark:bg-black/75"
+              className="fixed inset-0 z-[var(--z-error-boundary-dialog)] flex items-center justify-center p-4 bg-black/50 dark:bg-black/75"
               role="dialog"
               aria-modal="true"
               aria-labelledby="recovery-dialog-title"
@@ -482,7 +482,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             onClick={() => this.setState({ confirmFactoryReset: true })}
                             data-testid="initiate-factory-reset-btn"
                           >
-                            Erasing...
+                            Erase all data
                           </Button>
                         </div>
                       </>
@@ -536,7 +536,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             onClick={() => this.setState({ confirmFactoryReset: true })}
                             data-testid="initiate-factory-reset-btn"
                           >
-                            Erasing...
+                            Erase all data
                           </Button>
                         </div>
                       </>

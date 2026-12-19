@@ -66,11 +66,13 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
       if (result.success) {
         if (result.method === 'download') {
           setShareFeedback('Saved to Downloads');
+        } else if (result.method === 'saved') {
+          setShareFeedback('Saved to Documents');
         } else {
           setShareFeedback('Shared');
         }
       } else if (result.error && result.error !== 'Share cancelled') {
-        setShareFeedback('Sharing unavailable. Image downloaded.');
+        setShareFeedback("Couldn't share recap");
       }
     } catch (err) {
       console.error('[WeeklyRecapModal] Share failed:', err);

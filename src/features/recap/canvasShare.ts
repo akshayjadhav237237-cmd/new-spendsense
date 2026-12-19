@@ -504,22 +504,18 @@ export async function shareRecapImage(
         }
       }
 
-      // Native fallback: save directly via Filesystem instead of broken <a download> in WebView
-      for (const target of [
-        { directory: Directory.Documents, path: fileName },
-        { directory: Directory.Data, path: `recap/${fileName}` },
-      ]) {
-        try {
-          await filesystem.writeFile({
-            path: target.path,
-            data: rawBase64,
-            directory: target.directory,
-            recursive: true,
-          });
-          return { success: true, method: 'capacitor', dataUrl: fullDataUrl };
-        } catch {
-          // try next directory
-        }
+      // Native fallback: save to Documents, where the person can find it.
+      // (App-private storage is not offered: they could never open the file.)
+      try {
+        await filesystem.writeFile({
+          path: fileName,
+          data: rawBase64,
+          directory: Directory.Documents,
+          recursive: true,
+        });
+        return { success: true, method: 'saved', dataUrl: fullDataUrl };
+      } catch (err) {
+        console.warn('[shareRecapImage] Saving to Documents failed:', err);
       }
 
       return {

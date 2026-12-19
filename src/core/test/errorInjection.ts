@@ -64,10 +64,14 @@ export function checkInjectedError(target: InjectTarget): void {
  * React hook to listen for error injection events and trigger component re-render.
  * If active is false (e.g. sheet is currently closed), error check is deferred until active.
  */
+// Fault injection only exists for browser tests; the Android app never listens for it
+const ERROR_INJECTION_ENABLED = typeof window !== 'undefined' && !Capacitor.isNativePlatform();
+
 export function useErrorInjection(target: InjectTarget, active: boolean = true): void {
   const [, setTick] = useState<number>(0);
 
   useEffect(() => {
+    if (!ERROR_INJECTION_ENABLED) return;
     const handler = (e: any) => {
       if (!e?.detail?.target || e.detail.target === target) {
         setTick((t) => t + 1);
@@ -83,7 +87,7 @@ export function useErrorInjection(target: InjectTarget, active: boolean = true):
     };
   }, [target]);
 
-  if (active) {
+  if (active && ERROR_INJECTION_ENABLED) {
     checkInjectedError(target);
   }
 }

@@ -38,7 +38,6 @@ import {
 import { usePrivacy } from '../../core/privacy';
 import { useSettings } from '../../core/data/useSettings';
 import { useAccounts } from '../../core/data/useAccounts';
-import { formatINR } from '../../core/format/currency';
 import { useTheme, applyThemeTokens, loadAccentPalette, saveAccentPalette, type AccentPalette } from '../../theme';
 import { RecurringSection } from './RecurringSection';
 import { AccountFormSheet } from './AccountFormSheet';
@@ -315,8 +314,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     }
   };
 
-  const parsedBudget = parseFloat(budget) || 0;
-
   return (
     <div
       role="dialog"
@@ -520,11 +517,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <GroupedRow
               icon={<SlidersHorizontal className="w-5 h-5" />}
               title="Category budgets"
-              rightElement={
-                <span className="type-footnote text-[var(--text-secondary)] font-tabular truncate">
-                  {formatINR(parsedBudget, { showDecimals: false })}
-                </span>
-              }
               onClick={() => {
                 triggerHaptic(8);
                 setIsBudgetsSheetOpen(true);

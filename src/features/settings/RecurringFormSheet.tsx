@@ -221,7 +221,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   className={`p-2.5 rounded-[16px] border text-left transition-all ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <div className="text-xs font-semibold">{f.label}</div>
@@ -268,7 +268,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   className={`p-2 rounded-[16px] border text-center flex flex-col items-center justify-center gap-1 transition-all ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <CategoryIcon category={cat.name || cat.icon || 'Coins'} size={20} />
@@ -298,7 +298,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   className={`p-2.5 rounded-[16px] border text-left flex items-center justify-between transition-all ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <div className="min-w-0 pr-1">

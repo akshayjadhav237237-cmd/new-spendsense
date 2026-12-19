@@ -137,12 +137,12 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                   toggleAutoAdd(!autoAddEnabled);
                 }}
                 className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  autoAddEnabled ? 'bg-[var(--accent)]' : 'bg-[color-mix(in_srgb,var(--text-muted)_45%,transparent)]'
+                  autoAddEnabled ? 'bg-[var(--accent)]' : 'bg-[color-mix(in_oklab,var(--text-muted)_45%,transparent)]'
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition duration-200 ${
-                    autoAddEnabled ? 'translate-x-5' : 'translate-x-0'
+                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-sm transition duration-200 ${
+                    autoAddEnabled ? 'translate-x-5 bg-[var(--accent-foreground)]' : 'translate-x-0 bg-white'
                   }`}
                 />
               </button>

@@ -156,6 +156,8 @@ const AppContent: React.FC = () => {
   useDueReminderNudge(dbStatus === 'ready');
 
   useEffect(() => {
+    // Test hooks for the browser E2E suite only; never attached inside the Android app
+    if (Capacitor.isNativePlatform()) return;
     (window as any).__SpendSenseTriggerIntegrityAlert = (errMsg?: string) => {
       setIntegrityError(errMsg || 'Simulated corruption detected');
       setIsIntegrityAlertOpen(true);

@@ -41,7 +41,9 @@ export interface UseHeatmapResult {
 }
 
 export function useHeatmap(options: UseHeatmapOptions = {}): UseHeatmapResult {
-  const { maxDate = new Date() } = options;
+  // A fresh Date on every render would break all the memos below
+  const maxDateOption = options.maxDate;
+  const maxDate = useMemo(() => maxDateOption ?? new Date(), [maxDateOption]);
 
   // If expenses are passed in via options, use them; otherwise pull from reactive useExpenses
   const { expenses: storeExpenses } = useExpenses();

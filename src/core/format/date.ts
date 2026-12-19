@@ -254,3 +254,15 @@ export function formatMonthYear(date: Date | number | string): string {
   const d = toSafeDate(date);
   return `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+/**
+ * YYYY-MM-DD in the phone's own time zone, for <input type="date">.
+ * toISOString() would use UTC and show yesterday between midnight and 5:30 am in India.
+ */
+export function toLocalDateInputValue(date: Date | number | string = new Date()): string {
+  const d = toSafeDate(date);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}

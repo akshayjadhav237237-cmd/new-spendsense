@@ -72,7 +72,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           className={cn(
             'w-11 h-11 min-w-[44px] min-h-[44px] rounded-full shrink-0',
             'flex items-center justify-center',
-            'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_16px_-6px_var(--accent)]',
+            'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_16px_-6px_var(--accent-glow)]',
             'hover:opacity-95',
             'disabled:opacity-30 disabled:pointer-events-none',
             'transition-colors select-none'

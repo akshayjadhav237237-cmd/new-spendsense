@@ -1001,7 +1001,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               className="text-xs gap-1.5 font-medium"
             >
               <RefreshCw className="w-3.5 h-3.5 stroke-[2]" />
-              Back up now
+              Run automatic backup now
             </Button>
           </div>
         </section>

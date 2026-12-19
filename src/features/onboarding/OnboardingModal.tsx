@@ -18,7 +18,7 @@ const CURRENCY_OPTIONS = [
   { symbol: '€', label: 'EUR (€)' },
   { symbol: '£', label: 'GBP (£)' },
   { symbol: '¥', label: 'JPY (¥)' },
-  { symbol: 'AED', label: 'AED' },
+  { symbol: 'د.إ', label: 'AED (د.إ)' },
 ];
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
@@ -43,7 +43,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   useEffect(() => {
     if (!settingsLoading) {
       const savedName = getSetting('user_name', '');
-      const savedCurr = getSetting('currency', '₹');
+      const savedCurr = getSetting('currency_symbol', '') || getSetting('currency', '₹');
       if (savedName) setProfileName(savedName);
       if (savedCurr) setCurrency(savedCurr);
     }
@@ -58,7 +58,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         localStorage.setItem('spendsense_onboarding_dismissed', 'true');
       }
       await setSetting('has_completed_onboarding', 'true');
-      await setSetting('user_name', profileName.trim() || 'SpendSense');
+      await setSetting('user_name', profileName.trim());
       await setSetting('currency', currency || '₹');
       await setSetting('currency_symbol', currency || '₹');
       await setSetting('appearance', theme.mode);

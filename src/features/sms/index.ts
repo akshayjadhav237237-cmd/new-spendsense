@@ -6,7 +6,6 @@
 // Public Components
 export { SmsInboxSheet } from './components/SmsInboxSheet';
 export type { SmsInboxSheetProps } from './components/SmsInboxSheet';
-export { SmsInboxView } from './components/SmsInboxView';
 export { RepaymentSuggestionCard } from './components/RepaymentSuggestionCard';
 export { SmsItemCard } from './components/SmsItemCard';
 

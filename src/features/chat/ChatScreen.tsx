@@ -45,23 +45,21 @@ export const ChatScreen: React.FC = () => {
         // 1. Add user message to SQLite chat table
         await addMessage('user', trimmed);
 
-        // 2. Trigger typing indicator with minimum 1.2s delay for natural conversational rhythm
+        // 2. Show the typing dots briefly so the answer doesn't flash in
         setIsTyping(true);
 
         const startTime = Date.now();
         const aiResponse = await processUserQuery(trimmed);
-        const elapsed = Date.now() - startTime;
-        const remainingDelay = Math.max(0, 1200 - elapsed);
+        const remainingDelay = Math.max(0, 350 - (Date.now() - startTime));
+        if (remainingDelay > 0) await new Promise((resolve) => setTimeout(resolve, remainingDelay));
 
-        setTimeout(async () => {
-          try {
-            await addMessage('assistant', aiResponse);
-          } catch (err) {
-            console.error('[ChatScreen] Error saving assistant message:', err);
-          } finally {
-            setIsTyping(false);
-          }
-        }, remainingDelay);
+        try {
+          await addMessage('assistant', aiResponse);
+        } catch (err) {
+          console.error('[ChatScreen] Error saving assistant message:', err);
+        } finally {
+          setIsTyping(false);
+        }
       } catch (err) {
         console.error('[ChatScreen] Error saving user message:', err);
         setIsTyping(false);

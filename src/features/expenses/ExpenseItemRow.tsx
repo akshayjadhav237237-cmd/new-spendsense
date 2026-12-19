@@ -29,7 +29,7 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
 }) => {
   const categoryName = expense.category_name || 'Expense';
   const hasReceipt = Boolean(expense.receipt_count && expense.receipt_count > 0);
-  const hasSplit = expense.split_count === undefined ? true : expense.split_count > 0;
+  const hasSplit = Boolean(expense.split_count && expense.split_count > 0);
   const formattedTime = useMemo(() => formatIndianTime(expense.date), [expense.date]);
   const myAmount = spentAmount(expense);
   const isShared = myAmount !== Number(expense.amount);

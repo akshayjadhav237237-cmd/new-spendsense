@@ -24,7 +24,6 @@ export * from './FAB';
 export * from './charts';
 export * from './RowActionMenu';
 export * from './SelectMenu';
-export * from './VirtualList';
 export * from './CategoryIcon';
 export * from './icons';
 
@@ -32,5 +31,4 @@ export * from './icons';
 export * from './SegmentedControl';
 export * from './Switch';
 export * from './GroupedList';
-export * from './LargeTitleHeader';
 export * from './DatabaseIntegrityModal';

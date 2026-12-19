@@ -38,7 +38,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2',
           'disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none',
           {
-            'bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-95 shadow-[0_6px_18px_-6px_var(--accent)]':
+            'bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-95 shadow-[0_6px_18px_-6px_var(--accent-glow)]':
               variant === 'primary',
             'bg-[var(--bg-glass-elevated)] border border-[var(--glass-border)] text-[var(--text-primary)] hover:bg-[var(--bg-glass-strong)]':
               variant === 'secondary',
@@ -46,7 +46,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
               variant === 'outline',
             'text-[var(--text-primary)] hover:bg-[rgba(0,0,0,0.04)] dark:hover:bg-[rgba(255,255,255,0.04)]':
               variant === 'ghost',
-            'bg-[var(--semantic-expense)] text-white hover:opacity-95 shadow-sm focus-visible:ring-[var(--semantic-expense)]':
+            'bg-[var(--semantic-expense)] text-[var(--semantic-expense-foreground)] hover:opacity-95 shadow-sm focus-visible:ring-[var(--semantic-expense)]':
               isDestructive,
           },
           {

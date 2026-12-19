@@ -81,7 +81,7 @@ export function SegmentedControl<T extends string = string>({
           >
             <span
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-[16px] transition-colors duration-150 group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)] ${
-                isSelected ? 'bg-[var(--accent)] shadow-[0_4px_12px_-6px_var(--accent)]' : ''
+                isSelected ? 'bg-[var(--accent)] shadow-[0_4px_12px_-6px_var(--accent-glow)]' : ''
               }`}
             >
               {option.icon && <span className="shrink-0">{option.icon}</span>}

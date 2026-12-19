@@ -35,8 +35,6 @@ export type {
 export { CategorySuggestionChips } from './CategorySuggestionChips';
 export type { CategorySuggestionChipsProps } from './CategorySuggestionChips';
 
-export { AlwaysCategorizeDialog } from './AlwaysCategorizeDialog';
-export type { AlwaysCategorizeDialogProps } from './AlwaysCategorizeDialog';
 
 export { LearnedRulesSheet } from './LearnedRulesSheet';
 export type { LearnedRulesSheetProps } from './LearnedRulesSheet';

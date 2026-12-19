@@ -52,11 +52,11 @@ export const Switch: React.FC<SwitchProps> = ({
         disabled ? 'opacity-50 cursor-not-allowed' : ''
       } ${className}`}
     >
-      <div
+      <span
         className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 ${
           checked
             ? 'bg-[var(--accent)]'
-            : 'bg-[color-mix(in_srgb,var(--text-muted)_45%,transparent)]'
+            : 'bg-[color-mix(in_oklab,var(--text-muted)_45%,transparent)]'
         }`}
       >
         <motion.span
@@ -67,9 +67,11 @@ export const Switch: React.FC<SwitchProps> = ({
               ? { duration: 0.1 }
               : { type: 'spring', stiffness: 500, damping: 32 }
           }
-          className="inline-block h-6 w-6 rounded-full bg-white shadow-sm ring-0"
+          className={`inline-block h-6 w-6 rounded-full shadow-sm ring-0 ${
+            checked ? 'bg-[var(--accent-foreground)]' : 'bg-white'
+          }`}
         />
-      </div>
+      </span>
     </button>
   );
 };

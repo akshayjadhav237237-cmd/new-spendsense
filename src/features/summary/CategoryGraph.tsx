@@ -54,7 +54,7 @@ export interface CategoryGraphProps {
 
 const CATEGORY_SERIES_COLORS = [
   'hsl(var(--primary))',
-  'hsl(var(--accent))',
+  'var(--accent)',
   'hsl(var(--muted-foreground))',
 ];
 

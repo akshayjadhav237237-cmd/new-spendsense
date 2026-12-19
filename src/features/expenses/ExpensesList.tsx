@@ -157,9 +157,9 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           case 'oldest':
             return a.date - b.date;
           case 'highest':
-            return b.amount - a.amount;
+            return spentAmount(b) - spentAmount(a);
           case 'lowest':
-            return a.amount - b.amount;
+            return spentAmount(a) - spentAmount(b);
           default:
             return b.date - a.date;
         }
@@ -169,7 +169,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   // Selected Stats for Bulk Bar
   const selectedStats = useMemo(() => {
     const selectedList = expenses.filter((e) => selectedIds.has(e.id));
-    const total = selectedList.reduce((sum, e) => sum + e.amount, 0);
+    const total = selectedList.reduce((sum, e) => sum + spentAmount(e), 0);
     return { count: selectedIds.size, total };
   }, [expenses, selectedIds]);
 
@@ -401,7 +401,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                   type="button"
                   aria-label="Add"
                   onClick={onAddExpense}
-                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_18px_-6px_var(--accent)] outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
+                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_18px_-6px_var(--accent-glow)] outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
                 >
                   <Plus size={22} weight="regular" />
                 </button>

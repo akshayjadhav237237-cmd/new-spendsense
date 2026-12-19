@@ -422,7 +422,7 @@ export function generatePdfStatement(
         data.summary.settlementStatus === 'settled'
           ? palette.paidColor
           : data.summary.settlementStatus === 'overdue'
-          ? '#4B5563'
+          ? palette.textSecondary
           : palette.outstandingColor;
 
       drawText(

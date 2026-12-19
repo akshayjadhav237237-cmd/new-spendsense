@@ -70,7 +70,7 @@ export const GOAL_COLORS: Record<GoalColorKey, GoalColorConfig> = {
   },
   emerald: {
     name: 'Teal Accent',
-    hex: 'hsl(var(--accent))',
+    hex: 'var(--accent)',
     bgClass: 'bg-[var(--semantic-success)]',
     textClass: 'text-accent',
     borderClass: 'border-accent/20',

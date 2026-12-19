@@ -45,7 +45,7 @@
             android:text=""
             android:visibility="gone"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:maxLines="1"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
@@ -78,7 +78,7 @@
         <Button
             android:id="@+id/btn_quick_add"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="40dp"
             android:layout_weight="1"
             android:minWidth="0dp"
             android:minHeight="0dp"
@@ -94,14 +94,14 @@
             android:stateListAnimator="@null"
             android:background="@drawable/widget_chip_background"
             android:textColor="@color/widget_chip_text"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:fontFamily="sans-serif-medium"
             android:layout_marginEnd="5dp" />
 
         <Button
             android:id="@+id/btn_voice"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="40dp"
             android:layout_weight="1"
             android:minWidth="0dp"
             android:minHeight="0dp"
@@ -117,14 +117,14 @@
             android:stateListAnimator="@null"
             android:background="@drawable/widget_chip_background"
             android:textColor="@color/widget_chip_text"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:fontFamily="sans-serif-medium"
             android:layout_marginEnd="5dp" />
 
         <Button
             android:id="@+id/btn_scan"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="40dp"
             android:layout_weight="1"
             android:minWidth="0dp"
             android:minHeight="0dp"
@@ -140,7 +140,7 @@
             android:stateListAnimator="@null"
             android:background="@drawable/widget_chip_background"
             android:textColor="@color/widget_chip_text"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:fontFamily="sans-serif-medium" />
     </LinearLayout>
 </LinearLayout>

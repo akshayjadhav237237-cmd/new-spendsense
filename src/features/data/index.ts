@@ -63,7 +63,6 @@ export {
 export { BackupsList } from './BackupsList';
 export type { BackupsListProps } from './BackupsList';
 
-export { runDataEngineSelfTest } from './verifyDataEngine';
 
 export type {
   SpendSenseExportPayload,

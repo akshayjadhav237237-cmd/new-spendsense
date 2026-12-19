@@ -26,7 +26,6 @@ export {
 export { useRecap, type UseRecapResult } from './useRecap';
 
 // UI Components
-export { SafeToSpendCard, type SafeToSpendCardProps } from './SafeToSpendCard';
 export { WeeklyRecapModal, type WeeklyRecapModalProps } from './WeeklyRecapModal';
 
 // Canvas Graphic Rendering & Native/Web Sharing

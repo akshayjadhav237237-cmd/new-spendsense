@@ -12,6 +12,7 @@ import { Button } from '../../ui/button';
 import { Chip } from '../../ui/Chip';
 import { toast } from '../../ui/useToast';
 import { formatINR } from '../../core/format/currency';
+import { toLocalDateInputValue } from '../../core/format/date';
 import { usePayments } from '../../core/data/usePayments';
 import type { LendingWithDetails } from '../../db/types';
 
@@ -66,7 +67,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
   useEffect(() => {
     if (isOpen && lending) {
       setAmountStr(String(remainingBalance));
-      const today = new Date().toISOString().split('T')[0];
+      const today = toLocalDateInputValue();
       setDateStr(today);
       setNote('');
     }

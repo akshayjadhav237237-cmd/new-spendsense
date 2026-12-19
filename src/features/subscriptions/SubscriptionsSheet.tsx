@@ -124,7 +124,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
 
           <div className="flex items-center gap-2">
             <Pill variant="neutral" size="md" className="font-semibold type-caption font-tabular">
-              {activeCount} {activeCount === 1 ? 'Active' : 'Active'}
+              {activeCount} active
             </Pill>
             <button
               type="button"

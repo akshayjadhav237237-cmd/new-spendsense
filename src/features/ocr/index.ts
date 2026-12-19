@@ -10,7 +10,6 @@ export type { ScanReceiptModalProps } from './ScanReceiptModal';
 
 export { extractFromOcr } from './ocrExtractor';
 
-export { useReceiptOcr } from './useReceiptOcr';
 
 export { scanReceiptWithNativeOcr, openNativeAppSettings } from './nativeOcr';
 export type { NativeOcrBlock, NativeOcrResponse } from './nativeOcr';
