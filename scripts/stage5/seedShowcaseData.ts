@@ -88,22 +88,27 @@ export async function seedShowcaseData(page: Page) {
     const currentMonthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
     const maxOffsetDays = Math.max(1, Math.floor((now - currentMonthStart) / ONE_DAY));
     const curExpenses = [
-      { id: 'exp_01', cat: 'cat_food', amt: 2385, note: 'Dinner at Toit', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true },
-      { id: 'exp_02', cat: 'cat_coffee', amt: 260, note: 'Blue Tokai', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true },
-      { id: 'exp_03', cat: 'cat_transport', amt: 687, note: 'Uber to airport', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: true },
-      { id: 'exp_04', cat: 'cat_shopping', amt: 1799, note: 'Hoodie', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false },
-      { id: 'exp_05', cat: 'cat_utilities', amt: 1179, note: 'Airtel wifi', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false },
-      { id: 'exp_06', cat: 'cat_food', amt: 412, note: 'Swiggy lunch', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false },
-      { id: 'exp_07', cat: 'cat_health', amt: 646, note: 'Medicines', daysAgo: Math.min(3, maxOffsetDays), mode: 'cash', acc: 'acc_cash_default', receipt: false },
-      { id: 'exp_08', cat: 'cat_entertainment', amt: 649, note: 'Netflix', daysAgo: Math.min(3, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false },
-      { id: 'exp_09', cat: 'cat_study', amt: 1449, note: 'DDIA book', daysAgo: Math.min(4, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false },
-      { id: 'exp_10', cat: 'cat_gym', amt: 2100, note: 'Gym', daysAgo: Math.min(5, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false },
-      { id: 'exp_11', cat: 'cat_shopping', amt: 2499, note: 'Linen shirt', daysAgo: Math.min(6, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false },
-      { id: 'exp_12', cat: 'cat_food', amt: 1863, note: 'Groceries', daysAgo: Math.min(6, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false },
+      { id: 'exp_01', cat: 'cat_food', amt: 2385, note: 'Lunch at Toit', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [13, 15] },
+      { id: 'exp_02', cat: 'cat_coffee', amt: 260, note: 'Blue Tokai', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [9, 10] },
+      { id: 'exp_03', cat: 'cat_transport', amt: 687, note: 'Uber to airport', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: true, at: [6, 40] },
+      { id: 'exp_04', cat: 'cat_shopping', amt: 1799, note: 'Hoodie', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [18, 25] },
+      { id: 'exp_05', cat: 'cat_utilities', amt: 1179, note: 'Airtel wifi', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false, at: [11, 5] },
+      { id: 'exp_06', cat: 'cat_food', amt: 412, note: 'Swiggy lunch', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false, at: [13, 50] },
+      { id: 'exp_07', cat: 'cat_health', amt: 646, note: 'Medicines', daysAgo: Math.min(3, maxOffsetDays), mode: 'cash', acc: 'acc_cash_default', receipt: false, at: [20, 15] },
+      { id: 'exp_08', cat: 'cat_entertainment', amt: 649, note: 'Netflix', daysAgo: Math.min(3, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [8, 0] },
+      { id: 'exp_09', cat: 'cat_study', amt: 1449, note: 'DDIA book', daysAgo: Math.min(4, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [16, 30] },
+      { id: 'exp_10', cat: 'cat_gym', amt: 2100, note: 'Gym', daysAgo: Math.min(5, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false, at: [7, 20] },
+      { id: 'exp_11', cat: 'cat_shopping', amt: 2499, note: 'Linen shirt', daysAgo: Math.min(6, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [17, 45] },
+      { id: 'exp_12', cat: 'cat_food', amt: 1863, note: 'Groceries', daysAgo: Math.min(6, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false, at: [19, 30] },
     ];
     for (let i = 0; i < curExpenses.length; i++) {
       const e = curExpenses[i];
-      const dt = Math.max(currentMonthStart + 3600000, now - e.daysAgo * ONE_DAY - i * 600000);
+      // Realistic time of day; if that time hasn't come yet today, use a few minutes ago.
+      const d = new Date(now - e.daysAgo * ONE_DAY);
+      d.setHours(e.at[0], e.at[1], 0, 0);
+      let t = d.getTime();
+      if (t > now) t = now - (i + 1) * 7 * 60000;
+      const dt = Math.max(currentMonthStart + 3600000, t);
       await db.run(
         'INSERT INTO expenses (id, account_id, category_id, amount, note, date, payment_mode, is_recurring, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?);',
         [e.id, e.acc, e.cat, e.amt, e.note, dt, e.mode, dt, dt]

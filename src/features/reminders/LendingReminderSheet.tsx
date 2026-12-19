@@ -308,7 +308,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
           </Button>
         </div>
         <p className="type-caption text-[var(--text-tertiary)] text-center -mt-2">
-          Opens your messaging app with this text. You press send.
+          Opens your messaging app. You press send.
         </p>
 
         {inCooldown && (

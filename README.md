@@ -38,27 +38,28 @@
 ## Features
 
 ### Track
-- **Multi-Wallet Ledgers**: Manage Cash, Bank Accounts, UPI Wallets, Cards, and account-to-account transfers with `en-IN` (`₹`) formatting.
-- **Expenses & Split Bills**: Date-grouped feeds with 3-dot action menus (`Edit`, `Split with friends`, `View Receipt`, `Delete`), 12 categories, full search/filter, compressed receipt attachments ($\le 1600$ px JPEG 80), and equal/custom/percentage/share bill splitting.
-- **Budgets & Subscriptions**: Monthly allowance tracker, per-category alert limits, recurring rules, and upcoming subscription reminders.
-- **Consecutive-Day Streak**: Displays current daily expense logging streak in the Home header.
+- Accounts for cash, bank, UPI and cards, with transfers between them
+- Expenses with categories, search, filters, receipt photos and bill splitting (equal, by amount, by percentage or by share)
+- Monthly and per-category budgets, recurring expenses and subscription reminders
+- A daily logging streak on Home
 
 ### Lend
-- **Peer Loan Ledger**: Track both **Lent** and **Borrowed** records per contact profile with partial payment tracking and settlement undo.
-- **Borrower Reliability & Statements**: Local credit score (0–100), payment timelines, PDF/PNG ledger statements, and SMS/WhatsApp payment reminders.
+- Money you lent or borrowed, per person, with part payments and undo
+- A private "pays back on time" score, payment history and shareable statements (PDF or image)
+- Reminders that open WhatsApp or your SMS app with the message typed in. You press send.
 
-### Insights & Chat
-- **Safe-to-Spend & Weekly Recaps**: Daily allowance tracking, category spend trends, savings goals, and shareable weekly summary images.
-- **Query Chat**: Local rule-based financial query assistant over your SQLite database for spending totals, category breakdowns, and pending loans.
+### Insights and chat
+- Safe-to-spend for today, category trends, savings goals and a weekly recap image
+- A chat box that answers questions like "how much did I spend on food this month?" from your own data. It's rule-based and runs on the phone.
 
-### Capture & Widgets
-- **Bank & UPI SMS Inbox**: Regex parser supporting 14 Indian banks/wallets with OTP and promo rejection; matches incoming credits to open loans.
-- **Receipt OCR**: Bundled Google ML Kit Latin text recognition (`com.google.mlkit:text-recognition`) extracts totals, merchants, and dates inside device memory.
-- **Voice Logging & Quick-Add**: English, Hindi, and Hinglish speech parser plus Android Home Screen AppWidget and Notification RemoteInput quick entry.
+### Adding expenses
+- Bank and UPI SMS import for 14 Indian banks and wallets, skipping OTPs and promos. Incoming payments are matched to open loans.
+- Receipt scanning with Google ML Kit, on the phone
+- Voice entry in English, Hindi and Hinglish, a home screen widget and quick-add from a notification
 
-### Privacy & Backup
-- **No Network Permission**: `android.permission.INTERNET` is stripped from the APK manifest via `tools:node="remove"`.
-- **Local Storage & Import/Export**: Transactions, receipts (`Directory.Data/receipts/`), rolling snapshots (`Directory.Data/backups/`), and PII-redacted diagnostic logs stay inside Android app storage; supports JSON backup export/restore with legacy v1 backup preview, deduplication, and reconciliation totals. Details in [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+### Privacy and backup
+- No internet permission: `android.permission.INTERNET` is removed from the manifest
+- Everything is stored in the app's private storage. JSON backups can be saved to Documents or shared, and old v1 backups can be imported. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -93,7 +94,7 @@
 ### Prerequisites
 - **Node.js 20+** and **npm**
 - **JDK 21** (Temurin / Adoptium)
-- **Android Studio / Android SDK** (API 35 Build-Tools 34.0.0+, `ANDROID_HOME` configured)
+- **Android Studio / Android SDK** (Android 16 / API 36 platform, `ANDROID_HOME` configured)
 
 ### Commands
 
@@ -130,6 +131,7 @@ For signed release builds (`assembleRelease`), configure your own local `android
 
 ## Documentation & Policies
 
+- [docs/play-store/README.md](docs/play-store/README.md) — Publishing on Google Play: listing, data safety, SMS declaration, checklist
 - [CHANGELOG.md](CHANGELOG.md) — Release history from v1.0.0 through v2.5.0
 - [PRIVACY.md](PRIVACY.md) — Network isolation & SMS/OCR/voice guarantees
 - [SECURITY.md](SECURITY.md) — Threat boundaries & vulnerability reporting

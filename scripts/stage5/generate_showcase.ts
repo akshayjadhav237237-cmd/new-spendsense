@@ -89,7 +89,7 @@ async function renderMockupRow(browser: Browser, mode: 'light' | 'dark', screens
   </style></head><body>
     <div class="hdr">
       <h1 class="title">SpendSense v${PKG_VERSION} — ${mode === 'light' ? 'Light' : 'Dark'} Experience</h1>
-      <p class="sub">100% Offline • On-Device AI &amp; OCR • Peer Lending &amp; Split Bills</p>
+      <p class="sub">Expenses, money you lend, and nothing leaves your phone</p>
     </div>
     <div class="row">
       ${screens.map((s) => `<div class="col"><div class="phone"><img src="file://${path.join(OUT_DIR, s.file).replace(/\\/g, '/')}" /></div><div class="cap">${s.caption}</div></div>`).join('')}
@@ -209,11 +209,11 @@ async function captureShowcaseScreens(browser: Browser) {
     browser,
     'light',
     [
-      { file: 'home-light.png', caption: '1. Offline Dashboard' },
-      { file: 'expenses-light.png', caption: '2. Expense Feed & Splits' },
-      { file: 'lend-light.png', caption: '3. Peer Loan Tracker' },
-      { file: 'summary-light.png', caption: '4. Analytics & Budgets' },
-      { file: 'chat-light.png', caption: '5. On-Device AI Advisor' },
+      { file: 'home-light.png', caption: 'Home' },
+      { file: 'expenses-light.png', caption: 'Expenses' },
+      { file: 'lend-light.png', caption: 'Lend' },
+      { file: 'summary-light.png', caption: 'Summary' },
+      { file: 'chat-light.png', caption: 'Chat' },
     ],
     path.join(OUT_DIR, 'mockup-light-row.png')
   );
@@ -221,11 +221,11 @@ async function captureShowcaseScreens(browser: Browser) {
     browser,
     'dark',
     [
-      { file: 'home-dark.png', caption: '1. Offline Dashboard' },
-      { file: 'expenses-dark.png', caption: '2. Expense Feed & Splits' },
-      { file: 'lend-dark.png', caption: '3. Peer Loan Tracker' },
-      { file: 'summary-dark.png', caption: '4. Analytics & Budgets' },
-      { file: 'chat-dark.png', caption: '5. On-Device AI Advisor' },
+      { file: 'home-dark.png', caption: 'Home' },
+      { file: 'expenses-dark.png', caption: 'Expenses' },
+      { file: 'lend-dark.png', caption: 'Lend' },
+      { file: 'summary-dark.png', caption: 'Summary' },
+      { file: 'chat-dark.png', caption: 'Chat' },
     ],
     path.join(OUT_DIR, 'mockup-dark-row.png')
   );
@@ -344,7 +344,7 @@ async function recordDemoWalkthrough(browser: Browser) {
     }
   }
 
-  // Scene 5: Summary & AI Chat
+  // Scene 5: Summary & chat
   await page.locator('#nav-tab-summary').click();
   await delay(1200);
   await page.locator('#nav-tab-chat').click();
