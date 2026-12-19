@@ -21,11 +21,6 @@ interface AllowlistEntry {
 // Short allowlist: ONLY genuine non-marketing technical/domain patterns
 const ALLOWLIST: AllowlistEntry[] = [
   {
-    filePattern: /^src\/features\/accounts\/accountIcons\.tsx$/,
-    matchPattern: /\bShieldCheck\b/,
-    reason: 'Backward-compatible DB icon key aliasing stored "ShieldCheck" metadata to neutral Lock icon',
-  },
-  {
     filePattern: /^src\/debug\/DevSeeder\.ts$/,
     matchPattern: /PRIVATE LIMITED/i,
     reason: 'Realistic Indian merchant corporate tax invoice fixture for OCR dev seeding',

@@ -7,13 +7,7 @@ const ALLOWED_FILES = new Set([
   'src/theme/storage.ts',
   'src/theme/ThemeProvider.tsx',
   'src/index.css',
-  'src/ui/icons.ts',
   'src/ui/CategoryIcon.tsx',
-  'src/ui/Confetti.tsx',
-  'src/theme/surfaces/glass/tokens.ts',
-  'src/theme/surfaces/glass/glass.css',
-  'src/theme/surfaces/glass/blobs.css',
-  'src/theme/surfaces/glass/AmbientBlobs.tsx',
 ]);
 
 const HEX_COLOR_REGEX = /#(?:[0-9a-fA-F]{3,4}){1,2}\b/g;
