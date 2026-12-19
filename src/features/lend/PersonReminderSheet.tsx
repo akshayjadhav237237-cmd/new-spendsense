@@ -255,7 +255,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
                         void applyNudge(true, day.value, time);
                       }}
                       className={`min-h-[40px] rounded-full type-caption font-medium transition-colors ${
-                        selected ? 'bg-[var(--text-primary)] text-[var(--bg-base)]' : 'text-[var(--text-secondary)]'
+                        selected ? 'bg-[var(--accent)] text-[var(--accent-foreground)]' : 'text-[var(--text-secondary)]'
                       }`}
                     >
                       {day.label.slice(0, 1)}

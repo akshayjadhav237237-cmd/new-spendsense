@@ -17,8 +17,11 @@ class Stage1S4VoiceErrorTest {
         assertTrue(langUnsupportedHi.isSpeechPackMissing)
         assertEquals("hi-IN", langUnsupportedHi.language)
 
+        // A server hiccup or a disconnect while the last try is closing is not a missing pack.
         val offlineServerFail = VoiceErrorLogic.mapError(VoiceErrorLogic.ERROR_SERVER, "hi-IN", true)
-        assertTrue(offlineServerFail.isSpeechPackMissing)
+        assertFalse(offlineServerFail.isSpeechPackMissing)
+        val disconnected = VoiceErrorLogic.mapError(VoiceErrorLogic.ERROR_SERVER_DISCONNECTED, "en-IN", true)
+        assertFalse(disconnected.isSpeechPackMissing)
     }
 
     @Test

@@ -81,7 +81,7 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
 
   const segCls = (on: boolean) =>
     `flex-1 min-h-[44px] px-3 type-footnote font-semibold rounded-[16px] transition-all select-none whitespace-nowrap ${
-      on ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-secondary)]'
+      on ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm' : 'text-[var(--text-secondary)]'
     }`;
 
   const statusTone = (st: string) =>

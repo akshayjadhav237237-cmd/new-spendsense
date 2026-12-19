@@ -3,6 +3,7 @@
  * Pure math & business logic for Safe-to-Spend and Weekly Recap computations.
  */
 
+import { spentAmount } from '@/core/format/spent';
 import type {
   SafeToSpendInput,
   SafeToSpendResult,
@@ -185,7 +186,7 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
     } else if (past30DaysExpenses && past30DaysExpenses.length > 0) {
       historical30DaysSum = past30DaysExpenses.reduce((sum, item) => {
         if (item.category_type === 'income') return sum;
-        return sum + Math.max(0, item.amount || 0);
+        return sum + Math.max(0, spentAmount(item));
       }, 0);
     } else if (typeof averageDailySpendFallback === 'number') {
       historical30DaysSum = averageDailySpendFallback * 30;
@@ -423,7 +424,7 @@ export function calculateWeeklyRecap(input: WeeklyRecapInput): WeeklyRecapResult
 
     const expDate = normalizeDate(exp.date);
     const expMs = expDate.getTime();
-    const amount = Math.max(0, exp.amount || 0);
+    const amount = Math.max(0, spentAmount(exp));
 
     allExpenseDates.push(expDate);
 

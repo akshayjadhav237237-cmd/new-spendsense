@@ -14,7 +14,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowsLeftRight, WarningCircle } from '@/ui/icons';
-import { BottomSheet, Button, Input, toast } from '../../ui';
+import { BottomSheet, Button, Input, SelectMenu, toast } from '../../ui';
 import { useAccountBalances } from './useAccountBalances';
 import { formatINR } from '../../core/format';
 import { hapticNotification, hapticSelection } from '../../core/haptics';
@@ -217,20 +217,20 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
                 From
               </span>
               <div className="flex items-center gap-2">
-                <select
+                <SelectMenu
+                  ariaLabel="From account"
                   value={fromAccountId}
-                  onChange={(e) => {
-                    setFromAccountId(e.target.value);
+                  onChange={(v) => {
+                    setFromAccountId(v);
                     if (errors.accounts) setErrors((prev) => ({ ...prev, accounts: undefined }));
                   }}
-                  className="w-full min-h-[44px] h-11 px-3 py-2 type-subhead rounded-[16px] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-xs focus-visible:outline-none"
-                >
-                  {accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id} className="bg-[var(--bg-base)] text-[var(--text-primary)]">
-                      {acc.name} — {formatINR((acc as any).live_balance ?? acc.balance, { showDecimals: false })}
-                    </option>
-                  ))}
-                </select>
+                  options={accounts.map((acc) => ({
+                    value: acc.id,
+                    label: acc.name,
+                    hint: formatINR((acc as any).live_balance ?? acc.balance, { showDecimals: false }),
+                  }))}
+                  className="w-full rounded-[16px] border border-[var(--border-glass)] bg-[var(--bg-glass-elevated)] px-3 type-subhead text-[var(--text-primary)]"
+                />
               </div>
               {sourceAccount && (
                 <div className="flex items-center justify-between type-footnote text-[var(--text-secondary)] pt-1">
@@ -263,20 +263,20 @@ export const AccountTransferModal: React.FC<AccountTransferModalProps> = ({
                 To
               </span>
               <div className="flex items-center gap-2">
-                <select
+                <SelectMenu
+                  ariaLabel="To account"
                   value={toAccountId}
-                  onChange={(e) => {
-                    setToAccountId(e.target.value);
+                  onChange={(v) => {
+                    setToAccountId(v);
                     if (errors.accounts) setErrors((prev) => ({ ...prev, accounts: undefined }));
                   }}
-                  className="w-full min-h-[44px] h-11 px-3 py-2 type-subhead rounded-[16px] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-glass)] shadow-xs focus-visible:outline-none"
-                >
-                  {accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id} className="bg-[var(--bg-base)] text-[var(--text-primary)]">
-                      {acc.name} — {formatINR((acc as any).live_balance ?? acc.balance, { showDecimals: false })}
-                    </option>
-                  ))}
-                </select>
+                  options={accounts.map((acc) => ({
+                    value: acc.id,
+                    label: acc.name,
+                    hint: formatINR((acc as any).live_balance ?? acc.balance, { showDecimals: false }),
+                  }))}
+                  className="w-full rounded-[16px] border border-[var(--border-glass)] bg-[var(--bg-glass-elevated)] px-3 type-subhead text-[var(--text-primary)]"
+                />
               </div>
               {destAccount && (
                 <div className="flex items-center justify-between type-footnote text-[var(--text-secondary)] pt-1">

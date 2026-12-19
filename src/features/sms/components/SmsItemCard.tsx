@@ -13,6 +13,7 @@ import {
 } from '@/ui/icons';
 import { Button } from '../../../ui/button';
 import { Input } from '../../../ui/Input';
+import { SelectMenu } from '../../../ui/SelectMenu';
 import { formatINR } from '../../../core/format/currency';
 import { formatDateTime } from '../../../core/format/date';
 import type { SmsInboxItem, Account, Category } from '../../../db';
@@ -160,34 +161,26 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
                 Category
               </label>
-              <select
+              <SelectMenu
+                ariaLabel="Category"
                 value={selectedCategoryId}
-                onChange={(e) => setSelectedCategoryId(e.target.value)}
-                className="w-full min-h-[44px] h-11 px-3 rounded-[16px] glass-flat type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedCategoryId}
+                options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                className="w-full rounded-[16px] glass-flat px-3 type-footnote text-[var(--text-primary)]"
+              />
             </div>
 
             <div>
               <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
                 Account
               </label>
-              <select
+              <SelectMenu
+                ariaLabel="Account"
                 value={selectedAccountId}
-                onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="w-full min-h-[44px] h-11 px-3 rounded-[16px] glass-flat type-footnote text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-              >
-                {accounts.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name} ({a.type})
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedAccountId}
+                options={accounts.map((a) => ({ value: a.id, label: a.name, hint: a.type }))}
+                className="w-full rounded-[16px] glass-flat px-3 type-footnote text-[var(--text-primary)]"
+              />
             </div>
           </div>
 

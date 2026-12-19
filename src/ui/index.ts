@@ -23,6 +23,7 @@ export * from './OfflineBanner';
 export * from './FAB';
 export * from './charts';
 export * from './RowActionMenu';
+export * from './SelectMenu';
 export * from './VirtualList';
 export * from './CategoryIcon';
 export * from './icons';

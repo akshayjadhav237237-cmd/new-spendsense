@@ -178,9 +178,6 @@ export function mapVoiceRecognitionError(
     code === 'language-unavailable' ||
     code === 'network' ||
     code === 'network-timeout' ||
-    code === 'server' ||
-    code === 'server-error' ||
-    code === 'server-disconnected' ||
     code === 'service-not-allowed' ||
     msgLower.includes('offline') ||
     msgLower.includes('speech pack')
@@ -219,7 +216,14 @@ export function mapVoiceRecognitionError(
     };
   }
 
-  if (code === 'recognizer-busy' || code === 'too-many-requests') {
+  if (
+    code === 'recognizer-busy' ||
+    code === 'too-many-requests' ||
+    code === 'server' ||
+    code === 'server-error' ||
+    code === 'server-disconnected' ||
+    code === 'client'
+  ) {
     return {
       code,
       message: 'Busy. Try again in a second.',

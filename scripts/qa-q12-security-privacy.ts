@@ -364,7 +364,11 @@ async function runQ12Suite() {
     }
 
     filePathsHasExternal = entries.some(
-      (e) => e.tag === 'external-path' || e.tag === 'external-files-path' || e.tag === 'external-cache-path'
+      // The camera plugin needs its own app-specific Pictures folder; nothing else external.
+      (e) =>
+        e.tag === 'external-path' ||
+        e.tag === 'external-cache-path' ||
+        (e.tag === 'external-files-path' && e.path !== 'Pictures')
     );
     filePathsHasRootDot = entries.some((e) => e.path === '.' || e.path === './' || e.path === '/');
     const hasScopedCache = entries.some((e) => e.tag === 'cache-path' && e.path === 'share_cache');

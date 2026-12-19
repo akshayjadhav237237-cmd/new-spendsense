@@ -11,6 +11,7 @@
  * Strict tokens only, Phosphor icons, concentric radii, 7-step type scale, .font-tabular.
  */
 
+import { spentAmount } from '@/core/format/spent';
 import React, { useMemo } from 'react';
 import { TrendDown, TrendUp, Minus } from '@/ui/icons';
 import { useExpenses, useLendings, usePayments, isLendingSettled } from '../../core/data';
@@ -42,9 +43,9 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
 
     expenses.forEach((e) => {
       if (e.date >= dateRange.startDate && e.date <= dateRange.endDate) {
-        spent += e.amount;
+        spent += spentAmount(e);
       } else if (e.date >= dateRange.prevStartDate && e.date <= dateRange.prevEndDate) {
-        prev += e.amount;
+        prev += spentAmount(e);
       }
     });
 
@@ -163,7 +164,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
             onClick={() => onPeriodChange(p.id)}
             className={`flex-1 min-h-[44px] px-2 flex items-center justify-center type-footnote font-semibold rounded-[16px] transition-all duration-200 select-none whitespace-nowrap ${
               period === p.id
-                ? 'bg-[var(--bg-glass-strong)] text-[var(--accent)] shadow-[var(--glass-shadow)]'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
                 : 'text-muted-foreground'
             }`}
           >

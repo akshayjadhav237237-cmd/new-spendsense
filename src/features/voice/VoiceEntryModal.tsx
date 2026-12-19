@@ -7,7 +7,7 @@
  * Liquid Glass styling with design tokens and Phosphor icons.
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Microphone,
   Globe,
@@ -24,6 +24,8 @@ import { OfflineSpeechPackBanner } from './OfflineSpeechPackBanner';
 import { VoiceConfirmationCard } from './VoiceConfirmationCard';
 import { useVoiceRecognition } from './useVoiceRecognition';
 import { parseVoiceExpense } from './voiceParser';
+import { parseMultipleVoiceExpenses } from './multiExpenseParser';
+import { MultiExpenseReview } from './MultiExpenseReview';
 import { hapticImpact } from '../../core/haptics';
 import type {
   SpeechLanguage,
@@ -37,6 +39,8 @@ export interface VoiceEntryModalProps {
   onClose: () => void;
   /** Optional callback invoked when expense is confirmed */
   onSaveExpense?: (expense: VoiceConfirmationData) => void | Promise<void>;
+  /** When several expenses are spoken at once, saves them all. */
+  onSaveMany?: (expenses: VoiceConfirmationData[]) => void | Promise<void>;
   /** Auto-start microphone on open (default: true) */
   autoStart?: boolean;
   /** Default language for voice recognition (default: 'en-IN') */
@@ -47,6 +51,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
   isOpen,
   onClose,
   onSaveExpense,
+  onSaveMany,
   autoStart = true,
   defaultLanguage = 'en-IN',
 }) => {
@@ -208,12 +213,26 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
 
   // Live lightweight preview while typing/pasting
   const liveManualPreview = manualText.trim() ? parseVoiceExpense(manualText) : null;
+  const liveManualMulti = manualText.trim() && onSaveMany ? parseMultipleVoiceExpenses(manualText) : [];
 
   // Determine active display text
   const hasSpokenContent = Boolean(transcript || interimTranscript);
   const showConfirmationCard = Boolean(
     parsedExpense && (parsedExpense.amount !== null || manualSubmitted) && !isListening
   );
+  const multiItems = useMemo(
+    () => (parsedExpense && !isListening && onSaveMany ? parseMultipleVoiceExpenses(parsedExpense.raw) : []),
+    [parsedExpense, isListening, onSaveMany]
+  );
+  const showMulti = multiItems.length >= 2;
+
+  const handleSaveMany = async (items: VoiceConfirmationData[]) => {
+    if (onSaveMany) await onSaveMany(items);
+    setManualText('');
+    setManualSubmitted(false);
+    resetTranscript();
+    onClose();
+  };
 
   return (
     <BottomSheet
@@ -250,7 +269,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               onClick={() => handleLanguageChange('en-IN')}
               className={`min-h-[44px] px-3 rounded-[16px] type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedLang === 'en-IN'
-                  ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] shadow-xs'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-xs'
                   : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
               }`}
             >
@@ -262,7 +281,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               onClick={() => handleLanguageChange('hi-IN')}
               className={`min-h-[44px] px-3 rounded-[16px] type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedLang === 'hi-IN'
-                  ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] shadow-xs'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-xs'
                   : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
               }`}
             >
@@ -336,7 +355,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               <button
                 type="button"
                 onClick={handleGrantPermission}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--accent)] text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
               >
                 <ArrowClockwise size={14} weight="bold" />
                 <span>Allow microphone</span>
@@ -365,7 +384,15 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               role="alert"
               className="rounded-[24px] border border-[var(--semantic-expense)]/25 bg-[var(--semantic-expense-subtle)] p-3 type-footnote text-[var(--semantic-expense)] text-center"
             >
-              {error}
+              <p>{error}</p>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[16px] bg-[var(--accent)] px-4 type-footnote font-semibold text-[var(--accent-foreground)] active:scale-95"
+              >
+                <ArrowClockwise size={14} weight="bold" />
+                <span>Try again</span>
+              </button>
             </div>
           )}
 
@@ -404,7 +431,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
                       : 'Tap microphone to speak'}
                   </p>
                   <p className="type-caption text-[var(--text-secondary)]">
-                    Try: &ldquo;200 chai&rdquo; &bull; &ldquo;paanch sau recharge&rdquo; &bull; &ldquo;auto 80 yesterday&rdquo;
+                    Try: &ldquo;200 chai&rdquo; &bull; &ldquo;auto 80 yesterday&rdquo; &bull; or all at once: &ldquo;50 chai, 20 auto and 300 books&rdquo;
                   </p>
                 </div>
               )}
@@ -433,20 +460,25 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               value={manualText}
               onChange={(e) => setManualText(e.target.value)}
               placeholder='e.g. "200 chai" or "Starbucks 320 via UPI"'
-              className="flex-1 min-h-[44px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3.5 type-body text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all"
+              className="min-w-0 flex-1 min-h-[44px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3.5 type-body text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all"
             />
             <button
               type="submit"
               disabled={!manualText.trim()}
               aria-label="Read this"
-              className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] min-w-[44px] rounded-[16px] bg-[var(--accent)] text-white type-footnote font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
             >
-              <PaperPlaneRight size={15} weight="bold" />
-              <span>Parse</span>
+              <PaperPlaneRight size={18} weight="bold" />
             </button>
           </div>
 
-          {liveManualPreview && liveManualPreview.amount !== null && (
+          {liveManualMulti.length >= 2 ? (
+            <p className="type-caption text-[var(--text-secondary)] px-1">
+              Preview: <span className="font-semibold text-[var(--text-primary)]">{liveManualMulti.length} expenses</span>
+              {' · ₹'}
+              {liveManualMulti.reduce((s, p) => s + (p.amount || 0), 0)}
+            </p>
+          ) : liveManualPreview && liveManualPreview.amount !== null && (
             <p className="type-caption text-[var(--text-secondary)] px-1">
               Preview: <span className="font-semibold text-[var(--text-primary)]">₹{liveManualPreview.amount}</span>
               {liveManualPreview.description ? ` • ${liveManualPreview.description}` : ''}
@@ -457,7 +489,10 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
         </form>
 
         {/* Editable Confirmation Card (Shown when parsed) */}
-        {showConfirmationCard && parsedExpense && (
+        {showMulti && (
+          <MultiExpenseReview items={multiItems} onConfirm={handleSaveMany} onRetry={handleRetry} />
+        )}
+        {showConfirmationCard && !showMulti && parsedExpense && (
           <VoiceConfirmationCard
             parsed={parsedExpense}
             onConfirm={handleConfirmSave}

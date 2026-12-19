@@ -212,17 +212,13 @@ export const PrivacyProvider: React.FC<PrivacyProviderProps> = ({ children }) =>
       document.body.classList.remove('app-privacy-blurred');
     };
 
-    // 3-finger tap gesture anywhere on screen to toggle amounts privacy
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches && e.touches.length === 3) {
-        toggleAmountsHidden();
-      }
-    };
+    // Note: there used to be a 3-finger-tap shortcut here that toggled hidden
+    // amounts. Phones that take screenshots with a 3-finger swipe triggered it
+    // by accident, so amounts are now hidden only from Settings.
 
     document.addEventListener('visibilitychange', handleVisibilityOrBlur);
     window.addEventListener('blur', handleVisibilityOrBlur);
     window.addEventListener('focus', handleFocus);
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
 
     return () => {
       root.classList.remove('screenshot-safe');
@@ -230,9 +226,8 @@ export const PrivacyProvider: React.FC<PrivacyProviderProps> = ({ children }) =>
       document.removeEventListener('visibilitychange', handleVisibilityOrBlur);
       window.removeEventListener('blur', handleVisibilityOrBlur);
       window.removeEventListener('focus', handleFocus);
-      window.removeEventListener('touchstart', handleTouchStart);
     };
-  }, [isScreenshotSafe, toggleAmountsHidden]);
+  }, [isScreenshotSafe]);
 
 
   const setScreenshotSafe = useCallback(async (safe: boolean): Promise<void> => {

@@ -277,11 +277,17 @@ export async function runShareExportSweepTests() {
     const names = entries.map((e) => e.name);
     assert.strictEqual(new Set(names).size, names.length, 'All FileProvider entry names must be unique');
 
-    // Hard least-privilege invariants: zero external storage declarations and zero wildcard path="."
+    // Hard least-privilege invariants: no shared external storage, and the only
+    // app-specific external entry is the camera plugin's Pictures folder.
     assert.strictEqual(
-      entries.some((e) => e.tag === 'external-path' || e.tag === 'external-files-path' || e.tag === 'external-cache-path'),
+      entries.some(
+        (e) =>
+          e.tag === 'external-path' ||
+          e.tag === 'external-cache-path' ||
+          (e.tag === 'external-files-path' && e.path !== 'Pictures')
+      ),
       false,
-      'file_paths.xml must NOT declare external-path, external-files-path, or external-cache-path'
+      'file_paths.xml must NOT declare external-path or external-cache-path, and external-files-path only for Pictures'
     );
     assert.strictEqual(
       entries.some((e) => e.path === '.' || e.path === './' || e.path === '/'),

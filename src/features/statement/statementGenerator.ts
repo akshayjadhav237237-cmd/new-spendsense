@@ -4,7 +4,8 @@
  * device storage filesystem exporter, and native Share sheet integration.
  */
 
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
+import { saveToDownloadsNative } from '@/core/files/fileService';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import type {
@@ -1143,10 +1144,6 @@ export async function generateStatementImagePages(
   return pages;
 }
 
-interface DownloadsPluginApi {
-  save(opts: { filename: string; data: string; mimeType: string }): Promise<{ uri: string; path: string }>;
-}
-const DownloadsNative = registerPlugin<DownloadsPluginApi>('Downloads');
 
 /**
  * Saves into the phone's Downloads folder (Download/SpendSense) so it shows up
@@ -1160,7 +1157,7 @@ export async function saveToPublicDownloads(
   const safeFilename = sanitizeStatementFilename(filename);
   if (Capacitor.isNativePlatform()) {
     const data = await blobToBase64(content);
-    const res = await DownloadsNative.save({ filename: safeFilename, data, mimeType });
+    const res = await saveToDownloadsNative({ filename: safeFilename, data, mimeType });
     return res.path;
   }
   return exportStatementToDevice(safeFilename, content, mimeType);

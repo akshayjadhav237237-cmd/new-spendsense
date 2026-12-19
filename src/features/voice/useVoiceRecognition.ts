@@ -32,6 +32,10 @@ interface IWindowSpeech extends Window {
   webkitAudioContext?: typeof AudioContext;
 }
 
+// Set once recognition has produced text, so later network-type errors in the
+// same app session aren't mistaken for a missing offline language pack.
+let voiceWorkedThisSession = false;
+
 export function useVoiceRecognition(
   options: UseVoiceRecognitionOptions = {}
 ): UseVoiceRecognitionResult {
@@ -71,6 +75,8 @@ export function useVoiceRecognition(
   const simulationIntervalRef = useRef<any>(null);
   const transcriptRef = useRef<string>('');
   const languageRef = useRef<SpeechLanguage>(initialLanguage);
+  const autoRetryRef = useRef<number>(0);
+  const startRef = useRef<((lang?: SpeechLanguage, opts?: { isRetry?: boolean }) => Promise<void>) | null>(null);
 
   // Sync external language option changes
   useEffect(() => {
@@ -264,6 +270,10 @@ export function useVoiceRecognition(
   const finalizeParsedTranscript = useCallback(
     (finalText: string) => {
       const clean = finalText.trim();
+      if (clean) {
+        voiceWorkedThisSession = true;
+        autoRetryRef.current = 0;
+      }
       transcriptRef.current = clean;
       setTranscript(clean);
       setInterimTranscript('');
@@ -320,7 +330,32 @@ export function useVoiceRecognition(
 
   const applyMappedError = useCallback(
     (rawError: unknown, targetLang: SpeechLanguage) => {
-      const mapped = mapVoiceRecognitionError(rawError, targetLang);
+      let mapped = mapVoiceRecognitionError(rawError, targetLang);
+
+      // The recognizer often reports a hiccup when a new try starts right after
+      // the last one. Retry once quietly before showing anything.
+      const networkish = ['network', 'network-timeout', 'server', 'server-disconnected'].includes(mapped.code);
+      const transient =
+        ['server', 'server-error', 'server-disconnected', 'client', 'recognizer-busy'].includes(mapped.code) ||
+        (voiceWorkedThisSession && networkish);
+      if (transient && autoRetryRef.current < 1 && startRef.current) {
+        autoRetryRef.current += 1;
+        setIsListening(false);
+        stopAudioMetering();
+        const retry = startRef.current;
+        setTimeout(() => {
+          if (isComponentMounted.current) retry(targetLang, { isRetry: true });
+        }, 600);
+        return;
+      }
+      // Voice already worked in this session, so the language pack is there.
+      if (voiceWorkedThisSession && mapped.isSpeechPackMissing && networkish) {
+        mapped = {
+          ...mapped,
+          isSpeechPackMissing: false,
+          message: "Couldn't hear that. Tap Try again to speak once more.",
+        };
+      }
       if (mapped.code !== 'no-speech' && mapped.code !== 'no-match') {
         logPluginError('VOICE', `Voice recognition error: ${mapped.code}`, {
           language: targetLang,
@@ -346,8 +381,9 @@ export function useVoiceRecognition(
   );
 
   const startListening = useCallback(
-    async (langOverride?: SpeechLanguage) => {
+    async (langOverride?: SpeechLanguage, opts?: { isRetry?: boolean }) => {
       if (typeof window === 'undefined') return;
+      if (!opts?.isRetry) autoRetryRef.current = 0;
 
       const targetLang = langOverride || languageRef.current;
       setError(null);
@@ -571,6 +607,7 @@ export function useVoiceRecognition(
       stopAudioMetering,
     ]
   );
+  startRef.current = startListening;
 
   const resetTranscript = useCallback(() => {
     transcriptRef.current = '';

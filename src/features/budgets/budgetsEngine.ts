@@ -4,6 +4,7 @@
  * and over-budget notifications.
  */
 
+import { spentAmount } from '@/core/format/spent';
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { getDb, saveStoreIfWeb } from '../../db/connection';
 import { categoriesRepo } from '../../db/repositories/categories';
@@ -423,7 +424,7 @@ export function calculateCategoryBudgetProgress(
     referenceDate
   );
 
-  const spent = periodExpenses.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  const spent = periodExpenses.reduce((acc, curr) => acc + spentAmount(curr), 0);
   const limit = budget && budget.limit > 0 ? Number(budget.limit) : 0;
   const hasBudget = Boolean(budget && budget.limit > 0);
 
@@ -475,7 +476,7 @@ export function calculateOverallBudget(
 
   // Overall spent in period across all categories (including unbudgeted)
   const allPeriodExpenses = filterExpensesByPeriod(expenses, period, referenceDate);
-  const overallSpent = allPeriodExpenses.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  const overallSpent = allPeriodExpenses.reduce((acc, curr) => acc + spentAmount(curr), 0);
 
   const overallStatus = calculateBudgetStatus(totalSpent, totalLimit);
 

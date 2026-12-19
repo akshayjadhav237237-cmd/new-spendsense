@@ -185,7 +185,7 @@ export const LendList: React.FC<LendListProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-[14px] px-2 type-footnote transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 activeTab === tab.id
-                  ? 'bg-[var(--bg-glass-strong)] font-semibold text-[var(--accent)] shadow-[var(--glass-shadow)]'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold shadow-sm'
                   : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >

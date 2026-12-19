@@ -3,6 +3,7 @@
  * Connects reactive data layers (expenses, settings, recurring) to recapEngine.
  */
 
+import { spentAmount } from '@/core/format/spent';
 import { useState, useMemo, useCallback } from 'react';
 import { useSettings } from '../../core/data/useSettings';
 import { useExpenses } from '../../core/data/useExpenses';
@@ -58,7 +59,7 @@ export function useRecap(): UseRecapResult {
       if (e.category_type === 'income') return;
       const d = new Date(e.date);
       if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) {
-        spentSoFar += Math.max(0, e.amount || 0);
+        spentSoFar += Math.max(0, spentAmount(e));
       }
     });
 
@@ -79,7 +80,7 @@ export function useRecap(): UseRecapResult {
       if (e.category_type === 'income') return;
       const d = new Date(e.date).getTime();
       if (d >= thirtyDaysAgoMs && d <= nowMs) {
-        past30DaysSpend += Math.max(0, e.amount || 0);
+        past30DaysSpend += Math.max(0, spentAmount(e));
       }
     });
 

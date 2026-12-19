@@ -28,6 +28,7 @@ import {
 } from '@/ui/icons';
 import { BottomSheet } from '@/ui/BottomSheet';
 import { IconButton } from '@/ui/IconButton';
+import { SelectMenu } from '@/ui/SelectMenu';
 import { hapticImpact } from '@/core/haptics';
 import {
   saveReceipt,
@@ -588,7 +589,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                   <button
                     type="button"
                     onClick={handleManualEntry}
-                    className="px-3 py-1.5 rounded-[16px] bg-[var(--accent)] text-white type-caption font-semibold hover:opacity-90 min-h-[36px]"
+                    className="px-3 py-1.5 rounded-[16px] bg-[var(--accent)] text-[var(--accent-foreground)] type-caption font-semibold hover:opacity-90 min-h-[36px]"
                   >
                     Type it in
                   </button>
@@ -937,17 +938,13 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     </label>
                     <span className="text-[12px] text-[var(--text-secondary)]">Auto</span>
                   </div>
-                  <select
+                  <SelectMenu
+                    ariaLabel="Category"
                     value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full h-11 px-3 type-body rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] min-h-[44px]"
-                  >
-                    {EXPENSE_CATEGORIES.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setCategoryId}
+                    options={EXPENSE_CATEGORIES.map((cat) => ({ value: cat.id, label: cat.name }))}
+                    className="w-full rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3 type-body text-[var(--text-primary)]"
+                  />
                 </div>
               </div>
             </div>
@@ -982,7 +979,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               <button
                 type="button"
                 onClick={handleSaveExpense}
-                className="flex-[2] h-12 px-4 rounded-[16px] bg-[var(--accent)] text-white font-semibold type-body transition-all hover:opacity-90 active:scale-[0.98] min-h-[44px] flex items-center justify-center gap-2 shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className="flex-[2] h-12 px-4 rounded-[16px] bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold type-body transition-all hover:opacity-90 active:scale-[0.98] min-h-[44px] flex items-center justify-center gap-2 shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               >
                 <CheckCircle size={18} weight="bold" />
                 <span>Use this</span>

@@ -76,12 +76,12 @@ export function SegmentedControl<T extends string = string>({
             aria-label={option.ariaLabel || option.label}
             onClick={() => handleSelect(option.value)}
             className={`group relative z-10 flex flex-1 self-stretch p-1 rounded-[20px] font-medium cursor-pointer outline-none min-h-[44px] min-w-[44px] ${
-              isSelected ? 'text-[var(--text-primary)] font-semibold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              isSelected ? 'text-[var(--accent-foreground)] font-semibold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <span
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-[16px] transition-colors duration-150 group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)] ${
-                isSelected ? 'bg-[var(--bg-glass-strong)] shadow-[var(--glass-shadow)]' : ''
+                isSelected ? 'bg-[var(--accent)] shadow-[0_4px_12px_-6px_var(--accent)]' : ''
               }`}
             >
               {option.icon && <span className="shrink-0">{option.icon}</span>}

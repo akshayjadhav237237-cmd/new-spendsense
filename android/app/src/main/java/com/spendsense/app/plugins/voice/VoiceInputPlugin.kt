@@ -153,11 +153,16 @@ class VoiceInputPlugin : Plugin() {
                 activeSessionId += 1L
                 val sessionId = activeSessionId
 
+                // A recognizer left over from the previous try is still bound to
+                // the speech service. Starting a new one straight away makes the
+                // service report "disconnected"/"busy", so release it and give
+                // the service a moment before starting again.
+                val hadPrevious = speechRecognizer != null
+                releaseRecognizer()
+
+                val begin = Runnable begin@{
+                if (sessionId != activeSessionId) return@begin
                 try {
-                    speechRecognizer?.destroy()
-                } catch (_: Exception) {
-                    // Ignore cleanup errors on prior instance
-                }
                 speechRecognizer = SpeechRecognizer.createSpeechRecognizer(context)
 
                 val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -207,6 +212,7 @@ class VoiceInputPlugin : Plugin() {
                         if (sessionId != activeSessionId) return
                         val errObj = mapErrorPayload(error, lang, preferOffline)
                         notifyListeners("onVoiceError", errObj)
+                        mainHandler.post { if (sessionId == activeSessionId) releaseRecognizer() }
                     }
 
                     override fun onResults(results: Bundle?) {
@@ -225,6 +231,7 @@ class VoiceInputPlugin : Plugin() {
                             put("alternatives", alternatives)
                         }
                         notifyListeners("onVoiceResult", resObj)
+                        mainHandler.post { if (sessionId == activeSessionId) releaseRecognizer() }
                     }
 
                     override fun onPartialResults(partialResults: Bundle?) {
@@ -241,9 +248,30 @@ class VoiceInputPlugin : Plugin() {
 
                 speechRecognizer?.startListening(intent)
                 call.resolve(JSObject().put("listening", true))
+                } catch (e: Exception) {
+                    call.reject("Failed to start voice recognition: ${e.message}", e)
+                }
+                }
+
+                if (hadPrevious) mainHandler.postDelayed(begin, 350L) else begin.run()
             } catch (e: Exception) {
                 call.reject("Failed to start voice recognition: ${e.message}", e)
             }
+        }
+    }
+
+    private fun releaseRecognizer() {
+        val r = speechRecognizer ?: return
+        speechRecognizer = null
+        try {
+            r.cancel()
+        } catch (_: Exception) {
+            // already stopped
+        }
+        try {
+            r.destroy()
+        } catch (_: Exception) {
+            // already destroyed
         }
     }
 

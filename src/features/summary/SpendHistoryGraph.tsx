@@ -10,6 +10,7 @@
  *  - Phosphor icons, zero color literals, strict typography tokens
  */
 
+import { spentAmount } from '@/core/format/spent';
 import React, { useState, useMemo } from 'react';
 import { ChartLine, X } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
@@ -81,7 +82,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
       const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
       const existing = dailyMap.get(key);
       if (existing) {
-        existing.total += e.amount;
+        existing.total += spentAmount(e);
         if (existing.total > maxVal) maxVal = existing.total;
       }
     });

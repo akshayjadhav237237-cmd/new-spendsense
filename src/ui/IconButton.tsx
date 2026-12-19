@@ -35,7 +35,7 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2',
           'disabled:pointer-events-none disabled:opacity-50 active:scale-95',
           {
-            'bg-[var(--accent)] text-white hover:opacity-95 shadow-sm':
+            'bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-95 shadow-sm':
               variant === 'primary',
             'bg-[var(--color-surface-subtle,rgba(0,0,0,0.05))] dark:bg-[rgba(255,255,255,0.08)] text-[var(--text-primary)] hover:bg-[rgba(0,0,0,0.08)] dark:hover:bg-[rgba(255,255,255,0.12)]':
               variant === 'secondary',

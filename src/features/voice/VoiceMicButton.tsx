@@ -106,7 +106,7 @@ export const VoiceMicButton: React.FC<VoiceMicButtonProps> = ({
           disabled
             ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)] border border-[var(--border-hairline)]'
             : isListening
-            ? 'bg-[var(--accent)] text-white'
+            ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
             : 'bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] hover:opacity-90'
         }`}
       >

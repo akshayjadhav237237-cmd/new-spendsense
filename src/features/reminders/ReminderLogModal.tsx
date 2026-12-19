@@ -220,7 +220,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                             isDelivered
                               ? 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success)] border-[var(--semantic-success)]'
                               : isSent
-                              ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]'
+                              ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent'
                               : 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense)] border-[var(--semantic-expense)]'
                           }`}
                         >

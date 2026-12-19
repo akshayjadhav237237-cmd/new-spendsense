@@ -5,6 +5,7 @@
  * full Monday-Sunday padded calendar grid data, and accessible summaries.
  */
 
+import { spentAmount } from '@/core/format/spent';
 import type { ExpenseWithDetails, Expense } from '@/db/types';
 
 export type HeatmapIntensity = 0 | 1 | 2 | 3 | 4;
@@ -215,7 +216,7 @@ export function computeDailySpendAggregates(
     const catType = (item as ExpenseWithDetails).category_type;
     if (catType === 'income') continue;
 
-    const amount = Number(item.amount);
+    const amount = spentAmount(item as ExpenseWithDetails);
     if (isNaN(amount) || amount <= 0) continue;
 
     const d = parseExpenseDate(item.date);

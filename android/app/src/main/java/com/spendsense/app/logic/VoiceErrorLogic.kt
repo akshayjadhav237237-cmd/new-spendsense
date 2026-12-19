@@ -94,7 +94,8 @@ object VoiceErrorLogic {
                 } else {
                     "Speech recognition server error"
                 }
-                isSpeechPackMissing = preferOffline
+                // A one-off service hiccup, not a missing language pack.
+                isSpeechPackMissing = false
             }
             ERROR_SPEECH_TIMEOUT -> {
                 errorName = "no-speech"
@@ -107,7 +108,8 @@ object VoiceErrorLogic {
             ERROR_SERVER_DISCONNECTED -> {
                 errorName = "server-disconnected"
                 errorMsg = "Speech recognition service disconnected for $normLang"
-                isSpeechPackMissing = preferOffline
+                // Happens when a new try starts while the last one is still closing.
+                isSpeechPackMissing = false
             }
             ERROR_LANGUAGE_NOT_SUPPORTED -> {
                 errorName = "language-not-supported"

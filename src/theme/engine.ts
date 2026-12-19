@@ -247,6 +247,65 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
   };
 }
 
+export type AccentPalette = 'indigo' | 'black';
+export const ACCENT_STORAGE_KEY = 'spendsense_accent';
+
+export function loadAccentPalette(): AccentPalette {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(ACCENT_STORAGE_KEY) === 'black'
+      ? 'black'
+      : 'indigo';
+  } catch {
+    return 'indigo';
+  }
+}
+
+export function saveAccentPalette(palette: AccentPalette): void {
+  try {
+    localStorage.setItem(ACCENT_STORAGE_KEY, palette);
+  } catch {
+    // storage unavailable
+  }
+}
+
+/**
+ * The Black palette keeps every surface the same and swaps the indigo accent
+ * for near-black (light mode) or near-white (dark mode).
+ */
+export function accentOverrides(palette: AccentPalette, mode: ResolvedModeType): CSSVariableDictionary {
+  if (palette !== 'black') return {};
+  if (mode === 'dark') {
+    return {
+      '--accent': '#EDEDF0',
+      '--accent-hover': '#FFFFFF',
+      '--accent-subtle': 'rgba(255, 255, 255, 0.10)',
+      '--accent-foreground': '#0B0B0D',
+      '--semantic-info': '#EDEDF0',
+      '--semantic-info-fg': '#EDEDF0',
+      '--semantic-info-bg': 'rgba(255, 255, 255, 0.08)',
+      '--semantic-info-border': 'rgba(255, 255, 255, 0.16)',
+      '--semantic-info-subtle': 'rgba(255, 255, 255, 0.08)',
+      '--primary': '0 0% 93%',
+      '--primary-foreground': '240 10% 4%',
+      '--ring': '0 0% 93%',
+    };
+  }
+  return {
+    '--accent': '#1C1C22',
+    '--accent-hover': '#000000',
+    '--accent-subtle': 'rgba(28, 28, 34, 0.07)',
+    '--accent-foreground': '#FFFFFF',
+    '--semantic-info': '#1C1C22',
+    '--semantic-info-fg': '#1C1C22',
+    '--semantic-info-bg': 'rgba(28, 28, 34, 0.06)',
+    '--semantic-info-border': 'rgba(28, 28, 34, 0.14)',
+    '--semantic-info-subtle': 'rgba(28, 28, 34, 0.06)',
+    '--primary': '240 10% 12%',
+    '--primary-foreground': '0 0% 100%',
+    '--ring': '240 10% 12%',
+  };
+}
+
 /**
  * Applies all CSS variables, data attributes, meta tags, and color-scheme to document root.
  */
@@ -259,7 +318,9 @@ export function applyThemeTokens(
   const root = targetElement || document.documentElement;
   if (!root) return;
 
-  const tokens = computeThemeTokens(theme);
+  const palette = loadAccentPalette();
+  const tokens = { ...computeThemeTokens(theme), ...accentOverrides(palette, theme.resolvedMode) };
+  root.setAttribute('data-accent', palette);
 
   // Apply all CSS variables
   for (const [prop, val] of Object.entries(tokens)) {

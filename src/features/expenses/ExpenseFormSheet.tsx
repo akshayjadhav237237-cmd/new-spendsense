@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Camera,
+  Image as ImageIcon,
   UploadSimple,
   X,
   Receipt as ReceiptIcon,
@@ -14,11 +15,11 @@ import { useExpenses, useAccounts } from '@/core/data';
 import { VoiceEntryModal } from '@/features/voice';
 import { ScanReceiptModal } from '@/features/ocr';
 import { CategorySuggestionChips, useSuggestCategory } from '@/features/categorize';
-import { AccountSelector } from '@/features/accounts';
 import type { ExpenseWithDetails, Expense, Receipt } from '@/db';
 import { EXPENSE_CATEGORIES, PAYMENT_MODES } from './types';
+import { Capacitor } from '@capacitor/core';
 import {
-  captureReceipt,
+  captureReceiptDetailed,
   pickFileFallback,
   saveExpenseReceipt,
   deleteExpenseReceipts,
@@ -118,7 +119,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
       getExpenseReceipt(initialExpense.id).then((rcpt) => {
         setExistingReceipt(rcpt);
         if (rcpt) {
-          setReceiptPreviewName(`receipt_${rcpt.id.slice(-6)}.jpg`);
+          setReceiptPreviewName(rcpt.mime_type === 'application/pdf' ? 'PDF receipt' : 'Receipt photo');
         } else {
           setReceiptPreviewName('');
         }
@@ -148,18 +149,44 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
 
   const parsedAmount = parseFloat(amount) || 0;
 
+  // "Paid with" decides which account the money comes from, so the form
+  // doesn't ask twice. Cash goes to a cash account, card to a credit card,
+  // UPI to the bank; anything else uses the default account.
+  const accountForMode = (mode: string): string => {
+    const fallback = defaultAccount?.id || accounts[0]?.id || '';
+    const ofType = (...types: string[]) => accounts.find((a) => types.includes(String(a.type)))?.id;
+    if (mode === 'cash') return ofType('cash') || fallback;
+    if (mode === 'card') return ofType('credit', 'bank') || fallback;
+    if (mode === 'upi') {
+      if (defaultAccount && defaultAccount.type !== 'cash') return defaultAccount.id;
+      return ofType('bank', 'wallet') || fallback;
+    }
+    return fallback;
+  };
+
   // Receipt Pickers
   const handlePickReceipt = async (source: 'camera' | 'photos') => {
     try {
       hapticImpact('light');
-      const res = await captureReceipt(source);
+      const result = await captureReceiptDetailed(source, {
+        allowWebFallback: !Capacitor.isNativePlatform(),
+      });
+      const res = result.status === 'success' ? result.file : null;
+      if (result.status === 'permission_denied') {
+        toast.error(result.message || 'Permission needed');
+        return;
+      }
+      if (result.status === 'error') {
+        toast.error(source === 'camera' ? "Couldn't open the camera" : "Couldn't open your photos");
+        return;
+      }
       if (res) {
         setReceiptFileOrUri(res);
         setRemoveExistingReceipt(false);
         if (res instanceof File) {
           setReceiptPreviewName(res.name);
         } else {
-          setReceiptPreviewName('Attached Photo');
+          setReceiptPreviewName(source === 'camera' ? 'Photo from camera' : 'Photo from gallery');
         }
       }
     } catch (err) {
@@ -171,7 +198,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
   const handlePickFile = async () => {
     try {
       hapticImpact('light');
-      const file = await pickFileFallback();
+      const file = await pickFileFallback({ accept: 'application/pdf,image/*' });
       if (file) {
         setReceiptFileOrUri(file);
         setRemoveExistingReceipt(false);
@@ -469,10 +496,12 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                   onClick={() => {
                     hapticSelection();
                     setPaymentMode(mode.id);
+                    const nextAccount = accountForMode(mode.id);
+                    if (nextAccount) setAccountId(nextAccount);
                   }}
                   className={`flex-1 min-h-[44px] rounded-[16px] type-footnote font-semibold flex items-center justify-center transition-all ${
                     isSelected
-                      ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm'
+                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
                       : 'text-[var(--text-secondary)]'
                   }`}
                 >
@@ -483,21 +512,6 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
           </div>
         </div>
 
-        {/* Account Selector */}
-        <div className="space-y-1.5">
-          <label className="type-footnote font-medium text-[var(--text-secondary)] select-none block">
-            Account
-          </label>
-          <AccountSelector
-            value={accountId}
-            onChange={(newId) => {
-              setAccountId(newId);
-              if (errors.account) setErrors((prev) => ({ ...prev, account: undefined }));
-            }}
-            error={errors.account}
-            accounts={accounts}
-          />
-        </div>
 
 
         {/* Receipt Slot */}
@@ -536,33 +550,27 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
               </div>
             </div>
           ) : (
-            <div className="p-3.5 rounded-[16px] border border-dashed border-[var(--glass-border)] flex items-center justify-between gap-2">
-              <span className="type-caption text-[var(--text-secondary)] flex items-center gap-1.5">
+            <div className="space-y-2 rounded-[16px] border border-dashed border-[var(--border-subtle)] p-3">
+              <span className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)]">
                 <ReceiptIcon size={16} weight="regular" />
-                <span>No receipt</span>
+                <span>Add a receipt (optional)</span>
               </span>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handlePickReceipt('camera')}
-                  leftIcon={<Camera size={14} weight="regular" />}
-                  className="type-caption min-h-[36px]"
-                >
-                  Camera
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={handlePickFile}
-                  leftIcon={<UploadSimple size={14} weight="regular" />}
-                  className="type-caption min-h-[36px]"
-                >
-                  Files
-                </Button>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'camera', label: 'Camera', icon: <Camera size={16} weight="regular" />, onClick: () => handlePickReceipt('camera') },
+                  { id: 'gallery', label: 'Gallery', icon: <ImageIcon size={16} weight="regular" />, onClick: () => handlePickReceipt('photos') },
+                  { id: 'files', label: 'File', icon: <UploadSimple size={16} weight="regular" />, onClick: handlePickFile },
+                ].map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={b.onClick}
+                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-2 type-caption font-medium text-[var(--text-primary)] transition-transform active:scale-95"
+                  >
+                    <span className="shrink-0 text-[var(--accent)]">{b.icon}</span>
+                    <span className="truncate">{b.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
           )}
@@ -586,6 +594,37 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
           }
           setIsVoiceModalOpen(false);
         }}
+        onSaveMany={
+          isEditMode
+            ? undefined
+            : async (items) => {
+                let added = 0;
+                for (const item of items) {
+                  try {
+                    const saved = await addExpense({
+                      amount: item.amount,
+                      category_id: item.categoryId,
+                      account_id: accountForMode(item.paymentMode) || accountId,
+                      payment_mode: item.paymentMode,
+                      note: item.description.trim() || null,
+                      date: item.date,
+                    });
+                    added += 1;
+                    onExpenseSaved?.(saved);
+                  } catch (err) {
+                    console.error('[ExpenseFormSheet] Voice multi-add failed for one item:', err);
+                  }
+                }
+                setIsVoiceModalOpen(false);
+                if (added === items.length) {
+                  hapticNotification('success');
+                  toast.success(`Added ${added} expenses`);
+                } else {
+                  toast.error(`Added ${added} of ${items.length}. Check the rest.`);
+                }
+                onClose();
+              }
+        }
       />
 
       {/* Receipt OCR Scan Modal */}

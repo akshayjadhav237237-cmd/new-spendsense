@@ -1,3 +1,4 @@
+import { spentAmount } from '@/core/format/spent';
 import React, { useState, useMemo, useCallback, useRef, useEffect, lazy, Suspense } from 'react';
 import {
   CaretLeft,
@@ -10,7 +11,7 @@ import {
   Receipt,
   Plus,
 } from '@/ui/icons';
-import { Button, IconButton, Input, EmptyState, ConfirmDialog, toast, CategoryIcon } from '@/ui';
+import { Button, IconButton, Input, EmptyState, ConfirmDialog, toast, CategoryIcon, SelectMenu } from '@/ui';
 import { formatINR, formatMonthYear, formatIndianDate, isToday, isYesterday } from '@/core/format';
 import { hapticImpact, hapticNotification, hapticSelection } from '@/core/haptics';
 import { useExpenses } from '@/core/data';
@@ -122,7 +123,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
 
   // Month Total & Count (unfiltered within month)
   const monthStats = useMemo(() => {
-    const total = expenses.reduce((sum, item) => sum + item.amount, 0);
+    const total = expenses.reduce((sum, item) => sum + spentAmount(item), 0);
     return { total, count: expenses.length };
   }, [expenses]);
 
@@ -366,14 +367,15 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                   size="sm"
                   variant="ghost"
                   onClick={handleSelectAll}
-                  className="min-h-[44px] min-w-[44px] px-3 type-footnote font-semibold"
+                  aria-label={selectedIds.size === filteredExpenses.length ? 'Deselect all' : 'Select all'}
+                  className="min-h-[44px] min-w-[44px] whitespace-nowrap px-3 type-footnote font-semibold"
                 >
                   {selectedIds.size === filteredExpenses.length ? (
-                    <Square size={14} weight="regular" className="mr-1.5" />
+                    <Square size={14} weight="regular" className="mr-1.5 shrink-0" />
                   ) : (
-                    <CheckSquare size={14} weight="regular" className="mr-1.5" />
+                    <CheckSquare size={14} weight="regular" className="mr-1.5 shrink-0" />
                   )}
-                  {selectedIds.size === filteredExpenses.length ? 'Deselect' : 'Select All'}
+                  {selectedIds.size === filteredExpenses.length ? 'None' : 'All'}
                 </Button>
                 <Button
                   size="sm"
@@ -480,22 +482,21 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             </p>
           </div>
 
-          <div className="flex min-h-[44px] shrink-0 items-center gap-1 text-[var(--text-secondary)]">
-            <SlidersHorizontal size={14} weight="regular" aria-hidden="true" />
-            <select
-              aria-label="Sort"
+          <div className="shrink-0">
+            <SelectMenu<SortMode>
+              ariaLabel="Sort"
               value={sortMode}
-              onChange={(e) => {
-                hapticSelection();
-                setSortMode(e.target.value as SortMode);
-              }}
-              className="min-h-[44px] min-w-[44px] cursor-pointer border-0 bg-transparent py-2 pr-6 type-footnote font-semibold text-[var(--text-primary)] focus:ring-0"
-            >
-              <option value="latest">Latest</option>
-              <option value="oldest">Oldest</option>
-              <option value="highest">Highest</option>
-              <option value="lowest">Lowest</option>
-            </select>
+              onChange={setSortMode}
+              menuWidth={176}
+              icon={<SlidersHorizontal size={14} weight="regular" aria-hidden="true" className="text-[var(--text-secondary)]" />}
+              options={[
+                { value: 'latest', label: 'Latest' },
+                { value: 'oldest', label: 'Oldest' },
+                { value: 'highest', label: 'Highest' },
+                { value: 'lowest', label: 'Lowest' },
+              ]}
+              className="rounded-full px-3 type-footnote font-semibold text-[var(--text-primary)]"
+            />
           </div>
         </div>
 
@@ -535,7 +536,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 <div className="mb-1.5 flex items-center justify-between px-3">
                   <span className="type-footnote font-semibold text-[var(--text-secondary)]">{group.label}</span>
                   <span className="type-footnote font-tabular text-[var(--text-tertiary)]">
-                    - {formatINR(group.items.reduce((sum, item) => sum + item.amount, 0), { showDecimals: false })}
+                    - {formatINR(group.items.reduce((sum, item) => sum + spentAmount(item), 0), { showDecimals: false })}
                   </span>
                 </div>
 

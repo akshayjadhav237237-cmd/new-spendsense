@@ -151,8 +151,8 @@ describe('Voice Sweep Tests (Permission, Availability, Offline Packs, Fallback)'
       assert.strictEqual(androidErrorCodeToName(13), 'language-unavailable');
     });
 
-    it('flags isSpeechPackMissing for en-IN across ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE, ERROR_SERVER, and network codes', () => {
-      const enInOfflineCodes = [1, 2, 4, 11, 12, 13, 'language-not-supported', 'language-unavailable', 'server', 'network', 'network-timeout', 'service-not-allowed'];
+    it('flags isSpeechPackMissing for en-IN across ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE, and network codes', () => {
+      const enInOfflineCodes = [1, 2, 12, 13, 'language-not-supported', 'language-unavailable', 'network', 'network-timeout', 'service-not-allowed'];
       for (const code of enInOfflineCodes) {
         const mapped = mapVoiceRecognitionError(code, 'en-IN');
         assert.strictEqual(mapped.isSpeechPackMissing, true, `Expected pack missing for ${String(code)}`);
@@ -177,7 +177,7 @@ describe('Voice Sweep Tests (Permission, Availability, Offline Packs, Fallback)'
     });
 
     it('does NOT misclassify no-speech, no-match, audio-capture, or recognizer-busy as missing speech pack', () => {
-      for (const code of [3, 6, 7, 8, 'no-speech', 'no-match', 'audio-capture', 'recognizer-busy']) {
+      for (const code of [3, 4, 5, 6, 7, 8, 11, 'no-speech', 'no-match', 'audio-capture', 'recognizer-busy', 'server', 'server-disconnected', 'client']) {
         const mapped = mapVoiceRecognitionError(code, 'en-IN');
         assert.strictEqual(mapped.isSpeechPackMissing, false, `Unexpected pack flag for ${String(code)}`);
         assert.strictEqual(mapped.isPermissionDenied, false);

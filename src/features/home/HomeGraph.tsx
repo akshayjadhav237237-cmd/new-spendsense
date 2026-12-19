@@ -1,3 +1,4 @@
+import { spentAmount } from '@/core/format/spent';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TrendDown, HandCoins, X, Calendar, Receipt } from '@/ui/icons';
@@ -62,7 +63,7 @@ export function generate30DayTimeline(
         bucket = { total: 0, items: [] };
         expenseDayBuckets.set(k, bucket);
       }
-      bucket.total += e.amount;
+      bucket.total += spentAmount(e);
       bucket.items.push(e);
     }
   }
@@ -283,7 +284,7 @@ export const HomeGraph: React.FC<HomeGraphProps> = ({ className }) => {
                   className={cn(
                     'type-caption font-medium px-2 py-0.5 rounded-[12px] border inline-flex items-center gap-1 font-tabular',
                     isLendingSeries
-                      ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--border-hairline)]'
+                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent'
                       : 'bg-[var(--semantic-expense-bg)] text-[var(--semantic-expense)] border-[var(--semantic-expense-border)]'
                   )}
                 >

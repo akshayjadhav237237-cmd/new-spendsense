@@ -11,6 +11,7 @@ export {
   readReceiptBlob,
   deleteReceipt,
   exportToDevice,
+  saveToDownloadsNative,
   compressReceiptImage,
   normalizeReceiptPath,
   parseExifOrientation,

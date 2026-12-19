@@ -1,3 +1,4 @@
+import { spentAmount } from '@/core/format/spent';
 import React, { useMemo } from 'react';
 import { ChevronRight } from '@/ui/icons';
 import { useSettings } from '../../core/data/useSettings';
@@ -59,7 +60,7 @@ export const HomeStats: React.FC<HomeStatsProps> = ({
     let spent = 0;
     expenses.forEach((e) => {
       const d = new Date(e.date);
-      if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) spent += e.amount;
+      if (d.getFullYear() === currentYear && d.getMonth() === currentMonth) spent += spentAmount(e);
     });
     return spent;
   }, [expenses, currentYear, currentMonth]);

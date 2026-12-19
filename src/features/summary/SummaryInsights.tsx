@@ -4,6 +4,7 @@
  *  - How the top category compares with the period before
  */
 
+import { spentAmount } from '@/core/format/spent';
 import React, { useMemo, useState } from 'react';
 import { ChartPieSlice, TrendDown, TrendUp, Minus } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
@@ -97,13 +98,13 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
 
   const insights = useMemo(() => {
     const inPeriod = expenses.filter((e) => e.date >= range.startDate && e.date <= range.endDate);
-    const total = inPeriod.reduce((sum, e) => sum + e.amount, 0);
+    const total = inPeriod.reduce((sum, e) => sum + spentAmount(e), 0);
 
     const byCat = new Map<string, { id: string; name: string; amount: number }>();
     inPeriod.forEach((e) => {
       const id = e.category_id || 'other';
       const cur = byCat.get(id) || { id, name: e.category_name || 'Other', amount: 0 };
-      cur.amount += e.amount;
+      cur.amount += spentAmount(e);
       byCat.set(id, cur);
     });
     const sorted = Array.from(byCat.values()).sort((a, b) => b.amount - a.amount);
@@ -121,7 +122,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
     if (topCat && total > 0) {
       const prevCatSpent = expenses
         .filter((e) => (e.category_id || 'other') === topCat.id && e.date >= range.prevStartDate && e.date <= range.prevEndDate)
-        .reduce((sum, e) => sum + e.amount, 0);
+        .reduce((sum, e) => sum + spentAmount(e), 0);
       const nowStr = formatINR(topCat.amount, { showDecimals: false });
       const prevStr = formatINR(prevCatSpent, { showDecimals: false });
       if (prevCatSpent > 0) {

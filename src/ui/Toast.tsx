@@ -20,7 +20,7 @@ export const Toast: React.FC<ToastProps> = ({
   index = 0,
   position = 'top',
 }) => {
-  const { id, message, title, variant = 'info', duration = 3000, action } = toast;
+  const { id, message, title, variant = 'info', duration = 2000, action } = toast;
   const [progress, setProgress] = useState(100);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -55,26 +55,26 @@ export const Toast: React.FC<ToastProps> = ({
         return {
           icon: <CheckCircle size={18} weight="fill" className="text-[var(--semantic-success)] shrink-0" aria-hidden="true" />,
           progress: 'bg-[var(--semantic-success)]',
-          border: 'border-[var(--semantic-success)]/30',
+          border: '!border-[color-mix(in_oklab,var(--semantic-success)_60%,transparent)]',
         };
       case 'error':
         return {
           icon: <WarningCircle size={18} weight="fill" className="text-[var(--semantic-expense)] shrink-0" aria-hidden="true" />,
           progress: 'bg-[var(--semantic-expense)]',
-          border: 'border-[var(--semantic-expense)]/30',
+          border: '!border-[color-mix(in_oklab,var(--semantic-expense)_60%,transparent)]',
         };
       case 'warning':
         return {
           icon: <WarningCircle size={18} weight="fill" className="text-amber-500 dark:text-amber-400 shrink-0" aria-hidden="true" />,
           progress: 'bg-amber-500 dark:bg-amber-400',
-          border: 'border-amber-500/30',
+          border: '!border-[color-mix(in_oklab,var(--semantic-warning)_50%,transparent)]',
         };
       case 'info':
       default:
         return {
           icon: <Info size={18} weight="fill" className="text-[var(--accent)] shrink-0" aria-hidden="true" />,
           progress: 'bg-[var(--accent)]',
-          border: 'border-[var(--border-hairline)]',
+          border: '!border-[color-mix(in_oklab,var(--accent)_45%,transparent)]',
         };
     }
   };
@@ -112,7 +112,7 @@ export const Toast: React.FC<ToastProps> = ({
       aria-live={variant === 'error' ? 'assertive' : 'polite'}
       aria-atomic="true"
       className={cn(
-        'relative w-full max-w-[380px] rounded-[22px] glass-strong bg-[var(--bg-sheet)] overflow-hidden',
+        'relative w-full max-w-[380px] rounded-[22px] glass-strong bg-[var(--bg-sheet)] overflow-hidden !border-[1.5px] !border-solid',
         'select-none touch-pan-y shadow-[var(--shadow-elevated)]',
         border,
         className

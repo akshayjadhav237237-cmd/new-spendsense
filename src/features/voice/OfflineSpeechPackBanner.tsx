@@ -123,7 +123,7 @@ export const OfflineSpeechPackBanner: React.FC<OfflineSpeechPackBannerProps> = (
               <button
                 type="button"
                 onClick={handleRetry}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--accent)] text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] min-w-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
               >
                 <ArrowClockwise size={20} weight="regular" />
                 <span>Retry</span>

@@ -9,6 +9,7 @@
  *  - Phosphor icons, max 3 coordinated hues, strict tokens only
  */
 
+import { spentAmount } from '@/core/format/spent';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Stack, X, ChartBar } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
@@ -119,8 +120,8 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
     periodExpenses.forEach((e) => {
       const catId = e.category_id || 'other';
       const existing = categoriesMap.get(catId);
-      if (existing) existing.total += e.amount;
-      else categoriesMap.set(catId, { id: catId, name: e.category_name || 'Other', total: e.amount });
+      if (existing) existing.total += spentAmount(e);
+      else categoriesMap.set(catId, { id: catId, name: e.category_name || 'Other', total: spentAmount(e) });
     });
     const activeCats = Array.from(categoriesMap.values()).sort((a, b) => b.total - a.total);
 
@@ -131,7 +132,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
       if (idx < 0) return;
       const catId = e.category_id || 'other';
       if (!totals[catId]) totals[catId] = new Array(buckets.length).fill(0);
-      totals[catId][idx] += e.amount;
+      totals[catId][idx] += spentAmount(e);
     });
 
     let overallMax = 100;

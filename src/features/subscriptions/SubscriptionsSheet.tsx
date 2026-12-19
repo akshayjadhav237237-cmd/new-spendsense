@@ -152,7 +152,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
               'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
               'min-h-[44px] cursor-pointer',
               activeTab === 'active'
-                ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm font-semibold'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
@@ -171,7 +171,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
               'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
               'min-h-[44px] cursor-pointer',
               activeTab === 'detected'
-                ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm font-semibold'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
@@ -190,7 +190,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
               'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
               'min-h-[44px] cursor-pointer',
               activeTab === 'paused'
-                ? 'bg-[var(--bg-glass-strong)] text-[var(--text-primary)] shadow-sm font-semibold'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm font-semibold'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >

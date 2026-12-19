@@ -38,6 +38,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         />
         <SubscriptionDueAlert onViewSubscriptions={() => setIsSubscriptionsOpen(true)} />
         <HomeFeed onNavigateTab={onNavigateTab} />
+        {/* Room for the floating + button above the bottom bar */}
+        <div aria-hidden="true" className="h-16" />
       </div>
 
       {isRecapModalOpen && weeklyRecap && (

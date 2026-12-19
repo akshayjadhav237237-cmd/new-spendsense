@@ -25,7 +25,7 @@ export const SummaryGraphs: React.FC<SummaryGraphsProps> = ({ period = 'this-mon
 
   const tabCls = (on: boolean) =>
     `flex-1 min-h-[44px] px-3 flex items-center justify-center type-footnote font-semibold rounded-[16px] transition-all duration-200 select-none whitespace-nowrap ${
-      on ? 'bg-[var(--bg-glass-strong)] text-[var(--accent)] shadow-[var(--glass-shadow)]' : 'text-muted-foreground'
+      on ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm' : 'text-muted-foreground'
     }`;
 
   return (

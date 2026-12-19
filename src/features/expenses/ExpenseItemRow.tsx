@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { PencilSimple, Trash, Camera, Check, Users } from '@/ui/icons';
 import { CategoryIcon } from '@/ui/CategoryIcon';
 import { RowActionMenu } from '@/ui/RowActionMenu';
-import { formatINR, formatIndianTime } from '@/core/format';
+import { formatINR, formatIndianTime, spentAmount } from '@/core/format';
 import { hapticImpact } from '@/core/haptics';
 import type { ExpenseWithDetails } from '@/db';
 
@@ -31,10 +31,15 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
   const hasReceipt = Boolean(expense.receipt_count && expense.receipt_count > 0);
   const hasSplit = expense.split_count === undefined ? true : expense.split_count > 0;
   const formattedTime = useMemo(() => formatIndianTime(expense.date), [expense.date]);
+  const myAmount = spentAmount(expense);
+  const isShared = myAmount !== Number(expense.amount);
   const formattedAmount = useMemo(
-    () => formatINR(expense.amount, { showDecimals: !Number.isInteger(expense.amount) }),
-    [expense.amount]
+    () => formatINR(myAmount, { showDecimals: !Number.isInteger(myAmount) }),
+    [myAmount]
   );
+  const formattedFull = isShared
+    ? formatINR(expense.amount, { showDecimals: !Number.isInteger(Number(expense.amount)) })
+    : '';
   const rowTitle = expense.note?.trim() ? expense.note : categoryName;
 
   const handleRowClick = () => {
@@ -121,8 +126,16 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
           </div>
         </button>
 
-        <span className="shrink-0 pl-2 type-subhead font-semibold font-tabular text-[var(--text-primary)] whitespace-nowrap">
-          -{formattedAmount}
+        <span className="flex shrink-0 flex-col items-end pl-2 whitespace-nowrap">
+          <span
+            className="type-subhead font-semibold font-tabular text-[var(--text-primary)]"
+            aria-label={isShared ? `Your share ${formattedAmount} of ${formattedFull}` : undefined}
+          >
+            -{formattedAmount}
+          </span>
+          {isShared && (
+            <span className="type-caption font-tabular text-[var(--text-tertiary)]">of {formattedFull}</span>
+          )}
         </span>
 
         {!isSelectMode ? (

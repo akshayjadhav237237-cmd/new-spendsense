@@ -117,6 +117,71 @@ export function cleanAmountString(raw: string): number | null {
   return val;
 }
 
+// Lines whose numbers are IDs, not money: bank account tails, UPI IDs,
+// reference / transaction numbers, phone numbers, bill numbers.
+const NON_MONEY_LINE =
+  /(\bref\b|ref\.?\s*no|\butr\b|\btxn|transaction\s*(id|no)|upi\s*(id|ref)|\ba\/c\b|acc(ou)?n?t\s*(no|number)?|\bbank\b|x{2,}\d|\*{2,}\d|@|mobile|phone|\bph\b|gstin|invoice\s*no|bill\s*no|order\s*(id|no)|card\s*(no|ending)|ending\s+in)/i;
+
+// A screenshot of a UPI / wallet payment rather than a shop bill.
+const PAYMENT_SCREEN =
+  /(paid\s+successfully|payment\s+successful|transaction\s+successful|sent\s+successfully|money\s+sent|paid\s+to|received\s+from|debited|completed|google\s*pay|phonepe|paytm|bhim)/i;
+
+const CURRENCY_AMOUNT = /(?:₹|\u20B9|\brs\.?|\binr\b)\s*([0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/gi;
+
+const WORD_UNITS: Record<string, number> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+  seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fourty: 40,
+  fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const WORD_SCALES: Record<string, number> = { hundred: 100, thousand: 1000, lakh: 100000, lakhs: 100000, lac: 100000, crore: 10000000, crores: 10000000 };
+
+/**
+ * Reads an amount written in words, e.g. "Three Thousand Two Hundred Fifty
+ * Rupees" → 3250. Payment apps print this under the figure, which makes it a
+ * reliable cross-check. Returns null when the line isn't an amount in words.
+ */
+export function parseAmountInWords(line: string): number | null {
+  if (!/rupee/i.test(line)) return null;
+  const words = line.toLowerCase().replace(/rupees?.*$/, '').replace(/[^a-z\s-]/g, ' ').split(/[\s-]+/).filter(Boolean);
+  let total = 0;
+  let current = 0;
+  let seen = false;
+  for (const w of words) {
+    if (w === 'and') continue;
+    if (w in WORD_UNITS) {
+      current += WORD_UNITS[w];
+      seen = true;
+    } else if (w === 'hundred') {
+      current = (current || 1) * 100;
+      seen = true;
+    } else if (w in WORD_SCALES) {
+      total += (current || 1) * WORD_SCALES[w];
+      current = 0;
+      seen = true;
+    } else if (seen) {
+      return null;
+    }
+  }
+  const val = total + current;
+  return seen && val > 0 ? val : null;
+}
+
+/** Amounts written with ₹ / Rs / INR, skipping ID-like lines. */
+function currencyMarkedAmounts(lines: string[]): Array<{ amount: number; lineIndex: number }> {
+  const out: Array<{ amount: number; lineIndex: number }> = [];
+  lines.forEach((line, i) => {
+    if (!line || NON_MONEY_LINE.test(line)) return;
+    CURRENCY_AMOUNT.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = CURRENCY_AMOUNT.exec(line)) !== null) {
+      const val = cleanAmountString(m[1]);
+      if (val !== null) out.push({ amount: val, lineIndex: i });
+    }
+  });
+  return out;
+}
+
 /**
  * Extracts total amount from receipt text.
  * Prioritizes Level 1 (Grand Total / Net Payable / Amount Due / Total Payable / Sale Amount)
@@ -124,6 +189,36 @@ export function cleanAmountString(raw: string): number | null {
  */
 export function extractTotal(text: string): { amount: number | null; confidence: number; lineIndex: number } {
   const lines = text.split('\n');
+
+  // 0. Amount in words ("Three Thousand Two Hundred Fifty Rupees"), and
+  //    payment-app screenshots where the big ₹ figure is the amount.
+  const marked = currencyMarkedAmounts(lines);
+  let wordsAmount: { amount: number; lineIndex: number } | null = null;
+  lines.forEach((line, i) => {
+    const w = parseAmountInWords(line);
+    if (w !== null && !wordsAmount) wordsAmount = { amount: w, lineIndex: i };
+  });
+  if (wordsAmount) {
+    const w = wordsAmount as { amount: number; lineIndex: number };
+    const match = marked.find((m) => Math.abs(m.amount - w.amount) < 0.01);
+    return match
+      ? { amount: match.amount, confidence: 0.99, lineIndex: match.lineIndex }
+      : { amount: w.amount, confidence: 0.9, lineIndex: w.lineIndex };
+  }
+  if (PAYMENT_SCREEN.test(text) && marked.length > 0) {
+    const best = marked.reduce((a, b) => (b.amount > a.amount ? b : a));
+    return { amount: best.amount, confidence: 0.95, lineIndex: best.lineIndex };
+  }
+  if (PAYMENT_SCREEN.test(text)) {
+    // The ₹ sign is often misread (as %, Z or 3), leaving a line with just the figure.
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].trim().match(/^[^0-9a-z]{0,2}\s*([0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]{1,6}(?:\.[0-9]{1,2})?)$/i);
+      if (m && !NON_MONEY_LINE.test(lines[i])) {
+        const val = cleanAmountString(m[1]);
+        if (val !== null) return { amount: val, confidence: 0.8, lineIndex: i };
+      }
+    }
+  }
 
   // Specific negative keywords where numbers represent quantities or non-expense amounts
   const IGNORE_ROW_PATTERNS = [
@@ -206,7 +301,7 @@ export function extractTotal(text: string): { amount: number | null; confidence:
     if (!line) continue;
 
     // Check if line should be ignored (e.g. Total items / savings)
-    if (IGNORE_ROW_PATTERNS.some((p) => p.test(line))) {
+    if (IGNORE_ROW_PATTERNS.some((p) => p.test(line)) || NON_MONEY_LINE.test(line)) {
       continue;
     }
 
@@ -225,7 +320,7 @@ export function extractTotal(text: string): { amount: number | null; confidence:
     const line = lines[i];
     if (!line) continue;
 
-    if (IGNORE_ROW_PATTERNS.some((p) => p.test(line))) {
+    if (IGNORE_ROW_PATTERNS.some((p) => p.test(line)) || NON_MONEY_LINE.test(line)) {
       continue;
     }
 
@@ -239,24 +334,34 @@ export function extractTotal(text: string): { amount: number | null; confidence:
     }
   }
 
-  // 3. Fallback: inspect lines in bottom half for standalone largest currency amount
+  // 3. Fallback: the largest amount written with ₹ / Rs anywhere.
+  const plausible = marked.filter((m) => m.amount <= 500000);
+  if (plausible.length > 0) {
+    const best = plausible.reduce((a, b) => (b.amount > a.amount ? b : a));
+    return { amount: best.amount, confidence: 0.7, lineIndex: best.lineIndex };
+  }
+
+  // 4. Last resort: a money-looking number (with paise, e.g. 245.00) in the
+  //    lower part of the bill. Bare whole numbers are too often IDs, so the
+  //    amount is left empty for the user instead of guessing.
   let largestPlausible = 0;
   let fallbackLineIdx = -1;
   const startIdx = Math.floor(lines.length * 0.4);
-
   for (let i = startIdx; i < lines.length; i++) {
     const line = lines[i];
-    if (!line || IGNORE_ROW_PATTERNS.some((p) => p.test(line))) continue;
-
-    const amt = findAmountInLines(i);
-    if (amt !== null && amt > largestPlausible && amt <= 500000) {
-      largestPlausible = amt;
-      fallbackLineIdx = i;
+    if (!line || IGNORE_ROW_PATTERNS.some((p) => p.test(line)) || NON_MONEY_LINE.test(line)) continue;
+    const decimals = line.match(/\b\d{1,3}(?:,\d{2,3})*\.\d{2}\b|\b\d+\.\d{2}\b/g) || [];
+    for (const d of decimals) {
+      const amt = cleanAmountString(d);
+      if (amt !== null && amt > largestPlausible && amt <= 500000) {
+        largestPlausible = amt;
+        fallbackLineIdx = i;
+      }
     }
   }
 
   if (largestPlausible > 0) {
-    return { amount: largestPlausible, confidence: 0.62, lineIndex: fallbackLineIdx };
+    return { amount: largestPlausible, confidence: 0.55, lineIndex: fallbackLineIdx };
   }
 
   return { amount: null, confidence: 0, lineIndex: -1 };

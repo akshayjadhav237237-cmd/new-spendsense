@@ -26,7 +26,9 @@ export const expensesRepo = {
              c.name as category_name, c.icon as category_icon, c.color as category_color, c.type as category_type,
              a.name as account_name, a.type as account_type,
              (SELECT COUNT(*) FROM receipts r WHERE r.expense_id = e.id) as receipt_count,
-             (SELECT COUNT(*) FROM split_groups sg WHERE sg.expense_id = e.id) as split_count
+             (SELECT COUNT(*) FROM split_groups sg WHERE sg.expense_id = e.id) as split_count,
+             (SELECT ss.share FROM split_shares ss JOIN split_groups sg2 ON ss.group_id = sg2.id
+               WHERE sg2.expense_id = e.id AND ss.borrower_id = 'user' LIMIT 1) as my_share
       FROM expenses e
       LEFT JOIN categories c ON e.category_id = c.id
       LEFT JOIN accounts a ON e.account_id = a.id

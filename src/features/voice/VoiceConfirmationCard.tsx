@@ -196,7 +196,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[16px] type-footnote font-medium transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   isSelected
-                    ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)] font-semibold'
+                    ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent font-semibold'
                     : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass)]'
                 }`}
               >
@@ -214,13 +214,13 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
           <Calendar size={12} weight="regular" />
           <span>Date</span>
         </label>
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={handleSetToday}
             className={`min-h-[44px] px-3.5 rounded-[16px] type-footnote font-medium transition-all border ${
               isToday
-                ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]'
                 : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass)]'
             }`}
           >
@@ -231,7 +231,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
             onClick={handleSetYesterday}
             className={`min-h-[44px] px-3.5 rounded-[16px] type-footnote font-medium transition-all border ${
               isYesterday
-                ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]'
                 : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass)]'
             }`}
           >
@@ -255,7 +255,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
               }
             }}
             aria-label="Custom expense date"
-            className="flex-1 min-h-[44px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3 type-footnote text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="col-span-2 w-full min-w-0 min-h-[44px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-3 type-footnote text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           />
         </div>
       </div>
@@ -279,7 +279,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
                 }}
                 className={`flex-1 min-h-[44px] px-3 rounded-[16px] type-footnote font-medium transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   isSelected
-                    ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)] font-semibold'
+                    ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent font-semibold'
                     : 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass)]'
                 }`}
               >
@@ -304,7 +304,7 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
         <button
           type="button"
           onClick={handleConfirm}
-          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[16px] bg-[var(--accent)] type-body font-semibold text-white hover:opacity-90 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 transition-all"
+          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[16px] bg-[var(--accent)] type-body font-semibold text-[var(--accent-foreground)] hover:opacity-90 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95 transition-all"
         >
           <Check size={18} weight="bold" />
           <span>Add expense</span>

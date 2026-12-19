@@ -5,7 +5,7 @@
  * Native Capacitor platforms (Android/iOS) and Web browsers (IndexedDB / Blob URLs).
  */
 
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import {
   saveFileToWebStore,
@@ -1001,6 +1001,20 @@ export async function deleteReceipt(
 /**
  * Exports data (JSON, CSV, backup, etc.) to the device filesystem or triggers a browser download.
  */
+interface DownloadsPluginApi {
+  save(opts: { filename: string; data: string; mimeType: string }): Promise<{ uri: string; path: string }>;
+}
+const DownloadsPlugin = registerPlugin<DownloadsPluginApi>('Downloads');
+
+/** Native-only: writes base64 data to Download/SpendSense. Throws on failure. */
+export function saveToDownloadsNative(opts: { filename: string; data: string; mimeType: string }) {
+  return DownloadsPlugin.save(opts);
+}
+
+/**
+ * Saves a file to the phone's public Download/SpendSense folder, where the
+ * Files app can see it. Returns the folder path ("Download/SpendSense").
+ */
 export async function exportToDevice(
   filename: string,
   content: string | Blob,
@@ -1009,6 +1023,14 @@ export async function exportToDevice(
   const isNative = Capacitor.isNativePlatform();
 
   if (isNative) {
+    try {
+      const blob = typeof content === 'string' ? new Blob([content], { type: mimeType }) : content;
+      const data = await blobToBase64(blob);
+      const res = await DownloadsPlugin.save({ filename, data, mimeType });
+      return res.path || 'Download/SpendSense';
+    } catch (err) {
+      console.warn('[Filesystem Native] Downloads plugin failed, trying Documents:', err);
+    }
     try {
       const data =
         typeof content === 'string'

@@ -53,12 +53,12 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       case 'expense':
         return 'bg-[var(--semantic-expense)] text-white';
       case 'lend':
-        return 'bg-[var(--accent)] text-white';
+        return 'bg-[var(--accent)] text-[var(--accent-foreground)]';
       case 'borrow':
         return 'bg-[var(--semantic-warning)] text-white';
       case 'primary':
       default:
-        return 'bg-[var(--accent)] text-white';
+        return 'bg-[var(--accent)] text-[var(--accent-foreground)]';
     }
   };
 

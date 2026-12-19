@@ -380,7 +380,7 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
             <button
               type="button"
               onClick={handleOpenSettings}
-              className="type-caption font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--accent)] text-white flex items-center gap-1 shrink-0 cursor-pointer"
+              className="type-caption font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] flex items-center gap-1 shrink-0 cursor-pointer"
             >
               <Gear size={12} weight="bold" />
               Open Settings
@@ -390,7 +390,7 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
               type="button"
               onClick={handleToggle}
               disabled={isLoading}
-              className="type-caption font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--accent)] text-white shrink-0 cursor-pointer"
+              className="type-caption font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] shrink-0 cursor-pointer"
             >
               Allow
             </button>

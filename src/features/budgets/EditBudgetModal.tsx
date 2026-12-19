@@ -291,7 +291,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
               onClick={() => handlePeriodChange('monthly')}
               className={`flex items-center justify-center py-2 px-3 type-subhead font-semibold rounded-lg min-h-[44px] transition-all select-none ${
                 period === 'monthly'
-                  ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] shadow-sm'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -304,7 +304,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
               onClick={() => handlePeriodChange('weekly')}
               className={`flex items-center justify-center py-2 px-3 type-subhead font-semibold rounded-lg min-h-[44px] transition-all select-none ${
                 period === 'weekly'
-                  ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] shadow-sm'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >

@@ -1,3 +1,4 @@
+import { spentAmount } from '@/core/format/spent';
 import React, { useMemo } from 'react';
 import { HandCoins, ChevronRight, Receipt, Plus } from '../../ui/icons';
 import { useExpenses } from '../../core/data/useExpenses';
@@ -99,7 +100,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
         source: 'expense',
         title: e.note || e.category_name || 'Expense',
         categoryOrType: e.category_name || 'General',
-        amount: e.amount,
+        amount: spentAmount(e),
         date: e.date,
         isExpense: true,
         iconEmoji: e.category_icon,

@@ -2,6 +2,33 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] — December 2026
+
+### Added
+- Say several expenses in one go ("50 chai, 20 auto and 300 books"). Voice lists each one so you can fix, untick or recategorise it, then adds them all for today or yesterday. Typing works the same way.
+- A + button on Home, just above the bottom bar: add an expense, say it, or note money you lent or borrowed without leaving Home.
+- New Black colour (Settings, Appearance, Colour): the same look with black instead of purple.
+- PDF receipts open inside the app, page by page, with zoom.
+- Receipts can be added from the camera, the gallery, or as a file.
+- Receipt scan reads amounts written in words ("Three Thousand Two Hundred Fifty Rupees") and payment-app screenshots.
+- Try again button when voice doesn't catch what you said.
+
+### Changed
+- Split bills show your share in the list ("₹35, of ₹70"), and totals, budgets and Summary count only your share. Friends' shares are already in Lend.
+- "Paid with" picks the account, so the expense form doesn't ask twice.
+- Selected options (tabs, chips, toggles) are filled with the main colour everywhere, so it's clear what's picked.
+- Dropdowns (sort, categories, accounts) open as the app's own menu instead of the phone's black list.
+- Notifications after saving disappear after 2 seconds (errors stay 3.5) and have a clear outline.
+
+### Fixed
+- Voice said "Speech pack needed" on the second try. The phone's recogniser hadn't finished closing the last try; the app now waits for it and retries once by itself.
+- The camera said "Unable to create photo on disk" and opened the gallery instead.
+- Receipt scan took a bank account number (8022) as the amount instead of ₹3,250.
+- "Save" on a receipt (and file exports) now saves to Download/SpendSense where the Files app can see it.
+- Zooming out on a receipt left it half off screen; the receipt view also hid its buttons under the bottom bar.
+- "Hide amounts" switched itself on: a hidden 3-finger tap toggled it, which phones with 3-finger screenshots set off. That shortcut is gone.
+- The "Select All" button spilled out of its box, the date box in voice entry stuck out of the card, and the send button next to "Or type it" showed cut-off text.
+
 ## [2.7.0] — December 2026
 
 ### Added

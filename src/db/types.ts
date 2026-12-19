@@ -92,6 +92,8 @@ export interface ExpenseWithDetails extends Expense {
   account_type?: string;
   receipt_count?: number;
   split_count?: number;
+  /** The user's own share when the expense is split; null otherwise. */
+  my_share?: number | null;
 }
 
 export interface CreateExpenseInput {

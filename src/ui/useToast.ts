@@ -12,7 +12,7 @@ export interface ToastData {
   message: string;
   title?: string;
   variant?: ToastVariant;
-  duration?: number; // ms, default 3000
+  duration?: number; // ms, default 2000 (errors and toasts with a button: 3500)
   action?: ToastAction;
 }
 
@@ -44,7 +44,7 @@ export const toast = {
       message,
       title: options?.title,
       variant: options?.variant || 'info',
-      duration: options?.duration ?? 3000,
+      duration: options?.duration ?? (options?.variant === 'error' || options?.action ? 3500 : 2000),
       action: options?.action,
     };
     toastsState = [newToast, ...toastsState].slice(0, 5); // limit visible stack

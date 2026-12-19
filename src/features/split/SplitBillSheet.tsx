@@ -499,19 +499,15 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                     onClick={() => handleToggleFriend(borrower.id)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full type-footnote font-medium transition-all select-none border active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                       isSelected
-                        ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]/30 font-semibold'
+                        ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent font-semibold'
                         : 'bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-glass-elevated)]'
                     }`}
                   >
-                    <div
-                      className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[12px] border ${
-                        isSelected
-                          ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]'
-                          : 'border-[var(--text-tertiary)]'
-                      }`}
-                    >
-                      {isSelected && <Check size={10} weight="bold" />}
-                    </div>
+                    {isSelected ? (
+                      <Check size={14} weight="bold" aria-hidden="true" />
+                    ) : (
+                      <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border-[1.5px] border-[var(--text-tertiary)]" />
+                    )}
                     <span>{borrower.name}</span>
                   </button>
                 );
@@ -542,7 +538,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                     onClick={() => setMode(m.id)}
                     className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-[16px] type-footnote font-semibold transition-all select-none ${
                       isActive
-                        ? 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] shadow-xs border border-[var(--border-hairline)] font-bold'
+                        ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-xs border border-transparent font-bold'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
