@@ -106,7 +106,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         className
       )}
     >
-      <div className="glass-strong pointer-events-auto flex items-center justify-around max-w-[400px] mx-auto rounded-[28px] p-1.5">
+      {/* Solid strip from the middle of the bar to the screen edge, so lists don't peek out underneath. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 top-[45%] bg-gradient-to-b from-transparent to-[var(--bg-base)] to-[18%]"
+      />
+      <div className="glass-strong relative pointer-events-auto flex items-center justify-around max-w-[400px] mx-auto rounded-[28px] p-1.5">
         {NAV_TABS.map((tab) => (
           <NavItem
             key={tab.id}

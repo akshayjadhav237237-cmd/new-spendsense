@@ -53,7 +53,7 @@ export const Switch: React.FC<SwitchProps> = ({
       } ${className}`}
     >
       <div
-        className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 border border-[var(--border-hairline)] ${
+        className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 ${
           checked
             ? 'bg-[var(--accent)]'
             : 'bg-[color-mix(in_srgb,var(--text-muted)_45%,transparent)]'
@@ -67,7 +67,7 @@ export const Switch: React.FC<SwitchProps> = ({
               ? { duration: 0.1 }
               : { type: 'spring', stiffness: 500, damping: 32 }
           }
-          className="inline-block h-5.5 w-5.5 rounded-full bg-white shadow-md ring-0"
+          className="inline-block h-6 w-6 rounded-full bg-white shadow-sm ring-0"
         />
       </div>
     </button>

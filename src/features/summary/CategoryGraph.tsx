@@ -272,11 +272,9 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
                   : 'surface-glass border-border text-foreground shadow-xs'
               }`}
             >
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: series.color }}
-              />
-              <CategoryIcon category={series.id} size={14} weight="regular" />
+              <span className="inline-flex shrink-0" style={{ color: series.color }}>
+                <CategoryIcon category={series.id} size={14} weight="bold" />
+              </span>
               <span className="truncate max-w-[120px]">{series.name}</span>
             </button>
           );
@@ -483,10 +481,6 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
 
                 {/* Series Info & Amount */}
                 <div className="flex items-center gap-1.5">
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0 shadow-xs"
-                    style={{ backgroundColor: activePoint.seriesColor }}
-                  />
                   <span className="type-caption font-medium text-foreground truncate max-w-[130px]">
                     {activePoint.seriesName}
                   </span>

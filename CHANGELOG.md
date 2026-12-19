@@ -2,6 +2,17 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.1] — December 2026
+
+### Changed
+- App icon has a liquid glass look: soft gradient tile, frosted bars with a light top edge. Same shape as before. Older Android versions (7.1 and below) keep the flat icon.
+- Coloured dots removed from category chips, account chips, split status pills and graph tooltips. The Summary graph colours the category icon instead; the line chart legend uses a short line.
+- A solid strip now sits under the bottom nav bar, so lists no longer show below it.
+
+### Fixed
+- Switches (Block screenshots, Hide amounts, reminder settings and others) had no visible knob and looked like grey blobs.
+- The selected pill in segmented controls (Light / Dark, This month / Last month…) wasn't evenly spaced inside its track.
+
 ## [2.6.0] — December 2026
 
 Getting ready for Google Play.

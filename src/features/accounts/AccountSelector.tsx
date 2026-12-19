@@ -90,10 +90,6 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
     return (acc as AccountWithBalance).live_balance ?? acc.balance ?? 0;
   };
 
-  const getAccountColor = (acc: any): string => {
-    return acc.color || 'var(--accent)';
-  };
-
   const getAccountIcon = (acc: any): string => {
     return acc.icon || 'Money';
   };
@@ -123,7 +119,6 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
           {accounts.map((acc) => {
             const isSelected = selectedAccount?.id === acc.id;
             const balance = getLiveBalance(acc);
-            const color = getAccountColor(acc);
             const icon = getAccountIcon(acc);
 
             return (
@@ -142,10 +137,6 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
                   disabled && 'opacity-50 pointer-events-none'
                 )}
               >
-                <div
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: color }}
-                />
                 <AccountIcon name={icon} type={acc.type} className="w-4 h-4 shrink-0" weight={isSelected ? 'fill' : 'regular'} />
                 <span className="font-semibold">{acc.name}</span>
                 {showBalance && (
@@ -188,11 +179,6 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
           >
             {selectedAccount ? (
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div
-                  className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-[var(--border-hairline)]"
-                  style={{ backgroundColor: getAccountColor(selectedAccount) }}
-                  aria-hidden="true"
-                />
                 <AccountIcon
                   name={getAccountIcon(selectedAccount)}
                   type={selectedAccount.type}
@@ -235,7 +221,6 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
               {accounts.map((acc) => {
                 const isSelected = selectedAccount?.id === acc.id;
                 const balance = getLiveBalance(acc);
-                const color = getAccountColor(acc);
                 const icon = getAccountIcon(acc);
 
                 return (
@@ -253,11 +238,6 @@ export const AccountSelector: React.FC<AccountSelectorProps> = ({
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div
-                        className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-[var(--border-hairline)]"
-                        style={{ backgroundColor: color }}
-                        aria-hidden="true"
-                      />
                       <AccountIcon
                         name={icon}
                         type={acc.type}

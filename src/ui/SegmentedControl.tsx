@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string = string>({
 }: SegmentedControlProps<T>) {
   const generatedId = name;
   void generatedId;
-  const heightClass = size === 'sm' ? 'h-9 text-xs' : size === 'lg' ? 'h-12 text-base' : 'h-11 text-sm';
+  const heightClass = size === 'sm' ? 'min-h-[44px] text-xs' : size === 'lg' ? 'h-12 text-base' : 'h-11 text-sm';
 
   const handleSelect = (nextValue: T) => {
     if (nextValue !== value) {
@@ -63,7 +63,7 @@ export function SegmentedControl<T extends string = string>({
     <div
       role="tablist"
       onKeyDown={handleKeyDown}
-      className={`relative inline-flex w-full items-center justify-between rounded-[20px] p-1 bg-[var(--accent-subtle)] select-none ${heightClass} ${className}`}
+      className={`relative inline-flex w-full items-center justify-between rounded-[20px] bg-[var(--accent-subtle)] select-none ${heightClass} ${className}`}
     >
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -75,14 +75,18 @@ export function SegmentedControl<T extends string = string>({
             aria-selected={isSelected}
             aria-label={option.ariaLabel || option.label}
             onClick={() => handleSelect(option.value)}
-            className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 h-full rounded-[16px] font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] min-h-[44px] min-w-[44px] ${
-              isSelected
-                ? 'bg-[var(--bg-glass-strong)] shadow-[var(--glass-shadow)] text-[var(--text-primary)] font-semibold'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            className={`group relative z-10 flex flex-1 self-stretch p-1 rounded-[20px] font-medium cursor-pointer outline-none min-h-[44px] min-w-[44px] ${
+              isSelected ? 'text-[var(--text-primary)] font-semibold' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            {option.icon && <span className="shrink-0">{option.icon}</span>}
-            <span className="truncate">{option.label}</span>
+            <span
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-[16px] transition-colors duration-150 group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)] ${
+                isSelected ? 'bg-[var(--bg-glass-strong)] shadow-[var(--glass-shadow)]' : ''
+              }`}
+            >
+              {option.icon && <span className="shrink-0">{option.icon}</span>}
+              <span className="truncate">{option.label}</span>
+            </span>
           </button>
         );
       })}

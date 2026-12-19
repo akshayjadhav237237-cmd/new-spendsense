@@ -112,23 +112,8 @@ export const CategoryIcon: React.FC<CategoryIconProps> = ({
 }) => {
   const IconComponent = getCategoryIcon(category);
 
-  if (showDot) {
-    const dotColor = getCategoryDotColor(category);
-    return (
-      <span className="inline-flex items-center gap-1.5" aria-hidden="true">
-        <span
-          className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-          style={{ backgroundColor: dotColor }}
-        />
-        <IconComponent
-          size={size}
-          weight={weight}
-          className={`flex-shrink-0 ${className}`}
-          {...(props as any)}
-        />
-      </span>
-    );
-  }
+  // showDot is accepted for older callers but no longer draws a colour dot.
+  void showDot;
 
   return (
     <IconComponent

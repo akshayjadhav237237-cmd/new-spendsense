@@ -74,7 +74,6 @@ export const AccountFilterChips: React.FC<AccountFilterChipsProps> = ({
         {/* Per-Account Filter Chips */}
         {accounts.map((acc) => {
           const isSelected = selectedAccountId === acc.id;
-          const color = (acc as any).color || 'var(--accent)';
           const icon = (acc as any).icon || 'Money';
 
           return (
@@ -92,12 +91,6 @@ export const AccountFilterChips: React.FC<AccountFilterChipsProps> = ({
                   : 'bg-[var(--bg-glass)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)]'
               )}
             >
-              {/* Status dot */}
-              <div
-                className="w-2 h-2 rounded-full shrink-0 ring-1 ring-[var(--border-hairline)]"
-                style={{ backgroundColor: color }}
-                aria-hidden="true"
-              />
 
               <AccountIcon
                 name={icon}

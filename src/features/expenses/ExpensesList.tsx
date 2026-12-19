@@ -455,7 +455,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 className={chipBase}
               >
                 <span className={chipInner(isSelected)}>
-                  <CategoryIcon category={cat.id} size={16} weight="regular" showDot />
+                  <CategoryIcon category={cat.id} size={16} weight="regular" />
                   {cat.name}
                 </span>
               </button>

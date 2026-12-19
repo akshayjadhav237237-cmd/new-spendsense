@@ -361,15 +361,15 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
               </span>
 
               {calculation.discrepancy === 0 ? (
-                <Pill variant="success" dot size="sm" className="font-tabular">
+                <Pill variant="success" size="sm" className="font-tabular">
                   ₹0 remaining
                 </Pill>
               ) : calculation.discrepancy > 0 ? (
-                <Pill variant="warning" dot size="sm" className="font-tabular">
+                <Pill variant="warning" size="sm" className="font-tabular">
                   {formatINR(calculation.discrepancy)} remaining
                 </Pill>
               ) : (
-                <Pill variant="danger" dot size="sm" className="font-tabular">
+                <Pill variant="danger" size="sm" className="font-tabular">
                   {formatINR(Math.abs(calculation.discrepancy))} over
                 </Pill>
               )}

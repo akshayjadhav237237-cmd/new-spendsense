@@ -406,8 +406,9 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
                 )}
               >
                 <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  className="w-3 h-[3px] rounded-[2px] shrink-0"
                   style={{ backgroundColor: color }}
+                  aria-hidden="true"
                 />
                 <span>{s.label}</span>
               </button>
@@ -584,14 +585,6 @@ export const InteractiveLineChart: React.FC<InteractiveLineChartProps> = ({
               )}
             >
               <div className="flex items-center gap-1.5 font-medium">
-                <span
-                  className="w-2 h-2 rounded-full inline-block shrink-0"
-                  style={{
-                    backgroundColor:
-                      series.find((s) => s.id === activePoint.seriesId)?.color ||
-                      'hsl(var(--primary))',
-                  }}
-                />
                 <span className="type-caption text-muted-foreground">{activePoint.seriesLabel}</span>
               </div>
               <div className="type-subhead font-semibold font-tabular tracking-tight text-foreground mt-0.5">
