@@ -2,6 +2,36 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] — December 2026
+
+Getting ready for Google Play.
+
+### Changed
+- Reminders no longer send SMS in the background. SpendSense opens your SMS app or WhatsApp with the message written, and you press send. Due reminders now show up as a nudge when you open the app.
+- The reminder sheet is simpler: preview the message, edit it if you like, pick SMS, WhatsApp or Copy.
+- Reminder messages greet people by first name and read like a normal text.
+- Picking a contact uses Android's own picker, so the app no longer asks for access to all your contacts.
+- New app icon, splash screen and favicon.
+- Text across the app rewritten in plain language: no jargon, sentence case, shorter errors.
+- Borrower profile: "Pays back on time" instead of credit-style wording; chips read "80% on time", "Pays in ~11 days", "2 open".
+- Summary compares amounts instead of showing silly percentages (like "1216% more") when last month was small.
+- The year tab in Summary follows the current year instead of a fixed 2026.
+- Chat answers sound more natural.
+- Targets Android 16 (API 36).
+
+### Fixed
+- SMS access was never actually requested on a phone, so SMS import couldn't be turned on. An explanation screen now comes first, then Android's prompt.
+- Sample receipts in the scanner were visible in release builds.
+- The web favicon was missing.
+- Receipt scanning library updated so it meets Play's 16 KB page size rule. CI now checks this on every build.
+
+### Removed
+- `SEND_SMS`, `READ_CONTACTS` and `READ_PHONE_STATE` permissions.
+
+### Docs
+- `docs/play-store/`: store listing, Data safety answers, SMS permission declaration with a demo video script, a publishing checklist, screenshots and a feature graphic.
+- `PRIVACY.md` rewritten as a plain privacy policy, usable as the Play Store policy.
+
 ## [2.5.0] — December 2026
 
 ### Changed

@@ -79,7 +79,7 @@ export async function runSweepVerification(ctx: {
     // Confirm / Add Expense in VoiceConfirmationCard and submit ExpenseFormSheet
     await page.locator('[role="dialog"] button:has-text("Add Expense")').last().click();
     await page.waitForTimeout(300);
-    await page.locator('button:has-text("Record Expense")').click();
+    await page.locator('button:has-text("Add expense")').click();
     await page.waitForTimeout(450);
 
     // Reload and verify saved in sql.js

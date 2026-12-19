@@ -156,7 +156,7 @@ async function runWebReleaseSmoke(browser: Browser) {
   await amountInput.fill('450');
   const noteInput = page.locator('input[placeholder*="Groceries"], input[placeholder*="Lunch"], input[maxlength="60"]').first();
   await noteInput.fill('Smoke Test Biryani');
-  await page.locator('button:has-text("Record Expense")').first().click();
+  await page.locator('button:has-text("Add expense")').first().click();
   await delay(700);
 
   const visibleBeforeReload = await page.locator('text="Smoke Test Biryani"').first().isVisible();

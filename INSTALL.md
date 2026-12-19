@@ -172,7 +172,7 @@ SpendSense v2 is engineered so that **every core capability remains 100% operati
 | **Expense Logging** | Deny `READ_SMS` | Use the quick manual expense form (`+` FAB button) or the Home Screen AppWidget. |
 | **Receipt Tracking** | Deny `CAMERA` | Tap **Pick from Gallery** to choose an existing image, or record expenses without an attached photo. |
 | **Voice Logging** | Deny `RECORD_AUDIO` | Use the standard keyboard input or the local Chat query view. |
-| **Loan Reminders** | Deny `SEND_SMS` | Tap **Remind** to generate an itemized payment summary shared via **WhatsApp** or copied to your **Clipboard**. |
+| **Loan Reminders** | No permission needed | Tap **Remind**: SpendSense opens your SMS app or WhatsApp with the message written, or copies it. You press send. |
 | **Due Date Alerts** | Deny `POST_NOTIFICATIONS` | SpendSense switches to **Quiet Mode**: overdue reminders and budget warnings appear as subtle in-app banners when you open the app. |
 
 ---

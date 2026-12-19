@@ -142,7 +142,7 @@ async function main() {
     const foodBtn = page1.locator('[role="dialog"] button:has-text("Food")').first();
     if (await foodBtn.isVisible().catch(() => false)) await foodBtn.click();
     await page1.locator('[role="dialog"] input[placeholder*="Groceries"]').fill('BugA Split Dinner');
-    await page1.locator('[role="dialog"] button:has-text("Record Expense")').click();
+    await page1.locator('[role="dialog"] button:has-text("Add expense")').click();
     await delay(600);
 
     const row1 = page1.locator('div[data-expense-id]:has-text("BugA Split Dinner")').first();

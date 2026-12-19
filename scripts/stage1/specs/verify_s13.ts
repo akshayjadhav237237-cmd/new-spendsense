@@ -80,7 +80,7 @@ export async function runSweepVerification(ctx: {
       page,
       'ExpenseFormSheet',
       '[role="dialog"] input[type="number"]',
-      '[role="dialog"] button:has-text("Record Expense")'
+      '[role="dialog"] button:has-text("Add expense")'
     );
     checks.push({ name: 'keyboard_360x640_expense_sheet', passed: expCheck.passed, detail: expCheck.detail });
 

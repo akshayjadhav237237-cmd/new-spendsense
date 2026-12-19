@@ -157,7 +157,7 @@ async function main() {
       await foodCatBtn.click();
     }
     await page.locator('[role="dialog"] input[placeholder*="Groceries"]').fill('Team Lunch');
-    await page.locator('[role="dialog"] button:has-text("Record Expense")').click();
+    await page.locator('[role="dialog"] button:has-text("Add expense")').click();
     await delay(600);
 
     const row = page.locator('div[data-expense-id]:has-text("Team Lunch")').first();

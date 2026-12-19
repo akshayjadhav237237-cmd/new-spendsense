@@ -309,8 +309,12 @@ async function recordDemoWalkthrough(browser: Browser) {
       await applyBtn.click();
       await delay(700);
     }
+  } else {
+    // Sample receipts only exist in dev builds; close the scanner.
+    await page.keyboard.press('Escape');
+    await delay(500);
   }
-  const recordExpBtn = page.locator('button:has-text("Record Expense")').first();
+  const recordExpBtn = page.locator('button:has-text("Add expense")').first();
   if (await recordExpBtn.isVisible().catch(() => false)) {
     await recordExpBtn.click();
     await delay(800);

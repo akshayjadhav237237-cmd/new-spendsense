@@ -297,7 +297,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             isLoading={isSubmitting}
             onClick={() => handleSubmit()}
           >
-            {isEditMode ? 'Save Expense Changes' : 'Record Expense'}
+            {isEditMode ? 'Save changes' : 'Add expense'}
           </Button>
         </div>
       }

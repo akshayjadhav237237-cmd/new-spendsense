@@ -88,7 +88,7 @@ export async function seedShowcaseData(page: Page) {
     const currentMonthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
     const maxOffsetDays = Math.max(1, Math.floor((now - currentMonthStart) / ONE_DAY));
     const curExpenses = [
-      { id: 'exp_01', cat: 'cat_food', amt: 2385, note: 'Lunch at Toit', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [13, 15] },
+      { id: 'exp_01', cat: 'cat_food', amt: 2385, note: 'Brunch at Toit', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [13, 15] },
       { id: 'exp_02', cat: 'cat_coffee', amt: 260, note: 'Blue Tokai', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [9, 10] },
       { id: 'exp_03', cat: 'cat_transport', amt: 687, note: 'Uber to airport', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: true, at: [6, 40] },
       { id: 'exp_04', cat: 'cat_shopping', amt: 1799, note: 'Hoodie', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [18, 25] },
