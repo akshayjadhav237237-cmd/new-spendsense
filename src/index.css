@@ -27,6 +27,7 @@
     --accent: #1C1C22;
     --accent-foreground: #FFFFFF;
     --radius: 1.25rem;
+    --bg-scrim: rgba(0, 0, 0, 0.20);
     --z-sheet: 70;
     --z-viewer: 75;
     --z-confirm-dialog: 80;
@@ -118,6 +119,11 @@
   background: var(--grad-hero);
   color: var(--hero-foreground);
   box-shadow: var(--shadow-elevated), inset 0 1px 0 var(--glass-highlight);
+}
+
+/* Subtle upward shadow for the semicircle quick-add trigger docked to the bottom nav */
+.ss-semicircle-shadow {
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14), inset 0 1px 0 var(--glass-highlight);
 }
 
 [data-reduced-transparency="true"] .glass,

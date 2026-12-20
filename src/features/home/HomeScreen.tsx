@@ -2,7 +2,6 @@ import React, { useState, lazy, Suspense } from 'react';
 import { HomeHeader } from './HomeHeader';
 import { HomeStats } from './HomeStats';
 import { HomeFeed } from './HomeFeed';
-import { HomeQuickAdd } from './HomeQuickAdd';
 import { useRecap } from '../recap';
 import { SubscriptionDueAlert } from '../subscriptions';
 import { useErrorInjection } from '../../core/test/errorInjection';
@@ -33,15 +32,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     <div className="relative mx-auto flex w-full max-w-[430px] flex-1 flex-col text-[var(--text-primary)]">
       <HomeHeader onOpenThemeSettings={onOpenThemeSettings} />
 
-      <div className="relative z-10 flex flex-1 flex-col gap-3 px-4 pt-2">
+      <div className="relative z-10 flex flex-1 flex-col gap-3 px-4 pt-2 pb-4">
         <HomeStats
           onNavigateTab={onNavigateTab}
           safeToSpend={safeToSpend}
           onOpenRecap={openRecapModal}
         />
         <SubscriptionDueAlert onViewSubscriptions={() => setIsSubscriptionsOpen(true)} />
-        <HomeQuickAdd />
-        <HomeFeed onNavigateTab={onNavigateTab} className="flex min-h-[200px] flex-1 basis-0 flex-col" />
+        <HomeFeed onNavigateTab={onNavigateTab} className="flex min-h-[160px] flex-1 basis-0 flex-col" />
       </div>
 
       {isRecapModalOpen && weeklyRecap && (

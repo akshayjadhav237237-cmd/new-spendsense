@@ -8,6 +8,7 @@ import {
 } from '../../ui/icons';
 import { TabId, TabItem } from './types';
 import { cn } from '../../ui/utils';
+import { HomeQuickAdd } from '../../features/home/HomeQuickAdd';
 
 export const NAV_TABS: TabItem[] = [
   { id: 'home', label: 'Home', icon: House },
@@ -111,15 +112,18 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 top-[45%] bg-gradient-to-b from-transparent to-[var(--bg-base)] to-[18%]"
       />
-      <div className="glass-strong relative pointer-events-auto flex items-center justify-around max-w-[400px] mx-auto rounded-[28px] p-1.5">
-        {NAV_TABS.map((tab) => (
-          <NavItem
-            key={tab.id}
-            tab={tab}
-            isActive={activeTab === tab.id}
-            onSelect={onTabChange}
-          />
-        ))}
+      <div className="relative pointer-events-none max-w-[400px] mx-auto">
+        <HomeQuickAdd active={activeTab === 'home'} />
+        <div className="glass-strong relative pointer-events-auto flex items-center justify-around rounded-[28px] p-1.5">
+          {NAV_TABS.map((tab) => (
+            <NavItem
+              key={tab.id}
+              tab={tab}
+              isActive={activeTab === tab.id}
+              onSelect={onTabChange}
+            />
+          ))}
+        </div>
       </div>
     </nav>
   );

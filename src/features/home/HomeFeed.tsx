@@ -1,5 +1,5 @@
 import { spentAmount } from '@/core/format/spent';
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { HandCoins, ChevronRight, Receipt, Plus } from '../../ui/icons';
 import { useExpenses } from '../../core/data/useExpenses';
 import { useLendings } from '../../core/data/useLendings';
@@ -88,6 +88,9 @@ export interface HomeFeedProps {
 export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) => {
   const { expenses } = useExpenses();
   const { lendings } = useLendings();
+  const listViewportRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [maxListHeight, setMaxListHeight] = useState<number | null>(null);
 
   // Merged stream of the newest transactions (expenses + lendings); the list scrolls.
   const recentItems = useMemo(() => {
@@ -124,6 +127,53 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
     return feedItems.slice(0, 30);
   }, [expenses, lendings]);
 
+  // Size the scrolling list to an exact whole number of rows so the last visible row is never cut off.
+  useLayoutEffect(() => {
+    const viewport = listViewportRef.current;
+    const scroller = scrollRef.current;
+    if (!viewport || !scroller || recentItems.length === 0) {
+      setMaxListHeight(null);
+      return;
+    }
+
+    const measure = () => {
+      const available = viewport.clientHeight;
+      if (available <= 0) return;
+
+      const children = scroller.children;
+      if (children.length === 0) return;
+
+      const first = children[0] as HTMLElement;
+      const firstRect = first.getBoundingClientRect();
+      let rowPitch = firstRect.height;
+      if (children.length >= 2) {
+        const second = children[1] as HTMLElement;
+        const measuredPitch = second.offsetTop - first.offsetTop;
+        if (measuredPitch > 0) rowPitch = measuredPitch;
+      }
+      if (rowPitch <= 0) return;
+
+      // Reserve 2px for the glass card's top and bottom borders.
+      const usable = Math.max(rowPitch, available - 2);
+      const fitCount = Math.max(1, Math.floor(usable / rowPitch));
+      const exactHeight = Math.round(fitCount * rowPitch - (fitCount > 1 ? 1 : 0));
+      setMaxListHeight((prev) => (prev === exactHeight ? prev : exactHeight));
+    };
+
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(viewport);
+    window.addEventListener('resize', measure);
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+      void document.fonts.ready.then(measure);
+    }
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [recentItems.length]);
+
   return (
     <section className={cn('relative z-10', className)}>
       <div className="flex shrink-0 items-center justify-between px-1">
@@ -157,18 +207,22 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
           </Button>
         </div>
       ) : (
-        <div className="glass min-h-0 flex-1 overflow-hidden rounded-[28px]">
-          <div
-            data-testid="home-recent-scroll"
-            className="h-full overflow-y-auto overscroll-contain no-scrollbar divide-y divide-[var(--border-hairline)]"
-          >
-          {recentItems.map((item) => (
-            <FeedItemRow
-              key={item.id}
-              item={item}
-              onClick={() => onNavigateTab?.(item.source === 'expense' ? 'expenses' : 'lend')}
-            />
-          ))}
+        <div ref={listViewportRef} className="min-h-0 flex-1">
+          <div className="glass overflow-hidden rounded-[28px]">
+            <div
+              ref={scrollRef}
+              data-testid="home-recent-scroll"
+              style={maxListHeight ? { maxHeight: `${maxListHeight}px` } : undefined}
+              className="overflow-y-auto overscroll-contain no-scrollbar divide-y divide-[var(--border-hairline)]"
+            >
+              {recentItems.map((item) => (
+                <FeedItemRow
+                  key={item.id}
+                  item={item}
+                  onClick={() => onNavigateTab?.(item.source === 'expense' ? 'expenses' : 'lend')}
+                />
+              ))}
+            </div>
           </div>
         </div>
       )}
