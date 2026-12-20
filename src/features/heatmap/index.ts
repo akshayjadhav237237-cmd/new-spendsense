@@ -5,7 +5,6 @@
  */
 
 export { SpendHeatmap, type SpendHeatmapProps } from './SpendHeatmap';
-export { DayTransactionsSheet, type DayTransactionsSheetProps } from './DayTransactionsSheet';
 export { useHeatmap, type UseHeatmapOptions, type UseHeatmapResult } from './useHeatmap';
 
 export {

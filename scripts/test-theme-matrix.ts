@@ -4,7 +4,7 @@
  * Verifies token generation, WCAG AA 4.5:1 contrast, and single neutral hue.
  */
 
-import { computeThemeTokens, resolveMode, CATEGORY_DOTS } from '../src/theme/engine';
+import { computeThemeTokens, accentOverrides, resolveMode, CATEGORY_DOTS } from '../src/theme/engine';
 import { ModeType, ResolvedModeType } from '../src/theme/types';
 
 interface MatrixResult {
@@ -79,6 +79,30 @@ for (const mode of MODES) {
 
   console.log(
     `[Mode: ${mode.padEnd(6)} -> ${resolved.padEnd(5)}] Tokens: ${tokenCount} | Contrast: ${ratio.toFixed(1)}:1 -> ${
+      wcagPass ? '✅ PASS' : '❌ FAIL'
+    }`
+  );
+}
+
+// Check default Black accent contrast in light and dark
+for (const resolved of ['light', 'dark'] as ResolvedModeType[]) {
+  const tokens = { ...computeThemeTokens(resolved), ...accentOverrides('black', resolved) };
+  const accentHex = tokens['--accent'];
+  const fgHex = tokens['--accent-foreground'];
+  const [aR, aG, aB] = hexToRgb(accentHex);
+  const [fR, fG, fB] = hexToRgb(fgHex);
+  const ratio = calculateContrast(calculateLuminance(aR, aG, aB), calculateLuminance(fR, fG, fB));
+  const wcagPass = ratio >= 4.5;
+  results.push({
+    mode: resolved,
+    resolvedMode: resolved,
+    wcagPass,
+    contrastRatio: Math.round(ratio * 10) / 10,
+    tokensGenerated: Object.keys(tokens).length,
+    status: wcagPass ? 'PASS' : 'FAIL',
+  });
+  console.log(
+    `[Accent: black  / ${resolved.padEnd(5)}] ${accentHex} vs ${fgHex} | Contrast: ${ratio.toFixed(1)}:1 -> ${
       wcagPass ? '✅ PASS' : '❌ FAIL'
     }`
   );

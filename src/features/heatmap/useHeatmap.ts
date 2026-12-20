@@ -2,7 +2,7 @@
  * SpendSense v2 - useHeatmap Hook
  * 
  * Manages calendar month navigation, future month clamping,
- * reactive computation of heatmap grid cells, and selected day sheet state.
+ * and reactive computation of heatmap grid cells.
  */
 
 import { useState, useMemo, useCallback } from 'react';
@@ -14,7 +14,6 @@ import {
   getNextMonth,
   isNextMonthDisabled,
   clampToMaxMonth,
-  type HeatmapDay,
   type MonthGridResult,
 } from './heatmapEngine';
 
@@ -30,13 +29,9 @@ export interface UseHeatmapResult {
   month: number;
   monthName: string;
   gridResult: MonthGridResult;
-  selectedDay: HeatmapDay | null;
-  isSheetOpen: boolean;
   isNextDisabled: boolean;
   goToPreviousMonth: () => void;
   goToNextMonth: () => void;
-  selectDay: (day: HeatmapDay) => void;
-  closeSheet: () => void;
   setMonth: (year: number, month: number) => void;
 }
 
@@ -57,8 +52,6 @@ export function useHeatmap(options: UseHeatmapOptions = {}): UseHeatmapResult {
   }, [options.initialYear, options.initialMonth, maxDate]);
 
   const [{ year, month }, setMonthState] = useState(initialClamped);
-  const [selectedDay, setSelectedDay] = useState<HeatmapDay | null>(null);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const isNextDisabled = useMemo(() => {
     return isNextMonthDisabled(year, month, maxDate);
@@ -79,17 +72,6 @@ export function useHeatmap(options: UseHeatmapOptions = {}): UseHeatmapResult {
     [maxDate]
   );
 
-  const selectDay = useCallback((day: HeatmapDay) => {
-    // Only allow selecting current month days (ignore padding days or future days without expenses)
-    if (!day.isCurrentMonth) return;
-    setSelectedDay(day);
-    setIsSheetOpen(true);
-  }, []);
-
-  const closeSheet = useCallback(() => {
-    setIsSheetOpen(false);
-  }, []);
-
   const gridResult = useMemo(() => {
     return generateMonthGrid({
       year,
@@ -99,28 +81,14 @@ export function useHeatmap(options: UseHeatmapOptions = {}): UseHeatmapResult {
     });
   }, [year, month, effectiveExpenses, maxDate]);
 
-  // Keep selectedDay up to date if expenses changed while sheet is open
-  const currentSelectedDay = useMemo(() => {
-    if (!selectedDay) return null;
-    return (
-      gridResult.allDays.find(
-        (d) => d.dateString === selectedDay.dateString && d.isCurrentMonth
-      ) ?? selectedDay
-    );
-  }, [selectedDay, gridResult]);
-
   return {
     year,
     month,
     monthName: gridResult.monthName,
     gridResult,
-    selectedDay: currentSelectedDay,
-    isSheetOpen,
     isNextDisabled,
     goToPreviousMonth,
     goToNextMonth,
-    selectDay,
-    closeSheet,
     setMonth,
   };
 }
