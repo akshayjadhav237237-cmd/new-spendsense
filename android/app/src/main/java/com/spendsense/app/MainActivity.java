@@ -131,6 +131,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         setupHardwareBackButton();
+        installRendererRecovery();
         installEdgeToEdgeInsetsBridge();
         setupWebViewThemeObserver();
         dispatchWidgetIntent(getIntent());
@@ -172,8 +173,28 @@ public class MainActivity extends BridgeActivity {
         installEdgeToEdgeInsetsBridge();
         setupWebViewThemeObserver();
         if (getBridge() != null && getBridge().getWebView() != null) {
-            ViewCompat.requestApplyInsets(getBridge().getWebView());
+            final WebView webView = getBridge().getWebView();
+            ViewCompat.requestApplyInsets(webView);
+            // Some WebView builds drop their painted tiles while the app is in the background
+            // and show a blank page on return until something forces a redraw.
+            webView.postDelayed(webView::invalidate, 120);
         }
+    }
+
+    /**
+     * If Android kills the WebView's renderer process while the app is in the background
+     * (low memory), the WebView is left blank for good. Rebuild the activity instead, which
+     * reloads the app with all data intact (it lives in SQLite, not in the page).
+     */
+    private void installRendererRecovery() {
+        if (getBridge() == null) return;
+        getBridge().addWebViewListener(new com.getcapacitor.WebViewListener() {
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                runOnUiThread(MainActivity.this::recreate);
+                return true;
+            }
+        });
     }
 
     @Override

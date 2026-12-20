@@ -8,7 +8,7 @@
 
 import { useEffect } from 'react';
 import { logPluginError } from '@/core/logging';
-import { syncNativeSms } from './smsQueueSync';
+import { syncNativeSmsAfterResume } from './smsQueueSync';
 import { DEFAULT_SYNC_DEPS } from './useSmsInbox';
 
 export function useSmsBackgroundSync(enabled: boolean): void {
@@ -19,7 +19,7 @@ export function useSmsBackgroundSync(enabled: boolean): void {
     const run = () => {
       if (!active) return;
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      syncNativeSms(DEFAULT_SYNC_DEPS, { forceFullWindow: false }).catch((err) => {
+      syncNativeSmsAfterResume(DEFAULT_SYNC_DEPS).catch((err) => {
         logPluginError('SMS', err, { context: 'backgroundSync' });
       });
     };

@@ -29,6 +29,7 @@ import {
   capacitorSmsBridge,
   requestSmsReadAccess,
   syncNativeSms,
+  syncNativeSmsAfterResume,
   type SmsSyncDependencies,
 } from './smsQueueSync';
 import { logPluginError, logError } from '@/core/logging';
@@ -248,7 +249,11 @@ export function useSmsInbox(): UseSmsInboxResult {
           if (active) setPermissionStatus(status);
         })
         .catch(() => {});
-      void runSyncAndRefresh(false);
+      syncNativeSmsAfterResume(DEFAULT_SYNC_DEPS)
+        .then((res) => {
+          if (active && res && res.inserted > 0) void refresh();
+        })
+        .catch((err) => logPluginError('SMS', err, { context: 'syncOnResume' }));
     };
 
     if (typeof document !== 'undefined') {

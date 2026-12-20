@@ -44,6 +44,7 @@ export const NavShell: React.FC<NavShellProps> = ({
 
   // Track previous tab for directional page slide transitions
   const prevTabRef = useRef<TabId>(currentTab);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [direction, setDirection] = useState<number>(0);
 
   const handleTabChange = (nextTab: TabId) => {
@@ -118,6 +119,11 @@ export const NavShell: React.FC<NavShellProps> = ({
     }
   }, [controlledTab]);
 
+  // Each tab starts at the top instead of inheriting the previous tab's scroll position
+  useEffect(() => {
+    if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+  }, [currentTab]);
+
   const renderScreen = () => {
     switch (currentTab) {
       case 'home':
@@ -143,6 +149,7 @@ export const NavShell: React.FC<NavShellProps> = ({
       >
         {/* Main scrollable page screen container with animated directional page transitions */}
         <div
+          ref={scrollerRef}
           role="tabpanel"
           id={`nav-tabpanel-${currentTab}`}
           aria-labelledby={`nav-tab-${currentTab}`}

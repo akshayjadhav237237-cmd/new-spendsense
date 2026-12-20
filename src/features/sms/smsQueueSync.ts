@@ -626,3 +626,38 @@ export function syncNativeSms(
   });
   return inFlightSyncPromise;
 }
+
+const RESUME_SYNC_DELAY_MS = 1500;
+const RESUME_SYNC_COOLDOWN_MS = 10_000;
+let resumeTimer: ReturnType<typeof setTimeout> | null = null;
+let resumeWaiters: Array<{ resolve: (r: SyncNativeSmsResult | null) => void; reject: (e: unknown) => void }> = [];
+let lastSyncFinishedAt = 0;
+
+/**
+ * Sync for app open / return to foreground. Returning to the app fires several events
+ * at once (visibilitychange, resume, appStateChange) from more than one hook, at the exact
+ * moment the WebView has to repaint. This waits until the screen has painted, merges all of
+ * those triggers into one run, and skips it if a sync finished a few seconds ago.
+ * Resolves null when skipped.
+ */
+export function syncNativeSmsAfterResume(deps: SmsSyncDependencies): Promise<SyncNativeSmsResult | null> {
+  return new Promise((resolve, reject) => {
+    resumeWaiters.push({ resolve, reject });
+    if (resumeTimer) return;
+    resumeTimer = setTimeout(() => {
+      resumeTimer = null;
+      const waiters = resumeWaiters;
+      resumeWaiters = [];
+      if (Date.now() - lastSyncFinishedAt < RESUME_SYNC_COOLDOWN_MS) {
+        waiters.forEach((w) => w.resolve(null));
+        return;
+      }
+      syncNativeSms(deps, { forceFullWindow: false })
+        .then((res) => {
+          lastSyncFinishedAt = Date.now();
+          waiters.forEach((w) => w.resolve(res));
+        })
+        .catch((err) => waiters.forEach((w) => w.reject(err)));
+    }, RESUME_SYNC_DELAY_MS);
+  });
+}
