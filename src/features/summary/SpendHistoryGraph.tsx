@@ -227,7 +227,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
                     x={paddingLeft - 8}
                     y={yPos + 3.5}
                     textAnchor="end"
-                    className="text-[12px] font-mono fill-[var(--text-chart-tick)] font-semibold font-tabular select-none"
+                    className="type-caption fill-[var(--text-chart-tick)] !font-semibold font-tabular select-none"
                   >
                     {formatINR(val, { compact: true, showDecimals: false })}
                   </text>
@@ -248,7 +248,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
                   x={xPos}
                   y={height - paddingBottom + 18}
                   textAnchor="middle"
-                  className="text-[12px] font-semibold fill-[var(--text-chart-tick)] select-none"
+                  className="type-caption !font-semibold fill-[var(--text-chart-tick)] select-none"
                 >
                   {pt.dateStr}
                 </text>
@@ -274,7 +274,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
                 x={getX((peakPoint as PeakPoint).index)}
                 y={getY((peakPoint as PeakPoint).total) - 8}
                 textAnchor="middle"
-                className="text-[12px] font-semibold fill-primary font-tabular"
+                className="type-caption !font-semibold fill-primary font-tabular"
               >
                 Peak: {formatINR((peakPoint as PeakPoint).total, { compact: true, showDecimals: false })}
               </text>

@@ -49,7 +49,7 @@ const SuggestionChipItem: React.FC<SuggestionChipItemProps> = ({
       onClick={() => onSelect(suggestion.categoryId)}
       className={cn(
         // Min 44px touch target height for mobile ergonomics and WCAG compliance
-        'inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all select-none border',
+        'inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-full type-caption !font-medium transition-all select-none border',
         'cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]',
         isSelected
           ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]'
@@ -64,7 +64,7 @@ const SuggestionChipItem: React.FC<SuggestionChipItemProps> = ({
       {showConfidence && (
         <span
           className={cn(
-            'text-[12px] px-1.5 py-0.5 rounded-full font-tabular font-semibold',
+            'type-caption px-1.5 py-0.5 rounded-full font-tabular !font-semibold',
             isSelected
               ? 'bg-[color-mix(in_oklab,currentColor_18%,transparent)] text-inherit'
               : 'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)]'
@@ -95,12 +95,12 @@ export const CategorySuggestionChips: React.FC<CategorySuggestionChipsProps> = (
 
   return (
     <div className={cn('flex flex-col gap-1.5 py-1', className)}>
-      <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+      <div className="flex items-center justify-between type-caption text-[var(--text-secondary)]">
         <span className="inline-flex items-center gap-1.5 font-medium">
           <span className="truncate">{label}</span>
         </span>
         {isLoading && (
-          <span className="text-[12px] text-[var(--text-secondary)] animate-pulse font-mono">
+          <span className="type-caption text-[var(--text-secondary)] animate-pulse">
             Thinking...
           </span>
         )}
@@ -123,7 +123,7 @@ export const CategorySuggestionChips: React.FC<CategorySuggestionChipsProps> = (
       </div>
 
       {showReason && suggestions[0]?.reason && (
-        <p className="text-[12px] text-[var(--text-secondary)] italic truncate">
+        <p className="type-caption text-[var(--text-secondary)] italic truncate">
           Why: {suggestions[0].reason}
         </p>
       )}

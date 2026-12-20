@@ -125,10 +125,10 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         {/* Borrower Header Details */}
         <div className="p-4 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-glass)] flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--text-secondary)]">Borrower</span>
+            <span className="type-caption !font-medium text-[var(--text-secondary)]">Borrower</span>
           </div>
-          <div className="text-lg font-bold text-[var(--text-primary)]">{borrower.name}</div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
+          <div className="type-title !font-bold text-[var(--text-primary)]">{borrower.name}</div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 type-caption text-[var(--text-secondary)]">
             {borrower.phone && <span>Phone: {borrower.phone}</span>}
             {borrower.email && <span>Email: {borrower.email}</span>}
           </div>
@@ -137,21 +137,21 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         {/* Financial Summary 3-Box Grid */}
         <div className="grid grid-cols-3 gap-2">
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">Total lent</span>
-            <span className="text-sm font-semibold text-[var(--accent)]">
+            <span className="type-caption !font-medium text-[var(--text-secondary)]">Total lent</span>
+            <span className="type-footnote !font-semibold text-[var(--accent)]">
               {formatINR(totalLent)}
             </span>
           </div>
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">Returned</span>
-            <span className="text-sm font-semibold text-[var(--semantic-success-fg)]">
+            <span className="type-caption !font-medium text-[var(--text-secondary)]">Returned</span>
+            <span className="type-footnote !font-semibold text-[var(--semantic-success-fg)]">
               {formatINR(totalReturned)}
             </span>
           </div>
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">Outstanding</span>
+            <span className="type-caption !font-medium text-[var(--text-secondary)]">Outstanding</span>
             <span
-              className={`text-sm font-semibold ${
+              className={`type-footnote !font-semibold ${
                 outstandingBalance > 0
                   ? 'text-[var(--semantic-expense-fg)]'
                   : 'text-[var(--semantic-success-fg)]'
@@ -163,7 +163,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         </div>
 
         {/* Reliability & On-Time Performance */}
-        <div className="flex items-center justify-between p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-xs">
+        <div className="flex items-center justify-between p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] type-caption">
           <div className="flex items-center gap-1.5">
             <span className="text-[var(--text-secondary)]">Score</span>
             <span className="font-bold text-[var(--text-primary)]">{reliabilityScore}/100</span>
@@ -177,20 +177,20 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         {/* Itemized Ledger Table */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
-            <h4 className="text-xs font-semibold text-[var(--text-secondary)]">
+            <h4 className="type-caption !font-semibold text-[var(--text-secondary)]">
               History ({transactions.length})
             </h4>
           </div>
 
           {transactions.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[var(--text-secondary)] border border-dashed border-[var(--border-subtle)] rounded-[16px]">
+            <div className="p-6 text-center type-caption text-[var(--text-secondary)] border border-dashed border-[var(--border-subtle)] rounded-[16px]">
               Nothing here yet.
             </div>
           ) : (
             <div className="border border-[var(--border-subtle)] rounded-[16px] overflow-hidden divide-y divide-[var(--border-subtle)] bg-[var(--bg-surface)]">
               {/* Chronological order for statement reading */}
               {[...transactions].reverse().map((tx) => (
-                <div key={tx.id} className="p-3 flex items-center justify-between gap-3 text-xs">
+                <div key={tx.id} className="p-3 flex items-center justify-between gap-3 type-caption">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
@@ -210,7 +210,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                         {tx.type === 'loan' ? 'Lent' : 'Paid back'}
                         {tx.note && <span className="font-normal text-[var(--text-secondary)]"> • {tx.note}</span>}
                       </div>
-                      <span className="text-[12px] text-[var(--text-secondary)]">
+                      <span className="type-caption text-[var(--text-secondary)]">
                         {formatIndianDate(tx.date, 'medium')}
                       </span>
                     </div>
@@ -227,7 +227,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                       {tx.type === 'loan' ? '+' : '-'}
                       {formatINR(tx.amount)}
                     </span>
-                    <span className="text-[12px] text-[var(--text-secondary)]">
+                    <span className="type-caption text-[var(--text-secondary)]">
                       Bal: {formatINR(tx.remainingBalance)}
                     </span>
                   </div>

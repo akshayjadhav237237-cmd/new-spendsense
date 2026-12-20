@@ -187,7 +187,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="p-3 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] text-xs font-medium">
+          <div className="p-3 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] type-caption !font-medium">
             {error}
           </div>
         )}
@@ -207,7 +207,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
         {/* 2. Frequency Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--text-secondary)] select-none">
+          <label className="type-caption !font-semibold text-[var(--text-secondary)] select-none">
             Frequency
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -224,8 +224,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <div className="text-xs font-semibold">{f.label}</div>
-                  <div className="text-[12px] opacity-75 mt-0.5">{f.sub}</div>
+                  <div className="type-caption !font-semibold">{f.label}</div>
+                  <div className="type-caption opacity-75 mt-0.5">{f.sub}</div>
                 </button>
               );
             })}
@@ -236,7 +236,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
         <div className="space-y-1.5">
           <label
             htmlFor="rec-next-due-date"
-            className="text-xs font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5"
+            className="type-caption !font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5"
           >
             <Calendar className="w-3.5 h-3.5 stroke-[2]" />
             <span>Next due</span>
@@ -247,13 +247,13 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
             required
             value={dueDateStr}
             onChange={(e) => setDueDateStr(e.target.value)}
-            className="w-full min-h-[44px] h-11 px-3.5 py-2 text-sm rounded-[16px] transition-all duration-150 bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:border-[var(--accent)]"
+            className="w-full min-h-[44px] h-11 px-3.5 py-2 type-footnote rounded-[16px] transition-all duration-150 bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:border-[var(--accent)]"
           />
         </div>
 
         {/* 4. Category Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5">
+          <label className="type-caption !font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5">
             <Tag className="w-3.5 h-3.5 stroke-[2]" />
             <span>Category</span>
           </label>
@@ -272,7 +272,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   }`}
                 >
                   <CategoryIcon category={cat.name || cat.icon || 'Coins'} size={20} />
-                  <span className="text-[12px] font-medium truncate max-w-full">
+                  <span className="type-caption !font-medium truncate max-w-full">
                     {cat.name}
                   </span>
                 </button>
@@ -283,7 +283,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
         {/* 5. Account / Wallet Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5">
+          <label className="type-caption !font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5">
             <Wallet className="w-3.5 h-3.5 stroke-[2]" />
             <span>Paid from</span>
           </label>
@@ -302,8 +302,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   }`}
                 >
                   <div className="min-w-0 pr-1">
-                    <div className="text-xs font-semibold truncate">{acc.name}</div>
-                    <div className="text-[12px] opacity-75 capitalize">
+                    <div className="type-caption !font-semibold truncate">{acc.name}</div>
+                    <div className="type-caption opacity-75 capitalize">
                       {acc.type} • {acc.currency}
                       {acc.balance.toLocaleString('en-IN')}
                     </div>

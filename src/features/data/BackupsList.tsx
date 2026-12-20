@@ -136,7 +136,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
     return (
       <div className={cn('py-12 flex flex-col items-center justify-center gap-3', className)}>
         <Database className="w-8 h-8 text-[var(--accent)] animate-pulse stroke-[1.5]" />
-        <p className="text-sm text-[var(--text-secondary)]">Loading backups...</p>
+        <p className="type-footnote text-[var(--text-secondary)]">Loading backups...</p>
       </div>
     );
   }
@@ -182,19 +182,19 @@ export const BackupsList: React.FC<BackupsListProps> = ({
 
               <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight truncate">
+                  <h4 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight truncate">
                     {formatDateTime(bkp.created_at)}
                   </h4>
                   <Pill
                     variant={isAuto ? 'neutral' : 'success'}
                     size="sm"
-                    className="text-[12px] tracking-wider font-semibold"
+                    className="type-caption tracking-wider !font-semibold"
                   >
                     {isAuto ? 'Auto backup' : 'Manual'}
                   </Pill>
                 </div>
 
-                <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)] flex-wrap">
+                <div className="flex items-center gap-3 type-caption text-[var(--text-secondary)] flex-wrap">
                   <span className="flex items-center gap-1">
                     <Layers className="w-3.5 h-3.5 stroke-[1.5]" />
                     {bkp.record_count} records
@@ -214,7 +214,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-[44px] px-2.5 text-xs font-medium gap-1.5 hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
+                className="min-h-[44px] px-2.5 type-caption !font-medium gap-1.5 hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
                 onClick={() => {
                   setRestoreProgress(null);
                   setRestoreTarget(bkp);
@@ -265,7 +265,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         title="Restore backup"
         description={
           restoreTarget ? (
-            <div className="space-y-2 text-xs text-[var(--text-secondary)]">
+            <div className="space-y-2 type-caption text-[var(--text-secondary)]">
               <p>
                 Are you sure you want to restore data from{' '}
                 <strong className="text-[var(--text-primary)]">

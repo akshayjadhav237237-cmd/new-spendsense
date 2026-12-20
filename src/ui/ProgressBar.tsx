@@ -65,7 +65,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   return (
     <div className={cn('w-full flex flex-col gap-1.5', className)} {...props}>
       {(label || showValue) && (
-        <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)] select-none">
+        <div className="flex items-center justify-between type-caption !font-medium text-[var(--text-secondary)] select-none">
           {label && <span className="truncate">{label}</span>}
           {showValue && <span className="font-semibold text-[var(--text-primary)] ml-auto">{formatText()}</span>}
         </div>

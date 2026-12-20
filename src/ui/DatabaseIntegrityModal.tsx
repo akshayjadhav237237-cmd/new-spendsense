@@ -72,23 +72,23 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
                 <WarningCircle size={28} weight="fill" />
               </div>
               <div>
-                <span className="text-[12px] font-bold text-[var(--semantic-expense-fg)] bg-[var(--semantic-expense-subtle)] px-2 py-0.5 rounded-full border border-[var(--semantic-expense-border)]">
+                <span className="type-caption !font-bold text-[var(--semantic-expense-fg)] bg-[var(--semantic-expense-subtle)] px-2 py-0.5 rounded-full border border-[var(--semantic-expense-border)]">
                   Something's wrong with your data
                 </span>
-                <h2 id="integrity-modal-title" className="text-lg font-bold text-[var(--text-primary,hsl(var(--foreground)))] mt-1 leading-tight">
+                <h2 id="integrity-modal-title" className="type-title !font-bold text-[var(--text-primary,hsl(var(--foreground)))] mt-1 leading-tight">
                   SpendSense couldn't read part of your data
                 </h2>
               </div>
             </div>
 
             {/* Description */}
-            <p className="text-sm text-[var(--text-secondary,hsl(var(--muted-foreground)))] mb-4 leading-relaxed font-normal">
+            <p className="type-footnote text-[var(--text-secondary,hsl(var(--muted-foreground)))] mb-4 leading-relaxed font-normal">
               Some of your data couldn't be read. Restore your last backup to get it back. Anything added after that backup will be lost.
             </p>
 
             {/* Details Box */}
             {errorMessage && (
-              <div className="mb-5 rounded-lg bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] p-3 font-mono text-xs text-[var(--semantic-expense-fg)] break-words max-h-24 overflow-y-auto">
+              <div className="mb-5 rounded-lg bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] p-3 type-caption text-[var(--semantic-expense-fg)] break-words max-h-24 overflow-y-auto">
                 <div className="flex items-center gap-1.5 font-bold text-[var(--semantic-expense-fg)] mb-1">
                   <Database size={14} /> Details
                 </div>
@@ -97,7 +97,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             )}
 
             {statusMessage && (
-              <div className="mb-4 text-xs font-semibold text-[var(--semantic-warning-fg)] animate-pulse">
+              <div className="mb-4 type-caption !font-semibold text-[var(--semantic-warning-fg)] animate-pulse">
                 {statusMessage}
               </div>
             )}

@@ -61,7 +61,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {(prefixIcon || prefixText) && (
             <div className="absolute left-3.5 z-10 flex items-center pointer-events-none text-[var(--text-secondary)] select-none [&>svg]:w-4 [&>svg]:h-4">
               {prefixIcon}
-              {prefixText && <span className="font-semibold text-sm pl-0.5">{prefixText}</span>}
+              {prefixText && <span className="!font-semibold type-footnote pl-0.5">{prefixText}</span>}
             </div>
           )}
 
@@ -74,7 +74,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={!!error}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={cn(
-              'w-full min-w-0 min-h-[44px] h-11 px-3.5 py-2 text-[16px] leading-[22px] type-body rounded-[16px] transition-all duration-150 scroll-my-3',
+              'w-full min-w-0 min-h-[44px] h-11 px-3.5 py-2 leading-[22px] type-body rounded-[16px] transition-all duration-150 scroll-my-3',
               'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--glass-border)] shadow-[inset_0_1px_0_var(--glass-highlight)]',
               'placeholder:text-[var(--text-tertiary)]',
               'focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-[var(--accent)]',

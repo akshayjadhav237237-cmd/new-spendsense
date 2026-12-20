@@ -133,7 +133,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="p-3 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] text-xs font-medium">
+          <div className="p-3 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] type-caption !font-medium">
             {error}
           </div>
         )}
@@ -150,7 +150,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
 
         {/* 2. Account Type Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[var(--text-secondary)] select-none">
+          <label className="type-caption !font-semibold text-[var(--text-secondary)] select-none">
             Account type
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -170,11 +170,11 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
                 >
                   <Icon className="w-5 h-5 stroke-[2] shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-[var(--text-primary)] flex items-center justify-between">
+                    <div className="type-caption !font-semibold text-[var(--text-primary)] flex items-center justify-between">
                       <span>{t.label}</span>
                       {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
                     </div>
-                    <div className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5">
+                    <div className="type-caption text-[var(--text-secondary)] truncate mt-0.5">
                       {t.desc}
                     </div>
                   </div>
@@ -199,10 +199,10 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
         {/* 4. Set Default Account */}
         <div className="p-3 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between gap-2">
           <div className="space-y-0.5 pr-2 min-w-0">
-            <span className="text-xs font-semibold text-[var(--text-primary)]">
+            <span className="type-caption !font-semibold text-[var(--text-primary)]">
               Use by default
             </span>
-            <p className="text-[12px] text-[var(--text-secondary)]">
+            <p className="type-caption text-[var(--text-secondary)]">
               New expenses use this account.
             </p>
           </div>

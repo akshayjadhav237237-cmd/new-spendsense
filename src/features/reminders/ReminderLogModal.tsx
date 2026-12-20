@@ -246,7 +246,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                     </div>
 
                     {/* Message Body */}
-                    <div className="p-2.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap select-text font-mono">
+                    <div className="p-2.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap select-text">
                       {log.message}
                     </div>
 

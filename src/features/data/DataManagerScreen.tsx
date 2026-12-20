@@ -538,7 +538,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             className="p-3.5 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning-border)] flex items-start gap-3"
           >
             <AlertTriangle className="w-5 h-5 text-[var(--semantic-warning-fg)] shrink-0 mt-0.5 stroke-[2]" />
-            <div className="space-y-0.5 text-xs">
+            <div className="space-y-0.5 type-caption">
               <p className="font-semibold text-[var(--text-primary)]">
                 Phone storage is low
                 {lowStorageInfo.freeBytes !== null
@@ -572,32 +572,32 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         <section className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {/* Stat 1: Total Backups */}
           <div className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
-            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+            <span className="type-caption text-[var(--text-secondary)] !font-medium flex items-center gap-1.5">
               <HardDrive className="w-3.5 h-3.5 text-[var(--accent)] stroke-[1.75]" />
               Backups
             </span>
             <div className="mt-2 flex items-baseline gap-1">
-              <span className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+              <span className="type-large-title !font-bold tracking-tight text-[var(--text-primary)]">
                 {totalBackupsCount}
               </span>
-              <span className="text-xs text-[var(--text-secondary)]">stored</span>
+              <span className="type-caption text-[var(--text-secondary)]">stored</span>
             </div>
           </div>
 
           {/* Stat 2: Auto Backup Policy */}
           <div className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
-            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+            <span className="type-caption text-[var(--text-secondary)] !font-medium flex items-center gap-1.5">
               <CheckCircle size={20} className="text-[var(--accent)]" />
               Keeps
             </span>
             <div className="mt-2">
-              <span className="text-sm font-semibold text-[var(--text-primary)]">Last 5</span>
+              <span className="type-footnote !font-semibold text-[var(--text-primary)]">Last 5</span>
             </div>
           </div>
 
           {/* Stat 3: Quick Action Manual Backup */}
           <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between gap-2">
-            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+            <span className="type-caption text-[var(--text-secondary)] !font-medium flex items-center gap-1.5">
               <Clock size={20} className="text-[var(--accent)]" />
               Backup
             </span>
@@ -606,7 +606,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="sm"
               isLoading={isCreatingManualBackup}
               onClick={handleManualBackup}
-              className="w-full text-xs min-h-[44px] gap-1.5 font-medium"
+              className="w-full type-caption min-h-[44px] gap-1.5 !font-medium"
             >
               <Database className="w-3.5 h-3.5 stroke-[2]" />
               Back up now
@@ -626,11 +626,11 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
+                  <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
                     Backup file
                   </h3>
                 </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
                   Goes to <strong className="text-[var(--text-primary)]">Documents/{DEVICE_BACKUP_FOLDER}</strong>,
                   so it stays even if you uninstall the app.
                 </p>
@@ -645,7 +645,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="md"
               isLoading={isExportingDeviceFolder}
               onClick={handleExportToDeviceFolder}
-              className="w-full text-xs font-semibold gap-1.5"
+              className="w-full type-caption !font-semibold gap-1.5"
               data-testid="save-device-folder-btn"
             >
               <Download className="w-4 h-4 stroke-[2]" />
@@ -657,7 +657,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="md"
               isLoading={isSharingBackup}
               onClick={handleShareBackup}
-              className="w-full text-xs font-semibold gap-1.5"
+              className="w-full type-caption !font-semibold gap-1.5"
               data-testid="share-backup-btn"
             >
               <Share2 className="w-4 h-4 stroke-[2]" />
@@ -666,7 +666,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           </div>
 
           {lastDeviceExportPath && (
-            <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-xs text-[var(--text-secondary)] flex items-center gap-2">
+            <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] type-caption text-[var(--text-secondary)] flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 stroke-[2]" />
               <span className="truncate">
                 Saved in Files app: <strong className="text-[var(--text-primary)]">{lastDeviceExportPath}</strong>
@@ -677,7 +677,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           {/* Discovered Backups in Documents/SpendSenseBackups (Current Install) */}
           <div className="space-y-2.5 pt-1 border-t border-[var(--border-subtle)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[var(--text-primary)]">
+              <span className="type-caption !font-semibold text-[var(--text-primary)]">
                 Backups on this phone
               </span>
               <Button
@@ -685,7 +685,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 size="sm"
                 isLoading={isScanningDeviceFolder}
                 onClick={refreshDeviceFolder}
-                className="min-h-[44px] px-3 text-xs gap-1.5 text-[var(--text-secondary)]"
+                className="min-h-[44px] px-3 type-caption gap-1.5 text-[var(--text-secondary)]"
                 data-testid="refresh-device-folder-btn"
               >
                 <RefreshCw className="w-3.5 h-3.5 stroke-[1.75]" />
@@ -703,10 +703,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <File className="w-4 h-4 text-[var(--accent)] shrink-0 stroke-[1.75]" />
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-[var(--text-primary)] truncate">
+                        <p className="type-caption !font-medium text-[var(--text-primary)] truncate">
                           {entry.fileName}
                         </p>
-                        <p className="text-[12px] text-[var(--text-secondary)]">
+                        <p className="type-caption text-[var(--text-secondary)]">
                           {entry.size > 0 ? formatBytes(entry.size) : 'JSON backup'}
                           {entry.modifiedAt ? ` • ${formatDateTime(entry.modifiedAt)}` : ''}
                         </p>
@@ -717,7 +717,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                       size="sm"
                       isLoading={loadingDeviceFile === entry.fileName}
                       onClick={() => handleSelectDeviceFolderBackup(entry)}
-                      className="min-h-[44px] px-3 text-xs gap-1 shrink-0"
+                      className="min-h-[44px] px-3 type-caption gap-1 shrink-0"
                     >
                       <RotateCcw className="w-3 h-3 stroke-[2]" />
                       Restore
@@ -726,7 +726,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="type-caption text-[var(--text-secondary)]">
                 {scopedStorageRestricted || !deviceFolderAccessible
                   ? `Android hides backups made before a reinstall. Use Choose backup file below.`
                   : `None found in Documents/${DEVICE_BACKUP_FOLDER} yet.`}
@@ -737,7 +737,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             <div className="p-3 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2 min-w-0">
                 <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
-                <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
+                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
                   <strong className="text-[var(--text-primary)]">Reinstalled the app?</strong> Pick your
                   backup file from{' '}
                   <strong className="text-[var(--text-primary)]">Documents/{DEVICE_BACKUP_FOLDER}</strong> yourself.
@@ -748,7 +748,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 variant="secondary"
                 size="sm"
                 onClick={handleFileClick}
-                className="text-xs font-semibold gap-1.5 shrink-0"
+                className="type-caption !font-semibold gap-1.5 shrink-0"
                 data-testid="pick-backup-file-btn"
               >
                 <FileJson className="w-3.5 h-3.5 stroke-[2]" />
@@ -767,14 +767,14 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
+                  <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
                     Storage
                   </h3>
-                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
+                  <span className="type-caption !font-medium px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
                     100 MB Budget
                   </span>
                 </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
                   See how much space SpendSense uses and clear out leftovers.
                 </p>
               </div>
@@ -784,7 +784,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           {/* Budget Progress Bar */}
           {storageAudit && (
             <div className="space-y-2 pt-1">
-              <div className="flex justify-between items-baseline text-xs">
+              <div className="flex justify-between items-baseline type-caption">
                 <span className="text-[var(--text-secondary)] font-medium">Using</span>
                 <span className="font-semibold text-[var(--text-primary)]">
                   <span className="text-[var(--accent)] font-bold">{formatBytes(storageAudit.totalFootprintBytes)}</span> of 100 MB ({storageAudit.budgetPercent.toFixed(1)}%)
@@ -798,7 +798,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               />
 
               {/* Sizing Breakdown Grid */}
-              <div className="grid grid-cols-3 gap-2 pt-2 text-[12px]">
+              <div className="grid grid-cols-3 gap-2 pt-2 type-caption">
                 <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
                   <span className="text-[var(--text-secondary)] font-medium flex items-center gap-1">
                     <Database className="w-3 h-3 text-[var(--accent)] stroke-[1.5]" />
@@ -818,7 +818,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                     <span className="font-semibold text-[var(--text-primary)]">
                       {formatBytes(storageAudit.activeReceiptsBytes)}
                     </span>
-                    <span className="text-[12px] text-[var(--text-secondary)]">
+                    <span className="type-caption text-[var(--text-secondary)]">
                       {storageAudit.activeReceiptsCount} files
                     </span>
                   </div>
@@ -833,7 +833,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                     <span className="font-semibold text-[var(--text-primary)]">
                       {formatBytes(storageAudit.backupSnapshotsBytes + storageAudit.backupPoolBytes)}
                     </span>
-                    <span className="text-[12px] text-[var(--text-secondary)]">
+                    <span className="type-caption text-[var(--text-secondary)]">
                       {storageAudit.backupSnapshotsCount} backups
                     </span>
                   </div>
@@ -845,10 +845,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           {/* Receipt Compression Setting Toggle */}
           <div className="p-3 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0 pr-2">
-              <span className="text-xs font-semibold text-[var(--text-primary)] block">
+              <span className="type-caption !font-semibold text-[var(--text-primary)] block">
                 Shrink receipt photos
               </span>
-              <p className="text-[12px] text-[var(--text-secondary)] leading-normal">
+              <p className="type-caption text-[var(--text-secondary)] leading-normal">
                 Downscale long edge to &le;1600px at 80% JPEG quality (~250 KB vs ~4 MB). Crisp for OCR.
               </p>
             </div>
@@ -867,7 +867,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 size="sm"
                 isLoading={isCleaningOrphans}
                 onClick={handleCleanOrphans}
-                className="text-xs min-h-[44px] py-2 gap-1.5 font-medium"
+                className="type-caption min-h-[44px] py-2 gap-1.5 !font-medium"
               >
                 <Trash className="w-3.5 h-3.5 stroke-[2]" />
                 Remove unused files
@@ -878,7 +878,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 size="sm"
                 isLoading={isPruningPool}
                 onClick={handlePrunePool}
-                className="text-xs min-h-[44px] py-2 gap-1.5 font-medium"
+                className="type-caption min-h-[44px] py-2 gap-1.5 !font-medium"
               >
                 <RefreshCw className="w-3.5 h-3.5 stroke-[2]" />
                 Trim old backups
@@ -890,7 +890,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="sm"
               isLoading={isFullCleaning}
               onClick={handleFullCleanup}
-              className="text-xs min-h-[44px] py-2 gap-1.5 font-semibold ml-auto"
+              className="type-caption min-h-[44px] py-2 gap-1.5 !font-semibold ml-auto"
             >
               <ArrowsClockwise className="w-3.5 h-3.5 stroke-[2]" />
               Clean up everything
@@ -900,7 +900,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
         {/* W1-17: Export & Import Actions */}
         <section className="space-y-3">
-          <h2 className="text-xs font-bold text-[var(--text-secondary)] px-1">
+          <h2 className="type-caption !font-bold text-[var(--text-secondary)] px-1">
             Export and import
           </h2>
 
@@ -911,10 +911,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center">
                   <Download className="w-4 h-4 stroke-[2]" />
                 </div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
+                <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
                   Export all data
                 </h3>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
                   Export all expenses, wallets, categories, loans, and receipt image attachments
                   into a structured JSON backup.
                 </p>
@@ -925,7 +925,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 size="md"
                 isLoading={isExporting}
                 onClick={handleExport}
-                className="w-full text-xs font-semibold gap-1.5 hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
+                className="w-full type-caption !font-semibold gap-1.5 hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
               >
                 <Download className="w-4 h-4 stroke-[2]" />
                 Export data
@@ -938,10 +938,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] border border-[var(--border-subtle)] flex items-center justify-center">
                   <Upload className="w-4 h-4 stroke-[2]" />
                 </div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
+                <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
                   Import data
                 </h3>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
                   Restore data from a SpendSense backup file. Includes schema &amp; checksum verification,
                   preview summary, and safe ID deduplication.
                 </p>
@@ -949,7 +949,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 {/* Legacy v1 Migration Helper Banner */}
                 <div className="mt-2.5 p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-start gap-2">
                   <Info size={20} className="text-[var(--accent)] shrink-0 mt-0.5" />
-                  <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                  <p className="type-caption leading-relaxed text-[var(--text-secondary)]">
                     Works with any SpendSense backup file.
                   </p>
                 </div>
@@ -959,7 +959,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 variant="secondary"
                 size="md"
                 onClick={handleFileClick}
-                className="w-full text-xs font-semibold gap-1.5"
+                className="w-full type-caption !font-semibold gap-1.5"
               >
                 <FileJson className="w-4 h-4 stroke-[2]" />
                 Choose file
@@ -976,14 +976,14 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <RefreshCw className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
+                <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
                   Daily backups
                 </h3>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
                   SpendSense takes an automatic backup whenever you open the app and keeps the 5 most recent backups.
                 </p>
                 {latestBackup && (
-                  <p className="text-[12px] text-[var(--text-secondary)] pt-1">
+                  <p className="type-caption text-[var(--text-secondary)] pt-1">
                     Latest backup: <span className="text-[var(--text-primary)] font-medium">{formatDateTime(latestBackup.created_at)}</span> ({formatBytes(latestBackup.size)})
                   </p>
                 )}
@@ -997,7 +997,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="sm"
               isLoading={isRunningAutoBackup}
               onClick={handleRunAutoBackupNow}
-              className="text-xs gap-1.5 font-medium"
+              className="type-caption gap-1.5 !font-medium"
             >
               <RefreshCw className="w-3.5 h-3.5 stroke-[2]" />
               Run automatic backup now
@@ -1008,7 +1008,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         {/* Saved Snapshots List */}
         <section className="space-y-3">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-xs font-bold text-[var(--text-secondary)]">
+            <h2 className="type-caption !font-bold text-[var(--text-secondary)]">
               Stored backups ({totalBackupsCount})
             </h2>
           </div>
@@ -1029,17 +1029,17 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
+                  <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
                     Error logs
                   </h3>
-                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                  <span className="type-caption !font-medium px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                     Up to 500 KB
                   </span>
                 </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
                   Rolling error logs (3 files, 500 KB max) with amounts, names, phones, and SMS text redacted.
                 </p>
-                <div className="pt-1 flex items-center gap-2 text-xs">
+                <div className="pt-1 flex items-center gap-2 type-caption">
                   <span className="text-[var(--text-secondary)] font-medium">Size</span>
                   <span className="font-semibold text-[var(--text-primary)]">
                     {logSummary.totalBytes > 0
@@ -1057,7 +1057,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="sm"
               isLoading={isClearingLogs}
               onClick={handleClearLogs}
-              className="w-full sm:w-auto text-xs gap-1.5 font-medium hover:text-[var(--semantic-expense-fg)] hover:border-[var(--semantic-expense-border)]"
+              className="w-full sm:w-auto type-caption gap-1.5 !font-medium hover:text-[var(--semantic-expense-fg)] hover:border-[var(--semantic-expense-border)]"
               data-testid="clear-logs-btn"
             >
               <Trash className="w-3.5 h-3.5 stroke-[2]" />
@@ -1068,7 +1068,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="sm"
               isLoading={isExportingLogs}
               onClick={handleExportLogs}
-              className="w-full sm:w-auto text-xs gap-1.5 font-medium"
+              className="w-full sm:w-auto type-caption gap-1.5 !font-medium"
               data-testid="export-logs-btn"
             >
               <Share2 className="w-3.5 h-3.5 stroke-[2]" />
@@ -1101,10 +1101,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                   <CheckCircle2 className="w-5 h-5 stroke-[2]" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base font-semibold text-[var(--text-primary)] tracking-tight">
+                  <h3 className="type-body !font-semibold text-[var(--text-primary)] tracking-tight">
                     Restore this backup?
                   </h3>
-                  <p className="text-xs text-[var(--text-secondary)] truncate max-w-[200px]">
+                  <p className="type-caption text-[var(--text-secondary)] truncate max-w-[200px]">
                     {previewFileName}
                   </p>
                 </div>
@@ -1121,7 +1121,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             </div>
 
             {/* Metadata Summary Banner */}
-            <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1.5 text-xs" data-testid="import-preview-summary">
+            <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1.5 type-caption" data-testid="import-preview-summary">
               <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Format</span>
                 <span className="font-medium text-[var(--text-primary)]">
@@ -1159,7 +1159,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <Pill
                   variant={previewChecksum?.hasChecksum ? 'success' : 'neutral'}
                   size="sm"
-                  className="text-[12px]"
+                  className="type-caption"
                 >
                   {previewChecksum?.hasChecksum
                     ? 'SHA-256 Verified'
@@ -1170,10 +1170,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
             {/* Counts Breakdown Grid */}
             <div className="space-y-1.5">
-              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
+              <span className="type-caption !font-semibold text-[var(--text-secondary)]">
                 What's inside
               </span>
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-2 gap-2 type-caption">
                 <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <CreditCard className="w-3.5 h-3.5 stroke-[1.75]" />
@@ -1269,10 +1269,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             {/* Totals */}
             {previewSummary.reconciliation && (
               <div
-                className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1.5 text-xs"
+                className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1.5 type-caption"
                 data-testid="import-reconciliation-preview"
               >
-                <span className="text-[12px] font-semibold text-[var(--text-secondary)] block">
+                <span className="type-caption !font-semibold text-[var(--text-secondary)] block">
                   Totals
                 </span>
                 <div className="flex justify-between text-[var(--text-secondary)]">
@@ -1299,7 +1299,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             {/* Warnings / Unmappable Fields */}
             {previewSummary.warnings && previewSummary.warnings.length > 0 && (
               <div
-                className="p-3 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning-border)] text-xs space-y-1"
+                className="p-3 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning-border)] type-caption space-y-1"
                 data-testid="import-preview-warnings"
               >
                 <span className="font-semibold text-[var(--text-primary)] block">Notes</span>
@@ -1323,7 +1323,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 />
               </div>
             ) : (
-              <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
+              <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] type-caption text-[var(--text-secondary)] flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
                 <p>
                   Records will be safely merged into SQLite inside an atomic transaction with

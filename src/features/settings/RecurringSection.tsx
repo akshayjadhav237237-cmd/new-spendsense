@@ -161,11 +161,11 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-secondary)] flex items-center gap-2">
+          <h2 className="type-footnote !font-semibold text-[var(--text-secondary)] flex items-center gap-2">
             <Repeat className="w-4 h-4 stroke-[2] text-[var(--accent)]" />
             <span>Recurring expenses</span>
           </h2>
-          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+          <p className="type-caption text-[var(--text-secondary)] mt-0.5">
             Rent, bills and subscriptions, added on the day.
           </p>
         </div>
@@ -186,7 +186,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
       {recurringLoading && recurring.length === 0 ? (
         <div className="p-6 rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center space-y-2">
           <Clock className="w-6 h-6 stroke-[2] mx-auto text-[var(--text-secondary)] animate-pulse" />
-          <p className="text-xs text-[var(--text-secondary)]">Loading recurring expenses...</p>
+          <p className="type-caption text-[var(--text-secondary)]">Loading recurring expenses...</p>
         </div>
       ) : recurring.length === 0 ? (
         <div className="p-8 rounded-[24px] bg-[var(--bg-surface)] border border-dashed border-[var(--border-subtle)] text-center space-y-3">
@@ -194,8 +194,8 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
             <Repeat className="w-6 h-6 stroke-[2]" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">No recurring expenses set</h3>
-            <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto mt-1">
+            <h3 className="type-footnote !font-semibold text-[var(--text-primary)]">No recurring expenses set</h3>
+            <p className="type-caption text-[var(--text-secondary)] max-w-xs mx-auto mt-1">
               Add rent, bills or subscriptions and they'll be added on the due date.
             </p>
           </div>
@@ -230,7 +230,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                   {/* Left: Icon & Title */}
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-10 h-10 rounded-[16px] flex items-center justify-center text-lg shrink-0 border"
+                      className="w-10 h-10 rounded-[16px] flex items-center justify-center type-title shrink-0 border"
                       style={{
                         backgroundColor: cat?.color ? `color-mix(in oklch, ${cat.color} 9%, transparent)` : 'var(--bg-elevated)',
                         borderColor: cat?.color ? `color-mix(in oklch, ${cat.color} 19%, transparent)` : 'var(--border-subtle)',
@@ -241,17 +241,17 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                        <span className="type-footnote !font-semibold text-[var(--text-primary)] truncate">
                           {item.note || cat?.name || 'Recurring expense'}
                         </span>
                         {isPaused && (
-                          <span className="text-[12px] font-semibold px-1.5 py-0.5 rounded bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)] shrink-0">
+                          <span className="type-caption !font-semibold px-1.5 py-0.5 rounded bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)] shrink-0">
                             Paused
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mt-0.5">
+                      <div className="flex items-center gap-2 type-caption text-[var(--text-secondary)] mt-0.5">
                         <span className="capitalize font-medium">{item.frequency}</span>
                         <span>•</span>
                         <span className="truncate">{accountName}</span>
@@ -261,28 +261,28 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
 
                   {/* Right: Amount */}
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-bold text-[var(--text-primary)]">
+                    <div className="type-footnote !font-bold text-[var(--text-primary)]">
                       {currencySymbol}
                       {item.amount.toLocaleString('en-IN')}
                     </div>
-                    <div className="text-[12px] text-[var(--text-secondary)] capitalize">
+                    <div className="type-caption text-[var(--text-secondary)] capitalize">
                       per {item.frequency === 'daily' ? 'day' : item.frequency === 'weekly' ? 'week' : item.frequency === 'yearly' ? 'year' : 'month'}
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom Row: Next due & Controls */}
-                <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between type-caption">
                   {/* Due Date & Badge */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[12px] text-[var(--text-secondary)] flex items-center gap-1">
+                    <span className="type-caption text-[var(--text-secondary)] flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 stroke-[2]" />
                       <span>{formatIndianDate(item.next_due_date, 'medium')}</span>
                     </span>
 
                     {!isPaused && (
                       <span
-                        className={`text-[12px] font-semibold px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
+                        className={`type-caption !font-semibold px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
                           dueBadge.variant === 'today'
                             ? 'bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning-fg)] border-[var(--semantic-warning-border)]'
                             : dueBadge.variant === 'overdue'

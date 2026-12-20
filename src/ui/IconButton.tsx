@@ -47,9 +47,9 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
               isDestructive,
           },
           {
-            'w-11 h-11 min-w-[44px] min-h-[44px] p-2 text-sm': size === 'sm',
-            'w-11 h-11 min-w-[44px] min-h-[44px] p-2.5 text-base': size === 'md',
-            'w-12 h-12 min-w-[48px] min-h-[48px] p-3 text-lg': size === 'lg',
+            'w-11 h-11 min-w-[44px] min-h-[44px] p-2 type-footnote': size === 'sm',
+            'w-11 h-11 min-w-[44px] min-h-[44px] p-2.5 type-body': size === 'md',
+            'w-12 h-12 min-w-[48px] min-h-[48px] p-3 type-title': size === 'lg',
           },
           className
         )}

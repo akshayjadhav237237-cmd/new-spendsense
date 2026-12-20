@@ -122,10 +122,10 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 <ChartBar size={20} />
               </div>
               <div>
-                <h2 id="weekly-recap-title" className="text-base font-bold leading-tight">
+                <h2 id="weekly-recap-title" className="type-body !font-bold leading-tight">
                   Weekly recap
                 </h2>
-                <p className="text-[12px] text-[var(--text-muted)] font-medium">
+                <p className="type-caption text-[var(--text-muted)] !font-medium">
                   {recap.dateRangeFormatted}
                 </p>
               </div>
@@ -146,7 +146,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
             {/* 1. Hero Metric Card */}
             <div className="p-4 rounded-[24px] glass-flat space-y-3">
-              <span className="text-xs font-semibold text-[var(--text-muted)]">
+              <span className="type-caption !font-semibold text-[var(--text-muted)]">
                 Spent this week
               </span>
 
@@ -158,7 +158,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 {/* % Change Pill */}
                 <div
                   className={cn(
-                    'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0',
+                    'inline-flex items-center gap-1 px-2.5 py-1 rounded-full type-caption !font-semibold border whitespace-nowrap shrink-0',
                     isDown
                       ? 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)] border-[var(--semantic-success-border)]'
                       : isUp
@@ -179,7 +179,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 </div>
               </div>
 
-              <div className="text-xs text-[var(--text-muted)]">
+              <div className="type-caption text-[var(--text-muted)]">
                 Last week total was{' '}
                 <span className="font-tabular text-[var(--text-secondary)] tabular-nums">
                   {formatINR(recap.lastWeekTotal, { showDecimals: false })}
@@ -199,11 +199,11 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
 
             {/* 2. 7-Day Spending Breakdown Chart */}
             <div className="p-4 rounded-[24px] glass-flat space-y-3">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between type-caption">
                 <span className="font-semibold text-[var(--text-secondary)]">
                   By day
                 </span>
-                <span className="text-[12px] text-[var(--text-muted)]">
+                <span className="type-caption text-[var(--text-muted)]">
                   Best day: <strong className="text-[var(--text-primary)] font-semibold">{recap.bestDay.dayName}</strong>
                 </span>
               </div>
@@ -219,7 +219,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                       className="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0"
                     >
                       {/* Bar Value Tooltip / Label */}
-                      <span className="shrink-0 text-[12px] leading-tight font-tabular text-[var(--text-muted)] max-w-full tabular-nums">
+                      <span className="shrink-0 type-caption leading-tight font-tabular text-[var(--text-muted)] max-w-full tabular-nums">
                         {item.amount > 0 ? (
                           formatINR(item.amount, { compact: true, showDecimals: false })
                         ) : (
@@ -249,7 +249,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                       {/* Day Label */}
                       <span
                         className={cn(
-                          'shrink-0 text-[12px] font-medium leading-none mt-0.5',
+                          'shrink-0 type-caption !font-medium leading-none mt-0.5',
                           item.isBestDay
                             ? 'text-[var(--text-primary)] font-bold'
                             : item.isToday
@@ -269,57 +269,57 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {/* Top Category Card */}
               <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
-                <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] mb-1">
+                <div className="flex items-center gap-1.5 type-caption text-[var(--text-muted)] mb-1">
                   <Stack className="w-3.5 h-3.5" />
                   <span>Top category</span>
                 </div>
                 <div className="my-1">
-                  <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                  <div className="type-footnote !font-bold text-[var(--text-primary)] truncate">
                     {recap.topCategory?.name || 'None'}
                   </div>
-                  <div className="text-xs font-tabular font-medium text-[var(--text-secondary)] tabular-nums">
+                  <div className="type-caption font-tabular !font-medium text-[var(--text-secondary)] tabular-nums">
                     {formatINR(recap.topCategory?.amount || 0, { showDecimals: false })}
                   </div>
                 </div>
-                <div className="text-[12px] text-[var(--text-muted)]">
+                <div className="type-caption text-[var(--text-muted)]">
                   {recap.topCategory ? `${recap.topCategory.percentage}% of weekly spend` : 'No spend'}
                 </div>
               </div>
 
               {/* Best Day Card */}
               <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
-                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mb-1">
+                <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
                   <CalendarBlank className="w-3.5 h-3.5" />
                   <span>Best day</span>
                 </div>
                 <div className="my-1">
-                  <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                  <div className="type-footnote !font-bold text-[var(--text-primary)] truncate">
                     {recap.bestDay.dayName}
                   </div>
-                  <div className="text-xs font-tabular font-medium text-[var(--text-secondary)] tabular-nums">
+                  <div className="type-caption font-tabular !font-medium text-[var(--text-secondary)] tabular-nums">
                     {formatINR(recap.bestDay.amount, { showDecimals: false })}
                   </div>
                 </div>
-                <div className="text-[12px] text-[var(--text-muted)] font-medium">
+                <div className="type-caption text-[var(--text-muted)] !font-medium">
                   {recap.bestDay.isZeroSpend ? 'Zero-spend day' : 'Lowest spending day'}
                 </div>
               </div>
 
               {/* Streak Card */}
               <div className="p-3.5 rounded-[24px] glass-flat flex flex-col justify-between">
-                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mb-1">
+                <div className="flex items-center gap-1.5 type-caption text-[var(--text-secondary)] mb-1">
                   <Flame className="w-3.5 h-3.5" />
                   <span>Streak</span>
                 </div>
                 <div className="my-1">
-                  <div className="text-sm font-bold text-[var(--text-primary)] tabular-nums">
+                  <div className="type-footnote !font-bold text-[var(--text-primary)] tabular-nums">
                     {recap.streakCount} {recap.streakCount === 1 ? 'Day' : 'Days'}
                   </div>
-                  <div className="text-xs text-[var(--text-muted)]">
+                  <div className="type-caption text-[var(--text-muted)]">
                     {recap.totalTransactionsThisWeek} entries this week
                   </div>
                 </div>
-                <div className="text-[12px] text-[var(--text-muted)]">
+                <div className="type-caption text-[var(--text-muted)]">
                   {recap.streakCount > 0 ? 'Active streak' : 'Start logging'}
                 </div>
               </div>
@@ -327,7 +327,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
 
             {/* 4. Safe-to-Spend Context Footnote */}
             {safeToSpend && (
-              <div className="flex items-center justify-between p-3 rounded-[16px] glass-flat text-xs">
+              <div className="flex items-center justify-between p-3 rounded-[16px] glass-flat type-caption">
                 <div className="flex items-center gap-2">
                   <CalendarBlank className="w-4 h-4 text-[var(--text-secondary)]" />
                   <span className="text-[var(--text-secondary)] font-medium">
@@ -336,7 +336,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 </div>
                 <span className="font-tabular font-bold text-[var(--text-primary)] tabular-nums">
                   {formatINR(safeToSpend.safeToSpendToday, { showDecimals: false })}
-                  <span className="text-[12px] text-[var(--text-muted)] font-normal tabular-nums">
+                  <span className="type-caption text-[var(--text-muted)] font-normal tabular-nums">
                     {' '}({safeToSpend.daysRemainingInMonth}d left)
                   </span>
                 </span>
@@ -350,7 +350,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-xs text-center font-medium text-[var(--text-primary)] py-1"
+                className="type-caption text-center !font-medium text-[var(--text-primary)] py-1"
               >
                 {shareFeedback}
               </motion.div>
@@ -362,7 +362,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 type="button"
                 disabled={isSharing}
                 onClick={handleShare}
-                className="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-[16px] bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold text-xs active:scale-[0.98] transition-all disabled:opacity-50 select-none shadow-sm"
+                className="flex-1 min-h-[44px] flex items-center justify-center gap-2 px-4 rounded-[16px] bg-[var(--accent)] text-[var(--accent-foreground)] !font-semibold type-caption active:scale-[0.98] transition-all disabled:opacity-50 select-none shadow-sm"
                 aria-label="Share recap as image"
               >
                 {isSharing ? (
@@ -382,7 +382,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] min-w-[72px] flex items-center justify-center px-4 rounded-[16px] bg-[var(--bg-surface)] hover:bg-[var(--accent-subtle)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] active:scale-[0.98] transition-all select-none"
+                className="min-h-[44px] min-w-[72px] flex items-center justify-center px-4 rounded-[16px] bg-[var(--bg-surface)] hover:bg-[var(--accent-subtle)] border border-[var(--border-subtle)] type-caption !font-semibold text-[var(--text-secondary)] active:scale-[0.98] transition-all select-none"
               >
                 Done
               </button>

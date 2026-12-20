@@ -325,7 +325,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
                     x={paddingLeft - 8}
                     y={yPos + 3.5}
                     textAnchor="end"
-                    className="text-[12px] font-mono fill-[var(--text-chart-tick)] font-semibold font-tabular select-none"
+                    className="type-caption fill-[var(--text-chart-tick)] !font-semibold font-tabular select-none"
                   >
                     {formatINR(val, { compact: true, showDecimals: false })}
                   </text>
@@ -344,7 +344,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
                   x={xPos}
                   y={height - paddingBottom + 18}
                   textAnchor="middle"
-                  className="text-[12px] font-semibold fill-[var(--text-chart-tick)] select-none"
+                  className="type-caption !font-semibold fill-[var(--text-chart-tick)] select-none"
                 >
                   {buckets[day - 1]?.tick}
                 </text>

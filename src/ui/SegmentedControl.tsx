@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string = string>({
 }: SegmentedControlProps<T>) {
   const generatedId = name;
   void generatedId;
-  const heightClass = size === 'sm' ? 'min-h-[44px] text-xs' : size === 'lg' ? 'h-12 text-base' : 'h-11 text-sm';
+  const heightClass = size === 'sm' ? 'min-h-[44px] type-caption' : size === 'lg' ? 'h-12 type-body' : 'h-11 type-footnote';
 
   const handleSelect = (nextValue: T) => {
     if (nextValue !== value) {

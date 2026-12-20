@@ -238,7 +238,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                       aria-label={accessibleLabel}
                       aria-selected={isSelected}
                       tabIndex={isInteractive ? 0 : -1}
-                      className={`relative w-full min-w-0 h-11 sm:h-12 min-h-[44px] flex flex-col items-center justify-center rounded-[14px] text-xs transition-all active:scale-95 ${getIntensityClasses(
+                      className={`relative w-full min-w-0 h-11 sm:h-12 min-h-[44px] flex flex-col items-center justify-center rounded-[14px] type-caption transition-all active:scale-95 ${getIntensityClasses(
                         day
                       )} ${
                         isSelected

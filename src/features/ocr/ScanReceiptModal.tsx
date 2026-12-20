@@ -677,7 +677,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                       <FileText size={20} weight="regular" className="text-[var(--text-secondary)]" />
                       <span className="type-footnote font-medium text-[var(--text-primary)]">{demo.name}</span>
                     </div>
-                    <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
+                    <span className="type-caption !font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
                       Sample
                     </span>
                   </button>
@@ -714,7 +714,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
           <div className="flex flex-col gap-4">
             {/* 1. VISUAL RECEIPT PREVIEW WITH BOUNDING BOX OVERLAY */}
             <div className="relative rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] overflow-hidden">
-              <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-hairline)] bg-[color-mix(in_oklab,var(--bg-glass-elevated)_60%,transparent)] text-xs">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border-hairline)] bg-[color-mix(in_oklab,var(--bg-glass-elevated)_60%,transparent)] type-caption">
                 <div className="flex items-center gap-1.5 type-caption font-medium text-[var(--text-secondary)]">
                   <Receipt size={14} weight="regular" />
                   <span>Receipt</span>
@@ -749,7 +749,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               </div>
 
               {/* Receipt Visual Body */}
-              <div className="relative min-h-[190px] max-h-[260px] overflow-y-auto p-4 flex flex-col items-center justify-start bg-[color-mix(in_oklab,var(--bg-glass-elevated)_40%,transparent)] font-mono text-[12px] leading-relaxed select-none">
+              <div className="relative min-h-[190px] max-h-[260px] overflow-y-auto p-4 flex flex-col items-center justify-start bg-[color-mix(in_oklab,var(--bg-glass-elevated)_40%,transparent)] type-caption leading-relaxed select-none">
                 {previewUrl ? (
                   <div className="relative w-full flex justify-center">
                     <img
@@ -761,14 +761,14 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                   </div>
                 ) : (
                   <div className="w-full max-w-sm text-[var(--text-primary)]">
-                    <div className="text-center font-bold text-sm tracking-wide">
+                    <div className="text-center !font-bold type-footnote tracking-wide">
                       {merchant || 'Manual entry'}
                     </div>
                     <div className="text-center type-caption text-[var(--text-secondary)] mt-0.5 font-tabular">
                       {dateStr}
                     </div>
                     <div className="border-b border-dashed border-[var(--border-hairline)] my-2" />
-                    <pre className="whitespace-pre-wrap font-mono text-[12px] opacity-75 overflow-x-hidden font-tabular">
+                    <pre className="whitespace-pre-wrap type-caption opacity-75 overflow-x-hidden font-tabular">
                       {ocrRawText || 'No receipt image attached — enter details below.'}
                     </pre>
                   </div>
@@ -819,7 +819,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                           }}
                         >
                           {badge && (
-                            <span className="absolute -top-2 left-1 text-[12px] font-bold px-1 rounded bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] uppercase">
+                            <span className="absolute -top-2 left-1 type-caption !font-bold px-1 rounded bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] uppercase">
                               {badge}
                             </span>
                           )}
@@ -847,12 +847,12 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     <span>Total amount (₹)</span>
                   </label>
                   {isLowConfidence(confidence.amount) ? (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[color:color-mix(in_oklab,var(--semantic-warning)_30%,transparent)]">
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full type-caption !font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[color:color-mix(in_oklab,var(--semantic-warning)_30%,transparent)]">
                       <WarningCircle size={12} weight="fill" />
                       <span>Verify</span>
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 text-[12px] font-medium text-[var(--semantic-success)]">
+                    <span className="flex items-center gap-1 type-caption !font-medium text-[var(--semantic-success)]">
                       <CheckCircle size={12} weight="fill" />
                       <span>Verified</span>
                     </span>
@@ -883,12 +883,12 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     <span>Paid to</span>
                   </label>
                   {isLowConfidence(confidence.merchant) ? (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[color:color-mix(in_oklab,var(--semantic-warning)_30%,transparent)]">
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full type-caption !font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[color:color-mix(in_oklab,var(--semantic-warning)_30%,transparent)]">
                       <WarningCircle size={12} weight="fill" />
                       <span>Verify</span>
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 text-[12px] font-medium text-[var(--semantic-success)]">
+                    <span className="flex items-center gap-1 type-caption !font-medium text-[var(--semantic-success)]">
                       <CheckCircle size={12} weight="fill" />
                       <span>Matched</span>
                     </span>
@@ -918,7 +918,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                       <span>Date</span>
                     </label>
                     {isLowConfidence(confidence.date) && (
-                      <span className="text-[12px] font-semibold text-[var(--semantic-warning)]">
+                      <span className="type-caption !font-semibold text-[var(--semantic-warning)]">
                         Check date
                       </span>
                     )}
@@ -937,7 +937,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                       <Tag size={14} weight="regular" className="text-[var(--accent)]" />
                       <span>Category</span>
                     </label>
-                    <span className="text-[12px] text-[var(--text-secondary)]">Auto</span>
+                    <span className="type-caption text-[var(--text-secondary)]">Auto</span>
                   </div>
                   <SelectMenu
                     ariaLabel="Category"
@@ -960,7 +960,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 <span>{showRawText ? 'Hide raw text' : 'View raw text'}</span>
               </button>
               {showRawText && (
-                <div className="mt-2 p-3 rounded-[16px] glass-flat text-[12px] font-mono whitespace-pre-wrap max-h-36 overflow-y-auto font-tabular">
+                <div className="mt-2 p-3 rounded-[16px] glass-flat type-caption whitespace-pre-wrap max-h-36 overflow-y-auto font-tabular">
                   {ocrRawText || 'No raw text'}
                 </div>
               )}

@@ -50,12 +50,12 @@ export const Avatar: React.FC<AvatarProps> = ({
       role="img"
       aria-label={name}
       className={cn(
-        'relative inline-flex items-center justify-center rounded-full font-semibold select-none border shrink-0 overflow-hidden',
+        'relative inline-flex items-center justify-center rounded-full !font-semibold select-none border shrink-0 overflow-hidden',
         {
-          'w-8 h-8 text-xs': size === 'sm',
-          'w-10 h-10 text-sm': size === 'md',
-          'w-12 h-12 text-base': size === 'lg',
-          'w-14 h-14 text-lg': size === 'xl',
+          'w-8 h-8 type-caption': size === 'sm',
+          'w-10 h-10 type-footnote': size === 'md',
+          'w-12 h-12 type-body': size === 'lg',
+          'w-14 h-14 type-title': size === 'xl',
         },
         colorClass,
         className

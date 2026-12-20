@@ -583,7 +583,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                             {share.name}
                           </span>
                           {isPayer && (
-                            <span className="text-[12px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
+                            <span className="type-caption !font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
                               PAYER
                             </span>
                           )}

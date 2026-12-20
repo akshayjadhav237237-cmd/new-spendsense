@@ -77,10 +77,10 @@ export const Pill: React.FC<PillProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 font-medium rounded-full border border-transparent select-none transition-colors',
+        'inline-flex items-center gap-1.5 !font-medium rounded-full border border-transparent select-none transition-colors',
         {
-          'px-2 py-0.5 text-[12px] leading-tight': size === 'sm',
-          'px-2.5 py-1 text-xs leading-normal': size === 'md',
+          'px-2 py-0.5 type-caption leading-tight': size === 'sm',
+          'px-2.5 py-1 type-caption leading-normal': size === 'md',
         },
         container,
         className

@@ -196,8 +196,8 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             <FileText className="w-4 h-4 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">Lending statement</h2>
-            <p className="text-xs text-[var(--text-secondary)] font-normal">
+            <h2 className="type-body !font-semibold text-[var(--text-primary)]">Lending statement</h2>
+            <p className="type-caption text-[var(--text-secondary)] font-normal">
               {borrower.name} • {statementData.items.length} entries
             </p>
           </div>
@@ -209,7 +209,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           <Button
             type="button"
             variant="outline"
-            className="flex-1 min-h-[44px] h-11 text-sm font-medium border-[var(--border-subtle)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]"
+            className="flex-1 min-h-[44px] h-11 type-footnote !font-medium border-[var(--border-subtle)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]"
             onClick={handleSave}
             disabled={isGenerating || isFetchingPayments || paymentsFailed || !activeOutput || isSaving}
             isLoading={isSaving}
@@ -222,7 +222,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           <Button
             type="button"
             variant="primary"
-            className="flex-1 min-h-[44px] h-11 text-sm font-medium shadow-md shadow-primary/20"
+            className="flex-1 min-h-[44px] h-11 type-footnote !font-medium shadow-md shadow-primary/20"
             onClick={handleShare}
             disabled={isGenerating || isFetchingPayments || paymentsFailed || !activeOutput || isSharing}
             isLoading={isSharing}
@@ -248,7 +248,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               aria-selected={activeFormat === 'png'}
               onClick={() => setActiveFormat('png')}
               className={cn(
-                'inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] text-xs font-semibold rounded-lg transition-all',
+                'inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] type-caption !font-semibold rounded-lg transition-all',
                 activeFormat === 'png'
                   ? 'bg-[var(--bg-base)] text-[var(--text-primary)] shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -263,7 +263,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               aria-selected={activeFormat === 'pdf'}
               onClick={() => setActiveFormat('pdf')}
               className={cn(
-                'inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] text-xs font-semibold rounded-lg transition-all',
+                'inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] type-caption !font-semibold rounded-lg transition-all',
                 activeFormat === 'pdf'
                   ? 'bg-[var(--bg-base)] text-[var(--text-primary)] shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -291,7 +291,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               type="button"
               onClick={resetZoom}
               aria-label="Reset zoom to 100%"
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center px-2 py-1 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] tabular-nums select-none"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center px-2 py-1 type-caption !font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] tabular-nums select-none"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -324,28 +324,28 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
         {/* Financial Overview Card */}
         <div className="grid grid-cols-3 gap-2 p-3 bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] rounded-[24px] border border-[var(--border-subtle)]">
           <div>
-            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
+            <span className="type-caption !font-semibold text-[var(--text-secondary)]">
               Total lent
             </span>
-            <div className="text-xs sm:text-sm font-bold text-lend mt-0.5 tabular-nums">
+            <div className="type-caption !font-bold text-lend mt-0.5 tabular-nums">
               {formatCurrencyString(statementData.summary.totalLent)}
             </div>
           </div>
           <div>
-            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
+            <span className="type-caption !font-semibold text-[var(--text-secondary)]">
               Total paid
             </span>
-            <div className="text-xs sm:text-sm font-bold text-income mt-0.5 tabular-nums">
+            <div className="type-caption !font-bold text-income mt-0.5 tabular-nums">
               {formatCurrencyString(statementData.summary.totalPaid)}
             </div>
           </div>
           <div>
-            <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
+            <span className="type-caption !font-semibold text-[var(--text-secondary)]">
               Balance
             </span>
             <div
               className={cn(
-                'text-xs sm:text-sm font-bold mt-0.5 tabular-nums',
+                'type-caption !font-bold mt-0.5 tabular-nums',
                 isOutstanding ? 'text-borrow' : 'text-income'
               )}
             >
@@ -371,8 +371,8 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               <div className="w-12 h-12 rounded-[24px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] flex items-center justify-center text-[var(--accent)]">
                 <Clock size={24} />
               </div>
-              <p className="text-sm font-medium text-[var(--text-primary)]">Making statement...</p>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="type-footnote !font-medium text-[var(--text-primary)]">Making statement...</p>
+              <p className="type-caption text-[var(--text-secondary)]">
                 One moment
               </p>
               <div className="w-48 space-y-2 pt-2">
@@ -406,12 +406,12 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               {generatedImage ? (
                 // Use crisp 2x rendering of the statement for the PDF visual preview
                 <div className="relative w-full max-w-[760px] rounded-[16px] border border-[var(--border-subtle)] overflow-hidden bg-[var(--bg-base)]">
-                  <div className="bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] text-[12px] font-semibold px-3 py-1.5 flex items-center justify-between border-b border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
+                  <div className="bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] type-caption !font-semibold px-3 py-1.5 flex items-center justify-between border-b border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
                     <span className="flex items-center gap-1.5">
                       <FileText size={20} />
                       PDF ready
                     </span>
-                    <span className="text-[12px] font-mono text-[var(--text-secondary)] tabular-nums">
+                    <span className="type-caption text-[var(--text-secondary)] tabular-nums">
                       {generatedPdf.filename}
                     </span>
                   </div>
@@ -424,10 +424,10 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               ) : (
                 <div className="w-full max-w-[760px] h-[480px] bg-[var(--bg-surface)] rounded-[16px] border border-[var(--border-subtle)] flex flex-col items-center justify-center p-6 text-center space-y-3">
                   <FileText size={24} className="text-[var(--accent)]" />
-                  <div className="text-sm font-semibold text-[var(--text-primary)]">
+                  <div className="type-footnote !font-semibold text-[var(--text-primary)]">
                     {generatedPdf.filename}
                   </div>
-                  <div className="text-xs text-[var(--text-secondary)] max-w-sm">
+                  <div className="type-caption text-[var(--text-secondary)] max-w-sm">
                     Share it or save it.
                   </div>
                 </div>
@@ -436,8 +436,8 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-2">
               <WarningCircle className="w-8 h-8 text-[var(--text-secondary)]" />
-              <p className="text-sm font-medium text-[var(--text-primary)]">No statement</p>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="type-footnote !font-medium text-[var(--text-primary)]">No statement</p>
+              <p className="type-caption text-[var(--text-secondary)]">
                 Couldn't make a statement for this person.
               </p>
             </div>
@@ -447,7 +447,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
         {/* Settlement Status Note */}
         <div
           className={cn(
-            'flex items-start gap-2.5 p-3 rounded-[16px] border text-xs',
+            'flex items-start gap-2.5 p-3 rounded-[16px] border type-caption',
             isSettled
               ? 'bg-income/10 border-income/20 text-income-dark dark:text-income'
               : isOutstanding

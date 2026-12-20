@@ -228,9 +228,9 @@ export const GoalCard: React.FC<GoalCardProps> = ({
 
       {/* Progress Bar Section with Specular Highlight */}
       <div className="space-y-1.5 relative z-10">
-        <div className="flex items-baseline justify-between text-xs">
+        <div className="flex items-baseline justify-between type-caption">
           <span className="type-caption text-[var(--text-secondary)]">
-            <strong className="text-[var(--text-primary)] font-bold font-tabular text-sm">
+            <strong className="text-[var(--text-primary)] !font-bold font-tabular type-footnote">
               {formatINR(goal.current_amount, { showDecimals: false })}
             </strong>{' '}
             / {formatINR(goal.target_amount, { showDecimals: false })}
@@ -346,7 +346,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
               placeholder="e.g. 1500"
               value={fundsAmount}
               onChange={(e) => setFundsAmount(e.target.value)}
-              className="text-lg font-bold font-tabular rounded-[12px]"
+              className="type-title !font-bold font-tabular rounded-[12px]"
               autoFocus
             />
           </div>
