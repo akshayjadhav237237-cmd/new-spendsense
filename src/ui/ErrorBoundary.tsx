@@ -412,7 +412,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         variant="primary"
                         size="md"
                         fullWidth
-                        className="bg-[var(--semantic-expense)] hover:bg-red-700 text-[var(--semantic-expense-foreground)] border-[var(--semantic-expense-border)]"
+                        className="bg-[var(--semantic-expense)] hover:opacity-90 text-[var(--semantic-expense-foreground)] border-[var(--semantic-expense-border)]"
                         onClick={this.handleConfirmFactoryReset}
                         disabled={this.state.isResetting}
                         data-testid="confirm-factory-reset-btn"
@@ -453,7 +453,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             variant="primary"
                             size="md"
                             fullWidth
-                            className="mt-3 bg-emerald-600 hover:bg-emerald-500 text-white"
+                            className="mt-3 bg-[var(--semantic-success)] hover:opacity-90 text-[var(--semantic-success-foreground)]"
                             onClick={this.handleRestoreLatestBackup}
                             disabled={this.state.isRestoring}
                             data-testid="restore-last-backup-btn"

@@ -113,20 +113,6 @@
 }
 
 /* Hairline Precision Borders */
-.hairline-b {
-  border-bottom-width: 0.5px;
-  border-bottom-color: var(--border-hairline, rgba(0, 0, 0, 0.06));
-}
-
-.hairline-t {
-  border-top-width: 0.5px;
-  border-top-color: var(--border-hairline, rgba(0, 0, 0, 0.06));
-}
-
-.hairline-border {
-  border-width: 0.5px;
-  border-color: var(--border-hairline, rgba(0, 0, 0, 0.06));
-}
 
 /* Liquid glass surfaces (all colours come from theme tokens) */
 .glass,
@@ -238,15 +224,8 @@ textarea:not([aria-hidden="true"]) {
 }
 
 /* Safe Area insets synced from native WindowInsets / env() */
-.pt-safe {
-  padding-top: var(--ss-inset-top, 0px);
-}
 .pb-safe {
   padding-bottom: var(--ss-inset-bottom, 0px);
-}
-.px-safe {
-  padding-left: var(--ss-inset-left, 0px);
-  padding-right: var(--ss-inset-right, 0px);
 }
 
 /* Native CSS scroll virtualization for large lists */

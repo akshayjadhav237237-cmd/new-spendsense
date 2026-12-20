@@ -83,12 +83,12 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
 
             {/* Description */}
             <p className="text-sm text-[var(--text-secondary,hsl(var(--muted-foreground)))] mb-4 leading-relaxed font-normal">
-              SQLite integrity check reported a database anomaly or corruption. To prevent data corruption or transaction loss, you can immediately restore your database from the last healthy snapshot.
+              Some of your data couldn't be read. Restore your last backup to get it back. Anything added after that backup will be lost.
             </p>
 
             {/* Details Box */}
             {errorMessage && (
-              <div className="mb-5 rounded-lg bg-[var(--semantic-expense-subtle)] dark:bg-black/60 border border-[var(--semantic-expense-border)] p-3 font-mono text-xs text-[var(--semantic-expense-fg)] break-words max-h-24 overflow-y-auto">
+              <div className="mb-5 rounded-lg bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] p-3 font-mono text-xs text-[var(--semantic-expense-fg)] break-words max-h-24 overflow-y-auto">
                 <div className="flex items-center gap-1.5 font-bold text-[var(--semantic-expense-fg)] mb-1">
                   <Database size={14} /> Details
                 </div>
@@ -106,7 +106,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             <div className="flex flex-col sm:flex-row gap-3 mt-6">
               <Button
                 variant="destructive"
-                className="w-full justify-center bg-[var(--semantic-expense)] hover:bg-red-700 text-[var(--semantic-expense-foreground)] font-semibold py-2.5 shadow-lg shadow-red-950/40"
+                className="w-full justify-center bg-[var(--semantic-expense)] hover:opacity-90 text-[var(--semantic-expense-foreground)] font-semibold py-2.5 shadow-sm"
                 onClick={handleRestore}
                 isLoading={isRestoring}
                 leftIcon={!isRestoring ? <ArrowCounterClockwise size={18} weight="bold" /> : undefined}

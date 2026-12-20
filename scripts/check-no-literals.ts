@@ -15,14 +15,6 @@ const RGB_COLOR_REGEX = /rgba?\([^)]+\)/g;
 const HSL_COLOR_REGEX = /hsla?\([^)]+\)/g;
 const TAILWIND_PALETTE_REGEX = /(^|[^a-z-])(bg|text|border|ring|from|to|via|fill|stroke|outline|divide|placeholder|shadow)-(red|rose|amber|emerald|green|blue|yellow|orange|sky|lime|teal|cyan|violet|purple|fuchsia|pink|indigo|slate|gray|zinc|neutral|stone)-[0-9]{2,3}/g;
 
-const PALETTE_ALLOWLIST = new Set([
-  // solid fill, needs a foreground token
-  'src/ui/ErrorBoundary.tsx:456',
-  // unmatched hover/shadow classes (no mapping rule for solid hover:bg-* or shadow-*)
-  'src/ui/DatabaseIntegrityModal.tsx:109',
-  'src/ui/ErrorBoundary.tsx:415',
-]);
-
 interface Violation {
   file: string;
   line: number;
@@ -50,8 +42,6 @@ function scanDir(dir: string, violations: Violation[]) {
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
           if (line.trim().startsWith('//') || line.trim().startsWith('*')) continue;
-          const loc = `${relPath}:${i + 1}`;
-          if (PALETTE_ALLOWLIST.has(loc)) continue;
 
           for (const match of line.matchAll(TAILWIND_PALETTE_REGEX)) {
             const cls = match[0].replace(/^[^a-z]/, '');
