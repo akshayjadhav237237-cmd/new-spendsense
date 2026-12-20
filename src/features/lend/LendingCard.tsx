@@ -4,14 +4,13 @@ import {
   Bell,
   Plus,
   PencilSimple,
-  CaretDown,
   ArrowCounterClockwise,
   Calendar,
+  ClockCounterClockwise,
   FileText,
   Trash,
 } from '@/ui/icons';
 import { Avatar } from '../../ui/Avatar';
-import { Button } from '../../ui/button';
 import { RowActionMenu } from '../../ui/RowActionMenu';
 import { PaymentHistory } from './PaymentHistory';
 import { formatIndianDate } from '../../core/format/date';
@@ -24,6 +23,7 @@ import {
   formatLendingStatusLabel,
   LENDING_UI_STATUS,
 } from './types';
+import { getDueInfo, DUE_TONE_CLASS } from './dueDate';
 
 export interface LendingCardProps {
   item: LendingWithDetails;
@@ -70,22 +70,10 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
       ? Math.min(100, Math.max(0, Math.round(((originalAmount - remainingAmount) / originalAmount) * 100)))
       : 0;
 
-  const overdueInfo = useMemo(() => {
-    if (isSettled) return null;
-
-    const targetDate = item.due_date || item.created_at;
-    const now = Date.now();
-    const diffTime = now - targetDate;
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays >= 7 && diffDays <= 30) {
-      return { text: `${diffDays}d ago`, isDanger: false };
-    }
-    if (diffDays > 30) {
-      return { text: `${diffDays}d overdue`, isDanger: true };
-    }
-    return null;
-  }, [isSettled, item.due_date, item.created_at]);
+  const due = useMemo(
+    () => getDueInfo(item.due_date, isSettled),
+    [item.due_date, isSettled]
+  );
 
   const handleQuickSettleClick = async () => {
     if (isSettling) return;
@@ -125,6 +113,12 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
         },
       },
       {
+        id: 'history',
+        label: isHistoryExpanded ? 'Hide payments' : 'Payments',
+        icon: <ClockCounterClockwise size={16} weight="regular" />,
+        onSelect: () => setIsHistoryExpanded((v) => !v),
+      },
+      {
         id: 'statement',
         label: 'Statement',
         icon: <FileText size={16} weight="regular" />,
@@ -147,40 +141,55 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
         onSelect: () => onDelete?.(item),
       },
     ],
-    [item, isSettled, onDelete, onEdit, onOpenStatement, onScheduleReminder, onRemind, onUndoReturned]
+    [item, isSettled, isHistoryExpanded, onDelete, onEdit, onOpenStatement, onScheduleReminder, onRemind, onUndoReturned]
   );
 
   const statusTextClass = {
     [LENDING_UI_STATUS.RETURNED]: 'text-[var(--semantic-success-fg)]',
     [LENDING_UI_STATUS.PARTIAL]: 'text-[var(--semantic-info-fg)]',
     [LENDING_UI_STATUS.OVERDUE]: 'text-[var(--semantic-expense-fg)]',
-    [LENDING_UI_STATUS.PENDING]: 'text-[var(--semantic-warning-fg)]',
-  }[uiStatus] || 'text-[var(--semantic-warning-fg)]';
+    [LENDING_UI_STATUS.PENDING]: 'text-[var(--text-tertiary)]',
+  }[uiStatus] || 'text-[var(--text-tertiary)]';
 
   const progressFill = isSettled
     ? 'bg-[var(--semantic-success-fg)]'
+    : due?.tone === 'danger'
+    ? 'bg-[var(--semantic-expense-fg)]'
     : item.type === 'borrowed'
     ? 'bg-[var(--semantic-warning-fg)]'
     : 'bg-[var(--accent)]';
+
+  const name = item.borrower_name || 'Someone';
+  const statusLabel =
+    due?.tone === 'danger'
+      ? 'Overdue'
+      : isSettled
+      ? formatLendingStatusLabel(uiStatus)
+      : item.type === 'borrowed'
+      ? 'You owe'
+      : uiStatus === LENDING_UI_STATUS.PARTIAL
+      ? 'Part paid'
+      : 'Owes you';
+  const subline = compact
+    ? formatIndianDate(item.created_at, 'medium')
+    : item.note || formatIndianDate(item.created_at, 'medium');
 
   return (
     <div
       data-lending-id={item.id}
       className={cn(
         'relative select-none touch-pan-y',
-        compact ? 'rounded-[18px]' : 'rounded-[24px] ss-list-row-lg',
+        compact ? 'rounded-[18px]' : 'rounded-[22px]',
         isSettled && 'opacity-80 transition-opacity hover:opacity-100'
       )}
     >
       <div
         className={cn(
-          'relative z-10 flex w-full touch-pan-y flex-col',
-          compact
-            ? 'gap-2 rounded-[18px] bg-[var(--bg-base)] p-3'
-            : 'glass-flat gap-3 rounded-[24px] p-4'
+          'relative z-10 flex w-full touch-pan-y flex-col gap-1.5',
+          compact ? 'rounded-[18px] bg-[var(--bg-base)] px-3 py-2' : 'glass-flat rounded-[22px] px-3 py-2.5'
         )}
       >
-        {/* Borrower, amount remaining, menu */}
+        {/* Row 1: who, how much is left, menu */}
         <div className="flex items-center gap-1">
           {compact ? (
             <div className="flex min-h-[44px] min-w-0 flex-1 flex-col justify-center">
@@ -188,123 +197,104 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
                 {item.note || 'Loan'}
               </span>
               <span className="block truncate type-caption text-[var(--text-tertiary)]">
-                {formatIndianDate(item.created_at, 'medium')}
+                {subline}
+                {due && <span className={cn('font-semibold', DUE_TONE_CLASS[due.tone])}> · {due.label}</span>}
               </span>
             </div>
           ) : (
-          <button
-            type="button"
-            data-testid="borrower-profile-btn"
-            onClick={() => onOpenProfile?.(item.borrower_id)}
-            className="group flex min-h-[48px] min-w-0 flex-1 items-center gap-3 rounded-[16px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-          >
-            <span aria-hidden="true" className="shrink-0">
-              <Avatar name={item.borrower_name || 'Someone'} size="md" className="shrink-0" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate type-headline font-semibold text-[var(--text-primary)]">
-                {item.borrower_name || 'Someone'}
+            <button
+              type="button"
+              data-testid="borrower-profile-btn"
+              onClick={() => onOpenProfile?.(item.borrower_id)}
+              className="group flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-[14px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <span aria-hidden="true" className="shrink-0">
+                <Avatar name={name} size="sm" className="shrink-0" />
               </span>
-              <span className="block truncate type-footnote text-[var(--text-tertiary)]">
-                {item.note || formatIndianDate(item.created_at, 'medium')}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate type-subhead font-semibold text-[var(--text-primary)]">{name}</span>
+                <span className="block truncate type-caption text-[var(--text-tertiary)]">
+                  {due ? <span className={cn('font-semibold', DUE_TONE_CLASS[due.tone])}>{due.label}</span> : subline}
+                  {due && item.note ? ` · ${item.note}` : ''}
+                </span>
+                <span className="sr-only"> — View profile</span>
               </span>
-              <span className="sr-only"> — View profile</span>
-            </span>
-          </button>
+            </button>
           )}
 
           <div className="shrink-0 pl-1 text-right">
-            <div className="type-headline font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
-              {formatINR(remainingAmount, { showDecimals: !Number.isInteger(remainingAmount) })}
+            <div className="type-subhead font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
+              {formatINR(isSettled ? originalAmount : remainingAmount, {
+                showDecimals: !Number.isInteger(isSettled ? originalAmount : remainingAmount),
+              })}
             </div>
-            <div className={cn('type-caption font-semibold', overdueInfo?.isDanger ? 'text-[var(--semantic-expense-fg)]' : statusTextClass)}>
-              {overdueInfo?.isDanger ? overdueInfo.text : formatLendingStatusLabel(uiStatus)}
+            <div className={cn('type-caption font-medium', due?.tone === 'danger' ? DUE_TONE_CLASS.danger : statusTextClass)}>
+              {statusLabel}
             </div>
           </div>
 
           <RowActionMenu items={menuItems} ariaLabel={`Actions for ${item.borrower_name || 'loan'}`} />
         </div>
 
-        {/* Repayment progress */}
-        <div className="space-y-1.5">
-          <div
-            role="progressbar"
-            aria-valuenow={percentagePaid}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`Repayment progress: ${percentagePaid}%`}
-            className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--accent-subtle)]"
-          >
+        {/* Row 2: progress and the main actions */}
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 space-y-1">
             <div
-              style={{ width: `${percentagePaid}%` }}
-              className={cn('h-full rounded-full transition-[width]', progressFill)}
-            />
-          </div>
-          <div className="flex items-center justify-between type-caption text-[var(--text-tertiary)] font-tabular">
-            <span className="truncate">
+              role="progressbar"
+              aria-valuenow={percentagePaid}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Repayment progress: ${percentagePaid}%`}
+              className="relative h-1 w-full overflow-hidden rounded-full bg-[var(--accent-subtle)]"
+            >
+              <div style={{ width: `${percentagePaid}%` }} className={cn('h-full rounded-full transition-[width]', progressFill)} />
+            </div>
+            <div className="truncate type-caption text-[var(--text-tertiary)] font-tabular">
               {totalPaid > 0
-                ? `${formatINR(totalPaid, { showDecimals: false })} of ${formatINR(originalAmount, { showDecimals: false })}`
+                ? `${formatINR(totalPaid, { showDecimals: false })} of ${formatINR(originalAmount, { showDecimals: false })} back`
                 : `${formatINR(originalAmount, { showDecimals: false })} ${item.type === 'borrowed' ? 'borrowed' : 'lent'}`}
-            </span>
+            </div>
+          </div>
+
+          {isSettled ? (
             <button
               type="button"
-              onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
-              aria-expanded={isHistoryExpanded}
-              aria-label={isHistoryExpanded ? 'Hide history' : 'Payment history'}
-              className="-mr-2 flex min-h-[44px] shrink-0 cursor-pointer select-none items-center gap-1 rounded-full px-2 type-caption font-medium text-[var(--text-secondary)] outline-none transition-colors hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              onClick={() => onUndoReturned(item)}
+              aria-label={`Undo loan for ${name}`}
+              className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-full px-3 type-footnote font-semibold text-[var(--text-secondary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95"
             >
-              <span>History</span>
-              <CaretDown
-                size={12}
-                weight="bold"
-                className={cn('transition-transform duration-150', isHistoryExpanded && 'rotate-180')}
-              />
+              <ArrowCounterClockwise size={14} weight="bold" />
+              Undo
             </button>
-          </div>
+          ) : (
+            <div className="flex shrink-0 items-center gap-1.5">
+              {item.type === 'lent' && !compact && (
+                <button
+                  type="button"
+                  onClick={handleRemindClick}
+                  aria-label={`Remind ${name}`}
+                  title="WhatsApp reminder"
+                  className="glass-flat flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95"
+                >
+                  <Bell size={18} weight="regular" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onRecordPayment(item)}
+                aria-label={`Record payment for ${name}`}
+                title="Record payment"
+                className="flex min-h-[44px] items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 type-footnote font-semibold text-[var(--accent-foreground)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:scale-95"
+              >
+                <Plus size={14} weight="bold" />
+                Payment
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Actions */}
-        {isSettled ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => onUndoReturned(item)}
-            aria-label={`Undo loan for ${item.borrower_name || 'borrower'}`}
-            className="w-full gap-1.5 type-footnote font-semibold"
-            leftIcon={<ArrowCounterClockwise size={14} weight="bold" />}
-          >
-            Undo settle
-          </Button>
-        ) : (
-          <div className={cn('grid gap-2', item.type === 'lent' && !compact ? 'grid-cols-2' : 'grid-cols-1')}>
-            {item.type === 'lent' && !compact && (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={handleRemindClick}
-                aria-label={`Remind ${item.borrower_name || 'borrower'}`}
-                className="gap-1.5 type-footnote font-semibold"
-                leftIcon={<Bell size={14} weight="regular" />}
-                title="WhatsApp reminder"
-              >
-                Remind
-              </Button>
-            )}
-            <Button
-              size="sm"
-              onClick={() => onRecordPayment(item)}
-              aria-label={`Record payment for ${item.borrower_name || 'borrower'}`}
-              className="gap-1 type-footnote font-semibold"
-              leftIcon={<Plus size={14} weight="bold" />}
-              title="Record payment"
-            >
-              Payment
-            </Button>
-          </div>
-        )}
-
         {isHistoryExpanded && (
-          <div className="overflow-hidden border-t border-[var(--border-hairline)] pt-2.5">
+          <div className="overflow-hidden border-t border-[var(--border-hairline)] pt-2">
             <PaymentHistory lendingId={item.id} />
           </div>
         )}

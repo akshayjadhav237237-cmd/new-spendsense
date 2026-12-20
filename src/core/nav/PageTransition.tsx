@@ -29,7 +29,7 @@ export const PageTransition: React.FC<PageTransitionProps> = ({
     direction > 0 ? 'ss-tab-enter-right' : direction < 0 ? 'ss-tab-enter-left' : undefined;
 
   return (
-    <div key={tabKey} className={cn('w-full flex-1 flex flex-col min-h-0', enterClass, className)}>
+    <div key={tabKey} className={cn('w-full flex-1 flex flex-col', enterClass, className)}>
       {children}
     </div>
   );

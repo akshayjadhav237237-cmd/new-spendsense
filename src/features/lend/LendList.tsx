@@ -12,7 +12,6 @@ import {
   HandCoins,
   Bell,
   CheckCircle,
-  SlidersHorizontal,
   Plus,
 } from '@/ui/icons';
 import { LendingCard } from './LendingCard';
@@ -61,16 +60,16 @@ export const LendList: React.FC<LendListProps> = ({
   onRemindAll,
 }) => {
   const [activeTab, setActiveTab] = useState<LendTab>('pending');
-  const [typeFilter, setTypeFilter] = useState<LendTypeFilter>('all');
   const [visibleLimit, setVisibleLimit] = useState<number>(30);
 
   useEffect(() => {
     setVisibleLimit(30);
-  }, [activeTab, typeFilter]);
+  }, [activeTab]);
 
   // Compute metrics for liquid glass summary card
   const bannerMetrics = useMemo(() => {
     let pendingToCollect = 0;
+    let youOwe = 0;
     const activeBorrowerSet = new Set<string>();
 
     for (const item of lendings) {
@@ -83,11 +82,14 @@ export const LendList: React.FC<LendListProps> = ({
           pendingToCollect += remaining;
           activeBorrowerSet.add(item.borrower_id || item.borrower_name || item.id);
         }
+      } else if (!isItemSettled && remaining > 0) {
+        youOwe += remaining;
       }
     }
 
     return {
       pendingToCollect,
+      youOwe,
       activeBorrowersCount: activeBorrowerSet.size,
     };
   }, [lendings]);
@@ -100,13 +102,9 @@ export const LendList: React.FC<LendListProps> = ({
 
       if (activeTab === 'pending' && isItemSettled) return false;
       if (activeTab === 'returned' && !isItemSettled) return false;
-
-      // 2. Type filter
-      if (typeFilter !== 'all' && item.type !== typeFilter) return false;
-
       return true;
     });
-  }, [lendings, activeTab, typeFilter]);
+  }, [lendings, activeTab]);
 
   // Pending lent loans eligible for batch reminders
   const pendingLentLoans = useMemo(() => {
@@ -118,13 +116,40 @@ export const LendList: React.FC<LendListProps> = ({
   }, [lendings]);
 
   // One entry per person, so lending to someone again doesn't stack another card.
-  const groups = useMemo(() => groupLoansByPerson(displayedItems), [displayedItems]);
+  // Money you borrowed gets its own small section under the people who owe you.
+  const allGroups = useMemo(() => groupLoansByPerson(displayedItems), [displayedItems]);
+  const groups = useMemo(() => allGroups.filter((g) => g.type === 'lent'), [allGroups]);
+  const borrowedGroups = useMemo(() => allGroups.filter((g) => g.type === 'borrowed'), [allGroups]);
   const owingPeople = useMemo(
     () => new Set(pendingLentLoans.map((l) => l.borrower_id || l.borrower_name)).size,
     [pendingLentLoans]
   );
 
-  const typeFilterActive = typeFilter !== 'all';
+  const renderGroup = (group: BorrowerGroup) => {
+    const handlers = {
+      onEdit,
+      onRecordPayment,
+      onQuickSettle,
+      onUndoReturned,
+      onScheduleReminder,
+      onOpenProfile,
+      onOpenStatement,
+      onDelete,
+      onRemind: onRemindPerson ? (l: LendingWithDetails) => onRemindPerson(l.borrower_id) : undefined,
+    };
+    return group.loans.length === 1 ? (
+      <LendingCard key={group.key} item={group.loans[0]} {...handlers} />
+    ) : (
+      <BorrowerGroupCard
+        key={group.key}
+        group={group}
+        {...handlers}
+        onRemindPerson={(g) => onRemindPerson?.(g.borrowerId)}
+        onPersonPayment={(g) => onPersonPayment?.(g.borrowerId, g.type)}
+        onSettleAll={onSettleAll}
+      />
+    );
+  };
 
   return (
     <div className="space-y-4">
@@ -136,7 +161,13 @@ export const LendList: React.FC<LendListProps> = ({
             {formatINR(bannerMetrics.pendingToCollect, { showDecimals: !Number.isInteger(bannerMetrics.pendingToCollect) })}
           </p>
           <p className="type-footnote text-[var(--text-tertiary)]">
-            {bannerMetrics.activeBorrowersCount} {bannerMetrics.activeBorrowersCount === 1 ? 'borrower' : 'borrowers'}
+            {bannerMetrics.activeBorrowersCount} {bannerMetrics.activeBorrowersCount === 1 ? 'person' : 'people'}
+            {bannerMetrics.youOwe > 0 && (
+              <span className="text-[var(--semantic-warning-fg)] font-medium">
+                {' · you owe '}
+                <span className="font-tabular">{formatINR(bannerMetrics.youOwe, { showDecimals: !Number.isInteger(bannerMetrics.youOwe) })}</span>
+              </span>
+            )}
           </p>
         </div>
 
@@ -163,7 +194,7 @@ export const LendList: React.FC<LendListProps> = ({
         </div>
       </div>
 
-      {/* Tabs + lent/borrowed filter */}
+      {/* Tabs */}
       <div className="flex items-center gap-2">
         <div role="tablist" aria-label="Lending filters" className="flex min-w-0 flex-1 select-none items-center rounded-[18px] bg-[var(--accent-subtle)] p-1">
           {(
@@ -190,22 +221,6 @@ export const LendList: React.FC<LendListProps> = ({
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            setTypeFilter(typeFilter === 'all' ? 'lent' : typeFilter === 'lent' ? 'borrowed' : 'all')
-          }
-          aria-label={`Filter: ${typeFilter}`}
-          title="Filter by lent or borrowed"
-          className={`flex h-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-            typeFilterActive
-              ? 'bg-[var(--accent-subtle)] px-3 type-footnote font-semibold capitalize text-[var(--accent)]'
-              : 'glass-flat w-11 text-[var(--text-secondary)]'
-          }`}
-        >
-          <SlidersHorizontal size={18} weight="regular" />
-          {typeFilterActive && <span>{typeFilter}</span>}
-        </button>
       </div>
 
       {/* 3. Empty States per Tab */}
@@ -253,32 +268,8 @@ export const LendList: React.FC<LendListProps> = ({
         </div>
       ) : (
         /* 4. Paginated List of Memoized Lending Cards */
-        <div className="space-y-3">
-          {groups.slice(0, visibleLimit).map((group) => {
-            const handlers = {
-              onEdit,
-              onRecordPayment,
-              onQuickSettle,
-              onUndoReturned,
-              onScheduleReminder,
-              onOpenProfile,
-              onOpenStatement,
-              onDelete,
-              onRemind: onRemindPerson ? (l: LendingWithDetails) => onRemindPerson(l.borrower_id) : undefined,
-            };
-            return group.loans.length === 1 ? (
-              <LendingCard key={group.key} item={group.loans[0]} {...handlers} />
-            ) : (
-              <BorrowerGroupCard
-                key={group.key}
-                group={group}
-                {...handlers}
-                onRemindPerson={(g) => onRemindPerson?.(g.borrowerId)}
-                onPersonPayment={(g) => onPersonPayment?.(g.borrowerId, g.type)}
-                onSettleAll={onSettleAll}
-              />
-            );
-          })}
+        <div className="space-y-2">
+          {groups.slice(0, visibleLimit).map(renderGroup)}
           {groups.length > visibleLimit && (
             <div className="pt-2 flex justify-center">
               <button
@@ -289,6 +280,20 @@ export const LendList: React.FC<LendListProps> = ({
                 Show more ({groups.length - visibleLimit})
               </button>
             </div>
+          )}
+
+          {borrowedGroups.length > 0 && (
+            <section aria-label="Money you borrowed" className="space-y-2 pt-3">
+              <div className="flex items-baseline justify-between px-1">
+                <h2 className="type-footnote font-semibold text-[var(--text-secondary)]">You borrowed</h2>
+                {bannerMetrics.youOwe > 0 && activeTab !== 'returned' && (
+                  <span className="type-caption font-tabular text-[var(--text-tertiary)]">
+                    {formatINR(bannerMetrics.youOwe, { showDecimals: !Number.isInteger(bannerMetrics.youOwe) })} to pay back
+                  </span>
+                )}
+              </div>
+              {borrowedGroups.map(renderGroup)}
+            </section>
           )}
         </div>
       )}

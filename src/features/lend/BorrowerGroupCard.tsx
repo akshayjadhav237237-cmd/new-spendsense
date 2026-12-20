@@ -6,13 +6,13 @@
 import React, { useMemo, useState } from 'react';
 import { Bell, CaretDown, Check, FileText, Plus, User } from '@/ui/icons';
 import { Avatar } from '../../ui/Avatar';
-import { Button } from '../../ui/button';
 import { RowActionMenu } from '../../ui/RowActionMenu';
 import { formatINR } from '../../core/format/currency';
 import { cn } from '../../ui/utils';
 import type { LendingWithDetails } from '../../db/types';
 import { LendingCard, type LendingCardProps } from './LendingCard';
 import { isLendingSettled } from './types';
+import { getDueInfo, DUE_TONE_CLASS } from './dueDate';
 
 export interface BorrowerGroup {
   key: string;
@@ -118,105 +118,118 @@ export const BorrowerGroupCard: React.FC<BorrowerGroupCardProps> = React.memo(
       [group, allSettled, onSettleAll, loanHandlers.onOpenProfile, loanHandlers.onOpenStatement]
     );
 
+    // The most urgent open due date speaks for the whole person.
+    const due = useMemo(() => {
+      let best: ReturnType<typeof getDueInfo> = null;
+      for (const l of group.loans) {
+        const d = getDueInfo(l.due_date, isLendingSettled(l));
+        if (d && (!best || d.daysLeft < best.daysLeft)) best = d;
+      }
+      return best;
+    }, [group.loans]);
+
+    const lastOn = new Date(group.latest).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
     return (
-      <div data-borrower-group={group.key} className={cn('rounded-[24px] select-none', allSettled && 'opacity-80')}>
-        <div className="glass-flat flex w-full flex-col gap-3 rounded-[24px] p-4">
+      <div data-borrower-group={group.key} className={cn('rounded-[22px] select-none', allSettled && 'opacity-80')}>
+        <div className="glass-flat flex w-full flex-col gap-1.5 rounded-[22px] px-3 py-2.5">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="flex min-h-[48px] min-w-0 flex-1 items-center gap-3 rounded-[16px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              aria-label={`${group.name}, ${count} loans. ${expanded ? 'Hide loans' : 'Show loans'}`}
+              className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-[14px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <span aria-hidden="true" className="shrink-0">
-                <Avatar name={group.name} size="md" />
+                <Avatar name={group.name} size="sm" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate type-headline font-semibold text-[var(--text-primary)]">{group.name}</span>
-                <span className="block truncate type-footnote text-[var(--text-tertiary)]">
-                  {count} loans · last on{' '}
-                  {new Date(group.latest).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                <span className="flex items-center gap-1 type-subhead font-semibold text-[var(--text-primary)]">
+                  <span className="truncate">{group.name}</span>
+                  <CaretDown size={12} weight="bold" className={cn('shrink-0 text-[var(--text-tertiary)] transition-transform duration-150', expanded && 'rotate-180')} />
+                </span>
+                <span className="block truncate type-caption text-[var(--text-tertiary)]">
+                  {due ? <span className={cn('font-semibold', DUE_TONE_CLASS[due.tone])}>{due.label}</span> : `${count} loans · last ${lastOn}`}
+                  {due ? ` · ${count} loans` : ''}
                 </span>
               </span>
             </button>
             <div className="shrink-0 pl-1 text-right">
-              <div className="type-headline font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
+              <div className="type-subhead font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
                 {formatINR(shown, { showDecimals: !Number.isInteger(shown) })}
               </div>
               <div
                 className={cn(
-                  'type-caption font-semibold',
-                  allSettled ? 'text-[var(--semantic-success-fg)]' : 'text-[var(--semantic-warning-fg)]'
+                  'type-caption font-medium',
+                  allSettled
+                    ? 'text-[var(--semantic-success-fg)]'
+                    : due?.tone === 'danger'
+                    ? DUE_TONE_CLASS.danger
+                    : 'text-[var(--text-tertiary)]'
                 )}
               >
-                {allSettled ? 'All paid' : group.type === 'borrowed' ? 'You owe' : 'Owes you'}
+                {allSettled ? 'All paid' : due?.tone === 'danger' ? 'Overdue' : group.type === 'borrowed' ? 'You owe' : 'Owes you'}
               </div>
             </div>
             <RowActionMenu items={menuItems} ariaLabel={`Actions for ${group.name}`} />
           </div>
 
-          <div className="space-y-1.5">
-            <div
-              role="progressbar"
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`Paid back: ${pct}%`}
-              className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--accent-subtle)]"
-            >
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1 space-y-1">
               <div
-                style={{ width: `${pct}%` }}
-                className={cn(
-                  'h-full rounded-full transition-[width]',
-                  allSettled ? 'bg-[var(--semantic-success-fg)]' : 'bg-[var(--accent)]'
-                )}
-              />
-            </div>
-            <div className="flex items-center justify-between type-caption text-[var(--text-tertiary)] font-tabular">
-              <span className="truncate">
-                {formatINR(group.lent - group.remaining, { showDecimals: false })} back of{' '}
-                {formatINR(group.lent, { showDecimals: false })}
-              </span>
-              <button
-                type="button"
-                onClick={() => setExpanded((v) => !v)}
-                aria-expanded={expanded}
-                className="-mr-2 flex min-h-[44px] shrink-0 items-center gap-1 rounded-full px-2 type-caption font-medium text-[var(--text-secondary)] outline-none hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                role="progressbar"
+                aria-valuenow={pct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`Paid back: ${pct}%`}
+                className="relative h-1 w-full overflow-hidden rounded-full bg-[var(--accent-subtle)]"
               >
-                <span>{expanded ? 'Hide loans' : `Show ${count} loans`}</span>
-                <CaretDown size={12} weight="bold" className={cn('transition-transform duration-150', expanded && 'rotate-180')} />
-              </button>
+                <div
+                  style={{ width: `${pct}%` }}
+                  className={cn(
+                    'h-full rounded-full transition-[width]',
+                    allSettled
+                      ? 'bg-[var(--semantic-success-fg)]'
+                      : due?.tone === 'danger'
+                      ? 'bg-[var(--semantic-expense-fg)]'
+                      : 'bg-[var(--accent)]'
+                  )}
+                />
+              </div>
+              <div className="truncate type-caption text-[var(--text-tertiary)] font-tabular">
+                {formatINR(group.lent - group.remaining, { showDecimals: false })} of{' '}
+                {formatINR(group.lent, { showDecimals: false })} back
+              </div>
             </div>
+
+            {!allSettled && (
+              <div className="flex shrink-0 items-center gap-1.5">
+                {group.type === 'lent' && (
+                  <button
+                    type="button"
+                    onClick={() => onRemindPerson?.(group)}
+                    aria-label={`Remind ${group.name}`}
+                    className="glass-flat flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-secondary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-95"
+                  >
+                    <Bell size={18} weight="regular" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onPersonPayment?.(group)}
+                  aria-label={`Record payment from ${group.name}`}
+                  className="flex min-h-[44px] items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 type-footnote font-semibold text-[var(--accent-foreground)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:scale-95"
+                >
+                  <Plus size={14} weight="bold" />
+                  Payment
+                </button>
+              </div>
+            )}
           </div>
 
-          {!allSettled && (
-            <div className={cn('grid gap-2', group.type === 'lent' ? 'grid-cols-2' : 'grid-cols-1')}>
-              {group.type === 'lent' && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => onRemindPerson?.(group)}
-                  aria-label={`Remind ${group.name}`}
-                  className="gap-1.5 type-footnote font-semibold"
-                  leftIcon={<Bell size={14} weight="regular" />}
-                >
-                  Remind
-                </Button>
-              )}
-              <Button
-                size="sm"
-                onClick={() => onPersonPayment?.(group)}
-                aria-label={`Record payment from ${group.name}`}
-                className="gap-1 type-footnote font-semibold"
-                leftIcon={<Plus size={14} weight="bold" />}
-              >
-                Payment
-              </Button>
-            </div>
-          )}
-
           {expanded && (
-            <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
+            <div className="space-y-1.5 border-t border-[var(--border-hairline)] pt-2">
               {group.loans.slice(0, visible).map((loan) => (
                 <LendingCard key={loan.id} item={loan} compact {...loanHandlers} />
               ))}

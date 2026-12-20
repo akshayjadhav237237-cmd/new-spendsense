@@ -161,7 +161,7 @@ export const NavShell: React.FC<NavShellProps> = ({
           <PageTransition
             tabKey={currentTab}
             direction={direction}
-            className={cn('flex-1 flex flex-col w-full', currentTab === 'chat' ? 'pb-[calc(5.5rem+var(--ss-inset-bottom,0px))]' : 'ss-screen-pad')}
+            className={cn('flex-1 flex flex-col w-full', currentTab === 'chat' ? 'min-h-0 pb-[calc(5.5rem+var(--ss-inset-bottom,0px))]' : 'ss-screen-pad')}
           >
             <Suspense fallback={<TabChunkFallback />}>
               {renderScreen()}
