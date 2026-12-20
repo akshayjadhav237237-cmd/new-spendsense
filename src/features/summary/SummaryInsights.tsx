@@ -194,7 +194,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
                     type="button"
                     onClick={() => setActiveSlice(activeSlice === s.id ? null : s.id)}
                     aria-pressed={activeSlice === s.id}
-                    className={`w-full min-h-[36px] flex items-center gap-2.5 text-left transition-opacity ${
+                    className={`w-full min-h-[44px] flex items-center gap-2.5 text-left transition-opacity ${
                       dimmed ? 'opacity-40' : ''
                     }`}
                   >

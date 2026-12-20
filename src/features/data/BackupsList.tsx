@@ -299,7 +299,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                   />
                 </div>
               ) : (
-                <p className="text-[var(--semantic-expense-fg)] font-medium">
+                <p className="text-[var(--text-secondary)] font-medium">
                   We'll check the file first, then add its records to what's already here.
                 </p>
               )}

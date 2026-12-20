@@ -30,8 +30,8 @@ export interface SpendHeatmapProps {
 const LEVEL_CLASS: Record<number, string> = {
   0: 'text-[var(--text-secondary)]',
   1: 'bg-[color-mix(in_oklab,var(--accent)_14%,transparent)] text-[var(--text-primary)]',
-  2: 'bg-[color-mix(in_oklab,var(--accent)_32%,transparent)] text-[var(--text-primary)]',
-  3: 'bg-[color-mix(in_oklab,var(--accent)_32%,transparent)] text-[var(--text-primary)]',
+  2: 'bg-[color-mix(in_oklab,var(--accent)_30%,transparent)] text-[var(--text-primary)]',
+  3: 'bg-[color-mix(in_oklab,var(--accent)_55%,transparent)] text-[var(--text-primary)]',
   4: 'bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold',
 };
 
@@ -126,7 +126,9 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
               const isSelected = selected?.dateString === day.dateString;
               const isFutureEmpty = day.isFuture && day.totalSpend === 0;
               const label = `${day.isToday ? 'Today, ' : ''}${formatIndianDate(day.date, 'medium')}: ${
-                day.totalSpend > 0 ? `${money(day.totalSpend)}, ${day.expenseCount} spends` : 'nothing spent'
+                day.totalSpend > 0
+                  ? `${money(day.totalSpend)}, ${day.expenseCount} ${day.expenseCount === 1 ? 'expense' : 'expenses'}`
+                  : 'nothing spent'
               }`;
               return (
                 <button
@@ -207,11 +209,12 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
         </div>
       ) : (
         <div className="mt-2 flex items-center justify-between type-caption text-[var(--text-tertiary)]">
-          <span>Tap a day to see its spends</span>
+          <span>Tap a day to see its expenses</span>
           <span className="flex items-center gap-1" aria-hidden="true">
             Less
             <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_14%,transparent)]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_32%,transparent)]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_30%,transparent)]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_55%,transparent)]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
             More
           </span>

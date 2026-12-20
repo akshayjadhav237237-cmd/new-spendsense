@@ -621,7 +621,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                             }
                             onChange={(e) => setCustomFor(share.borrowerId, e.target.value)}
                             onFocus={(e) => e.currentTarget.select()}
-                            className={`h-9 min-h-[36px] text-right type-footnote font-tabular rounded-[16px] ${
+                            className={`min-h-[44px] text-right type-footnote font-tabular rounded-[16px] ${
                               customPinned.has(share.borrowerId) ? '' : 'text-[var(--text-secondary)]'
                             }`}
                           />
@@ -635,7 +635,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                               type="button"
                               onClick={() => stepPct(share.borrowerId, -5)}
                               aria-label={`Less for ${share.name}`}
-                              className="flex min-h-[44px] min-w-[40px] items-center justify-center text-[var(--text-primary)] active:scale-95"
+                              className="flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-primary)] active:scale-95"
                             >
                               <Minus size={14} weight="bold" />
                             </button>
@@ -662,7 +662,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                               type="button"
                               onClick={() => stepPct(share.borrowerId, 5)}
                               aria-label={`More for ${share.name}`}
-                              className="flex min-h-[44px] min-w-[40px] items-center justify-center text-[var(--text-primary)] active:scale-95"
+                              className="flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-primary)] active:scale-95"
                             >
                               <Plus size={14} weight="bold" />
                             </button>

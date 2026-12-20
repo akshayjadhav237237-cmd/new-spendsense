@@ -201,7 +201,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
             type="button"
             onClick={() => setIsAddFundsOpen(true)}
             aria-label={`Add money to ${goal.name}`}
-            className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 type-footnote font-semibold text-[var(--accent-foreground)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:scale-95"
+            className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 type-footnote font-semibold text-[var(--accent-foreground)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:scale-95"
           >
             <Plus size={14} weight="bold" />
             Add

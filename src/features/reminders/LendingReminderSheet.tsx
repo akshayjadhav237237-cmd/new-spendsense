@@ -386,7 +386,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
                   value={timeHhmm}
                   onChange={(e) => setTimeHhmm(e.target.value || '10:00')}
                   aria-label="Time"
-                  className="min-h-[40px] px-3 rounded-[12px] glass-flat text-[var(--text-primary)] type-subhead font-tabular focus:outline-none"
+                  className="min-h-[44px] px-3 rounded-[12px] glass-flat text-[var(--text-primary)] type-subhead font-tabular focus:outline-none"
                 />
               </div>
               {timeInQuietHours && (

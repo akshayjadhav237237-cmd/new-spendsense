@@ -24,8 +24,8 @@
 
 @layer base {
   :root {
-    --accent: oklch(0.48 0.13 277);
-    --accent-foreground: white;
+    --accent: #1C1C22;
+    --accent-foreground: #FFFFFF;
     --radius: 1.25rem;
     --z-sheet: 70;
     --z-viewer: 75;
@@ -41,8 +41,8 @@
   }
 
   .dark {
-    --accent: oklch(0.80 0.07 277);
-    --accent-foreground: oklch(0.15 0.02 277);
+    --accent: #EDEDF0;
+    --accent-foreground: #0B0B0D;
   }
 
   * {
@@ -239,7 +239,7 @@ textarea:not([aria-hidden="true"]) {
 }
 
 /* Keep bottom navigation labels compact across system font scales so 5 tabs never collide on 320dp */
-nav[aria-label="App Navigation"] [role="tab"] span {
+nav[aria-label="App navigation"] [role="tab"] span {
   font-size: calc(12px * min(var(--ss-text-scale, 1), 1.05));
   line-height: calc(16px * min(var(--ss-text-scale, 1), 1.05));
 }

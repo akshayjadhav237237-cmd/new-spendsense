@@ -292,12 +292,6 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             <span className="type-caption !font-semibold text-[var(--accent)] uppercase">
               Edit details
             </span>
-            <button
-              onClick={() => setIsEditing(false)}
-              className="type-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >
-              Cancel
-            </button>
           </div>
 
           <Input

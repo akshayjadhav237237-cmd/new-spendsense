@@ -274,7 +274,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
                 x={getX((peakPoint as PeakPoint).index)}
                 y={getY((peakPoint as PeakPoint).total) - 8}
                 textAnchor="middle"
-                className="type-caption !font-semibold fill-primary font-tabular"
+                className="type-caption !font-semibold fill-[var(--text-primary)] font-tabular"
               >
                 Peak: {formatINR((peakPoint as PeakPoint).total, { compact: true, showDecimals: false })}
               </text>

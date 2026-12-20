@@ -275,7 +275,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
                     void applyNudge(true, weekday, v);
                   }}
                   aria-label="Time"
-                  className="min-h-[40px] px-3 rounded-[12px] glass-flat text-[var(--text-primary)] type-subhead font-tabular focus:outline-none"
+                  className="min-h-[44px] px-3 rounded-[12px] glass-flat text-[var(--text-primary)] type-subhead font-tabular focus:outline-none"
                 />
               </div>
             </div>

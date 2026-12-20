@@ -23,7 +23,7 @@ export const DEFAULT_CATEGORIES = [
 
 export const DEFAULT_SETTINGS: Record<string, string> = {
   currency: '₹',
-  appearance: 'system',
+  appearance: 'light',
   sms_auto_add: '0',
   sms_review_mode: '1',
   hide_amounts: '0',

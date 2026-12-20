@@ -33,7 +33,7 @@ import java.io.File;
 
 public class MainActivity extends BridgeActivity {
 
-    private String currentTheme = "system";
+    private String currentTheme = "light";
     private String lastInsetsPayloadJson = null;
     // JS bridges are registered once; onResume only re-runs the (guarded) observer script
     private boolean jsBridgesRegistered = false;
@@ -109,8 +109,8 @@ public class MainActivity extends BridgeActivity {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         }
 
-        // Initially follow system scheme for status and navigation bars
-        updateSystemBars(isSystemDarkMode());
+        // Initially default to light mode to match first-launch app default
+        updateSystemBars(false);
 
         registerPlugin(SmsReaderPlugin.class);
         registerPlugin(SmsSenderPlugin.class);
