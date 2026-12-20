@@ -51,18 +51,42 @@ function drawRoundedRect(
 
 const FONT_FAMILY = '"Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
+const RECAP_PALETTES = {
+  light: {
+    bgTop: '#FFFFFF',
+    bgBottom: '#F5F5F7',
+    card: '#FFFFFF',
+    chip: '#F5F5F7',
+    text: '#1D1D1F',
+    textSoft: 'rgba(29, 29, 31, 0.62)',
+    accent: '#4B5563',
+    border: 'rgba(0, 0, 0, 0.08)',
+  },
+  dark: {
+    bgTop: '#131317',
+    bgBottom: '#0A0A0D',
+    card: '#1B1B20',
+    chip: '#131317',
+    text: 'rgba(255, 255, 255, 0.94)',
+    textSoft: 'rgba(255, 255, 255, 0.62)',
+    accent: '#9CA3AF',
+    border: 'rgba(255, 255, 255, 0.09)',
+  },
+} as const;
+
 /**
  * Renders a high-resolution weekly financial recap onto an HTML5 Canvas.
- * Strict neutral Light palette: Primary #1D1D1F, Secondary rgba(29,29,31,0.62),
- * Border rgba(0,0,0,0.08), Background #FFFFFF/#F5F5F7, Accent #4B5563.
+ * Follows the app's neutral light or dark appearance palette.
  */
 export function renderRecapToCanvas(
   recap: WeeklyRecapResult,
   safeToSpend?: SafeToSpendResult,
-  _options?: RecapShareOptions
+  _options?: RecapShareOptions,
+  appearance: 'light' | 'dark' = 'light'
 ): HTMLCanvasElement {
   const width = 1080;
   const height = 1350;
+  const palette = RECAP_PALETTES[appearance];
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -77,10 +101,10 @@ export function renderRecapToCanvas(
     throw new Error('Canvas 2D context unavailable');
   }
 
-  // 1. Calm Neutral Light Background (#FFFFFF to #F5F5F7)
+  // 1. Neutral background gradient matching app appearance
   const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-  bgGrad.addColorStop(0, '#FFFFFF');
-  bgGrad.addColorStop(1, '#F5F5F7');
+  bgGrad.addColorStop(0, palette.bgTop);
+  bgGrad.addColorStop(1, palette.bgBottom);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -90,9 +114,9 @@ export function renderRecapToCanvas(
   const cardH = height - margin * 2;
   ctx.save();
   drawRoundedRect(ctx, margin, margin, cardW, cardH, 36);
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = palette.card;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+  ctx.strokeStyle = palette.border;
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
@@ -101,20 +125,20 @@ export function renderRecapToCanvas(
   ctx.save();
   // SpendSense Tag Pill
   drawRoundedRect(ctx, margin + 40, margin + 48, 150, 40, 20);
-  ctx.fillStyle = '#F5F5F7';
+  ctx.fillStyle = palette.chip;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+  ctx.strokeStyle = palette.border;
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  ctx.fillStyle = '#1D1D1F';
+  ctx.fillStyle = palette.text;
   ctx.font = `700 16px ${FONT_FAMILY}`;
   ctx.textAlign = 'center';
   ctx.fillText('SPENDSENSE', margin + 40 + 75, margin + 48 + 25);
 
   // Date range pill right aligned
   const dateStr = recap.dateRangeFormatted;
-  ctx.fillStyle = 'rgba(29, 29, 31, 0.62)';
+  ctx.fillStyle = palette.textSoft;
   ctx.font = `500 20px ${FONT_FAMILY}`;
   ctx.textAlign = 'right';
   ctx.fillText(dateStr, width - margin - 40, margin + 74);
@@ -123,7 +147,7 @@ export function renderRecapToCanvas(
   // 3. Hero Section: Title & Total Spend
   let currentY = margin + 160;
 
-  ctx.fillStyle = 'rgba(29, 29, 31, 0.62)';
+  ctx.fillStyle = palette.textSoft;
   ctx.font = `600 20px ${FONT_FAMILY}`;
   ctx.textAlign = 'left';
   ctx.fillText('Weekly spend recap', margin + 40, currentY);
@@ -131,7 +155,7 @@ export function renderRecapToCanvas(
   currentY += 80;
   // Hero Amount in INR (with tabular nums)
   const totalAmountStr = formatINR(recap.thisWeekTotal, { showDecimals: false });
-  ctx.fillStyle = '#1D1D1F';
+  ctx.fillStyle = palette.text;
   ctx.font = `700 84px ${FONT_FAMILY}`;
   ctx.fillText(totalAmountStr, margin + 40, currentY);
 
@@ -140,9 +164,9 @@ export function renderRecapToCanvas(
   const isDown = recap.direction === 'down';
   const isUp = recap.direction === 'up';
 
-  const badgeBg = '#F5F5F7';
-  const badgeBorder = 'rgba(0, 0, 0, 0.08)';
-  const badgeText = '#1D1D1F';
+  const badgeBg = palette.chip;
+  const badgeBorder = palette.border;
+  const badgeText = palette.text;
   const changeSign = isDown ? '↓ ' : isUp ? '↑ ' : '– ';
 
   const changeText = `${changeSign}${Math.abs(recap.percentageChange)}% vs last week (${formatINR(recap.lastWeekTotal, { showDecimals: false })})`;
@@ -173,9 +197,9 @@ export function renderRecapToCanvas(
   ctx.save();
   // Chart background panel
   drawRoundedRect(ctx, chartX, chartY, chartW, chartH, 20);
-  ctx.fillStyle = '#F5F5F7';
+  ctx.fillStyle = palette.chip;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+  ctx.strokeStyle = palette.border;
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -194,31 +218,35 @@ export function renderRecapToCanvas(
     const barY = chartY + chartH - 55 - barH;
 
     // Calm neutral bar styling
+    ctx.save();
     if (item.isBestDay) {
-      ctx.fillStyle = '#1D1D1F'; // Apple primary neutral for best day
+      ctx.fillStyle = palette.text; // Primary neutral for best day
     } else if (item.amount === 0) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillStyle = palette.border;
+      ctx.globalAlpha = appearance === 'light' ? 0.625 : 0.7;
     } else {
-      ctx.fillStyle = 'rgba(29, 29, 31, 0.22)';
+      ctx.fillStyle = palette.text;
+      ctx.globalAlpha = 0.22;
     }
 
     drawRoundedRect(ctx, barX, barY, barWidth, barH, 6);
     ctx.fill();
+    ctx.restore();
 
     // Day label (e.g. "Mon")
-    ctx.fillStyle = item.isBestDay ? '#1D1D1F' : 'rgba(29, 29, 31, 0.62)';
+    ctx.fillStyle = item.isBestDay ? palette.text : palette.textSoft;
     ctx.font = `600 18px ${FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.fillText(item.shortDay, colCenterX, chartY + chartH - 22);
 
     // Value label on top of bar
     if (item.amount > 0) {
-      ctx.fillStyle = 'rgba(29, 29, 31, 0.62)';
+      ctx.fillStyle = palette.textSoft;
       ctx.font = `500 15px ${FONT_FAMILY}`;
       const labelStr = formatINR(item.amount, { compact: true, showDecimals: false });
       ctx.fillText(labelStr, colCenterX, barY - 8);
     } else {
-      ctx.fillStyle = item.isBestDay ? '#1D1D1F' : 'rgba(29, 29, 31, 0.62)';
+      ctx.fillStyle = item.isBestDay ? palette.text : palette.textSoft;
       ctx.font = `600 15px ${FONT_FAMILY}`;
       ctx.fillText('₹0', colCenterX, barY - 8);
     }
@@ -241,14 +269,14 @@ export function renderRecapToCanvas(
   ) => {
     ctx.save();
     drawRoundedRect(ctx, boxX, currentY, colW, colH, 20);
-    ctx.fillStyle = '#F5F5F7';
+    ctx.fillStyle = palette.chip;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.strokeStyle = palette.border;
     ctx.lineWidth = 1;
     ctx.stroke();
 
     // Title
-    ctx.fillStyle = 'rgba(29, 29, 31, 0.62)';
+    ctx.fillStyle = palette.textSoft;
     ctx.font = `600 16px ${FONT_FAMILY}`;
     ctx.textAlign = 'left';
     ctx.fillText(title, boxX + 24, currentY + 38);
@@ -259,7 +287,7 @@ export function renderRecapToCanvas(
     ctx.fillText(valText, boxX + 24, currentY + 86);
 
     // Subtext
-    ctx.fillStyle = 'rgba(29, 29, 31, 0.62)';
+    ctx.fillStyle = palette.textSoft;
     ctx.font = `400 16px ${FONT_FAMILY}`;
     ctx.fillText(subText, boxX + 24, currentY + 128);
     ctx.restore();
@@ -271,7 +299,7 @@ export function renderRecapToCanvas(
     ? formatINR(recap.topCategory.amount, { showDecimals: false })
     : '₹0';
   const topCatSub = recap.topCategory ? `${recap.topCategory.percentage}% of week` : 'No expenses';
-  drawStatBox(margin + 40, 'Top category', topCatName, `${topCatAmount} (${topCatSub})`, '#1D1D1F');
+  drawStatBox(margin + 40, 'Top category', topCatName, `${topCatAmount} (${topCatSub})`, palette.text);
 
   // 2. Best Day
   const bestDayName = recap.bestDay.dayName;
@@ -282,7 +310,7 @@ export function renderRecapToCanvas(
     'Best day',
     bestDayName,
     `${bestDayAmount} • ${bestDaySub}`,
-    '#1D1D1F'
+    palette.text
   );
 
   // 3. Consecutive Streak
@@ -293,7 +321,7 @@ export function renderRecapToCanvas(
     'Logging streak',
     streakDays,
     streakSub,
-    '#4B5563'
+    palette.accent
   );
 
   // 6. Safe-to-Spend Allowance Banner
@@ -302,16 +330,16 @@ export function renderRecapToCanvas(
   ctx.save();
   drawRoundedRect(ctx, margin + 40, currentY, cardW - 80, bannerH, 20);
   const bannerGrad = ctx.createLinearGradient(margin + 40, currentY, margin + 40 + cardW - 80, currentY);
-  bannerGrad.addColorStop(0, '#FFFFFF');
-  bannerGrad.addColorStop(1, '#F5F5F7');
+  bannerGrad.addColorStop(0, palette.card);
+  bannerGrad.addColorStop(1, palette.chip);
   ctx.fillStyle = bannerGrad;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+  ctx.strokeStyle = palette.border;
   ctx.lineWidth = 1;
   ctx.stroke();
 
   // Left text
-  ctx.fillStyle = 'rgba(29, 29, 31, 0.62)';
+  ctx.fillStyle = palette.textSoft;
   ctx.font = `600 18px ${FONT_FAMILY}`;
   ctx.textAlign = 'left';
   ctx.fillText("TODAY'S SAFE-TO-SPEND ALLOWANCE", margin + 70, currentY + 45);
@@ -322,23 +350,26 @@ export function renderRecapToCanvas(
   const remainingDays = safeToSpend ? safeToSpend.daysRemainingInMonth : 1;
   const daysNote = `${remainingDays} ${remainingDays === 1 ? 'day' : 'days'} left this month`;
 
-  ctx.fillStyle = 'rgba(29, 29, 31, 0.62)';
+  ctx.fillStyle = palette.textSoft;
   ctx.font = `400 16px ${FONT_FAMILY}`;
   ctx.fillText(daysNote, margin + 70, currentY + 80);
 
   // Right allowance amount
-  ctx.fillStyle = '#1D1D1F';
+  ctx.fillStyle = palette.text;
   ctx.font = `700 40px ${FONT_FAMILY}`;
   ctx.textAlign = 'right';
   ctx.fillText(`${safeVal}/day`, width - margin - 70, currentY + 68);
   ctx.restore();
 
-  // 7. Footer: Security / Privacy Watermark
+  // 7. Footer watermark
   const footerY = height - margin - 35;
-  ctx.fillStyle = 'rgba(29, 29, 31, 0.45)';
+  ctx.save();
+  ctx.fillStyle = palette.text;
+  ctx.globalAlpha = 0.45;
   ctx.font = `400 16px ${FONT_FAMILY}`;
   ctx.textAlign = 'center';
   ctx.fillText('SpendSense Weekly Recap', width / 2, footerY);
+  ctx.restore();
 
   return canvas;
 }
@@ -414,7 +445,8 @@ function isCancelledShareError(err: unknown): boolean {
 export async function shareRecapImage(
   canvas: HTMLCanvasElement,
   recap: WeeklyRecapResult,
-  runtime?: RecapShareRuntime
+  runtime?: RecapShareRuntime,
+  _appearance: 'light' | 'dark' = 'light'
 ): Promise<RecapShareResult> {
   const shareTitle = 'SpendSense Weekly Recap';
   const streakUnit = recap.streakCount === 1 ? 'day' : 'days';

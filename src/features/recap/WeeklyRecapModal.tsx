@@ -24,6 +24,7 @@ import { formatINR } from '../../core/format/currency';
 import { renderRecapToCanvas, shareRecapImage } from './canvasShare';
 import { cn } from '../../ui/utils';
 import { logError } from '@/core/logging';
+import { useTheme } from '@/theme/useTheme';
 
 export interface WeeklyRecapModalProps {
   isOpen: boolean;
@@ -38,6 +39,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
   recap,
   safeToSpend,
 }) => {
+  const { theme } = useTheme();
   const [isSharing, setIsSharing] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
@@ -58,11 +60,12 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
       setIsSharing(true);
       setShareFeedback(null);
 
-      // Render high-res canvas in light Apple iOS style
-      const canvas = renderRecapToCanvas(recap, safeToSpend);
+      const appearance = theme.resolvedMode;
+      // Render high-res canvas matching the app's current appearance
+      const canvas = renderRecapToCanvas(recap, safeToSpend, undefined, appearance);
 
       // Share via Capacitor / Web Share / Download fallback
-      const result = await shareRecapImage(canvas, recap);
+      const result = await shareRecapImage(canvas, recap, undefined, appearance);
 
       if (result.success) {
         if (result.method === 'download') {
@@ -82,7 +85,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
       setIsSharing(false);
       setTimeout(() => setShareFeedback(null), 3500);
     }
-  }, [recap, safeToSpend]);
+  }, [recap, safeToSpend, theme.resolvedMode]);
 
   if (!isOpen) return null;
 
