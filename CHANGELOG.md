@@ -2,6 +2,35 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.0] — December 2026
+
+### Changed
+- New installs start in Light mode with the Black colour. Purple, Dark and System are still in Settings.
+- Home stays still and only the Recent list scrolls. The + is now an Add button between your balances and Recent. The header shows the date and "Hi, <name>" instead of an initials circle.
+- Lend: cards are about half as tall. Money you borrowed has its own "You borrowed" section. Due dates now show "Due in 3 days", "Due today" or "Overdue by 2 days" in colour.
+- Split: three modes (Equal, Custom, Percent). The last person fills in automatically, and Percent has − / + buttons.
+- Tapping an expense opens its details. Edit, Split, Receipt and Delete are there.
+- Category buttons in the expense form are smaller. Settings → Appearance → Category buttons can show icons only.
+- Settings save on their own. The Save buttons are gone and the currency change now sticks everywhere.
+- Toasts are a small pill that goes away sooner. Repeats update the same toast instead of stacking.
+- Summary:
+  - The category graph shows one category at a time.
+  - Budgets fold to the top 3.
+  - The calendar is calmer and lists a day's spends right under it (no popup, no Top day / Days / Per day boxes).
+  - The pie legend is simpler.
+  - Savings goals are compact, with "Save ₹X/day".
+- Statements save into Downloads/SpendSense/Statements/<person>/<date>.
+- New light glass app icon.
+- SMS: repayments from people who owe you are recorded on their own when the name matches one person, and the app tells you what it added. A money-received SMS no longer shows up twice, and SMS repayments show a small message icon instead of a long note.
+
+### Fixed
+- Other tabs going blank until you restart the app, and a blank screen when coming back from recents.
+- The last card on Lend (and other tabs) hidden behind the bottom bar.
+- Onboarding didn't show after reinstalling, because Android restored old app storage. App storage is no longer backed up.
+- The teal text-cursor handle is now neutral.
+- Receipt scan of PhonePe, GPay and Paytm screenshots no longer uses "Bill Payment Successful" as the merchant. It uses the "Paid to" name or leaves it empty.
+- Expanded pie slice no longer cut off at the edge.
+
 ## [2.10.0] — December 2026
 
 ### Changed
