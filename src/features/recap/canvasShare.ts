@@ -49,7 +49,7 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-const FONT_FAMILY = '"Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+const FONT_FAMILY = '"InterVariable", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif';
 
 const RECAP_PALETTES = {
   light: {

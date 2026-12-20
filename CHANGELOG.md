@@ -2,6 +2,16 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] — December 2026
+
+### Changed
+- Switching tabs now slides: the current screen slides out and the new one slides in from the side of the tab you tapped. It switches instantly if your phone has "Remove animations" turned on.
+- New app font: Inter with optical sizes, the closest open font to the one iPhones use. The ₹ sign now matches the rest of the text.
+- The weekly recap image and statements use the same font.
+
+### Fixed
+- The + button on Home no longer has a white outline.
+
 ## [2.9.0] — December 2026
 
 ### Changed
