@@ -27,7 +27,7 @@
     --accent: #1C1C22;
     --accent-foreground: #FFFFFF;
     --radius: 1.25rem;
-    --bg-scrim: rgba(0, 0, 0, 0.20);
+    --bg-scrim: rgba(0, 0, 0, 0.15);
     --z-sheet: 70;
     --z-viewer: 75;
     --z-confirm-dialog: 80;

@@ -1,7 +1,7 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Plus, Receipt, ArrowUpRight, ArrowDownLeft, Microphone } from '@/ui/icons';
+import { Receipt, Microphone } from '@/ui/icons';
 import { hapticImpact } from '@/core/haptics';
 
 const LazyExpenseFormSheet = lazy(() =>
@@ -14,7 +14,7 @@ const LazyLendingFormSheet = lazy(() =>
 type Sheet = null | { kind: 'expense'; quick: 'add_expense' | 'voice' } | { kind: 'lend'; type: 'lent' | 'borrowed' };
 
 const RADIAL_ANGLES_DEG = [-65, -22, 22, 65] as const;
-const RADIAL_RADIUS_PX = 92;
+const RADIAL_RADIUS_PX = 104;
 
 function getRadialOffset(angleDeg: number): { x: number; y: number } {
   const rad = (angleDeg * Math.PI) / 180;
@@ -24,12 +24,80 @@ function getRadialOffset(angleDeg: number): { x: number; y: number } {
   };
 }
 
+/**
+ * Monochrome line-art banknote with a centered circle and outgoing up-right arrow
+ * at the bottom-right corner, matching the Lend tab icon stroke weight.
+ */
+const LendBanknoteIcon: React.FC = () => {
+  const maskId = useId();
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <defs>
+        <mask id={maskId}>
+          <rect x="0" y="0" width="24" height="24" fill="white" />
+          <rect x="14.5" y="12.25" width="8.5" height="9" rx="1.5" fill="black" />
+        </mask>
+      </defs>
+      <g mask={`url(#${maskId})`}>
+        <rect x="2.5" y="4.5" width="18" height="11.5" rx="2" />
+        <circle cx="11.5" cy="10.25" r="2" />
+      </g>
+      <path d="M16 19.5L21 14.5" />
+      <path d="M17 14.5H21V18.5" />
+    </svg>
+  );
+};
+
+/**
+ * Matching monochrome line-art banknote with a centered circle and incoming down-left
+ * arrow at the bottom-left corner.
+ */
+const BorrowBanknoteIcon: React.FC = () => {
+  const maskId = useId();
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <defs>
+        <mask id={maskId}>
+          <rect x="0" y="0" width="24" height="24" fill="white" />
+          <rect x="1" y="12.25" width="8.5" height="9" rx="1.5" fill="black" />
+        </mask>
+      </defs>
+      <g mask={`url(#${maskId})`}>
+        <rect x="3.5" y="4.5" width="18" height="11.5" rx="2" />
+        <circle cx="12.5" cy="10.25" r="2" />
+      </g>
+      <path d="M8 14.5L3 19.5" />
+      <path d="M7 19.5H3V15.5" />
+    </svg>
+  );
+};
+
 export interface HomeQuickAddProps {
   active: boolean;
 }
 
 /**
- * Semicircle trigger docked to the top centre of the bottom navigation pill (Home tab only).
+ * Semicircle trigger docked flush to the top center of the bottom navigation pill (Home tab only).
  * Opens a portal-rendered radial menu with icon-only actions for Expense, Lent, Borrowed, and Voice.
  */
 export const HomeQuickAdd: React.FC<HomeQuickAddProps> = ({ active }) => {
@@ -92,14 +160,14 @@ export const HomeQuickAdd: React.FC<HomeQuickAddProps> = ({ active }) => {
     {
       id: 'lent',
       label: 'I lent money',
-      icon: <ArrowUpRight size={22} weight="regular" aria-hidden="true" />,
+      icon: <LendBanknoteIcon />,
       angle: RADIAL_ANGLES_DEG[1],
       onSelect: () => openFlow({ kind: 'lend', type: 'lent' }),
     },
     {
       id: 'borrowed',
       label: 'I borrowed money',
-      icon: <ArrowDownLeft size={22} weight="regular" aria-hidden="true" />,
+      icon: <BorrowBanknoteIcon />,
       angle: RADIAL_ANGLES_DEG[2],
       onSelect: () => openFlow({ kind: 'lend', type: 'borrowed' }),
     },
@@ -112,9 +180,9 @@ export const HomeQuickAdd: React.FC<HomeQuickAddProps> = ({ active }) => {
     },
   ];
 
-  // Centre of the semicircle docked on the nav pill's top edge.
+  // Center of the semicircle's flat base docked flush on the nav pill's top edge.
   const originX = anchor ? anchor.left + anchor.width / 2 : 0;
-  const originY = anchor ? anchor.bottom - 14 : 0;
+  const originY = anchor ? anchor.bottom : 0;
 
   return (
     <>
@@ -127,23 +195,24 @@ export const HomeQuickAdd: React.FC<HomeQuickAddProps> = ({ active }) => {
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           onClick={toggleMenu}
-          // Hit area is 56x44 extending strictly ABOVE the nav pill so it never steals taps from the Lend tab below.
-          className="pointer-events-auto absolute left-1/2 bottom-full z-10 flex h-[44px] w-[56px] -translate-x-1/2 items-end justify-center bg-transparent outline-none cursor-pointer group"
+          // 96x48 upward semicircle sits strictly ABOVE the nav pill so it never steals taps from the Lend tab below.
+          className="glass-hero ss-semicircle-shadow pointer-events-auto absolute left-1/2 bottom-full z-10 flex h-12 w-24 -translate-x-1/2 items-center justify-center rounded-t-full outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          <span
-            className={`glass-hero ss-semicircle-shadow flex h-[28px] w-[56px] items-center justify-center rounded-t-full group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)] ${
-              menuOpen ? 'opacity-0' : 'opacity-100'
-            }`}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={`w-6 h-6 translate-y-[4px] text-[var(--hero-foreground)] ${
+              prefersReducedMotion ? '' : 'transition-transform duration-200'
+            } ${menuOpen ? 'rotate-45' : ''}`}
           >
-            <Plus
-              size={20}
-              weight="bold"
-              aria-hidden="true"
-              className={`translate-y-[1px] text-[var(--hero-foreground)] ${
-                prefersReducedMotion ? '' : 'transition-transform duration-200'
-              } ${menuOpen ? 'rotate-45' : ''}`}
-            />
-          </span>
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
         </button>
       )}
 
@@ -152,7 +221,7 @@ export const HomeQuickAdd: React.FC<HomeQuickAddProps> = ({ active }) => {
           <AnimatePresence>
             {active && menuOpen && anchor && (
               <React.Fragment key="home-radial-menu">
-                {/* Scrim with subtle blur — tapping anywhere outside closes the menu */}
+                {/* Scrim sits at z-40 so it dims/blurs only page content behind the z-50 bottom nav bar */}
                 <motion.button
                   type="button"
                   aria-label="Close add menu"
@@ -161,14 +230,14 @@ export const HomeQuickAdd: React.FC<HomeQuickAddProps> = ({ active }) => {
                   exit={{ opacity: 0 }}
                   transition={{ duration: prefersReducedMotion ? 0.12 : 0.18 }}
                   onClick={() => setMenuOpen(false)}
-                  className="fixed inset-0 z-[51] cursor-default bg-[var(--bg-scrim)] backdrop-blur-[2px]"
+                  className="fixed inset-0 z-40 cursor-default bg-[var(--bg-scrim)] backdrop-blur-[2px]"
                 />
 
-                {/* 4 round 48px icon-only buttons arcing upward behind the semicircle */}
+                {/* 4 round 48px icon-only buttons stay sharp at z-50 above the z-40 scrim */}
                 <div
                   role="menu"
                   aria-label="Quick add"
-                  className="pointer-events-none fixed inset-0 z-[52]"
+                  className="pointer-events-none fixed inset-0 z-50"
                 >
                   {actions.map((action, idx) => {
                     const target = getRadialOffset(action.angle);
@@ -217,32 +286,6 @@ export const HomeQuickAdd: React.FC<HomeQuickAddProps> = ({ active }) => {
                     );
                   })}
                 </div>
-
-                {/* Active semicircle rendered above the scrim so + stays crisp and rotated 45° into × */}
-                <button
-                  type="button"
-                  aria-label="Close add menu"
-                  onClick={() => setMenuOpen(false)}
-                  style={{
-                    position: 'fixed',
-                    left: `${anchor.left}px`,
-                    top: `${anchor.top}px`,
-                    width: `${anchor.width}px`,
-                    height: `${anchor.height}px`,
-                  }}
-                  className="pointer-events-auto z-[53] flex items-end justify-center bg-transparent outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                >
-                  <span className="glass-hero ss-semicircle-shadow flex h-[28px] w-[56px] items-center justify-center rounded-t-full">
-                    <Plus
-                      size={20}
-                      weight="bold"
-                      aria-hidden="true"
-                      className={`translate-y-[1px] rotate-45 text-[var(--hero-foreground)] ${
-                        prefersReducedMotion ? '' : 'transition-transform duration-200'
-                      }`}
-                    />
-                  </span>
-                </button>
               </React.Fragment>
             )}
           </AnimatePresence>,
