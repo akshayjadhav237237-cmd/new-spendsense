@@ -154,6 +154,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
         }
       } catch (err) {
         console.error('[SplitBillSheet] Error loading initial data:', err);
+        toast.error("Couldn't load your friends. Close this and try again.");
       }
     }
 
@@ -273,7 +274,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       toast.success(
         existingSplit
           ? 'Split updated'
-          : `Split ${formatINR(expenseTotal)} with ${selectedFriendIds.length} friends`
+          : `Split ${formatINR(expenseTotal)} with ${selectedFriendIds.length} ${selectedFriendIds.length === 1 ? 'friend' : 'friends'}`
       );
 
       onSuccess?.();

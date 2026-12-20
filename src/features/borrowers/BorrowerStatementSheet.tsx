@@ -126,7 +126,6 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         <div className="p-4 rounded-[16px] border border-border bg-card/60 flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Borrower</span>
-            <span className="text-xs text-muted-foreground">ID: {borrower.id}</span>
           </div>
           <div className="text-lg font-bold text-foreground">{borrower.name}</div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">

@@ -537,14 +537,14 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePickReceipt('photos')}
-                  className="px-2.5 py-1 type-caption font-medium text-[var(--text-primary)] hover:bg-[var(--color-surface-subtle,rgba(0,0,0,0.04))] rounded-[8px] transition-colors"
+                  className="min-h-[44px] px-3 flex items-center type-caption font-medium text-[var(--text-primary)] hover:bg-[var(--accent-subtle)] rounded-[8px] transition-colors"
                 >
                   Change
                 </button>
                 <button
                   type="button"
                   onClick={handleRemoveReceipt}
-                  className="w-7 h-7 rounded-[8px] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] transition-colors"
+                  className="min-w-[44px] min-h-[44px] rounded-[8px] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] transition-colors"
                   aria-label="Remove receipt photo"
                 >
                   <X size={16} weight="regular" />

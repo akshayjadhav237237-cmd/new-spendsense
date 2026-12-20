@@ -38,10 +38,10 @@ export const DevSeedButton: React.FC = () => {
   };
 
   const colors: Record<typeof status, string> = {
-    idle:    'var(--color-accent)',
-    running: 'var(--color-warning)',
-    done:    'var(--color-income)',
-    error:   'var(--color-expense)',
+    idle:    'var(--accent)',
+    running: 'var(--semantic-warning)',
+    done:    'var(--semantic-success)',
+    error:   'var(--semantic-expense)',
   };
 
   return (

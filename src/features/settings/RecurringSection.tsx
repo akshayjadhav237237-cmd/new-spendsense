@@ -284,7 +284,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       <span
                         className={`text-[12px] font-semibold px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
                           dueBadge.variant === 'today'
-                            ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                            ? 'bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning-fg)] border-[var(--semantic-warning-border)]'
                             : dueBadge.variant === 'overdue'
                             ? 'bg-destructive/15 text-destructive border-destructive/30'
                             : 'bg-primary/10 text-primary border-primary/25'
@@ -310,7 +310,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       aria-label={isPaused ? 'Resume recurring rule' : 'Pause recurring rule'}
                       title={isPaused ? 'Resume rule' : 'Pause rule'}
                       onClick={() => handleToggleActive(item)}
-                      className={`p-1.5 rounded-lg border transition-colors ${
+                      className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border transition-colors ${
                         isPaused
                           ? 'border-border bg-card text-primary hover:bg-[var(--accent-subtle)]'
                           : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
@@ -329,7 +329,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       aria-label="Edit recurring rule"
                       title="Edit rule"
                       onClick={() => handleOpenEdit(item)}
-                      className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)] transition-colors"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)] transition-colors"
                     >
                       <Edit2 className="w-3.5 h-3.5 stroke-[2]" />
                     </button>
@@ -340,7 +340,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       aria-label="Delete recurring rule"
                       title="Delete rule"
                       onClick={() => setItemToDelete(item)}
-                      className="p-1.5 rounded-lg border border-border bg-card text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-border bg-card text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5 stroke-[2]" />
                     </button>

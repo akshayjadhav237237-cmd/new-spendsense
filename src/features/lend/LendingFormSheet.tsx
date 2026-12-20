@@ -397,7 +397,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                 onClick={() => setType('borrowed')}
                 className={`flex-1 min-h-[44px] py-2 type-caption font-semibold rounded-[12px] flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   type === 'borrowed'
-                    ? 'bg-[var(--semantic-warning)] text-[var(--accent-foreground)] shadow-sm'
+                    ? 'bg-[var(--semantic-warning)] text-[var(--semantic-warning-foreground)] shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -462,9 +462,9 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
               role="status"
               className={`rounded-[12px] border p-3 flex items-start gap-2.5 ${
                 contactPickerNotice.tone === 'error'
-                  ? 'bg-red-500/10 border-red-500/30 text-[var(--text-primary)]'
+                  ? 'bg-[var(--semantic-expense-subtle)] border-[var(--semantic-expense-border)] text-[var(--text-primary)]'
                   : contactPickerNotice.tone === 'warning'
-                    ? 'bg-amber-500/10 border-amber-500/30 text-[var(--text-primary)]'
+                    ? 'bg-[var(--semantic-warning-subtle)] border-[var(--semantic-warning-border)] text-[var(--text-primary)]'
                     : 'bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-primary)]'
               }`}
             >
@@ -473,7 +473,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                 weight="fill"
                 className={`shrink-0 mt-0.5 ${
                   contactPickerNotice.tone === 'error'
-                    ? 'text-red-500'
+                    ? 'text-[var(--semantic-expense-fg)]'
                     : contactPickerNotice.tone === 'warning'
                       ? 'text-[var(--semantic-warning)]'
                       : 'text-[var(--accent)]'

@@ -79,7 +79,7 @@ export const ChatScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 overflow-hidden w-full text-[var(--text-primary)] select-none">
+    <div className="flex flex-col flex-1 h-full min-h-0 overflow-hidden w-full text-[var(--text-primary)]">
       {/* Header */}
       <header className="px-4 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+1rem)] pb-2 shrink-0 z-10">
         <div className="flex items-center justify-between gap-2">
