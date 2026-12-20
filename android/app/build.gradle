@@ -14,8 +14,8 @@ android {
         applicationId "com.spendsense.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 26
-        versionName "2.8.4"
+        versionCode 27
+        versionName "2.8.5"
         resourceConfigurations += ['en', 'hi', 'en_IN']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

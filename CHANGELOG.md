@@ -2,6 +2,23 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.5] — December 2026
+
+### Changed
+- Wording across the app is plainer and consistent: sentence case everywhere, "wallet" instead of "account", "backup" instead of "snapshot", "loans" instead of "lendings", and statements say "Lent", "Paid back" and "Still owed".
+- Statements and the weekly recap image no longer use all-caps labels. Reminder weekday chips read Mo Tu We Th Fr Sa Su.
+- The data-error screen now explains the problem in plain words.
+- Remaining small buttons in receipts, reminders, subscriptions, backups and toasts are easier to tap (at least 44px).
+- Colours and text sizes on the remaining screens now follow the theme and type scale, so Black and Purple look consistent in light and dark mode.
+- A completed savings goal shows a single "Done" label.
+
+### Fixed
+- Chat: "days left this month" now counts today, and "biggest expense" uses your share of split bills.
+- The chat typing bubble matches the assistant's message bubble.
+
+### Removed
+- Unused components and code (offline banner, count-up animation, old home graph, goals wrapper and more).
+
 ## [2.8.4] — December 2026
 
 ### Fixed
