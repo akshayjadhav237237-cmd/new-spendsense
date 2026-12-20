@@ -342,7 +342,7 @@ export function renderRecapToCanvas(
   ctx.fillStyle = palette.textSoft;
   ctx.font = `600 18px ${FONT_FAMILY}`;
   ctx.textAlign = 'left';
-  ctx.fillText("TODAY'S SAFE-TO-SPEND ALLOWANCE", margin + 70, currentY + 45);
+  ctx.fillText('Safe to spend today', margin + 70, currentY + 45);
 
   const safeVal = safeToSpend
     ? formatINR(safeToSpend.safeToSpendToday, { showDecimals: false })
@@ -368,7 +368,7 @@ export function renderRecapToCanvas(
   ctx.globalAlpha = 0.45;
   ctx.font = `400 16px ${FONT_FAMILY}`;
   ctx.textAlign = 'center';
-  ctx.fillText('SpendSense Weekly Recap', width / 2, footerY);
+  ctx.fillText('Made with SpendSense', width / 2, footerY);
   ctx.restore();
 
   return canvas;
@@ -448,7 +448,7 @@ export async function shareRecapImage(
   runtime?: RecapShareRuntime,
   _appearance: 'light' | 'dark' = 'light'
 ): Promise<RecapShareResult> {
-  const shareTitle = 'SpendSense Weekly Recap';
+  const shareTitle = 'SpendSense weekly recap';
   const streakUnit = recap.streakCount === 1 ? 'day' : 'days';
   const shareText = `My SpendSense weekly recap: Spent ${formatINR(recap.thisWeekTotal, { showDecimals: false })} (${recap.percentageChange >= 0 ? '+' : ''}${recap.percentageChange}% vs last week). Logging streak: ${recap.streakCount} ${streakUnit}.`;
 

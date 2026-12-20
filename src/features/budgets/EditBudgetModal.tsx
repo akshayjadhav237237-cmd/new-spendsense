@@ -259,7 +259,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
                       hapticSelection();
                       setSelectedCategoryId(cat.id);
                     }}
-                    className={`flex items-center gap-2 p-2 rounded-[16px] text-left type-caption font-medium min-h-[40px] transition-all border ${
+                    className={`flex items-center gap-2 p-2 rounded-[16px] text-left type-caption font-medium min-h-[44px] transition-all border ${
                       isSelected
                         ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)] font-semibold'
                         : 'border-transparent bg-[var(--bg-glass-elevated)] hover:bg-[var(--bg-glass)] text-[var(--text-primary)]'

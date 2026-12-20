@@ -175,7 +175,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
             <Button
               type="button"
               variant="ghost"
-              className="min-h-[36px] px-3 type-footnote"
+              className="min-h-[44px] px-3 type-footnote"
               onClick={() => setIsLogModalOpen(true)}
             >
               History
@@ -183,7 +183,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
             <Button
               type="button"
               variant="secondary"
-              className="min-h-[36px] px-3 type-footnote whitespace-nowrap"
+              className="min-h-[44px] px-3 type-footnote whitespace-nowrap"
               onClick={handleEvaluateNow}
               disabled={isEvaluating || !globalEnabled}
               isLoading={isEvaluating}

@@ -2,6 +2,24 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] — December 2026
+
+### Changed
+- The weekly recap image now follows light or dark mode, and its labels read "Safe to spend today" and "Made with SpendSense".
+- Android notification and widget text is now sentence case ("SpendSense quick add").
+- Budget category chips, reminder buttons and the chart legend in Summary are easier to tap (at least 44px).
+- Reminder and statement messages end with "Thanks." and a few last labels use sentence case.
+
+### Fixed
+- Closing a sheet or dialog now returns focus to the button that opened it, including Add expense.
+- Errors and warnings now go to the app's own log file (with personal details removed) instead of the browser console, so Data & backups → Export logs captures them.
+
+### Removed
+- Old unused theme colour tokens, duplicate focus-trap and menu-dismiss code, and unused chat suggestions.
+
+### Security
+- Updated a build-tool dependency (tar) to fix a reported vulnerability. It was never part of the app itself.
+
 ## [2.8.5] — December 2026
 
 ### Changed

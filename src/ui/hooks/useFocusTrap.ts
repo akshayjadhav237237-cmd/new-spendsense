@@ -24,6 +24,12 @@ export function useFocusTrap(
   options: UseFocusTrapOptions = {}
 ): void {
   const previousActiveElement = useRef<HTMLElement | null>(null);
+  const wasActive = useRef(false);
+  // Record the opener while rendering, before an autoFocus child takes focus on commit.
+  if (active && !wasActive.current && typeof document !== 'undefined') {
+    previousActiveElement.current = document.activeElement as HTMLElement | null;
+  }
+  wasActive.current = active;
   const {
     initialFocusRef,
     onlyFocusIfOutside = false,
@@ -35,8 +41,6 @@ export function useFocusTrap(
 
   useEffect(() => {
     if (!active) return;
-
-    previousActiveElement.current = document.activeElement as HTMLElement | null;
 
     const timer = setTimeout(() => {
       if (!onlyFocusIfOutside) {

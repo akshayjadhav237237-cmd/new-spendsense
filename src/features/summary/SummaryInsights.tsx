@@ -188,7 +188,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
                   type="button"
                   onClick={() => setActiveSlice(activeSlice === s.id ? null : s.id)}
                   aria-pressed={activeSlice === s.id}
-                  className={`w-full min-h-[32px] flex items-center gap-2 rounded-[10px] px-1.5 text-left transition-colors ${
+                  className={`w-full min-h-[44px] flex items-center gap-2 rounded-[10px] px-1.5 text-left transition-colors ${
                     activeSlice === s.id ? 'bg-[var(--accent-subtle)]' : ''
                   }`}
                 >
