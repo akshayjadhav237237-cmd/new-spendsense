@@ -39,7 +39,7 @@ import {
   sendBatchReminders,
 } from '../src/features/lend/reminders';
 import { isLendingSettled, getLendingUiStatus, formatLendingStatusLabel } from '../src/core/data/status';
-import { detectIntent, processUserQuery, QUICK_SUGGESTIONS } from '../src/features/chat/chatEngine';
+import { detectIntent, processUserQuery } from '../src/features/chat/chatEngine';
 import { checkAndProcessRecurring } from '../src/features/settings/recurringEngine';
 import { generateBackupPayload, validateBackupPayload } from '../src/features/data/exportImport';
 import { saveFileToWebStore, getFileFromWebStore, deleteFileFromWebStore } from '../src/core/files/webStore';

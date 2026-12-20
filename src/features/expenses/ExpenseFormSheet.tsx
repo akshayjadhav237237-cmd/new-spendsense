@@ -35,14 +35,6 @@ export interface ExpenseFormSheetProps {
   onExpenseSaved?: (expense: Expense) => void;
 }
 
-const getTodayString = (): string => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
-
 export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
   isOpen,
   onClose,
@@ -60,7 +52,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
   const [amount, setAmount] = useState<string>('');
   const [categoryId, setCategoryId] = useState<string>('cat_food');
   const [note, setNote] = useState<string>('');
-  const [dateString, setDateString] = useState<string>(getTodayString());
+  const [dateString, setDateString] = useState<string>(toLocalDateInputValue());
   const [paymentMode, setPaymentMode] = useState<string>('upi');
   const [accountId, setAccountId] = useState<string>('');
 
@@ -92,7 +84,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
     }
   }, [isOpen, initialQuickAction]);
 
-  const todayString = useMemo(() => getTodayString(), []);
+  const todayString = useMemo(() => toLocalDateInputValue(), []);
 
   // Initialize or reset form when sheet opens or initialExpense changes
   useEffect(() => {
@@ -125,7 +117,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
       setAmount('');
       setCategoryId('cat_food');
       setNote('');
-      setDateString(getTodayString());
+      setDateString(toLocalDateInputValue());
       setPaymentMode('upi');
       setAccountId(defaultAccount?.id || accounts[0]?.id || '');
       setReceiptFileOrUri(null);

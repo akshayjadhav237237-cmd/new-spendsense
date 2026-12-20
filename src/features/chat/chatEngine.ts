@@ -23,13 +23,6 @@ export type ChatIntent =
   | 'summarize'
   | 'fallback';
 
-export const QUICK_SUGGESTIONS = [
-  'How much did I spend this month?',
-  'How can I save more?',
-  "What's my biggest expense?",
-  'Compare with last month',
-] as const;
-
 /**
  * Detect the financial intent from user query using rule-based keyword matching.
  */

@@ -255,30 +255,30 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
       return (
         <div
-          className="fixed inset-0 z-[var(--z-error-boundary)] min-h-screen w-full flex items-center justify-center p-4 bg-[var(--bg-base,hsl(var(--background)))] text-[var(--text-primary,hsl(var(--foreground)))] select-none overflow-y-auto"
+          className="fixed inset-0 z-[var(--z-error-boundary)] min-h-screen w-full flex items-center justify-center p-4 bg-[var(--bg-base)] text-[var(--text-primary)] select-none overflow-y-auto"
           data-testid="error-boundary-screen"
           role="alert"
           aria-live="assertive"
         >
           {/* Fallback Card */}
-          <div className="w-full max-w-md rounded-3xl bg-[var(--bg-surface-elevated,hsl(var(--card)))] border border-[var(--border-subtle,hsl(var(--border)))] p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
+          <div className="w-full max-w-md rounded-3xl bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
             {/* Error Warning Icon */}
             <div className="w-16 h-16 rounded-[24px] bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning-fg)] border border-[var(--semantic-warning-border)] flex items-center justify-center mb-4">
               <AlertTriangle size={24} aria-hidden="true" />
             </div>
 
-            <h2 className="type-title !font-bold tracking-tight text-[var(--text-primary,hsl(var(--foreground)))]">
+            <h2 className="type-title !font-bold tracking-tight text-[var(--text-primary)]">
               Something went wrong
             </h2>
 
-            <p className="mt-2 type-caption text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed max-w-xs">
+            <p className="mt-2 type-caption text-[var(--text-secondary)] leading-relaxed max-w-xs">
               Try again. If it keeps happening, restore your last backup.
             </p>
 
             {/* Collapsible Error Technical Stack */}
             {this.state.error && (
-              <details className="mt-4 w-full text-left bg-black/5 dark:bg-black/40 rounded-[16px] p-3 type-caption text-[var(--text-secondary,hsl(var(--muted-foreground)))] overflow-x-auto border border-[var(--border-subtle,hsl(var(--border)))]">
-                <summary className="cursor-pointer font-semibold text-[var(--text-primary,hsl(var(--foreground)))] select-none">
+              <details className="mt-4 w-full text-left bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] rounded-[16px] p-3 type-caption text-[var(--text-secondary)] overflow-x-auto border border-[var(--border-subtle)]">
+                <summary className="cursor-pointer font-semibold text-[var(--text-primary)] select-none">
                   Details
                 </summary>
                 <p className="mt-2 text-[var(--semantic-expense-fg)] whitespace-pre-wrap break-all select-text type-caption leading-relaxed">
@@ -341,9 +341,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               aria-labelledby="recovery-dialog-title"
               data-testid="restore-from-backup-dialog"
             >
-              <div className="w-full max-w-md rounded-3xl bg-[var(--bg-base,hsl(var(--card)))] border border-[var(--border-subtle,hsl(var(--border)))] p-6 text-left relative overflow-hidden text-[var(--text-primary,hsl(var(--foreground)))]">
+              <div className="w-full max-w-md rounded-3xl bg-[var(--bg-base)] border border-[var(--border-subtle)] p-6 text-left relative overflow-hidden text-[var(--text-primary)]">
                 {/* Modal Header */}
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle,hsl(var(--border)))]">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-[16px] bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] text-[var(--accent)] flex items-center justify-center">
                       <RotateCcw className="w-4 h-4" />
@@ -351,13 +351,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                     <div>
                       <h3
                         id="recovery-dialog-title"
-                        className="type-body !font-bold text-[var(--text-primary,hsl(var(--foreground)))]"
+                        className="type-body !font-bold text-[var(--text-primary)]"
                       >
                         {this.state.confirmFactoryReset
                           ? 'Confirm reset'
                           : 'App Recovery & Reset'}
                       </h3>
-                      <p className="type-caption text-[var(--text-secondary,hsl(var(--muted-foreground)))]">
+                      <p className="type-caption text-[var(--text-secondary)]">
                         {this.state.confirmFactoryReset
                           ? 'This action cannot be undone'
                           : 'Safely recover your SpendSense data'}
@@ -366,7 +366,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   </div>
                   <button
                     onClick={this.handleCloseResetModal}
-                    className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-muted,hsl(var(--muted-foreground)))] hover:text-[var(--text-primary,hsl(var(--foreground)))] hover:bg-[var(--bg-surface)] transition-colors"
+                    className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors"
                     aria-label="Close dialog"
                     data-testid="dialog-close-btn"
                   >
@@ -378,7 +378,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 {this.state.isLoadingBackups ? (
                   <div className="py-8 flex flex-col items-center justify-center text-center">
                     <CircleNotch className="w-6 h-6 animate-spin text-[var(--accent)] mb-2" />
-                    <p className="type-caption text-[var(--text-secondary,hsl(var(--muted-foreground)))]">
+                    <p className="type-caption text-[var(--text-secondary)]">
                       Looking for backups...
                     </p>
                   </div>
@@ -432,18 +432,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             <span className="type-caption !font-bold px-2 py-0.5 rounded-full bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)] border border-[var(--semantic-success-border)]">
                               Best option
                             </span>
-                            <span className="type-caption text-[var(--text-muted,hsl(var(--muted-foreground)))] flex items-center gap-1">
+                            <span className="type-caption text-[var(--text-muted)] flex items-center gap-1">
                               <ClockCounterClockwise className="w-3.5 h-3.5" />
                               {formatBackupDate(this.state.backupsList[0].created_at)}
                             </span>
                           </div>
 
-                          <h4 className="type-footnote !font-semibold text-[var(--text-primary,hsl(var(--foreground)))] flex items-center gap-1.5">
+                          <h4 className="type-footnote !font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                             <RotateCcw className="w-4 h-4 text-[var(--semantic-success-fg)]" />
                             Restore last backup
                           </h4>
 
-                          <p className="mt-1 type-caption text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed">
+                          <p className="mt-1 type-caption text-[var(--text-secondary)] leading-relaxed">
                             Restores backup ({this.state.backupsList[0].record_count} records,{' '}
                             {formatBytes(this.state.backupsList[0].size)}). Resets corrupted transient
                             state without losing your financial history.
@@ -466,12 +466,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         </div>
 
                         {/* Option 2: Reset to Factory (Destructive) */}
-                        <div className="rounded-[24px] bg-[var(--bg-surface,hsl(var(--secondary)))] border border-[var(--border-subtle,hsl(var(--border)))] p-4">
-                          <h4 className="type-caption !font-semibold text-[var(--text-primary,hsl(var(--foreground)))] flex items-center gap-1.5">
+                        <div className="rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4">
+                          <h4 className="type-caption !font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                             <Trash className="w-3.5 h-3.5 text-[var(--semantic-expense-fg)]" />
                             Erase and start over
                           </h4>
-                          <p className="mt-1 type-caption text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed">
+                          <p className="mt-1 type-caption text-[var(--text-secondary)] leading-relaxed">
                             Deletes all your data on this phone. You'll be asked to confirm.
                           </p>
                           <Button
@@ -500,12 +500,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         </div>
 
                         {/* Emergency Export */}
-                        <div className="rounded-[24px] bg-[var(--bg-surface,hsl(var(--secondary)))] border border-[var(--border-subtle,hsl(var(--border)))] p-4">
-                          <h4 className="type-caption !font-semibold text-[var(--text-primary,hsl(var(--foreground)))] flex items-center gap-1.5">
+                        <div className="rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4">
+                          <h4 className="type-caption !font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                             <DownloadSimple className="w-3.5 h-3.5 text-[var(--semantic-info-fg)]" />
                             Export your data first
                           </h4>
-                          <p className="mt-1 type-caption text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed">
+                          <p className="mt-1 type-caption text-[var(--text-secondary)] leading-relaxed">
                             Save a copy before you erase anything.
                           </p>
                           <Button

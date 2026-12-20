@@ -60,11 +60,11 @@ export const SETTINGS_GLOBAL_KILL_SWITCH_KEY = 'reminders_global_enabled';
  * Standard Wave 1 itemized reminder format.
  */
 export const DEFAULT_REMINDER_TEMPLATE =
-  "Hi {name}, quick reminder about the {original} for {reason}. You've paid back {repaid} so far, so {remaining} is left. Send it whenever you can. Thanks";
+  "Hi {name}, quick reminder about the {original} for {reason}. You've paid back {repaid} so far, so {remaining} is left. Send it whenever you can. Thanks.";
 
 /** Used instead of the default when nothing has been paid back yet. */
 export const DEFAULT_REMINDER_TEMPLATE_UNPAID =
-  'Hi {name}, quick reminder about the {remaining} for {reason}. Send it whenever you can. Thanks';
+  'Hi {name}, quick reminder about the {remaining} for {reason}. Send it whenever you can. Thanks.';
 
 /**
  * ISO Weekdays (1 = Monday, 7 = Sunday).

@@ -185,9 +185,9 @@ export function buildReminderMessage(lending: LendingWithDetails): string {
   ).toLocaleString('en-IN');
 
   if (!lending.total_paid || lending.total_paid <= 0) {
-    return `Hi ${name}, quick reminder about the ₹${original} for ${reason} (${date}). Send it whenever you can. Thanks`;
+    return `Hi ${name}, quick reminder about the ₹${original} for ${reason} (${date}). Send it whenever you can. Thanks.`;
   }
-  return `Hi ${name}, quick reminder about the ₹${original} for ${reason} (${date}). You've paid back ₹${repaid} so far, so ₹${remaining} is left. Send it whenever you can. Thanks`;
+  return `Hi ${name}, quick reminder about the ₹${original} for ${reason} (${date}). You've paid back ₹${repaid} so far, so ₹${remaining} is left. Send it whenever you can. Thanks.`;
 }
 
 /**

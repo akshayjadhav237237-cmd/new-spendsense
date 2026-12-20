@@ -160,10 +160,10 @@ export function buildStatementData({
   if (!settlementNote) {
     if (settlementStatus === 'settled') {
       settlementNote =
-        "Everything's been paid back and we're fully settled. Thanks";
+        "Everything's been paid back and we're fully settled. Thanks.";
     } else if (settlementStatus === 'overdue') {
       settlementNote =
-        "Some of this is past the date we agreed on. Let me know when you can send the balance. Thanks";
+        "Some of this is past the date we agreed on. Let me know when you can send the balance. Thanks.";
     } else {
       settlementNote =
         'Here is everything so far. If anything looks off, just tell me.';

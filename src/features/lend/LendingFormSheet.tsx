@@ -433,7 +433,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="type-footnote font-medium text-[var(--text-secondary)]">
-                {type === 'lent' ? 'Name *' : 'Name *'}
+                Name *
               </label>
               {hasContactPicker && (
                 <button

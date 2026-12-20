@@ -28,7 +28,7 @@ import { borrowersRepo } from '../src/db/repositories/borrowers';
 import { isLendingSettled, getLendingUiStatus, formatLendingStatusLabel } from '../src/core/data/status';
 import { computeThemeTokens, resolveMode } from '../src/theme/engine';
 import { ModeType } from '../src/theme/types';
-import { processUserQuery, QUICK_SUGGESTIONS } from '../src/features/chat/chatEngine';
+import { processUserQuery } from '../src/features/chat/chatEngine';
 import { saveFileToWebStore, getFileFromWebStore, deleteFileFromWebStore } from '../src/core/files/webStore';
 import { readReceipt } from '../src/core/files/fileService';
 import { cleanPhoneNumber } from '../src/features/lend/reminders';
@@ -459,28 +459,19 @@ async function runQ3BugRegression() {
     // 1. Verify input box is NEVER disabled (prevents freeze)
     const inputNeverDisabled = chatInputCode.includes('disabled={false}') || !chatInputCode.includes('disabled={isTyping}');
 
-    // 2. Test response generation for all 4 quick suggestion chips
-    let chipResponsesGenerated = 0;
-    for (const chip of QUICK_SUGGESTIONS) {
-      const response = await processUserQuery(chip);
-      if (response && response.length > 20) {
-        chipResponsesGenerated++;
-      }
-    }
-
-    // 3. Test follow-up custom query immediately
+    // 2. Test follow-up custom query immediately
     const followupQuery = 'How much did I spend on food?';
     const followupResponse = await processUserQuery(followupQuery);
     const followupSuccess = Boolean(followupResponse && followupResponse.length > 10);
 
-    const passed = inputNeverDisabled && chipResponsesGenerated === QUICK_SUGGESTIONS.length && followupSuccess;
+    const passed = inputNeverDisabled && followupSuccess;
     record(
       6,
       'AI chat freeze prevention after chip tap',
       passed,
       passed
-        ? `ChatInput element has explicit disabled={false} (never freezes). All ${QUICK_SUGGESTIONS.length} quick suggestion chips generated valid responses, and subsequent follow-up queries processed successfully.`
-        : `Chat check failed: inputNeverDisabled=${inputNeverDisabled}, responses=${chipResponsesGenerated}/${QUICK_SUGGESTIONS.length}, followup=${followupSuccess}`
+        ? `ChatInput is never disabled during typing and follow-up queries processed successfully.`
+        : `Chat check failed: inputNeverDisabled=${inputNeverDisabled}, followup=${followupSuccess}`
     );
   } catch (err: any) {
     record(6, 'AI chat freeze prevention after chip tap', false, `Exception: ${err.message}`);

@@ -6,6 +6,5 @@ export { TypingIndicator, type TypingIndicatorProps } from './TypingIndicator';
 export {
   processUserQuery,
   detectIntent,
-  QUICK_SUGGESTIONS,
   type ChatIntent,
 } from './chatEngine';

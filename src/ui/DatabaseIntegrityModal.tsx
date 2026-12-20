@@ -64,7 +64,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 16 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[24px] bg-[var(--bg-base,hsl(var(--card)))] border border-[var(--semantic-expense-border)] p-6 shadow-2xl text-[var(--text-primary,hsl(var(--foreground)))] z-10"
+            className="relative w-full max-w-md overflow-hidden rounded-[24px] bg-[var(--bg-base)] border border-[var(--semantic-expense-border)] p-6 shadow-2xl text-[var(--text-primary)] z-10"
           >
             {/* Header Badge & Icon */}
             <div className="flex items-center gap-3 mb-4">
@@ -75,14 +75,14 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
                 <span className="type-caption !font-bold text-[var(--semantic-expense-fg)] bg-[var(--semantic-expense-subtle)] px-2 py-0.5 rounded-full border border-[var(--semantic-expense-border)]">
                   Something's wrong with your data
                 </span>
-                <h2 id="integrity-modal-title" className="type-title !font-bold text-[var(--text-primary,hsl(var(--foreground)))] mt-1 leading-tight">
+                <h2 id="integrity-modal-title" className="type-title !font-bold text-[var(--text-primary)] mt-1 leading-tight">
                   SpendSense couldn't read part of your data
                 </h2>
               </div>
             </div>
 
             {/* Description */}
-            <p className="type-footnote text-[var(--text-secondary,hsl(var(--muted-foreground)))] mb-4 leading-relaxed font-normal">
+            <p className="type-footnote text-[var(--text-secondary)] mb-4 leading-relaxed font-normal">
               Some of your data couldn't be read. Restore your last backup to get it back. Anything added after that backup will be lost.
             </p>
 
@@ -116,7 +116,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
               </Button>
               <Button
                 variant="secondary"
-                className="w-full sm:w-auto justify-center text-[var(--text-primary,hsl(var(--foreground)))] bg-[var(--bg-surface-elevated,hsl(var(--secondary)))] hover:bg-[var(--bg-surface,hsl(var(--muted)))] border border-[var(--border-subtle,hsl(var(--border)))]"
+                className="w-full sm:w-auto justify-center text-[var(--text-primary)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
                 onClick={onClose}
                 disabled={isRestoring}
               >

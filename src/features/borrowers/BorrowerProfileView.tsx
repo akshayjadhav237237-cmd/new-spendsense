@@ -122,7 +122,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
     if (!borrower || isReminding) return;
     const outstanding = stats?.outstandingBalance || 0;
     const formattedOutstanding = formatINR(outstanding);
-    const message = `Hi ${borrower.name.trim().split(/\s+/)[0]}, quick reminder that ${formattedOutstanding} is still pending between us. Send it whenever you can. Thanks`;
+    const message = `Hi ${borrower.name.trim().split(/\s+/)[0]}, quick reminder that ${formattedOutstanding} is still pending between us. Send it whenever you can. Thanks.`;
 
     try {
       setIsReminding(true);

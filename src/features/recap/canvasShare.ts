@@ -417,7 +417,7 @@ export async function shareRecapImage(
 ): Promise<RecapShareResult> {
   const shareTitle = 'SpendSense Weekly Recap';
   const streakUnit = recap.streakCount === 1 ? 'day' : 'days';
-  const shareText = `My SpendSense Weekly Recap: Spent ${formatINR(recap.thisWeekTotal, { showDecimals: false })} (${recap.percentageChange >= 0 ? '+' : ''}${recap.percentageChange}% vs last week). Logging streak: ${recap.streakCount} ${streakUnit}.`;
+  const shareText = `My SpendSense weekly recap: Spent ${formatINR(recap.thisWeekTotal, { showDecimals: false })} (${recap.percentageChange >= 0 ? '+' : ''}${recap.percentageChange}% vs last week). Logging streak: ${recap.streakCount} ${streakUnit}.`;
 
   const safeEndDate = String(recap.endDate || 'recap')
     .trim()
