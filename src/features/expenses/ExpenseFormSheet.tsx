@@ -18,6 +18,7 @@ import { ScanReceiptModal } from '@/features/ocr';
 import { CategorySuggestionChips, useSuggestCategory } from '@/features/categorize';
 import type { ExpenseWithDetails, Expense, Receipt } from '@/db';
 import { EXPENSE_CATEGORIES, PAYMENT_MODES } from './types';
+import { useCategoryStyle } from './categoryStyle';
 import { Capacitor } from '@capacitor/core';
 import {
   captureReceiptDetailed,
@@ -53,6 +54,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
   // Form State
   const [amount, setAmount] = useState<string>('');
   const [categoryId, setCategoryId] = useState<string>('cat_food');
+  const categoryStyle = useCategoryStyle();
   const [note, setNote] = useState<string>('');
   const [dateString, setDateString] = useState<string>(toLocalDateInputValue());
   const [paymentMode, setPaymentMode] = useState<string>('upi');
@@ -374,7 +376,15 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         {/* Category Selector (12 Categories Grid) */}
         <div className="space-y-1.5">
           <label className="type-footnote font-medium text-[var(--text-secondary)] select-none flex items-center justify-between">
-            <span>Category</span>
+            <span>
+              Category
+              {categoryStyle === 'icons' && (
+                <span className="text-[var(--text-primary)] font-semibold">
+                  {' · '}
+                  {EXPENSE_CATEGORIES.find((c) => c.id === categoryId)?.name ?? ''}
+                </span>
+              )}
+            </span>
             {errors.category && (
               <span className="text-[var(--semantic-expense)] font-normal normal-case type-caption">
                 {errors.category}
@@ -382,7 +392,11 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             )}
           </label>
 
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Category">
+          <div
+            className={`grid gap-1.5 ${categoryStyle === 'icons' ? 'grid-cols-6' : 'grid-cols-4'}`}
+            role="radiogroup"
+            aria-label="Category"
+          >
             {EXPENSE_CATEGORIES.map((cat) => {
               const isSelected = categoryId === cat.id;
               return (
@@ -399,14 +413,18 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                       setErrors((prev) => ({ ...prev, category: undefined }));
                     }
                   }}
-                  className={`inline-flex items-center gap-2 min-h-[44px] pl-3 pr-3.5 rounded-full type-footnote font-medium active:scale-95 transition-all select-none ${
+                  className={`flex min-w-0 flex-col items-center justify-center active:scale-95 transition-colors select-none ${
+                    categoryStyle === 'icons' ? 'aspect-square min-h-[44px] rounded-full' : 'min-h-[52px] gap-0.5 rounded-[14px] px-1 py-1.5'
+                  } ${
                     isSelected
-                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_16px_-8px_var(--accent-glow)]'
-                      : 'glass-flat text-[var(--text-primary)]'
+                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
+                      : 'bg-[var(--bg-glass)] text-[var(--text-primary)]'
                   }`}
                 >
-                  <CategoryIcon category={cat.id} size={18} weight="regular" />
-                  <span className="whitespace-nowrap">{cat.name}</span>
+                  <CategoryIcon category={cat.id} size={categoryStyle === 'icons' ? 20 : 18} weight="regular" />
+                  {categoryStyle === 'compact' && (
+                    <span className="w-full truncate text-center type-caption font-medium">{cat.name}</span>
+                  )}
                 </button>
               );
             })}

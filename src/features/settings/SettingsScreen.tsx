@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useCategoryStyle, setCategoryStyle } from '../expenses/categoryStyle';
 import {
   User,
   CreditCard,
@@ -83,6 +84,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   } = useAccounts();
   const { theme, setMode } = useTheme();
   const [accentPalette, setAccentPalette] = useState<AccentPalette>(() => loadAccentPalette());
+  const categoryStyle = useCategoryStyle();
   const changeAccent = (next: AccentPalette) => {
     saveAccentPalette(next);
     setAccentPalette(next);
@@ -474,6 +476,23 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 px-4 pb-3">
+              <span className="type-subhead text-[var(--text-primary)]">Category buttons</span>
+              <div className="w-[176px] shrink-0">
+                <SegmentedControl
+                  options={[
+                    { value: 'compact', label: 'With names' },
+                    { value: 'icons', label: 'Icons' },
+                  ]}
+                  value={categoryStyle}
+                  onChange={(val) => {
+                    triggerHaptic(10);
+                    setCategoryStyle(val as 'compact' | 'icons');
+                  }}
+                />
               </div>
             </div>
 

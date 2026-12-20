@@ -5,7 +5,8 @@
  * Features:
  * - Liquid Glass look with design tokens & Phosphor icons.
  * - Participant selector chips with inline "+ Add Friend" option.
- * - Mode tabs: Equal, Custom amounts, Percentage, By Shares.
+ * - Mode tabs: Equal, Custom amounts, Percentage. In Custom and Percentage,
+ *   whoever you haven't typed for shares what's left automatically.
  * - Live share preview table showing individual breakdown.
  * - Real-time sum validation with remaining discrepancy pill.
  * - Confirm Split button.
@@ -21,6 +22,8 @@ import {
   Percent,
   Coins,
   Scales,
+  Minus,
+  Plus,
   UserPlus,
   ArrowCounterClockwise,
 } from '@/ui/icons';
@@ -46,6 +49,7 @@ import {
   type SplitParticipantInput,
   type SplitDetails,
 } from './types';
+import { allocate, pinnedIds, touch, unitsToText } from './autoAllocate';
 import type { ExpenseWithDetails, Borrower } from '../../db/types';
 import { logError } from '@/core/logging';
 
@@ -59,8 +63,7 @@ export interface SplitBillSheetProps {
 const MODES: { id: SplitMode; label: string; icon: any }[] = [
   { id: 'equal', label: 'Equal', icon: Scales },
   { id: 'custom', label: 'Custom', icon: Coins },
-  { id: 'percentage', label: 'Pct', icon: Percent },
-  { id: 'shares', label: 'Shares', icon: Users },
+  { id: 'percentage', label: 'Percent', icon: Percent },
 ];
 
 export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
@@ -78,10 +81,11 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
   // Active mode
   const [mode, setMode] = useState<SplitMode>('equal');
 
-  // Per-participant custom/percentage/shares values (keyed by borrowerId)
+  // What was typed per person (keyed by borrowerId), and who was edited, oldest first.
   const [customAmounts, setCustomAmounts] = useState<Record<string, string>>({});
   const [percentages, setPercentages] = useState<Record<string, string>>({});
-  const [sharesWeights, setSharesWeights] = useState<Record<string, string>>({});
+  const [customTouched, setCustomTouched] = useState<string[]>([]);
+  const [pctTouched, setPctTouched] = useState<string[]>([]);
 
   // Inline "Add Friend" form state
   const [isAddingFriend, setIsAddingFriend] = useState<boolean>(false);
@@ -125,34 +129,35 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
         setExistingSplit(split);
 
         if (split && split.shares.length > 0) {
-          // Pre-populate existing split configuration
-          setMode(split.mode);
+          // Pre-populate existing split configuration ("By shares" splits open as custom amounts)
+          setMode(split.mode === 'shares' ? 'custom' : split.mode);
           const friendShares = split.friendShares;
           setSelectedFriendIds(friendShares.map((s) => s.borrower_id));
 
           const initialCustom: Record<string, string> = {};
           const initialPct: Record<string, string> = {};
-          const initialShares: Record<string, string> = {};
 
           split.shares.forEach((s) => {
             initialCustom[s.borrower_id] = s.share.toString();
             if (split.total > 0) {
-              const pct = ((s.share / split.total) * 100).toFixed(1);
-              initialPct[s.borrower_id] = pct;
+              initialPct[s.borrower_id] = ((s.share / split.total) * 100).toFixed(1);
             }
-            initialShares[s.borrower_id] = '1';
           });
 
+          // Friends' saved values stay; you absorb any difference.
+          const friendIds = friendShares.map((s) => s.borrower_id);
           setCustomAmounts(initialCustom);
           setPercentages(initialPct);
-          setSharesWeights(initialShares);
+          setCustomTouched(friendIds);
+          setPctTouched(friendIds);
         } else {
           // Default clean state
           setMode('equal');
           setSelectedFriendIds([]);
           setCustomAmounts({});
           setPercentages({});
-          setSharesWeights({});
+          setCustomTouched([]);
+          setPctTouched([]);
         }
       } catch (err) {
         void logError('APP', err, { where: 'SplitBillSheet.loadInitialData' });
@@ -167,52 +172,49 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
     };
   }, [isOpen, expense]);
 
+  // Everyone in the split, payer first.
+  const participantIds = useMemo(() => [USER_BORROWER_ID, ...selectedFriendIds], [selectedFriendIds]);
+  const totalPaise = Math.round(expenseTotal * 100);
+
+  // Custom: amounts in paise. Percent: tenths of a percent (1000 = 100%).
+  const customUnits = useMemo(
+    () => allocate({ ids: participantIds, typed: customAmounts, touched: customTouched, totalUnits: totalPaise, unitsPerOne: 100 }),
+    [participantIds, customAmounts, customTouched, totalPaise]
+  );
+  const pctUnits = useMemo(
+    () => allocate({ ids: participantIds, typed: percentages, touched: pctTouched, totalUnits: 1000, unitsPerOne: 10 }),
+    [participantIds, percentages, pctTouched]
+  );
+  const customPinned = useMemo(() => new Set(pinnedIds(participantIds, customTouched)), [participantIds, customTouched]);
+  const pctPinned = useMemo(() => new Set(pinnedIds(participantIds, pctTouched)), [participantIds, pctTouched]);
+
+  const setCustomFor = (id: string, value: string) => {
+    setCustomAmounts((prev) => ({ ...prev, [id]: value }));
+    setCustomTouched((prev) => touch(prev, id));
+  };
+  const setPctFor = (id: string, value: string) => {
+    setPercentages((prev) => ({ ...prev, [id]: value }));
+    setPctTouched((prev) => touch(prev, id));
+  };
+  const stepPct = (id: string, delta: number) => {
+    const next = Math.min(1000, Math.max(0, (pctUnits[id] ?? 0) + delta * 10));
+    setPctFor(id, unitsToText(next, 10));
+  };
+
   // Construct participant inputs
   const participantInputs: SplitParticipantInput[] = useMemo(() => {
-    const list: SplitParticipantInput[] = [
-      {
-        borrowerId: USER_BORROWER_ID,
-        name: 'You (Payer)',
-        isPayer: true,
-        customAmount:
-          customAmounts[USER_BORROWER_ID] !== undefined
-            ? parseFloat(customAmounts[USER_BORROWER_ID])
-            : undefined,
-        percentage:
-          percentages[USER_BORROWER_ID] !== undefined
-            ? parseFloat(percentages[USER_BORROWER_ID])
-            : undefined,
-        shares:
-          sharesWeights[USER_BORROWER_ID] !== undefined
-            ? parseFloat(sharesWeights[USER_BORROWER_ID])
-            : 1,
-      },
-    ];
-
-    selectedFriendIds.forEach((friendId) => {
-      const borrower = allBorrowers.find((b) => b.id === friendId);
-      list.push({
-        borrowerId: friendId,
-        name: borrower ? borrower.name : 'Friend',
+    return participantIds.map((id) => {
+      const borrower = id === USER_BORROWER_ID ? undefined : allBorrowers.find((b) => b.id === id);
+      return {
+        borrowerId: id,
+        name: id === USER_BORROWER_ID ? 'You (Payer)' : borrower ? borrower.name : 'Friend',
         phone: borrower?.phone,
-        isPayer: false,
-        customAmount:
-          customAmounts[friendId] !== undefined
-            ? parseFloat(customAmounts[friendId])
-            : undefined,
-        percentage:
-          percentages[friendId] !== undefined
-            ? parseFloat(percentages[friendId])
-            : undefined,
-        shares:
-          sharesWeights[friendId] !== undefined
-            ? parseFloat(sharesWeights[friendId])
-            : 1,
-      });
+        isPayer: id === USER_BORROWER_ID,
+        customAmount: (customUnits[id] ?? 0) / 100,
+        percentage: (pctUnits[id] ?? 0) / 10,
+      };
     });
-
-    return list;
-  }, [allBorrowers, selectedFriendIds, customAmounts, percentages, sharesWeights]);
+  }, [participantIds, allBorrowers, customUnits, pctUnits]);
 
   // Live calculation result
   const calculation = useMemo(() => {
@@ -530,7 +532,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             <label className="type-caption font-semibold text-[var(--text-secondary)]">
               Split mode
             </label>
-            <div className="grid grid-cols-2 min-[340px]:grid-cols-4 gap-2 p-1.5 bg-[var(--bg-glass)] rounded-[24px] border border-[var(--border-hairline)]">
+            <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[var(--bg-glass)] rounded-[24px] border border-[var(--border-hairline)]">
               {MODES.map((m) => {
                 const IconComponent = m.icon;
                 const isActive = mode === m.id;
@@ -584,15 +586,12 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                           <span className="type-footnote font-semibold text-[var(--text-primary)] truncate">
                             {share.name}
                           </span>
-                          {isPayer && (
-                            <span className="type-caption !font-bold px-1.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
-                              PAYER
-                            </span>
-                          )}
                         </div>
-                        {share.phone && (
+                        {mode === 'percentage' ? (
+                          <p className="type-caption text-[var(--text-secondary)] truncate font-tabular">{formatINR(share.amount)}</p>
+                        ) : share.phone ? (
                           <p className="type-caption text-[var(--text-secondary)] truncate font-tabular">{share.phone}</p>
-                        )}
+                        ) : null}
                       </div>
                     </div>
 
@@ -614,95 +613,59 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                             min="0"
                             placeholder="0.00"
                             prefixText={getActiveCurrencySymbol()}
+                            aria-label={`Amount for ${share.name}`}
                             value={
-                              customAmounts[share.borrowerId] ??
-                              (isPayer ? share.amount.toString() : '')
+                              customPinned.has(share.borrowerId)
+                                ? customAmounts[share.borrowerId] ?? ''
+                                : unitsToText(customUnits[share.borrowerId] ?? 0, 100)
                             }
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setCustomAmounts((prev) => ({
-                                ...prev,
-                                [share.borrowerId]: val,
-                              }));
-                            }}
-                            className="h-9 min-h-[36px] text-right type-footnote font-tabular rounded-[16px]"
+                            onChange={(e) => setCustomFor(share.borrowerId, e.target.value)}
+                            onFocus={(e) => e.currentTarget.select()}
+                            className={`h-9 min-h-[36px] text-right type-footnote font-tabular rounded-[16px] ${
+                              customPinned.has(share.borrowerId) ? '' : 'text-[var(--text-secondary)]'
+                            }`}
                           />
                         </div>
                       )}
 
                       {mode === 'percentage' && (
-                        <div className="flex items-center gap-2">
-                          <div className="w-20">
-                            <Input
+                        <div className="flex items-center gap-1.5">
+                          <div className="flex items-center rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)]">
+                            <button
+                              type="button"
+                              onClick={() => stepPct(share.borrowerId, -5)}
+                              aria-label={`Less for ${share.name}`}
+                              className="flex min-h-[44px] min-w-[40px] items-center justify-center text-[var(--text-primary)] active:scale-95"
+                            >
+                              <Minus size={14} weight="bold" />
+                            </button>
+                            <input
                               type="number"
+                              inputMode="decimal"
                               step="0.1"
                               min="0"
                               max="100"
-                              placeholder="0"
-                              suffixText="%"
+                              aria-label={`Percent for ${share.name}`}
                               value={
-                                percentages[share.borrowerId] ??
-                                (share.percentage ? share.percentage.toString() : '')
+                                pctPinned.has(share.borrowerId)
+                                  ? percentages[share.borrowerId] ?? ''
+                                  : unitsToText(pctUnits[share.borrowerId] ?? 0, 10)
                               }
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setPercentages((prev) => ({
-                                  ...prev,
-                                  [share.borrowerId]: val,
-                                }));
-                              }}
-                              className="h-9 min-h-[36px] text-right type-footnote font-tabular rounded-[16px]"
+                              onChange={(e) => setPctFor(share.borrowerId, e.target.value)}
+                              onFocus={(e) => e.currentTarget.select()}
+                              className={`w-11 bg-transparent text-center type-footnote font-semibold font-tabular outline-none ${
+                                pctPinned.has(share.borrowerId) ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+                              }`}
                             />
-                          </div>
-                          <div className="text-right w-16">
-                            <span className="type-footnote font-semibold text-[var(--text-secondary)] font-tabular">
-                              {formatINR(share.amount)}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      {mode === 'shares' && (
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center border border-[var(--border-hairline)] rounded-[16px] overflow-hidden bg-[var(--bg-glass-elevated)]">
+                            <span className="type-caption text-[var(--text-tertiary)] -ml-1 pr-0.5">%</span>
                             <button
                               type="button"
-                              onClick={() => {
-                                const cur = Number(sharesWeights[share.borrowerId] || 1);
-                                if (cur > 1) {
-                                  setSharesWeights((prev) => ({
-                                    ...prev,
-                                    [share.borrowerId]: (cur - 1).toString(),
-                                  }));
-                                }
-                              }}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass)] text-[var(--text-primary)]"
-                              aria-label="Decrease share"
+                              onClick={() => stepPct(share.borrowerId, 5)}
+                              aria-label={`More for ${share.name}`}
+                              className="flex min-h-[44px] min-w-[40px] items-center justify-center text-[var(--text-primary)] active:scale-95"
                             >
-                              -
+                              <Plus size={14} weight="bold" />
                             </button>
-                            <span className="w-8 text-center type-footnote font-semibold text-[var(--text-primary)] font-tabular">
-                              {sharesWeights[share.borrowerId] || '1'}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const cur = Number(sharesWeights[share.borrowerId] || 1);
-                                setSharesWeights((prev) => ({
-                                  ...prev,
-                                  [share.borrowerId]: (cur + 1).toString(),
-                                }));
-                              }}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass)] text-[var(--text-primary)]"
-                              aria-label="Increase share"
-                            >
-                              +
-                            </button>
-                          </div>
-                          <div className="text-right w-16">
-                            <span className="type-footnote font-semibold text-[var(--text-secondary)] font-tabular">
-                              {formatINR(share.amount)}
-                            </span>
                           </div>
                         </div>
                       )}

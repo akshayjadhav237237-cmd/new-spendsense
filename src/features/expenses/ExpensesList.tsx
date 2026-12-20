@@ -17,6 +17,8 @@ import { hapticImpact, hapticNotification, hapticSelection } from '@/core/haptic
 import { useExpenses } from '@/core/data';
 import type { ExpenseWithDetails } from '@/db';
 import { ExpenseItemRow } from './ExpenseItemRow';
+import { ExpenseDetailsSheet } from './ExpenseDetailsSheet';
+import { useCategoryStyle } from './categoryStyle';
 import { EXPENSE_CATEGORIES, type SortMode } from './types';
 import { logError } from '@/core/logging';
 
@@ -66,6 +68,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
 
   // Split Bill Sheet State
   const [splittingExpense, setSplittingExpense] = useState<ExpenseWithDetails | null>(null);
+  const [detailsExpense, setDetailsExpense] = useState<ExpenseWithDetails | null>(null);
+  const iconsOnly = useCategoryStyle() === 'icons';
 
   // Month date boundaries
   const dateRange = useMemo(() => {
@@ -459,7 +463,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               >
                 <span className={chipInner(isSelected)}>
                   <CategoryIcon category={cat.id} size={16} weight="regular" />
-                  {cat.name}
+                  {(!iconsOnly || isSelected) && cat.name}
                 </span>
               </button>
             );
@@ -550,6 +554,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                       isSelectMode={isSelectMode}
                       onToggleSelect={handleToggleItemSelect}
                       onEdit={onEditExpense}
+                      onOpen={setDetailsExpense}
                       onDelete={handleInitiateSingleDelete}
                       onViewReceipt={onViewReceipt}
                       onSplit={(exp) => setSplittingExpense(exp)}
@@ -645,6 +650,16 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
         cancelText="Cancel"
         isDestructive
         isLoading={isDeleting}
+      />
+
+      {/* Tapping an expense shows its details first */}
+      <ExpenseDetailsSheet
+        expense={detailsExpense}
+        onClose={() => setDetailsExpense(null)}
+        onEdit={onEditExpense}
+        onDelete={handleInitiateSingleDelete}
+        onSplit={(exp) => setSplittingExpense(exp)}
+        onViewReceipt={onViewReceipt}
       />
 
       {/* Split Bill Sheet (lazy-mounted on open) */}

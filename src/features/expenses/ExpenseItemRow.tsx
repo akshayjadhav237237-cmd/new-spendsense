@@ -12,6 +12,8 @@ export interface ExpenseItemRowProps {
   isSelectMode?: boolean;
   onToggleSelect?: (id: string) => void;
   onEdit?: (expense: ExpenseWithDetails) => void;
+  /** Tapping the row opens the details; falls back to edit when not given. */
+  onOpen?: (expense: ExpenseWithDetails) => void;
   onDelete?: (expense: ExpenseWithDetails) => void;
   onViewReceipt?: (expense: ExpenseWithDetails) => void;
   onSplit?: (expense: ExpenseWithDetails) => void;
@@ -23,6 +25,7 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
   isSelectMode = false,
   onToggleSelect,
   onEdit,
+  onOpen,
   onDelete,
   onViewReceipt,
   onSplit,
@@ -48,7 +51,8 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
       onToggleSelect?.(expense.id);
       return;
     }
-    onEdit?.(expense);
+    if (onOpen) onOpen(expense);
+    else onEdit?.(expense);
   };
 
   const menuItems = useMemo(

@@ -43,6 +43,9 @@ const unitSuites: TestSuite[] = [
   { name: 'C1a: PII Redactor Log Scrubbing Suite', script: 'src/core/logging/__tests__/piiRedactor.test.ts' },
   { name: 'C1b: Rolling Crash & Error Log Rotation Suite', script: 'src/core/logging/__tests__/rollingLogService.test.ts' },
   { name: 'Phase 7: Old App Backup Import, Dedupe, Rollback & Reconciliation', script: 'src/features/data/__tests__/oldBackupImport.test.ts' },
+  { name: 'Statement image & PDF generator', script: 'src/features/statement/__tests__/statementGenerator.test.ts' },
+  { name: 'Split auto-allocation', script: 'src/features/split/__tests__/autoAllocate.test.ts' },
+  { name: 'Split engine', script: 'src/features/split/__tests__/splitEngine.test.ts' },
 ];
 
 async function runAllUnit() {
