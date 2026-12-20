@@ -2,6 +2,25 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.1] — December 2026
+
+### Fixed
+- Expenses: the total at the top now matches what you're looking at (selected rows, or your filters) instead of always showing the whole month.
+- The currency you pick is now used everywhere: statements, the Lend and Payment amount fields, reminder messages, split, the recap image and chat. Amounts under 1 are allowed.
+- Receipt scan no longer reads any "more …" as More Retail or any "social" as Social.
+- SMS auto-add can't be switched on until SMS permission is granted, and its switch is easier to tap.
+- "Open settings" from a permission prompt now opens the app's Android settings.
+- New contacts with no repayment history show "No score yet" instead of "100/100 Excellent".
+- Turning a quarterly subscription into a recurring expense now says it isn't supported yet, instead of saving it as monthly.
+- Receipt viewer no longer covers the delete confirmation. The "Other" payment mode shows its proper label.
+- A graph label that was invisible in dark mode, calendar shades that looked the same, and "1 spends".
+- Small buttons made easier to tap (goal Add, pie legend, split amounts, reminder times, chips).
+- No purple flash or dark status bar on first launch.
+- Merging a backup no longer shows its note in red.
+
+### Removed
+- Three unused files.
+
 ## [2.11.0] — December 2026
 
 ### Changed
