@@ -65,8 +65,8 @@ export const Toast: React.FC<ToastProps> = ({
         };
       case 'warning':
         return {
-          icon: <WarningCircle size={18} weight="fill" className="text-amber-500 dark:text-amber-400 shrink-0" aria-hidden="true" />,
-          progress: 'bg-amber-500 dark:bg-amber-400',
+          icon: <WarningCircle size={18} weight="fill" className="text-[var(--semantic-warning-fg)] shrink-0" aria-hidden="true" />,
+          progress: 'bg-[var(--semantic-warning)]',
           border: '!border-[color-mix(in_oklab,var(--semantic-warning)_50%,transparent)]',
         };
       case 'info':

@@ -195,15 +195,15 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
   // Grade color tokens
   const scoreColors = {
     excellent: {
-      badge: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30',
+      badge: 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)] border-[var(--semantic-success-border)]',
       label: 'Excellent',
     },
     fair: {
-      badge: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+      badge: 'bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning-fg)] border-[var(--semantic-warning-border)]',
       label: 'Fair',
     },
     poor: {
-      badge: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30',
+      badge: 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense-fg)] border-[var(--semantic-expense-border)]',
       label: 'Often late',
     },
   }[grade];
@@ -274,7 +274,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               Remind ({formatINR(stats.outstandingBalance, { showDecimals: false })})
             </Button>
           ) : (
-            <div className="w-full py-2.5 px-3 rounded-[16px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 flex items-center justify-center gap-2 text-xs font-medium">
+            <div className="w-full py-2.5 px-3 rounded-[16px] bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)] border border-[var(--semantic-success-border)] flex items-center justify-center gap-2 text-xs font-medium">
               <CheckCircle2 className="w-4 h-4" />
               <span>All settled</span>
             </div>
@@ -440,7 +440,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                   <span className="font-mono">100 pts</span>
                 </div>
                 {breakdown.onTimeSettlementBonus > 0 && (
-                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                  <div className="flex justify-between text-[var(--semantic-success-fg)]">
                     <span>
                       Paid on time ({breakdown.onTimeSettlementsCount})
                     </span>
@@ -448,7 +448,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                   </div>
                 )}
                 {breakdown.overdueDaysPenalty > 0 && (
-                  <div className="flex justify-between text-rose-600 dark:text-rose-400">
+                  <div className="flex justify-between text-[var(--semantic-expense-fg)]">
                     <span>
                       Days late ({breakdown.totalOverdueDays})
                     </span>
@@ -456,7 +456,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                   </div>
                 )}
                 {breakdown.unpaidOverduePenalty > 0 && (
-                  <div className="flex justify-between text-rose-600 dark:text-rose-400">
+                  <div className="flex justify-between text-[var(--semantic-expense-fg)]">
                     <span>
                       Still overdue ({breakdown.unpaidOverdueLoansCount})
                     </span>
@@ -477,7 +477,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
           <Chip
             variant="default"
             className="bg-card"
-            icon={<CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
+            icon={<CheckCircle2 className="w-3.5 h-3.5 text-[var(--semantic-success-fg)]" />}
           >
             {stats?.onTimePercentage ?? 100}% on time
           </Chip>
@@ -563,7 +563,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                           isLoan
                             ? 'bg-[var(--accent-subtle)] text-[var(--accent)]'
-                            : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                            : 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)]'
                         }`}
                       >
                         {isLoan ? (
@@ -600,7 +600,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                         className={`text-sm font-bold ${
                           isLoan
                             ? 'text-[var(--accent)]'
-                            : 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-[var(--semantic-success-fg)]'
                         }`}
                       >
                         {isLoan ? '+' : '-'}

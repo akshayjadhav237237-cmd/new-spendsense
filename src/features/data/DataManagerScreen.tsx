@@ -535,9 +535,9 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           <div
             data-testid="low-storage-warning-banner"
             role="alert"
-            className="p-3.5 rounded-[16px] bg-amber-500/10 border border-amber-500/30 flex items-start gap-3"
+            className="p-3.5 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning-border)] flex items-start gap-3"
           >
-            <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5 stroke-[2]" />
+            <AlertTriangle className="w-5 h-5 text-[var(--semantic-warning-fg)] shrink-0 mt-0.5 stroke-[2]" />
             <div className="space-y-0.5 text-xs">
               <p className="font-semibold text-foreground">
                 Phone storage is low
@@ -1300,7 +1300,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             {/* Warnings / Unmappable Fields */}
             {previewSummary.warnings && previewSummary.warnings.length > 0 && (
               <div
-                className="p-3 rounded-[16px] bg-amber-500/10 border border-amber-500/30 text-xs space-y-1"
+                className="p-3 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning-border)] text-xs space-y-1"
                 data-testid="import-preview-warnings"
               >
                 <span className="font-semibold text-foreground block">Notes</span>

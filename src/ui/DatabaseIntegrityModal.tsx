@@ -64,15 +64,15 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 16 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[24px] bg-[var(--bg-base,hsl(var(--card)))] border border-red-500/30 p-6 shadow-2xl text-[var(--text-primary,hsl(var(--foreground)))] z-10"
+            className="relative w-full max-w-md overflow-hidden rounded-[24px] bg-[var(--bg-base,hsl(var(--card)))] border border-[var(--semantic-expense-border)] p-6 shadow-2xl text-[var(--text-primary,hsl(var(--foreground)))] z-10"
           >
             {/* Header Badge & Icon */}
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense-fg)] border border-[var(--semantic-expense-border)]">
                 <WarningCircle size={28} weight="fill" />
               </div>
               <div>
-                <span className="text-[12px] font-bold text-red-600 dark:text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-500/20">
+                <span className="text-[12px] font-bold text-[var(--semantic-expense-fg)] bg-[var(--semantic-expense-subtle)] px-2 py-0.5 rounded-full border border-[var(--semantic-expense-border)]">
                   Something's wrong with your data
                 </span>
                 <h2 id="integrity-modal-title" className="text-lg font-bold text-[var(--text-primary,hsl(var(--foreground)))] mt-1 leading-tight">
@@ -88,8 +88,8 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
 
             {/* Details Box */}
             {errorMessage && (
-              <div className="mb-5 rounded-lg bg-red-500/10 dark:bg-black/60 border border-red-500/30 p-3 font-mono text-xs text-red-700 dark:text-red-300 break-words max-h-24 overflow-y-auto">
-                <div className="flex items-center gap-1.5 font-bold text-red-600 dark:text-red-400 mb-1">
+              <div className="mb-5 rounded-lg bg-[var(--semantic-expense-subtle)] dark:bg-black/60 border border-[var(--semantic-expense-border)] p-3 font-mono text-xs text-[var(--semantic-expense-fg)] break-words max-h-24 overflow-y-auto">
+                <div className="flex items-center gap-1.5 font-bold text-[var(--semantic-expense-fg)] mb-1">
                   <Database size={14} /> Details
                 </div>
                 {errorMessage}
@@ -97,7 +97,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             )}
 
             {statusMessage && (
-              <div className="mb-4 text-xs font-semibold text-amber-700 dark:text-amber-300 animate-pulse">
+              <div className="mb-4 text-xs font-semibold text-[var(--semantic-warning-fg)] animate-pulse">
                 {statusMessage}
               </div>
             )}
@@ -106,7 +106,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             <div className="flex flex-col sm:flex-row gap-3 mt-6">
               <Button
                 variant="destructive"
-                className="w-full justify-center bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 shadow-lg shadow-red-950/40"
+                className="w-full justify-center bg-[var(--semantic-expense)] hover:bg-red-700 text-[var(--semantic-expense-foreground)] font-semibold py-2.5 shadow-lg shadow-red-950/40"
                 onClick={handleRestore}
                 isLoading={isRestoring}
                 leftIcon={!isRestoring ? <ArrowCounterClockwise size={18} weight="bold" /> : undefined}

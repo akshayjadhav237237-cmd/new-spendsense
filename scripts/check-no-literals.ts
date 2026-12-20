@@ -13,6 +13,15 @@ const ALLOWED_FILES = new Set([
 const HEX_COLOR_REGEX = /#(?:[0-9a-fA-F]{3,4}){1,2}\b/g;
 const RGB_COLOR_REGEX = /rgba?\([^)]+\)/g;
 const HSL_COLOR_REGEX = /hsla?\([^)]+\)/g;
+const TAILWIND_PALETTE_REGEX = /(^|[^a-z-])(bg|text|border|ring|from|to|via|fill|stroke|outline|divide|placeholder|shadow)-(red|rose|amber|emerald|green|blue|yellow|orange|sky|lime|teal|cyan|violet|purple|fuchsia|pink|indigo|slate|gray|zinc|neutral|stone)-[0-9]{2,3}/g;
+
+const PALETTE_ALLOWLIST = new Set([
+  // solid fill, needs a foreground token
+  'src/ui/ErrorBoundary.tsx:456',
+  // unmatched hover/shadow classes (no mapping rule for solid hover:bg-* or shadow-*)
+  'src/ui/DatabaseIntegrityModal.tsx:109',
+  'src/ui/ErrorBoundary.tsx:415',
+]);
 
 interface Violation {
   file: string;
@@ -33,6 +42,24 @@ function scanDir(dir: string, violations: Violation[]) {
     } else if (entry.isFile()) {
       if (!/\.(tsx?|jsx?|css)$/.test(entry.name)) continue;
       if (entry.name.endsWith('.test.ts') || entry.name.endsWith('.test.tsx')) continue;
+
+      const content = fs.readFileSync(fullPath, 'utf8');
+      const lines = content.split('\n');
+
+      if (/\.(tsx?)$/.test(entry.name)) {
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (line.trim().startsWith('//') || line.trim().startsWith('*')) continue;
+          const loc = `${relPath}:${i + 1}`;
+          if (PALETTE_ALLOWLIST.has(loc)) continue;
+
+          for (const match of line.matchAll(TAILWIND_PALETTE_REGEX)) {
+            const cls = match[0].replace(/^[^a-z]/, '');
+            violations.push({ file: relPath, line: i + 1, match: cls, lineContent: line.trim() });
+          }
+        }
+      }
+
       if (
         relPath.includes('/recap/canvasShare.ts') ||
         relPath.includes('/statement/pdfGenerator.ts') ||
@@ -43,8 +70,6 @@ function scanDir(dir: string, violations: Violation[]) {
       ) continue;
       if (ALLOWED_FILES.has(relPath)) continue;
 
-      const content = fs.readFileSync(fullPath, 'utf8');
-      const lines = content.split('\n');
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         // Ignore comments, imports, or SVG path data

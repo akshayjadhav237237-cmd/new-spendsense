@@ -104,7 +104,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
             variant="outline"
             onClick={handleCopy}
             className="flex-1 min-h-[44px]"
-            leftIcon={copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+            leftIcon={copied ? <Check className="w-4 h-4 text-[var(--semantic-success-fg)]" /> : <Copy className="w-4 h-4" />}
           >
             {copied ? 'Copied' : 'Copy Text'}
           </Button>
@@ -144,7 +144,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
           </div>
           <div className="p-3 rounded-[16px] border border-border bg-card flex flex-col gap-1">
             <span className="text-[12px] font-medium text-muted-foreground">Returned</span>
-            <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="text-sm font-semibold text-[var(--semantic-success-fg)]">
               {formatINR(totalReturned)}
             </span>
           </div>
@@ -153,8 +153,8 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
             <span
               className={`text-sm font-semibold ${
                 outstandingBalance > 0
-                  ? 'text-rose-600 dark:text-rose-400'
-                  : 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-[var(--semantic-expense-fg)]'
+                  : 'text-[var(--semantic-success-fg)]'
               }`}
             >
               {formatINR(outstandingBalance)}
@@ -196,7 +196,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                         tx.type === 'loan'
                           ? 'bg-[var(--accent-subtle)] text-[var(--accent)]'
-                          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)]'
                       }`}
                     >
                       {tx.type === 'loan' ? (
@@ -221,7 +221,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                       className={`font-semibold ${
                         tx.type === 'loan'
                           ? 'text-[var(--accent)]'
-                          : 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-[var(--semantic-success-fg)]'
                       }`}
                     >
                       {tx.type === 'loan' ? '+' : '-'}

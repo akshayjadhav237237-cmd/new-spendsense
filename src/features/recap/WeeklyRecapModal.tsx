@@ -160,9 +160,9 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                   className={cn(
                     'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0',
                     isDown
-                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+                      ? 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)] border-[var(--semantic-success-border)]'
                       : isUp
-                      ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
+                      ? 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense-fg)] border-[var(--semantic-expense-border)]'
                       : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-subtle)]'
                   )}
                 >
