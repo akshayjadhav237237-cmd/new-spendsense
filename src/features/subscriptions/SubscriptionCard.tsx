@@ -163,7 +163,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
               disabled={isProcessing}
               className={cn(
                 'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 type-caption font-medium rounded-[16px]',
-                'min-h-[38px] cursor-pointer transition-colors',
+                'min-h-[44px] cursor-pointer transition-colors',
                 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)]'
               )}
               aria-label={`Dismiss ${item.merchant}`}
@@ -178,7 +178,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
               disabled={isProcessing}
               className={cn(
                 'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 type-caption font-medium rounded-[16px]',
-                'min-h-[38px] cursor-pointer transition-all shadow-xs',
+                'min-h-[44px] cursor-pointer transition-all shadow-xs',
                 'bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[color-mix(in_oklab,var(--accent)_90%,transparent)]'
               )}
               aria-label={`Convert ${item.merchant}`}
@@ -195,7 +195,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
               disabled={isProcessing}
               className={cn(
                 'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 type-caption font-medium rounded-[16px]',
-                'min-h-[38px] cursor-pointer transition-colors',
+                'min-h-[44px] cursor-pointer transition-colors',
                 'text-[var(--text-secondary)] hover:text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)]'
               )}
               aria-label={`Dismiss ${item.merchant}`}
@@ -210,7 +210,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
               disabled={isProcessing}
               className={cn(
                 'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 type-caption font-medium rounded-[16px]',
-                'min-h-[38px] cursor-pointer transition-colors',
+                'min-h-[44px] cursor-pointer transition-colors',
                 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] hover:glass-flat'
               )}
               aria-label={`Resume ${item.merchant}`}
@@ -227,7 +227,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
               disabled={isProcessing}
               className={cn(
                 'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 type-caption font-medium rounded-[16px]',
-                'min-h-[38px] cursor-pointer transition-colors',
+                'min-h-[44px] cursor-pointer transition-colors',
                 'text-[var(--text-secondary)] hover:text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)]'
               )}
               aria-label={`Dismiss ${item.merchant}`}
@@ -242,7 +242,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
               disabled={isProcessing}
               className={cn(
                 'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 type-caption font-medium rounded-[16px]',
-                'min-h-[38px] cursor-pointer transition-colors',
+                'min-h-[44px] cursor-pointer transition-colors',
                 'bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] hover:glass-flat'
               )}
               aria-label={`Pause ${item.merchant}`}

@@ -674,7 +674,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                                   }));
                                 }
                               }}
-                              className="w-8 h-9 min-h-[36px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass)] text-[var(--text-primary)]"
+                              className="min-w-[44px] min-h-[44px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass)] text-[var(--text-primary)]"
                               aria-label="Decrease share"
                             >
                               -
@@ -691,7 +691,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                                   [share.borrowerId]: (cur + 1).toString(),
                                 }));
                               }}
-                              className="w-8 h-9 min-h-[36px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass)] text-[var(--text-primary)]"
+                              className="min-w-[44px] min-h-[44px] flex items-center justify-center type-footnote font-bold hover:bg-[var(--bg-glass)] text-[var(--text-primary)]"
                               aria-label="Increase share"
                             >
                               +

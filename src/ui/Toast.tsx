@@ -138,7 +138,7 @@ export const Toast: React.FC<ToastProps> = ({
                 action.onClick();
                 onDismiss(id);
               }}
-              className="mt-2 type-footnote font-semibold text-[var(--accent)] hover:underline focus-visible:outline-none min-h-[32px] inline-flex items-center"
+              className="mt-2 type-footnote font-semibold text-[var(--accent)] hover:underline focus-visible:outline-none min-h-[44px] inline-flex items-center"
             >
               {action.label}
             </button>

@@ -175,7 +175,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
             <button
               type="button"
               onClick={() => setIsEditing((v) => !v)}
-              className="type-footnote text-[var(--accent)] min-h-[32px] px-2 -mr-2"
+              className="type-footnote text-[var(--accent)] min-h-[44px] px-2 -mr-2"
             >
               {isEditing ? 'Done' : 'Edit'}
             </button>
@@ -254,7 +254,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
                         setWeekday(day.value);
                         void applyNudge(true, day.value, time);
                       }}
-                      className={`min-h-[40px] rounded-full type-caption font-medium transition-colors ${
+                      className={`min-h-[44px] rounded-full type-caption font-medium transition-colors ${
                         selected ? 'bg-[var(--accent)] text-[var(--accent-foreground)]' : 'text-[var(--text-secondary)]'
                       }`}
                     >

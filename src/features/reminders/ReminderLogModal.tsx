@@ -255,7 +255,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopyMessage(log.message)}
-                        className="min-h-[32px] px-2.5 py-1 rounded-lg type-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] flex items-center gap-1 transition-colors"
+                        className="min-h-[44px] px-2.5 py-1 rounded-lg type-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] flex items-center gap-1 transition-colors"
                       >
                         <Copy className="w-3 h-3" />
                         <span>Copy</span>

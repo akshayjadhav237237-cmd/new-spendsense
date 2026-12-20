@@ -366,7 +366,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   </div>
                   <button
                     onClick={this.handleCloseResetModal}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-muted,hsl(var(--muted-foreground)))] hover:text-[var(--text-primary,hsl(var(--foreground)))] hover:bg-[var(--bg-surface)] transition-colors"
+                    className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-muted,hsl(var(--muted-foreground)))] hover:text-[var(--text-primary,hsl(var(--foreground)))] hover:bg-[var(--bg-surface)] transition-colors"
                     aria-label="Close dialog"
                     data-testid="dialog-close-btn"
                   >

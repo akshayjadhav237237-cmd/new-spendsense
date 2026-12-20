@@ -214,7 +214,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 px-2.5 text-xs font-medium gap-1.5 hover:border-primary/50 hover:text-primary"
+                className="min-h-[44px] px-2.5 text-xs font-medium gap-1.5 hover:border-primary/50 hover:text-primary"
                 onClick={() => {
                   setRestoreProgress(null);
                   setRestoreTarget(bkp);
@@ -229,7 +229,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                className="min-h-[44px] min-w-[44px] p-0 text-muted-foreground hover:text-foreground"
                 isLoading={downloadingId === bkp.id}
                 onClick={() => handleDownloadBackup(bkp)}
                 title={`Export portable backup to Documents/${DEVICE_BACKUP_FOLDER}/`}
@@ -241,7 +241,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                className="min-h-[44px] min-w-[44px] p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                 onClick={() => setDeleteTarget(bkp)}
                 title="Delete backup"
               >

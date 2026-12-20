@@ -224,7 +224,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
               <button
                 type="button"
                 onClick={() => setTemplate(DEFAULT_REMINDER_TEMPLATE)}
-                className="type-footnote text-[var(--text-secondary)] flex items-center gap-1 min-h-[32px] px-2 -mr-2"
+                className="type-footnote text-[var(--text-secondary)] flex items-center gap-1 min-h-[44px] px-2 -mr-2"
               >
                 <ArrowCounterClockwise className="w-3.5 h-3.5" />
                 Reset
@@ -235,7 +235,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
             {preview}
           </div>
           <details className="group">
-            <summary className="type-footnote text-[var(--accent)] cursor-pointer list-none min-h-[32px] flex items-center">
+            <summary className="type-footnote text-[var(--accent)] cursor-pointer list-none min-h-[44px] flex items-center">
               Edit message
             </summary>
             <div className="space-y-2 pt-2">
@@ -253,7 +253,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => insertTag(tag)}
-                    className="min-h-[32px] px-2.5 rounded-full type-caption glass-flat text-[var(--text-secondary)]"
+                    className="min-h-[44px] px-2.5 rounded-full type-caption glass-flat text-[var(--text-secondary)]"
                   >
                     + {label}
                   </button>
@@ -367,7 +367,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
                       aria-checked={selected}
                       aria-label={day.full}
                       onClick={() => setWeekday(day.value)}
-                      className={`min-h-[40px] rounded-full type-caption font-medium transition-colors ${
+                      className={`min-h-[44px] rounded-full type-caption font-medium transition-colors ${
                         selected
                           ? 'bg-[var(--text-primary)] text-[var(--bg-base)]'
                           : 'text-[var(--text-secondary)]'

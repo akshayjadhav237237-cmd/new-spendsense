@@ -568,7 +568,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     <button
                       type="button"
                       onClick={handleOpenSettings}
-                      className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] min-h-[36px]"
+                      className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] min-h-[44px]"
                     >
                       Open settings
                     </button>
@@ -576,21 +576,21 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCaptureSource(permissionNotice.source)}
-                    className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] min-h-[36px]"
+                    className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] min-h-[44px]"
                   >
                     Try again
                   </button>
                   <button
                     type="button"
                     onClick={handlePickFile}
-                    className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--accent)] hover:border-[var(--accent)] min-h-[36px]"
+                    className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--accent)] hover:border-[var(--accent)] min-h-[44px]"
                   >
                     Choose from Files
                   </button>
                   <button
                     type="button"
                     onClick={handleManualEntry}
-                    className="px-3 py-1.5 rounded-[16px] bg-[var(--accent)] text-[var(--accent-foreground)] type-caption font-semibold hover:opacity-90 min-h-[36px]"
+                    className="px-3 py-1.5 rounded-[16px] bg-[var(--accent)] text-[var(--accent-foreground)] type-caption font-semibold hover:opacity-90 min-h-[44px]"
                   >
                     Type it in
                   </button>
@@ -723,7 +723,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowOverlay(!showOverlay)}
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-[var(--bg-glass-elevated)] type-caption text-[var(--text-secondary)] font-medium transition-colors min-h-[32px]"
+                    className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-[var(--bg-glass-elevated)] type-caption text-[var(--text-secondary)] font-medium transition-colors min-h-[44px]"
                   >
                     {showOverlay ? (
                       <>
@@ -955,7 +955,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowRawText(!showRawText)}
-                className="type-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline flex items-center gap-1 min-h-[32px]"
+                className="type-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline flex items-center gap-1 min-h-[44px]"
               >
                 <span>{showRawText ? 'Hide Raw Text' : 'View Raw Text'}</span>
               </button>

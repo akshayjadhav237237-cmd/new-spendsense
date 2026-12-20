@@ -606,7 +606,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="sm"
               isLoading={isCreatingManualBackup}
               onClick={handleManualBackup}
-              className="w-full text-xs h-8 gap-1.5 font-medium"
+              className="w-full text-xs min-h-[44px] gap-1.5 font-medium"
             >
               <Database className="w-3.5 h-3.5 stroke-[2]" />
               Back up now

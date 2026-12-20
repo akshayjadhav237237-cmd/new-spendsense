@@ -361,17 +361,17 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
               </div>
               <div className="flex flex-wrap gap-2">
                 {permissionPrompt.canOpenSettings && (
-                  <Button size="sm" variant="outline" onClick={handleOpenSettings} className="type-caption min-h-[36px]">
+                  <Button size="sm" variant="outline" onClick={handleOpenSettings} className="type-caption min-h-[44px]">
                     Open Settings
                   </Button>
                 )}
-                <Button size="sm" variant="outline" onClick={() => handleChangePhoto(permissionPrompt.source)} className="type-caption min-h-[36px]">
+                <Button size="sm" variant="outline" onClick={() => handleChangePhoto(permissionPrompt.source)} className="type-caption min-h-[44px]">
                   Try again
                 </Button>
-                <Button size="sm" variant="outline" onClick={handleFileFallback} className="type-caption min-h-[36px]">
+                <Button size="sm" variant="outline" onClick={handleFileFallback} className="type-caption min-h-[44px]">
                   Choose file
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setPermissionPrompt(null)} className="type-caption min-h-[36px]">
+                <Button size="sm" variant="ghost" onClick={() => setPermissionPrompt(null)} className="type-caption min-h-[44px]">
                   Dismiss
                 </Button>
               </div>
@@ -414,10 +414,10 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
                   {imageLoadError ? 'Receipt preview unavailable' : 'No receipt'}
                 </p>
                 <div className="flex flex-wrap gap-2 justify-center">
-                  <Button size="sm" variant="outline" onClick={() => handleChangePhoto('photos')} className="type-caption min-h-[40px]">
+                  <Button size="sm" variant="outline" onClick={() => handleChangePhoto('photos')} className="type-caption min-h-[44px]">
                     Gallery
                   </Button>
-                  <Button size="sm" variant="outline" onClick={handleFileFallback} className="type-caption min-h-[40px]">
+                  <Button size="sm" variant="outline" onClick={handleFileFallback} className="type-caption min-h-[44px]">
                     Choose file
                   </Button>
                 </div>
@@ -427,17 +427,17 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
             {/* Floating Zoom Controls */}
             {canZoom && (
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-card-elevated border border-[var(--border-hairline)] shadow-lg">
-                <IconButton aria-label="Zoom out" size="sm" variant="ghost" onClick={handleZoomOut} disabled={scale <= 1} className="w-9 h-9 min-w-[36px] min-h-[36px]">
+                <IconButton aria-label="Zoom out" size="sm" variant="ghost" onClick={handleZoomOut} disabled={scale <= 1} className="min-w-[44px] min-h-[44px]">
                   <MagnifyingGlassMinus size={16} weight="regular" />
                 </IconButton>
                 <span className="type-caption font-semibold font-tabular text-[var(--text-secondary)] px-1 select-none">
                   {Math.round(scale * 100)}%
                 </span>
-                <IconButton aria-label="Zoom in" size="sm" variant="ghost" onClick={handleZoomIn} disabled={scale >= 3} className="w-9 h-9 min-w-[36px] min-h-[36px]">
+                <IconButton aria-label="Zoom in" size="sm" variant="ghost" onClick={handleZoomIn} disabled={scale >= 3} className="min-w-[44px] min-h-[44px]">
                   <MagnifyingGlassPlus size={16} weight="regular" />
                 </IconButton>
                 {scale > 1 && (
-                  <IconButton aria-label="Reset zoom" size="sm" variant="ghost" onClick={handleResetZoom} className="w-9 h-9 min-w-[36px] min-h-[36px] ml-1 text-[var(--accent)]">
+                  <IconButton aria-label="Reset zoom" size="sm" variant="ghost" onClick={handleResetZoom} className="min-w-[44px] min-h-[44px] ml-1 text-[var(--accent)]">
                     <ArrowCounterClockwise size={16} weight="regular" />
                   </IconButton>
                 )}
