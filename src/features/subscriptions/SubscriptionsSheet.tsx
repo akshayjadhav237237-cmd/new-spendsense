@@ -144,9 +144,11 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center gap-1 p-1 rounded-[20px] glass-flat">
+        <div className="flex items-center gap-1 p-1 rounded-[20px] glass-flat" role="tablist">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'active'}
             onClick={() => setActiveTab('active')}
             className={cn(
               'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
@@ -166,6 +168,8 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'detected'}
             onClick={() => setActiveTab('detected')}
             className={cn(
               'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
@@ -185,6 +189,8 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'paused'}
             onClick={() => setActiveTab('paused')}
             className={cn(
               'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',

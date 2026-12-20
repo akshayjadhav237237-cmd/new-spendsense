@@ -9,7 +9,7 @@ import {
   Scan,
 } from '@/ui/icons';
 import { BottomSheet, Button, Input, toast, CategoryIcon } from '@/ui';
-import { formatINR } from '@/core/format';
+import { formatINR, toLocalDateInputValue } from '@/core/format';
 import { hapticImpact, hapticNotification, hapticSelection } from '@/core/haptics';
 import { useExpenses, useAccounts } from '@/core/data';
 import { VoiceEntryModal } from '@/features/voice';
@@ -103,11 +103,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
       setCategoryId(initialExpense.category_id || 'cat_food');
       setNote(initialExpense.note || '');
 
-      const expDate = new Date(initialExpense.date);
-      const y = expDate.getFullYear();
-      const m = String(expDate.getMonth() + 1).padStart(2, '0');
-      const d = String(expDate.getDate()).padStart(2, '0');
-      setDateString(`${y}-${m}-${d}`);
+      setDateString(toLocalDateInputValue(initialExpense.date));
 
       setPaymentMode(initialExpense.payment_mode || 'upi');
       setAccountId(initialExpense.account_id || defaultAccount?.id || accounts[0]?.id || '');
@@ -588,11 +584,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
           if (data.description) setNote(data.description);
           if (data.categoryId) setCategoryId(data.categoryId);
           if (data.date) {
-            const d = new Date(data.date);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            setDateString(`${y}-${m}-${day}`);
+            setDateString(toLocalDateInputValue(data.date));
           }
           setIsVoiceModalOpen(false);
         }}
@@ -638,11 +630,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
           if (data.note) setNote(data.note);
           if (data.categoryId) setCategoryId(data.categoryId);
           if (data.date) {
-            const d = new Date(data.date);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            setDateString(`${y}-${m}-${day}`);
+            setDateString(toLocalDateInputValue(data.date));
           }
           if (data.receiptPath) {
             setReceiptFileOrUri(data.receiptPath);

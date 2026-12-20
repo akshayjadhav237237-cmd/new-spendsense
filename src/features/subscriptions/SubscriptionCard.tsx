@@ -146,7 +146,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
           dot
           className={cn(
             'font-medium type-caption',
-            isOverdue && 'animate-pulse font-semibold'
+            isOverdue && 'font-semibold'
           )}
         >
           {countdownText}

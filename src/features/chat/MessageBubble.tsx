@@ -1,7 +1,7 @@
 /**
  * SpendSense v2.2.0 - Chat Message Bubble
  * Liquid-glass message bubbles with strict token design.
- * User bubbles: desaturated graphite-blue accent bg ([var(--accent)]), white text.
+ * User bubbles: glass-hero (--grad-hero), hero-foreground text.
  * Assistant bubbles: subtle glass card ([var(--bg-glass)] with [var(--border-hairline)]).
  * Fully token-driven, Phosphor icons, strict typography scale, tabular numerals for currency.
  */
@@ -63,7 +63,7 @@ function renderInlineText(text: string, isAi: boolean): React.ReactNode {
           className={cn(
             'font-semibold',
             hasNumber && 'font-tabular',
-            isAi ? 'text-[var(--text-primary)]' : 'text-white font-bold'
+            isAi ? 'text-[var(--text-primary)]' : 'text-[var(--hero-foreground)] font-bold'
           )}
         >
           {wrapTabularNumbers(inner)}
@@ -77,7 +77,7 @@ function renderInlineText(text: string, isAi: boolean): React.ReactNode {
           key={idx}
           className={cn(
             'italic',
-            isAi ? 'text-[var(--text-secondary)]' : 'text-white/90'
+            isAi ? 'text-[var(--text-secondary)]' : 'text-[var(--hero-foreground-soft)]'
           )}
         >
           {wrapTabularNumbers(inner)}
@@ -185,7 +185,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   <span
                     className={cn(
                       'shrink-0 font-bold',
-                      isAi ? 'text-[var(--accent)]' : 'text-white/95'
+                      isAi ? 'text-[var(--accent)]' : 'text-[var(--hero-foreground-soft)]'
                     )}
                     aria-hidden="true"
                   >

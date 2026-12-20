@@ -17,7 +17,6 @@ import {
   Plus,
   PencilSimple,
   Trash,
-  CheckCircle,
 } from '@/ui/icons';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/Input';
@@ -164,42 +163,33 @@ export const GoalCard: React.FC<GoalCardProps> = ({
               <h4 className="type-headline font-bold text-[var(--text-primary)] truncate">
                 {goal.name}
               </h4>
-              {isAchieved && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-caption font-medium">
-                  <CheckCircle size={12} weight="regular" />
-                  Completed
-                </span>
-              )}
             </div>
 
             {/* Days Left Tag */}
-            <div className="flex items-center">
-              {isAchieved ? (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-caption font-medium">
-                  <CheckCircle size={12} weight="regular" />
-                  <span>Target met</span>
-                </div>
-              ) : deadlineInfo.isOverdue ? (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] type-caption font-medium">
-                  <Clock size={12} weight="regular" />
-                  <span>{deadlineInfo.text}</span>
-                </div>
-              ) : deadlineInfo.isUrgent ? (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-[var(--accent)] type-caption font-medium">
-                  <Clock size={12} weight="regular" />
-                  <span>{deadlineInfo.text}</span>
-                </div>
-              ) : goal.deadline ? (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] type-caption font-medium">
-                  <Calendar size={12} weight="regular" />
-                  <span>{deadlineInfo.text}</span>
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] type-caption font-medium">
-                  <span>No deadline</span>
-                </div>
-              )}
-            </div>
+            {!isAchieved && (
+              <div className="flex items-center">
+                {deadlineInfo.isOverdue ? (
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] type-caption font-medium">
+                    <Clock size={12} weight="regular" />
+                    <span>{deadlineInfo.text}</span>
+                  </div>
+                ) : deadlineInfo.isUrgent ? (
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-[var(--accent)] type-caption font-medium">
+                    <Clock size={12} weight="regular" />
+                    <span>{deadlineInfo.text}</span>
+                  </div>
+                ) : goal.deadline ? (
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] type-caption font-medium">
+                    <Calendar size={12} weight="regular" />
+                    <span>{deadlineInfo.text}</span>
+                  </div>
+                ) : (
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] type-caption font-medium">
+                    <span>No deadline</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -284,9 +274,9 @@ export const GoalCard: React.FC<GoalCardProps> = ({
         )}
       </div>
 
-      {/* Action Buttons: Add Funds or Celebrate - 52px row height */}
-      <div className="pt-1 relative z-10">
-        {!isAchieved ? (
+      {/* Action Button: Add Funds - 52px row height */}
+      {!isAchieved && (
+        <div className="pt-1 relative z-10">
           <Button
             type="button"
             variant="outline"
@@ -297,13 +287,8 @@ export const GoalCard: React.FC<GoalCardProps> = ({
             <Plus size={16} weight="bold" />
             <span>Add funds</span>
           </Button>
-        ) : (
-          <div className="min-h-[44px] px-3 rounded-[12px] bg-accent/10 border border-accent/20 text-accent type-footnote font-semibold flex items-center justify-center gap-1.5">
-            <CheckCircle size={16} weight="regular" />
-            <span>Target met</span>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Add Funds Quick BottomSheet */}
       <BottomSheet

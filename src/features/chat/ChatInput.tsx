@@ -52,10 +52,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            // CRITICAL: Input is NEVER disabled during typing or processing to prevent UI freezing
-            disabled={false}
             className={cn(
-              'w-full min-h-[44px] h-11 px-5 pr-10 rounded-full',
+              'w-full min-h-[44px] h-11 px-5 rounded-full',
               'glass-strong focus:border-[var(--accent)]',
               'type-subhead text-[var(--text-primary)] placeholder-[var(--text-muted)]',
               'focus:outline-none focus:ring-1 focus:ring-[var(--accent)]',

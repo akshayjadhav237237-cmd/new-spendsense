@@ -12,7 +12,7 @@ import {
   settingsRepo,
   isLendingSettled,
 } from '../../db';
-import { formatINR, formatIndianDate, MONTH_NAMES } from '../../core/format';
+import { formatINR, formatIndianDate, MONTH_NAMES, spentAmount } from '../../core/format';
 
 export type ChatIntent =
   | 'compare_month'
@@ -183,7 +183,7 @@ async function handleSaveBudget(): Promise<string> {
   const budget = hasBudget ? Number(rawBudget) : 0;
   const spent = stats.total;
   const totalDaysInMonth = new Date(currentYear, currentMonth, 0).getDate();
-  const daysLeft = Math.max(1, totalDaysInMonth - now.getDate());
+  const daysLeft = Math.max(1, totalDaysInMonth - now.getDate() + 1);
 
   if (spent === 0) {
     return "You haven't logged anything this month yet, so there's nothing to cut. Add a few expenses and ask again.";
@@ -230,15 +230,15 @@ async function handleTopExpense(): Promise<string> {
     return "You haven't added any expenses yet.";
   }
 
-  const sorted = [...expenses].sort((a, b) => b.amount - a.amount);
+  const sorted = [...expenses].sort((a, b) => spentAmount(b) - spentAmount(a));
   const [first, second] = sorted;
   const label = (e: typeof first) => e.note?.trim() || e.category_name || 'an expense';
 
   let reply =
-    `Your biggest ${allTime ? 'recent' : `${monthName}`} expense was **${money(first.amount)}** on ${label(first)}, ` +
+    `Your biggest ${allTime ? 'recent' : `${monthName}`} expense was **${money(spentAmount(first))}** on ${label(first)}, ` +
     `${formatIndianDate(first.date, 'medium')}.`;
   if (second) {
-    reply += ` Next was ${money(second.amount)} on ${label(second)}.`;
+    reply += ` Next was ${money(spentAmount(second))} on ${label(second)}.`;
   }
   return reply;
 }
