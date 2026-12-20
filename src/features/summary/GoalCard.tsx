@@ -1,23 +1,12 @@
 /**
- * SpendSense v2.2.0 - GoalCard (Design Reset)
- * 
- * Financial Goal Card styled with:
- *  - Liquid glass surface with specular rim & inner highlight
- *  - Progress bar with specular highlight
- *  - Distinct days left badge
- *  - Confetti on reaching target
- *  - 44px min touch targets, 52px button row height, concentric radii (24px card, 16px inner, 12px control)
- *  - Phosphor icons, strict token colors only, .font-tabular currency figures
+ * GoalCard: one savings goal in two short rows.
+ *  - Icon, name, "saved of target · days left", percent, ⋮ menu (Edit, Delete)
+ *  - Thin progress bar with the next step ("Save ₹X/day · 30 days left"), and an Add button
  */
 
 import React, { useState, useMemo } from 'react';
-import {
-  Calendar,
-  Clock,
-  Plus,
-  PencilSimple,
-  Trash,
-} from '@/ui/icons';
+import { Plus, PencilSimple, Trash } from '@/ui/icons';
+import { RowActionMenu } from '../../ui/RowActionMenu';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/Input';
 import { BottomSheet } from '../../ui/BottomSheet';
@@ -100,10 +89,10 @@ export const GoalCard: React.FC<GoalCardProps> = ({
     if (isAchieved || remaining <= 0 || deadlineInfo.days === null || deadlineInfo.days < 0) return null;
     const days = deadlineInfo.days;
     const inr = (n: number) => formatINR(n, { showDecimals: false });
-    if (days <= 1) return { label: days === 0 ? 'Save today to finish' : 'Save by tomorrow', amount: inr(Math.ceil(remaining)) };
+    if (days === 0) return { text: `Save ${inr(Math.ceil(remaining))} today`, perDay: remaining };
+    if (days === 1) return { text: `Save ${inr(Math.ceil(remaining))} by tomorrow`, perDay: remaining };
     const perDay = Math.ceil(remaining / days);
-    const perWeek = days >= 14 ? ` · ${inr(Math.ceil(remaining / (days / 7)))}/week` : '';
-    return { label: 'To make it in time, save', amount: `${inr(perDay)}/day${perWeek}` };
+    return { text: `Save ${inr(perDay)}/day`, perDay };
   }, [isAchieved, remaining, deadlineInfo.days]);
 
   const handleAddFundsSubmit = async (amountToAdd: number) => {
@@ -148,148 +137,77 @@ export const GoalCard: React.FC<GoalCardProps> = ({
     }
   };
 
+  const inr = (n: number) => formatINR(n, { showDecimals: false });
+  const menuItems = [
+    { id: 'edit', label: 'Edit', icon: <PencilSimple size={16} weight="regular" />, onSelect: () => onEdit(goal) },
+    {
+      id: 'delete',
+      label: 'Delete',
+      destructive: true,
+      icon: <Trash size={16} weight="regular" />,
+      onSelect: () => setIsDeleteOpen(true),
+    },
+  ];
+
+  // One plain line under the bar: what to do next, or how it stands.
+  const nextStep = isAchieved
+    ? { text: 'Goal reached', tone: 'text-[var(--semantic-success-fg)]' }
+    : deadlineInfo.isOverdue
+      ? { text: `Overdue by ${Math.abs(deadlineInfo.days ?? 0)} ${Math.abs(deadlineInfo.days ?? 0) === 1 ? 'day' : 'days'} · ${inr(remaining)} to go`, tone: 'text-[var(--semantic-expense-fg)]' }
+      : savePace
+        ? { text: (deadlineInfo.days ?? 0) > 1 ? `${savePace.text} · ${deadlineInfo.text}` : savePace.text, tone: 'text-[var(--text-primary)]' }
+        : { text: `${inr(remaining)} to go`, tone: 'text-[var(--text-secondary)]' };
+
   return (
-    <div className="glass-card rounded-[24px] p-4 space-y-3.5 group shadow-sm">
-      {/* Top Row: Icon, Title, Days Left Tag, Action Buttons */}
-      <div className="flex items-start justify-between gap-3 relative z-10">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className={`w-11 h-11 rounded-[16px] flex items-center justify-center shrink-0 ${colorConfig.badgeBg} border ${colorConfig.borderClass}`}
-          >
-            <CategoryIcon category={goal.icon || 'Coins'} size={20} />
-          </div>
-
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="type-headline font-bold text-[var(--text-primary)] truncate">
-                {goal.name}
-              </h4>
-            </div>
-
-            {/* Days Left Tag */}
-            {!isAchieved && (
-              <div className="flex items-center">
-                {deadlineInfo.isOverdue ? (
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] type-caption font-medium">
-                    <Clock size={12} weight="regular" />
-                    <span>{deadlineInfo.text}</span>
-                  </div>
-                ) : deadlineInfo.isUrgent ? (
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-[var(--accent)] type-caption font-medium">
-                    <Clock size={12} weight="regular" />
-                    <span>{deadlineInfo.text}</span>
-                  </div>
-                ) : goal.deadline ? (
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] type-caption font-medium">
-                    <Calendar size={12} weight="regular" />
-                    <span>{deadlineInfo.text}</span>
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] type-caption font-medium">
-                    <span>No deadline</span>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+    <div className="glass-flat rounded-[22px] px-3 py-2.5 flex flex-col gap-2">
+      {/* Row 1: icon, name, saved of target, percent, menu */}
+      <div className="flex items-center gap-2.5">
+        <div
+          className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${colorConfig.badgeBg} ${colorConfig.textClass}`}
+          aria-hidden="true"
+        >
+          <CategoryIcon category={goal.icon || 'Coins'} size={18} />
         </div>
-
-        {/* Action icons: Edit & Delete - 44px min touch targets, concentric control radius 12px */}
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => onEdit(goal)}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] transition-colors"
-            title={`Edit ${goal.name}`}
-            aria-label={`Edit ${goal.name}`}
-          >
-            <PencilSimple size={16} weight="regular" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsDeleteOpen(true)}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[12px] text-[var(--text-secondary)] hover:text-[var(--semantic-expense-fg)] hover:bg-[var(--semantic-expense-subtle)] transition-colors"
-            title={`Delete ${goal.name}`}
-            aria-label={`Delete ${goal.name}`}
-          >
-            <Trash size={16} weight="regular" />
-          </button>
+        <div className="min-w-0 flex-1">
+          <h4 className="type-subhead font-semibold text-[var(--text-primary)] truncate">{goal.name}</h4>
+          <p className="type-caption text-[var(--text-tertiary)] truncate font-tabular">
+            {inr(goal.current_amount)} of {inr(goal.target_amount)}
+          </p>
         </div>
+        <span className="type-subhead font-bold font-tabular text-[var(--text-primary)] shrink-0">{percentage}%</span>
+        <RowActionMenu items={menuItems} ariaLabel={`Actions for ${goal.name}`} />
       </div>
 
-      {/* Progress Bar Section with Specular Highlight */}
-      <div className="space-y-1.5 relative z-10">
-        <div className="flex items-baseline justify-between type-caption">
-          <span className="type-caption text-[var(--text-secondary)]">
-            <strong className="text-[var(--text-primary)] !font-bold font-tabular type-footnote">
-              {formatINR(goal.current_amount, { showDecimals: false })}
-            </strong>{' '}
-            / {formatINR(goal.target_amount, { showDecimals: false })}
-          </span>
-          <span className="type-headline font-bold font-tabular tracking-tight text-[var(--text-primary)]">
-            {percentage}%
-          </span>
-        </div>
-
-        {/* Progress Bar Track */}
-        <div
-          role="progressbar"
-          aria-valuenow={goal.current_amount}
-          aria-valuemin={0}
-          aria-valuemax={goal.target_amount}
-          aria-label={`${goal.name} savings progress (${percentage}%)`}
-          className="relative w-full h-3 rounded-full bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] p-0.5 border border-[var(--border-subtle)] shadow-inner overflow-hidden"
-        >
-          {/* Flat Progress Fill Bar */}
+      {/* Row 2: bar, next step, add money */}
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1 space-y-1">
           <div
-            style={{
-              width: `${percentage}%`,
-              backgroundColor: colorConfig.hex,
-            }}
-            className="relative h-full rounded-full transition-all duration-150 ease-out overflow-hidden"
-          />
-        </div>
-
-        {/* Subtext info */}
-        <div className="flex items-center justify-between type-caption text-[var(--text-secondary)] pt-0.5">
-          <span className="font-medium">
-            {isAchieved
-              ? 'Done'
-              : `${formatINR(remaining, { showDecimals: false })} remaining`}
-          </span>
-          {percentage < 100 && (
-            <span className="type-caption font-semibold font-tabular text-[var(--text-secondary)]">
-              {Math.round(100 - percentage)}% left
-            </span>
-          )}
-        </div>
-
-        {/* How much to put aside to make the deadline */}
-        {savePace && (
-          <div className="mt-2 flex items-center justify-between gap-2 rounded-[14px] bg-[var(--accent-subtle)] px-3 py-2">
-            <span className="type-caption text-[var(--text-secondary)]">{savePace.label}</span>
-            <span className="type-footnote font-semibold font-tabular text-[var(--text-primary)] whitespace-nowrap">
-              {savePace.amount}
-            </span>
+            role="progressbar"
+            aria-valuenow={goal.current_amount}
+            aria-valuemin={0}
+            aria-valuemax={goal.target_amount}
+            aria-label={`${goal.name}: ${percentage}% saved`}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--accent-subtle)]"
+          >
+            <div
+              style={{ width: `${percentage}%`, backgroundColor: colorConfig.hex }}
+              className="h-full rounded-full transition-[width] duration-300 ease-out"
+            />
           </div>
+          <p className={`type-caption font-medium truncate font-tabular ${nextStep.tone}`}>{nextStep.text}</p>
+        </div>
+        {!isAchieved && (
+          <button
+            type="button"
+            onClick={() => setIsAddFundsOpen(true)}
+            aria-label={`Add money to ${goal.name}`}
+            className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 type-footnote font-semibold text-[var(--accent-foreground)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:scale-95"
+          >
+            <Plus size={14} weight="bold" />
+            Add
+          </button>
         )}
       </div>
-
-      {/* Action Button: Add Funds - 52px row height */}
-      {!isAchieved && (
-        <div className="pt-1 relative z-10">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsAddFundsOpen(true)}
-            className="w-full min-h-[52px] flex items-center justify-center gap-1.5 type-footnote font-semibold rounded-[12px] glass-flat hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] transition-all shadow-xs"
-          >
-            <Plus size={16} weight="bold" />
-            <span>Add funds</span>
-          </Button>
-        </div>
-      )}
 
       {/* Add Funds Quick BottomSheet */}
       <BottomSheet

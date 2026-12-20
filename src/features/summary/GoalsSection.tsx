@@ -8,9 +8,9 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Target, Plus } from '@/ui/icons';
+import { Plus, CaretDown } from '@/ui/icons';
+import { formatINR } from '../../core/format/currency';
 import { useGoals } from '../../core/data';
-import { Button } from '../../ui/button';
 import { EmptyState } from '../../ui/EmptyState';
 import { toast } from '../../ui/useToast';
 import type { Goal } from '../../db';
@@ -20,10 +20,23 @@ import { logError } from '@/core/logging';
 
 export type GoalFilter = 'all' | 'active' | 'achieved';
 
+/** What a goal needs per day to make its deadline (0 when there's no deadline or it has passed). */
+function perDayNeeded(goal: Goal): number {
+  const remaining = goal.target_amount - goal.current_amount;
+  if (!goal.deadline || remaining <= 0) return 0;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(goal.deadline);
+  due.setHours(0, 0, 0, 0);
+  const days = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
+  if (days < 0) return 0;
+  return days <= 1 ? remaining : Math.ceil(remaining / days);
+}
+
 export const GoalsSection: React.FC = () => {
   const { goals, loading, addGoal, updateGoal, deleteGoal, addFunds } = useGoals();
 
-  const [filter, setFilter] = useState<GoalFilter>('all');
+  const [showDone, setShowDone] = useState(false);
   const [isFormSheetOpen, setIsFormSheetOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
 
@@ -36,18 +49,6 @@ export const GoalsSection: React.FC = () => {
     () => goals.filter((g) => g.status === 'achieved' || g.current_amount >= g.target_amount),
     [goals]
   );
-
-  const filteredGoals = useMemo(() => {
-    switch (filter) {
-      case 'active':
-        return activeGoals;
-      case 'achieved':
-        return achievedGoals;
-      case 'all':
-      default:
-        return goals;
-    }
-  }, [filter, activeGoals, achievedGoals, goals]);
 
   const handleOpenCreate = () => {
     setEditingGoal(null);
@@ -100,99 +101,55 @@ export const GoalsSection: React.FC = () => {
     return await addFunds(id, amount);
   };
 
-  return (
-    <section className="space-y-4">
-      {/* Section Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[12px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shadow-xs">
-            <Target size={18} weight="regular" />
-          </div>
-          <div>
-            <h3 className="type-headline text-[var(--text-primary)]">
-              Savings goals
-            </h3>
-            <p className="type-caption text-[var(--text-secondary)]">
-              {activeGoals.length} active &bull; {achievedGoals.length} achieved
-            </p>
-          </div>
-        </div>
+  const inr = (n: number) => formatINR(n, { showDecimals: false });
+  const savedTotal = activeGoals.reduce((sum, g) => sum + g.current_amount, 0);
+  const targetTotal = activeGoals.reduce((sum, g) => sum + g.target_amount, 0);
+  const perDayTotal = activeGoals.reduce((sum, g) => sum + perDayNeeded(g), 0);
+  const visibleGoals = showDone ? goals : activeGoals;
 
-        {/* New Goal Button with concentric control radius 12px */}
-        <Button
+  return (
+    <section className="space-y-2.5">
+      {/* Header: what's saved, and what it takes per day to stay on time */}
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="type-headline text-[var(--text-primary)]">Savings goals</h3>
+          {activeGoals.length > 0 ? (
+            <p className="type-caption text-[var(--text-secondary)] font-tabular truncate">
+              {inr(savedTotal)} of {inr(targetTotal)} saved
+              {perDayTotal > 0 && (
+                <>
+                  {' · '}
+                  <span className="font-semibold text-[var(--text-primary)]">save {inr(perDayTotal)}/day</span>
+                </>
+              )}
+            </p>
+          ) : goals.length > 0 ? (
+            <p className="type-caption text-[var(--text-secondary)]">All goals reached</p>
+          ) : null}
+        </div>
+        <button
           type="button"
-          size="sm"
-          variant="primary"
           onClick={handleOpenCreate}
-          className="min-h-[44px] flex items-center gap-1.5 type-footnote font-semibold px-3.5 rounded-[12px] shadow-sm"
+          aria-label="New goal"
+          className="glass-flat w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-primary)] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          <Plus size={14} weight="bold" />
-          <span>New goal</span>
-        </Button>
+          <Plus size={18} weight="bold" />
+        </button>
       </div>
 
-      {/* Filter Tabs - Min 44px touch targets, concentric control radii */}
-      {goals.length > 0 && (
-        <div
-          role="tablist"
-          aria-label="Filter goals"
-          className="flex p-1 rounded-[16px] glass-flat"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === 'all'}
-            onClick={() => setFilter('all')}
-            className={`flex-1 min-h-[44px] flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all select-none ${
-              filter === 'all'
-                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]'
-            }`}
-          >
-            All ({goals.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === 'active'}
-            onClick={() => setFilter('active')}
-            className={`flex-1 min-h-[44px] flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all select-none ${
-              filter === 'active'
-                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]'
-            }`}
-          >
-            Active ({activeGoals.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === 'achieved'}
-            onClick={() => setFilter('achieved')}
-            className={`flex-1 min-h-[44px] flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all select-none ${
-              filter === 'achieved'
-                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]'
-            }`}
-          >
-            Achieved ({achievedGoals.length})
-          </button>
-        </div>
-      )}
-
-      {/* Goal Cards List */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {loading ? (
-          <div className="space-y-3">
-            {[1, 2].map((i) => (
-              <div
-                key={i}
-                className="w-full h-32 rounded-[24px] glass-flat animate-pulse"
-              />
-            ))}
+          [1, 2].map((i) => <div key={i} className="w-full h-[92px] rounded-[22px] glass-flat animate-pulse" />)
+        ) : goals.length === 0 ? (
+          <div className="p-6 rounded-[22px] glass-flat text-center">
+            <EmptyState
+              title="No savings goals"
+              description="Set a target like a trip or a new phone and track it here."
+              action={{ label: 'New goal', onClick: handleOpenCreate }}
+            />
           </div>
-        ) : filteredGoals.length > 0 ? (
-          filteredGoals.map((goal) => (
+        ) : (
+          visibleGoals.map((goal) => (
             <GoalCard
               key={goal.id}
               goal={goal}
@@ -201,29 +158,18 @@ export const GoalsSection: React.FC = () => {
               onAddFunds={handleAddFunds}
             />
           ))
-        ) : (
-          <div className="p-6 rounded-[24px] glass-flat text-center space-y-2">
-            <EmptyState
-              title={
-                filter === 'active'
-                  ? 'No active goals'
-                  : filter === 'achieved'
-                  ? 'No completed goals yet'
-                  : 'No savings goals'
-              }
-              description={
-                filter === 'active'
-                  ? 'Every goal is done.'
-                  : filter === 'achieved'
-                  ? 'Add money to a goal when you save some'
-                  : 'Set financial targets (Emergency fund, Laptop, Trip) to track your progress.'
-              }
-              action={{
-                label: 'New goal',
-                onClick: handleOpenCreate,
-              }}
-            />
-          </div>
+        )}
+
+        {achievedGoals.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowDone((v) => !v)}
+            aria-expanded={showDone}
+            className="w-full min-h-[44px] flex items-center justify-center gap-1 type-footnote font-medium text-[var(--text-secondary)]"
+          >
+            {showDone ? 'Hide reached goals' : `Show reached goals (${achievedGoals.length})`}
+            <CaretDown size={14} weight="bold" className={`transition-transform ${showDone ? 'rotate-180' : ''}`} />
+          </button>
         )}
       </div>
 

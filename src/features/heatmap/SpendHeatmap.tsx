@@ -1,34 +1,19 @@
 /**
  * SpendSense v2 - SpendHeatmap Component
- * 
- * Interactive calendar month heatmap showing daily spending intensity.
- * Features:
- * - Responsive 7-column layout (Mon..Sun)
- * - Month navigator with clamped future navigation
- * - Single tonal ramp based on calm neutral accent (zero rainbow tiles)
- * - Quantile legend bar with spend thresholds
- * - DayTransactionsSheet on date click
- * - Accessible screen-reader text & weekly summaries
+ *
+ * Month calendar that shades each day by how much was spent.
+ * - Round day markers on a quiet grid (no boxed tiles)
+ * - Tapping a day lists its spends right under the calendar (no popup)
+ * - Tap the same day again to clear it
  */
 
-import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useMemo, useState } from 'react';
-import {
-  CaretLeft,
-  CaretRight,
-  Calendar,
-  Flame,
-  Info,
-  TrendUp,
-} from '@/ui/icons';
-import { formatINR, formatIndianDate } from '../../core/format';
+import React, { useEffect, useState } from 'react';
+import { CaretLeft, CaretRight } from '@/ui/icons';
+import { CategoryIcon } from '../../ui';
+import { formatINR, formatIndianDate, formatIndianTime } from '../../core/format';
 import type { ExpenseWithDetails } from '../../db/types';
-import {
-  WEEKDAY_LABELS,
-  type HeatmapDay,
-} from './heatmapEngine';
+import { WEEKDAY_LABELS, type HeatmapDay } from './heatmapEngine';
 import { useHeatmap } from './useHeatmap';
-import { DayTransactionsSheet } from './DayTransactionsSheet';
 
 export interface SpendHeatmapProps {
   expenses?: ExpenseWithDetails[];
@@ -38,8 +23,19 @@ export interface SpendHeatmapProps {
   onSelectDay?: (day: HeatmapDay) => void;
   onSelectExpense?: (expense: ExpenseWithDetails) => void;
   className?: string;
+  /** Kept for compatibility; the stat tiles were removed. */
   showSummaryCard?: boolean;
 }
+
+const LEVEL_CLASS: Record<number, string> = {
+  0: 'text-[var(--text-secondary)]',
+  1: 'bg-[color-mix(in_oklab,var(--accent)_14%,transparent)] text-[var(--text-primary)]',
+  2: 'bg-[color-mix(in_oklab,var(--accent)_32%,transparent)] text-[var(--text-primary)]',
+  3: 'bg-[color-mix(in_oklab,var(--accent)_32%,transparent)] text-[var(--text-primary)]',
+  4: 'bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold',
+};
+
+const money = (n: number) => formatINR(n, { showDecimals: false });
 
 export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
   expenses,
@@ -49,383 +45,182 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
   onSelectDay,
   onSelectExpense,
   className = '',
-  showSummaryCard = true,
 }) => {
-  const {
-    year,
-    monthName,
-    gridResult,
-    selectedDay,
-    isSheetOpen,
-    isNextDisabled,
-    goToPreviousMonth,
-    goToNextMonth,
-    selectDay,
-    closeSheet,
-  } = useHeatmap({
-    initialYear,
-    initialMonth,
-    expenses,
-    maxDate,
-  });
+  const { year, month, monthName, gridResult, isNextDisabled, goToPreviousMonth, goToNextMonth } =
+    useHeatmap({ initialYear, initialMonth, expenses, maxDate });
 
-  const [showA11yDetails, setShowA11yDetails] = useState(false);
+  const { weeks, summary, allDays } = gridResult;
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
-  const { weeks, summary, thresholds } = gridResult;
+  // A new month starts with nothing selected.
+  useEffect(() => setSelectedKey(null), [year, month]);
 
-  // A few short lines instead of one long generated paragraph.
-  const weeklyLines = useMemo(() => {
-    if (summary.totalMonthSpend <= 0) return [];
-    const inr = (n: number) => formatINR(n, { showDecimals: false });
-    const lines: string[] = [
-      `You spent ${inr(summary.totalMonthSpend)} on ${summary.activeSpendingDaysCount} of ${summary.totalDaysInMonth} days.`,
-      `That's about ${inr(summary.dailyAverageSpend)} a day.`,
-    ];
-    if (summary.peakSpendDay) {
-      lines.push(
-        `Biggest day: ${summary.peakSpendDay.weekdayName}, ${summary.peakSpendDay.dayOfMonth} ${monthName} (${inr(summary.peakSpendDay.amount)}).`
-      );
-    }
-    const heaviest = [...summary.weeklySummaries].sort((a, b) => b.totalSpend - a.totalSpend)[0];
-    if (heaviest && heaviest.totalSpend > 0 && summary.weeklySummaries.length > 1) {
-      lines.push(`${heaviest.weekLabel} was the heaviest at ${inr(heaviest.totalSpend)}.`);
-    }
-    return lines;
-  }, [summary, monthName]);
-
-  const weekRange = (start: string, end: string) => {
-    const s = new Date(`${start}T00:00:00`);
-    const e = new Date(`${end}T00:00:00`);
-    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return '';
-    const mon = monthName.slice(0, 3);
-    return s.getDate() === e.getDate() ? `${s.getDate()} ${mon}` : `${s.getDate()}–${e.getDate()} ${mon}`;
-  };
+  const selected = selectedKey
+    ? allDays.find((d) => d.isCurrentMonth && d.dateString === selectedKey) ?? null
+    : null;
 
   const handleDayClick = (day: HeatmapDay) => {
-    if (!day.isCurrentMonth) return;
-    selectDay(day);
+    if (selectedKey === day.dateString) {
+      setSelectedKey(null);
+      return;
+    }
+    setSelectedKey(day.dateString);
     onSelectDay?.(day);
   };
 
-  /**
-   * Returns CSS classes for a day: empty, or one of three accent shades.
-   * Strict adherence to Rule 3: Single tonal ramp, NOT colorful rainbow tiles.
-   */
-  const getIntensityClasses = (day: HeatmapDay): string => {
-    if (!day.isCurrentMonth) {
-      return 'opacity-20 pointer-events-none border-transparent text-[var(--text-tertiary)] bg-transparent';
-    }
-
-    if (day.isFuture && day.totalSpend === 0) {
-      return 'opacity-40 border border-dashed border-[var(--border-hairline)] text-[var(--text-tertiary)] bg-transparent cursor-not-allowed';
-    }
-
-    // Three shades: quiet days (bottom quarter), ordinary days (middle half), big days (top quarter).
-    switch (day.intensity) {
-      case 0:
-        return 'glass-flat text-[var(--text-tertiary)] hover:bg-[var(--bg-glass-elevated)]';
-      case 1:
-        return 'bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] border border-[var(--border-hairline)] text-[var(--text-primary)]';
-      case 2:
-      case 3:
-        return 'bg-[color-mix(in_oklab,var(--accent)_40%,transparent)] border border-transparent text-[var(--text-primary)] font-semibold';
-      case 4:
-        return 'bg-[var(--accent)] border border-[var(--accent)] text-[var(--accent-foreground)] font-bold shadow-xs';
-      default:
-        return 'glass-flat text-[var(--text-tertiary)]';
-    }
-  };
-
   return (
-    <div
-      className={`w-full glass-card rounded-3xl p-3 sm:p-5 shadow-xs space-y-4 ${className}`}
-      role="region"
-      aria-label={`Spend Heatmap for ${monthName} ${year}`}
+    <section
+      className={`w-full glass-card rounded-3xl p-4 shadow-xs ${className}`}
+      aria-label={`Spending calendar for ${monthName} ${year}`}
     >
-      {/* 1. Month Navigator Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-[16px] bg-[var(--accent-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--accent)] shrink-0">
-            <Calendar className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="type-headline text-[var(--text-primary)] truncate">
-              {monthName} {year}
-            </h3>
-            <p className="type-caption text-[var(--text-secondary)] break-words whitespace-normal">
-              Total:{' '}
-              <span className="font-semibold text-[var(--text-primary)] font-tabular">
-                {formatINR(summary.totalMonthSpend, { showDecimals: false })}
-              </span>
-            </p>
-          </div>
+      {/* Month + total, with arrows */}
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="min-w-0 flex-1">
+          <h3 className="type-headline text-[var(--text-primary)] truncate">
+            {monthName} {year}
+          </h3>
+          <p className="type-footnote text-[var(--text-secondary)] font-tabular">
+            {summary.totalMonthSpend > 0 ? `${money(summary.totalMonthSpend)} spent` : 'Nothing spent yet'}
+          </p>
         </div>
-
-        {/* Previous / Next Month Arrows */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={goToPreviousMonth}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[16px] border border-[var(--border-glass)] bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] active:scale-95 text-[var(--text-primary)] transition-all"
-            aria-label="Previous month"
-          >
-            <CaretLeft className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={goToNextMonth}
-            disabled={isNextDisabled}
-            className={`w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[16px] border border-[var(--border-glass)] bg-[var(--bg-glass)] text-[var(--text-primary)] transition-all ${
-              isNextDisabled
-                ? 'opacity-35 cursor-not-allowed border-dashed'
-                : 'hover:bg-[var(--bg-glass-elevated)] active:scale-95'
-            }`}
-            aria-label="Next month"
-            aria-disabled={isNextDisabled}
-          >
-            <CaretRight className="w-4 h-4" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={goToPreviousMonth}
+          className="w-11 h-11 flex items-center justify-center rounded-full text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] active:scale-95 transition"
+          aria-label="Previous month"
+        >
+          <CaretLeft className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={goToNextMonth}
+          disabled={isNextDisabled}
+          className="w-11 h-11 flex items-center justify-center rounded-full text-[var(--text-primary)] hover:bg-[var(--bg-glass-elevated)] active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
+          aria-label="Next month"
+        >
+          <CaretRight className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* 2. Calendar Grid (7 Columns Mon..Sun, min-w ensures 44px day cells even on 320dp) */}
-      {/* Seven equal columns that shrink with the screen, so nothing gets cut off. */}
-      <div className="pb-1">
-        <div className="w-full space-y-2 select-none" role="grid" aria-label={`Calendar grid for ${monthName} ${year}`}>
-          {/* Weekday Labels (Mon..Sun) */}
-          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center" role="row">
-            {WEEKDAY_LABELS.map((w, idx) => {
-              const isWeekend = idx >= 5;
+      {/* Calendar */}
+      <div className="mt-3 select-none" role="grid" aria-label={`${monthName} ${year}`}>
+        <div className="grid grid-cols-7 text-center" role="row">
+          {WEEKDAY_LABELS.map((w) => (
+            <div
+              key={w.full}
+              role="columnheader"
+              aria-label={w.full}
+              className="py-1 type-caption text-[var(--text-tertiary)]"
+            >
+              {w.short}
+            </div>
+          ))}
+        </div>
+
+        {weeks.map((week, wIdx) => (
+          <div key={`week-${wIdx}`} className="grid grid-cols-7" role="row">
+            {week.map((day) => {
+              if (!day.isCurrentMonth) {
+                return <div key={day.dateString} role="gridcell" aria-hidden="true" className="h-11" />;
+              }
+              const isSelected = selected?.dateString === day.dateString;
+              const isFutureEmpty = day.isFuture && day.totalSpend === 0;
+              const label = `${day.isToday ? 'Today, ' : ''}${formatIndianDate(day.date, 'medium')}: ${
+                day.totalSpend > 0 ? `${money(day.totalSpend)}, ${day.expenseCount} spends` : 'nothing spent'
+              }`;
               return (
-                <div
-                  key={w.full}
-                  className={`py-1 type-caption font-semibold ${
-                    isWeekend ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-secondary)]'
-                  }`}
-                  role="columnheader"
-                  aria-label={w.full}
+                <button
+                  key={day.dateString}
+                  type="button"
+                  role="gridcell"
+                  onClick={() => handleDayClick(day)}
+                  disabled={isFutureEmpty}
+                  aria-label={label}
+                  aria-selected={isSelected}
+                  className="relative h-11 flex items-center justify-center disabled:pointer-events-none"
                 >
-                  <span className="sm:hidden">{w.short}</span>
-                  <span className="hidden sm:inline">{w.medium}</span>
-                </div>
+                  <span
+                    className={`w-9 h-9 rounded-full flex items-center justify-center type-footnote font-tabular transition-transform active:scale-90 ${
+                      isFutureEmpty ? 'text-[var(--text-tertiary)] opacity-50' : LEVEL_CLASS[day.intensity] ?? LEVEL_CLASS[0]
+                    } ${day.isToday && day.intensity < 4 ? 'font-semibold' : ''} ${
+                      isSelected ? 'ring-2 ring-[var(--text-primary)] ring-offset-2 ring-offset-[var(--bg-base)]' : ''
+                    }`}
+                  >
+                    {day.dayOfMonth}
+                  </span>
+                  {day.isToday && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 w-1 h-1 rounded-full bg-[var(--text-primary)]"
+                    />
+                  )}
+                </button>
               );
             })}
           </div>
+        ))}
+      </div>
 
-          {/* Calendar Day Rows */}
-          <div className="space-y-1.5 sm:space-y-2">
-            {weeks.map((week, wIdx) => (
-              <div key={`week-${wIdx}`} className="grid grid-cols-7 gap-1 sm:gap-2" role="row">
-                {week.map((day) => {
-                  const isSelected = selectedDay?.dateString === day.dateString;
-                  const isInteractive = day.isCurrentMonth && (!day.isFuture || day.totalSpend > 0);
-
-                  const accessibleLabel = day.isCurrentMonth
-                    ? `${day.isToday ? 'Today, ' : ''}${formatIndianDate(day.date, 'medium')}: ${
-                        day.totalSpend > 0
-                          ? `${formatINR(day.totalSpend, { showDecimals: false })} across ${day.expenseCount} expenses`
-                          : 'No expenses'
-                      }`
-                    : `Padding day ${day.dayOfMonth}`;
-
-                  return (
+      {/* Selected day, inline */}
+      {selected ? (
+        <div className="mt-3 pt-3 border-t border-[var(--border-hairline)]" aria-live="polite">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="type-subhead font-semibold text-[var(--text-primary)]">
+              {selected.isToday ? 'Today' : formatIndianDate(selected.date, 'medium')}
+            </p>
+            <p className="type-footnote text-[var(--text-secondary)] font-tabular">
+              {selected.totalSpend > 0 ? money(selected.totalSpend) : 'Nothing spent'}
+            </p>
+          </div>
+          {selected.expenses.length > 0 && (
+            <ul className="mt-1.5">
+              {selected.expenses.map((e) => {
+                const cat = e.category_name || 'Expense';
+                const title = e.note?.trim() || cat;
+                const clickable = Boolean(onSelectExpense);
+                return (
+                  <li key={e.id}>
                     <button
-                      key={day.dateString}
                       type="button"
-                      onClick={() => handleDayClick(day)}
-                      disabled={!isInteractive}
-                      role="gridcell"
-                      aria-label={accessibleLabel}
-                      aria-selected={isSelected}
-                      tabIndex={isInteractive ? 0 : -1}
-                      className={`relative w-full min-w-0 h-11 sm:h-12 min-h-[44px] flex flex-col items-center justify-center rounded-[14px] type-caption transition-all active:scale-95 ${getIntensityClasses(
-                        day
-                      )} ${
-                        isSelected
-                          ? 'ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg-base)]'
-                          : ''
-                      }`}
+                      disabled={!clickable}
+                      onClick={() => onSelectExpense?.(e)}
+                      className="w-full flex items-center gap-3 py-2 text-left disabled:cursor-default"
                     >
-                    {/* Day number */}
-                    <span className="leading-none type-caption font-medium font-tabular">{day.dayOfMonth}</span>
-
-
-                    {/* Today badge outline */}
-                    {day.isToday && (
-                      <span
-                        className="absolute inset-0 rounded-[14px] ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-base)] pointer-events-none"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-              );
+                      <span className="w-8 h-8 rounded-full bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)] flex items-center justify-center shrink-0">
+                        <CategoryIcon category={cat} size={16} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block type-footnote font-medium text-[var(--text-primary)] truncate">{title}</span>
+                        <span className="block type-caption text-[var(--text-tertiary)] truncate">
+                          {title === cat ? formatIndianTime(e.date) : `${cat} · ${formatIndianTime(e.date)}`}
+                        </span>
+                      </span>
+                      <span className="type-footnote font-semibold text-[var(--text-primary)] font-tabular shrink-0">
+                        {money(e.amount)}
+                      </span>
+                    </button>
+                  </li>
+                );
               })}
-            </div>
-          ))}
-          </div>
+            </ul>
+          )}
         </div>
-      </div>
-
-      {/* 3. Single Tonal Ramp Legend Bar (0 -> Max) */}
-      <div className="flex items-center justify-between pt-1 border-t border-[var(--border-hairline)] type-caption text-[var(--text-secondary)]">
-        <span className="font-medium">Less</span>
-
-        <div
-          className="flex items-center gap-1.5"
-          role="group"
-          aria-label="Heatmap intensity scale from 0 spend to max spend"
-        >
-          <span className="type-caption text-[var(--text-tertiary)]">{getActiveCurrencySymbol()}0</span>
-
-          {/* Level 0 */}
-          <div
-            className="w-5 h-5 rounded-md glass-flat"
-            role="img"
-            title={`${getActiveCurrencySymbol()}0`}
-            aria-label="Level 0: ₹0 spend"
-          />
-
-          <div
-            className="w-5 h-5 rounded-md bg-[color-mix(in_oklab,var(--accent)_16%,transparent)] border border-[var(--border-hairline)]"
-            role="img"
-            title={`Low (up to ${formatINR(thresholds.q1, { showDecimals: false })})`}
-            aria-label="Low spend"
-          />
-
-          <div
-            className="w-5 h-5 rounded-md bg-[color-mix(in_oklab,var(--accent)_40%,transparent)] border border-transparent"
-            role="img"
-            title={`Medium (up to ${formatINR(thresholds.q3, { showDecimals: false })})`}
-            aria-label="Medium spend"
-          />
-
-          <div
-            className="w-5 h-5 rounded-md bg-[var(--accent)] border border-[var(--accent)] shadow-xs"
-            role="img"
-            title={`High (over ${formatINR(thresholds.q3, { showDecimals: false })})`}
-            aria-label="High spend"
-          />
-
-          <span className="type-caption text-[var(--text-tertiary)]">More</span>
-        </div>
-      </div>
-
-      {/* 4. Accessible Summary Region for Screen Readers */}
-      <div className="sr-only" aria-live="polite" role="status">
-        {summary.summaryText}
-      </div>
-
-      {/* 5. Summary Card */}
-      {showSummaryCard && (
-        <div className="pt-1">
-          <div className="grid grid-cols-3 gap-2">
-            {/* Biggest day */}
-            <div className="p-2.5 min-w-0 rounded-[20px] glass-flat">
-              <div className="flex items-center gap-1 type-caption text-[var(--text-secondary)] mb-1 min-w-0">
-                <Flame className="w-3.5 h-3.5 shrink-0 text-[var(--semantic-expense)]" />
-                <span className="truncate">Top day</span>
-              </div>
-              <p className="type-subhead font-bold text-[var(--text-primary)] truncate">
-                {summary.peakSpendDay ? `${summary.peakSpendDay.dayOfMonth} ${monthName.slice(0, 3)}` : 'None'}
-              </p>
-              <p className="type-caption text-[var(--text-secondary)] truncate font-tabular">
-                {summary.peakSpendDay ? formatINR(summary.peakSpendDay.amount, { showDecimals: false }) : '₹0'}
-              </p>
-            </div>
-
-            {/* Days spent */}
-            <div className="p-2.5 min-w-0 rounded-[20px] glass-flat">
-              <div className="flex items-center gap-1 type-caption text-[var(--text-secondary)] mb-1 min-w-0">
-                <TrendUp className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />
-                <span className="truncate">Days</span>
-              </div>
-              <p className="type-subhead font-bold text-[var(--text-primary)] font-tabular">
-                {summary.activeSpendingDaysCount}{' '}
-                <span className="type-caption font-normal text-[var(--text-secondary)]">
-                  / {summary.totalDaysInMonth}
-                </span>
-              </p>
-              <p className="type-caption text-[var(--text-secondary)] truncate">
-                {summary.totalDaysInMonth > 0
-                  ? `${Math.round((summary.activeSpendingDaysCount / summary.totalDaysInMonth) * 100)}% of days`
-                  : '0%'}
-              </p>
-            </div>
-
-            {/* Daily Average */}
-            <div className="p-2.5 min-w-0 rounded-[20px] glass-flat">
-              <div className="flex items-center gap-1 type-caption text-[var(--text-secondary)] mb-1 min-w-0">
-                <Info className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />
-                <span className="truncate">Per day</span>
-              </div>
-              <p className="type-subhead font-bold text-[var(--text-primary)] font-tabular">
-                {formatINR(summary.dailyAverageSpend, { showDecimals: false })}
-              </p>
-              <p className="type-caption text-[var(--text-secondary)] font-tabular truncate">
-                Active {formatINR(summary.dailyActiveAverageSpend, { showDecimals: false })}
-              </p>
-            </div>
-          </div>
-
-          {/* Expandable Weekly Breakdown */}
-          <div className="mt-2.5">
-            <button
-              type="button"
-              onClick={() => setShowA11yDetails((prev) => !prev)}
-              className="w-full min-h-[44px] min-w-[44px] px-3 py-2 type-caption font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-between rounded-[16px] hover:bg-[var(--bg-glass)] transition-colors"
-              aria-expanded={showA11yDetails}
-              aria-controls="weekly-spend-breakdown"
-            >
-              <span>Weekly breakdown</span>
-              <span className="text-[var(--accent)] font-semibold">{showA11yDetails ? 'Hide' : 'View'}</span>
-            </button>
-
-            {showA11yDetails && (
-              <div
-                id="weekly-spend-breakdown"
-                className="mt-2 p-3 rounded-[24px] glass-flat type-caption space-y-2"
-              >
-                {weeklyLines.length > 0 && (
-                  <ul className="space-y-1 text-[var(--text-secondary)] leading-relaxed">
-                    {weeklyLines.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                )}
-
-                <div className="divide-y divide-[var(--border-hairline)] pt-1">
-                  {summary.weeklySummaries.map((w) => (
-                    <div
-                      key={w.weekLabel}
-                      className="py-1.5 flex items-center justify-between type-caption"
-                    >
-                      <span className="min-w-0">
-                        <span className="block font-medium text-[var(--text-primary)]">{w.weekLabel}</span>
-                        <span className="block text-[var(--text-tertiary)]">{weekRange(w.startDate, w.endDate)}</span>
-                      </span>
-                      <span className="text-[var(--text-secondary)]">
-                        {w.activeSpendingDays} {w.activeSpendingDays === 1 ? 'day' : 'days'}
-                      </span>
-                      <span className="font-bold text-[var(--text-primary)] font-tabular">
-                        {formatINR(w.totalSpend, { showDecimals: false })}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+      ) : (
+        <div className="mt-2 flex items-center justify-between type-caption text-[var(--text-tertiary)]">
+          <span>Tap a day to see its spends</span>
+          <span className="flex items-center gap-1" aria-hidden="true">
+            Less
+            <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_14%,transparent)]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_32%,transparent)]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
+            More
+          </span>
         </div>
       )}
 
-      {/* 6. Day Transactions BottomSheet */}
-      <DayTransactionsSheet
-        isOpen={isSheetOpen}
-        onClose={closeSheet}
-        day={selectedDay}
-        onSelectExpense={onSelectExpense}
-      />
-    </div>
+      <p className="sr-only" role="status">
+        {summary.summaryText}
+      </p>
+    </section>
   );
 };

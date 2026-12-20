@@ -11,7 +11,6 @@ import { useExpenses } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
 import { MONTH_NAMES } from '../../core/format/date';
 import { getCategoryIconComponent } from '../../ui/icons';
-import { CategoryIcon } from '../../ui/CategoryIcon';
 import { getPeriodDateRange } from './dateUtils';
 import type { SummaryPeriod } from './types';
 
@@ -30,6 +29,9 @@ interface Slice {
 const SLICE_OPACITY = [1, 0.72, 0.5, 0.34, 0.22];
 const MAX_SLICES = 5;
 
+const sliceColor = (s: Slice) => (s.id === '__other' ? 'var(--text-secondary)' : 'var(--accent)');
+const sliceOpacity = (s: Slice, i: number) => (s.id === '__other' ? 0.25 : SLICE_OPACITY[i] ?? 0.2);
+
 function periodNoun(period: SummaryPeriod, start: number): string {
   const d = new Date(start);
   return period === 'this-year' ? String(d.getFullYear()) : MONTH_NAMES[d.getMonth()];
@@ -41,16 +43,18 @@ const Donut: React.FC<{ slices: Slice[]; total: number; active: string | null; o
   active,
   onPick,
 }) => {
-  const size = 132;
-  const stroke = 18;
-  const r = (size - stroke) / 2;
+  const size = 136;
+  const stroke = 16;
+  const grow = 6; // the picked slice gets this much thicker
+  // Leave room for the thicker picked slice so its edge isn't cut off.
+  const r = (size - stroke - grow) / 2;
   const c = 2 * Math.PI * r;
   let offset = 0;
   const activeSlice = slices.find((s) => s.id === active) || null;
 
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label="Spending by category">
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label="Spending by category" overflow="visible">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--accent-subtle)" strokeWidth={stroke} />
         {slices.map((s, i) => {
           const len = (s.amount / total) * c;
@@ -62,14 +66,14 @@ const Donut: React.FC<{ slices: Slice[]; total: number; active: string | null; o
               cy={size / 2}
               r={r}
               fill="none"
-              stroke={s.id === '__other' ? 'var(--text-secondary)' : 'var(--accent)'}
-              strokeOpacity={s.id === '__other' ? 0.25 : SLICE_OPACITY[i] ?? 0.2}
-              strokeWidth={active === s.id ? stroke + 4 : stroke}
+              stroke={sliceColor(s)}
+              strokeOpacity={(sliceOpacity(s, i)) * (active && active !== s.id ? 0.35 : 1)}
+              strokeWidth={active === s.id ? stroke + grow : stroke}
               strokeDasharray={`${Math.max(0, len - gap)} ${c}`}
               strokeDashoffset={-offset}
               transform={`rotate(-90 ${size / 2} ${size / 2})`}
               onClick={() => onPick(active === s.id ? null : s.id)}
-              className="cursor-pointer transition-[stroke-width] duration-150"
+              className="cursor-pointer transition-[stroke-width,stroke-opacity] duration-150"
             />
           );
           offset += len;
@@ -181,28 +185,36 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
       {insights.slices.length > 0 && (
         <div className="flex items-center gap-4 px-4 py-4">
           <Donut slices={insights.slices} total={insights.total} active={activeSlice} onPick={setActiveSlice} />
-          <ul className="flex-1 min-w-0 space-y-1">
-            {insights.slices.map((s, i) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  onClick={() => setActiveSlice(activeSlice === s.id ? null : s.id)}
-                  aria-pressed={activeSlice === s.id}
-                  className={`w-full min-h-[44px] flex items-center gap-2 rounded-[10px] px-1.5 text-left transition-colors ${
-                    activeSlice === s.id ? 'bg-[var(--accent-subtle)]' : ''
-                  }`}
-                >
-                  <span
-                    className="inline-flex shrink-0 text-[var(--accent)]"
-                    style={{ opacity: s.id === '__other' ? 0.45 : Math.max(0.45, SLICE_OPACITY[i] ?? 0.45) }}
+          <ul className="flex-1 min-w-0">
+            {insights.slices.map((s, i) => {
+              const dimmed = activeSlice !== null && activeSlice !== s.id;
+              return (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSlice(activeSlice === s.id ? null : s.id)}
+                    aria-pressed={activeSlice === s.id}
+                    className={`w-full min-h-[36px] flex items-center gap-2.5 text-left transition-opacity ${
+                      dimmed ? 'opacity-40' : ''
+                    }`}
                   >
-                    <CategoryIcon category={s.id === '__other' ? 'other' : s.id} size={14} weight="bold" />
-                  </span>
-                  <span className="flex-1 min-w-0 truncate type-caption text-[var(--text-primary)]">{s.name}</span>
-                  <span className="shrink-0 type-caption font-tabular text-[var(--text-secondary)]">{s.pct}%</span>
-                </button>
-              </li>
-            ))}
+                    <span
+                      aria-hidden="true"
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ background: sliceColor(s), opacity: sliceOpacity(s, i) }}
+                    />
+                    <span
+                      className={`flex-1 min-w-0 truncate type-footnote text-[var(--text-primary)] ${
+                        activeSlice === s.id ? 'font-semibold' : ''
+                      }`}
+                    >
+                      {s.name}
+                    </span>
+                    <span className="shrink-0 type-footnote font-tabular text-[var(--text-secondary)]">{s.pct}%</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}

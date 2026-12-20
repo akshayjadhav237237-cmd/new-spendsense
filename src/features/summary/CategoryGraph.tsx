@@ -1,17 +1,11 @@
 /**
- * SpendSense v2.2.0 - CategoryGraph (Design Reset)
- * 
- * Interactive Category Spend Trend SVG Line Chart:
- *  - Multi-series smooth bezier curves for top categories this month
- *  - Stroke Draw-In Animation on first render
- *  - Tap-Point Popup Glass Tooltip
- *  - Direct labels on lines and 44px min touch targets
- *  - Phosphor icons, max 3 coordinated hues, strict tokens only
+ * SpendSense - spending per day (or month) for one category at a time.
+ * Pick a category from the chips; tap a bar to see that day in the header.
  */
 
 import { spentAmount } from '@/core/format/spent';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Stack, X, ChartBar } from '@/ui/icons';
+import { Stack } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
 import { SHORT_MONTH_NAMES, MONTH_NAMES } from '../../core/format/date';
@@ -52,12 +46,6 @@ export interface CategoryGraphProps {
   onPointSelect?: (point: ActivePointData | null) => void;
 }
 
-const CATEGORY_SERIES_COLORS = [
-  'var(--accent)',
-  'var(--accent)',
-  'var(--text-secondary)',
-];
-
 export const CategoryGraph: React.FC<CategoryGraphProps> = ({
   height = 230,
   period = 'this-month',
@@ -66,7 +54,6 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
   const { expenses, loading } = useExpenses();
   const isReducedMotion = useReducedMotion();
   const [activePoint, setActivePoint] = useState<ActivePointData | null>(null);
-  const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(new Set());
   const [isRendered, setIsRendered] = useState(false);
 
   useEffect(() => {
@@ -112,8 +99,8 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
     return period === 'this-year' ? String(d.getFullYear()) : `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
   }, [period, range]);
 
-  // Top three categories in the period, spread over the buckets
-  const { seriesList, daysCount, maxAmount } = useMemo(() => {
+  // Top categories in the period, each spread over the buckets
+  const { seriesList, daysCount } = useMemo(() => {
     const periodExpenses = expenses.filter((e) => e.date >= range.startDate && e.date <= range.endDate);
 
     const categoriesMap = new Map<string, { id: string; name: string; total: number }>();
@@ -135,108 +122,65 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
       totals[catId][idx] += spentAmount(e);
     });
 
-    let overallMax = 100;
-    const seriesResult: CategorySeries[] = activeCats.slice(0, 3).map((cat, idx) => {
-      const data: CategoryPoint[] = buckets.map((b, i) => {
-        const amt = totals[cat.id]?.[i] || 0;
-        if (amt > overallMax) overallMax = amt;
-        return { day: i + 1, amount: amt, dateStr: b.label };
-      });
-      return {
-        id: cat.id,
-        name: cat.name,
-        color: CATEGORY_SERIES_COLORS[idx % CATEGORY_SERIES_COLORS.length],
-        total: cat.total,
-        data,
-      };
-    });
+    const seriesResult: CategorySeries[] = activeCats.slice(0, 4).map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      color: 'var(--accent)',
+      total: cat.total,
+      data: buckets.map((b, i) => ({ day: i + 1, amount: totals[cat.id]?.[i] || 0, dateStr: b.label })),
+    }));
 
-    return {
-      seriesList: seriesResult,
-      daysCount: buckets.length,
-      maxAmount: Math.ceil(overallMax * 1.15),
-    };
+    return { seriesList: seriesResult, daysCount: buckets.length };
   }, [expenses, range, buckets]);
 
-  // Selection belongs to the period it was made in.
+  // One category at a time: overlapping lines were unreadable.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const series = seriesList.find((s) => s.id === selectedId) ?? seriesList[0];
+
+  // Selection belongs to the period and category it was made in.
   useEffect(() => {
     setActivePoint(null);
-  }, [period]);
+  }, [period, series?.id]);
 
-  // SVG Chart Geometry
+  const maxAmount = useMemo(() => {
+    const m = Math.max(0, ...(series?.data.map((p) => p.amount) ?? [0]));
+    return m > 0 ? m * 1.1 : 100;
+  }, [series]);
+
+  // SVG geometry
   const svgWidth = 380;
-  const paddingLeft = 45;
-  const paddingRight = 16; // Leave room for direct line labels
-  const paddingTop = 20;
-  const paddingBottom = 32;
-
+  const paddingLeft = 40;
+  const paddingRight = 8;
+  const paddingTop = 12;
+  const paddingBottom = 26;
   const chartAreaWidth = svgWidth - paddingLeft - paddingRight;
   const chartAreaHeight = height - paddingTop - paddingBottom;
+  const slot = chartAreaWidth / Math.max(1, daysCount);
+  const barWidth = Math.max(2, Math.min(18, slot * 0.62));
+  const getX = (day: number) => paddingLeft + (day - 0.5) * slot;
+  const getY = (amount: number) =>
+    paddingTop + chartAreaHeight - (Math.max(0, Math.min(amount, maxAmount)) / maxAmount) * chartAreaHeight;
 
-  const getX = (day: number) => {
-    if (daysCount <= 1) return paddingLeft + chartAreaWidth / 2;
-    return paddingLeft + ((day - 1) / (daysCount - 1)) * chartAreaWidth;
-  };
-
-  const getY = (amount: number) => {
-    const clamped = Math.max(0, Math.min(amount, maxAmount));
-    return paddingTop + chartAreaHeight - (clamped / maxAmount) * chartAreaHeight;
-  };
-
-  // Build cubic bezier smooth path
-  const generateSmoothPath = (points: { x: number; y: number }[]) => {
-    if (points.length === 0) return '';
-    if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
-    if (points.length === 2) {
-      return `M ${points[0].x} ${points[0].y} L ${points[1].x} ${points[1].y}`;
+  const selectPoint = (pt: CategoryPoint | null) => {
+    if (!series || !pt || (activePoint && activePoint.day === pt.day)) {
+      setActivePoint(null);
+      onPointSelect?.(null);
+      return;
     }
-
-    let d = `M ${points[0].x} ${points[0].y}`;
-    for (let i = 0; i < points.length - 1; i++) {
-      const p0 = i > 0 ? points[i - 1] : points[i];
-      const p1 = points[i];
-      const p2 = points[i + 1];
-      const p3 = i < points.length - 2 ? points[i + 2] : p2;
-
-      const cp1x = p1.x + (p2.x - p0.x) / 6;
-      const cp1y = p1.y + (p2.y - p0.y) / 6;
-      const cp2x = p2.x - (p3.x - p1.x) / 6;
-      const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-    }
-    return d;
+    const data: ActivePointData = {
+      seriesId: series.id,
+      seriesName: series.name,
+      seriesColor: series.color,
+      day: pt.day,
+      amount: pt.amount,
+      dateStr: pt.dateStr,
+      svgX: getX(pt.day),
+      svgY: getY(pt.amount),
+    };
+    setActivePoint(data);
+    onPointSelect?.(data);
   };
 
-  const handlePointTap = (ptData: ActivePointData) => {
-    setActivePoint(ptData);
-    if (onPointSelect) onPointSelect(ptData);
-  };
-
-  const handleDismissTooltip = () => {
-    setActivePoint(null);
-    if (onPointSelect) onPointSelect(null);
-  };
-
-  const toggleSeries = (id: string) => {
-    setHiddenSeries((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-    if (activePoint?.seriesId === id) {
-      handleDismissTooltip();
-    }
-  };
-
-  // Y-axis tick intervals
-  const yTicks = [0, maxAmount * 0.5, maxAmount];
-
-  // X-axis tick intervals
   const xTicks = useMemo(() => {
     const ticks: number[] = [1];
     if (daysCount >= 10) ticks.push(Math.round(daysCount / 2));
@@ -252,243 +196,147 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
     );
   }
 
-  if (seriesList.length === 0) {
+  if (!series) {
     return (
       <div className="p-6 rounded-[24px] glass-flat text-center space-y-2">
         <div className="w-10 h-10 mx-auto rounded-[12px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)] flex items-center justify-center">
           <Stack size={20} weight="regular" />
         </div>
         <h4 className="type-headline text-[var(--text-primary)]">Nothing spent yet</h4>
-        <p className="type-caption text-[var(--text-secondary)] max-w-xs mx-auto">
-          No expenses in {periodName}.
-        </p>
+        <p className="type-caption text-[var(--text-secondary)] max-w-xs mx-auto">No expenses in {periodName}.</p>
       </div>
     );
   }
 
+  const unit = period === 'this-year' ? 'month' : 'day';
+
   return (
     <div className="relative w-full space-y-3">
-      {/* Interactive Legend - 44px min touch target buttons, concentric control radii */}
-      <div
-        role="group"
-        aria-label="Toggle category series"
-        className="flex flex-wrap items-center gap-2"
-      >
-        {seriesList.map((series) => {
-          const isHidden = hiddenSeries.has(series.id);
+      {/* Pick a category */}
+      <div role="radiogroup" aria-label="Category" className="flex gap-1.5 overflow-x-auto no-scrollbar">
+        {seriesList.map((s) => {
+          const on = s.id === series.id;
           return (
             <button
-              key={series.id}
+              key={s.id}
               type="button"
-              role="switch"
-              aria-checked={!isHidden}
-              onClick={() => toggleSeries(series.id)}
-              className={`min-h-[44px] px-3.5 py-1.5 rounded-[12px] type-caption font-semibold flex items-center gap-2 transition-all duration-200 select-none border ${
-                isHidden
-                  ? 'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border-transparent text-[var(--text-secondary)] opacity-50'
-                  : 'glass-flat text-[var(--text-primary)] shadow-xs'
+              role="radio"
+              aria-checked={on}
+              onClick={() => setSelectedId(s.id)}
+              className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3 type-caption font-semibold transition-colors select-none ${
+                on ? 'bg-[var(--accent)] text-[var(--accent-foreground)]' : 'glass-flat text-[var(--text-secondary)]'
               }`}
             >
-              <span className="inline-flex shrink-0" style={{ color: series.color }}>
-                <CategoryIcon category={series.id} size={14} weight="bold" />
-              </span>
-              <span className="truncate max-w-[120px]">{series.name}</span>
+              <CategoryIcon category={s.id} size={14} weight="bold" />
+              <span className="truncate max-w-[110px]">{s.name}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Main SVG Chart Canvas Area */}
-      <div className="relative w-full overflow-hidden rounded-[16px] glass-flat p-2">
+      <div className="rounded-[16px] glass-flat px-3 pt-3 pb-2">
+        {/* Header: the selected bar, or the period total */}
+        <div className="flex items-baseline justify-between gap-2 px-1" aria-live="polite">
+          <span className="type-caption text-[var(--text-secondary)] truncate">
+            {activePoint ? activePoint.dateStr : `${series.name} in ${periodName}`}
+          </span>
+          <span className="type-headline font-bold font-tabular text-[var(--text-primary)]">
+            {formatINR(activePoint ? activePoint.amount : series.total, { showDecimals: false })}
+          </span>
+        </div>
+
         <svg
           viewBox={`0 0 ${svgWidth} ${height}`}
-          className="w-full h-auto overflow-visible select-none"
-          role="region"
-          aria-label="Category spend trend line chart"
+          className="w-full h-auto select-none"
+          role="img"
+          aria-label={`${series.name} spending per ${unit} in ${periodName}`}
         >
-          {/* Subtle Horizontal Grid Lines */}
-          <g className="grid-lines" strokeDasharray="3 3">
-            {yTicks.map((val, idx) => {
-              const yPos = getY(val);
-              return (
-                <g key={`ytick-${idx}`}>
-                  <line
-                    x1={paddingLeft}
-                    y1={yPos}
-                    x2={svgWidth - paddingRight}
-                    y2={yPos}
-                    stroke="var(--border-subtle)"
-                    strokeWidth="1"
-                    strokeOpacity="0.7"
-                  />
-                  <text
-                    x={paddingLeft - 8}
-                    y={yPos + 3.5}
-                    textAnchor="end"
-                    className="type-caption fill-[var(--text-chart-tick)] !font-semibold font-tabular select-none"
-                  >
-                    {formatINR(val, { compact: true, showDecimals: false })}
-                  </text>
-                </g>
-              );
-            })}
-          </g>
-
-          {/* X-axis Ticks */}
-          <g className="x-ticks">
-            {xTicks.map((day) => {
-              const xPos = getX(day);
-              return (
-                <text
-                  key={`xtick-${day}`}
-                  x={xPos}
-                  y={height - paddingBottom + 18}
-                  textAnchor="middle"
-                  className="type-caption !font-semibold fill-[var(--text-chart-tick)] select-none"
-                >
-                  {buckets[day - 1]?.tick}
-                </text>
-              );
-            })}
-          </g>
-
-          {activePoint && (
-            <line
-              x1={activePoint.svgX}
-              y1={paddingTop}
-              x2={activePoint.svgX}
-              y2={height - paddingBottom}
-              stroke="var(--accent)"
-              strokeWidth="1"
-              strokeOpacity="0.35"
-              strokeDasharray="3 3"
-              className="pointer-events-none"
-            />
-          )}
-
-          {/* Series Paths: Stroke Draw-In Animation */}
-          {seriesList.map((series, sIndex) => {
-            if (hiddenSeries.has(series.id)) return null;
-
-            const points = series.data.map((pt) => ({
-              x: getX(pt.day),
-              y: getY(pt.amount),
-            }));
-
-            const pathD = generateSmoothPath(points);
-
+          {[0, maxAmount / 2, maxAmount].map((val, idx) => {
+            const yPos = getY(val);
             return (
-              <g key={`series-${series.id}`}>
-                {/* Animated Line Stroke with draw-in */}
-                <path
-                  d={pathD}
-                  fill="none"
-                  stroke={series.color}
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    strokeDasharray: isReducedMotion ? 'none' : '1000',
-                    strokeDashoffset: isReducedMotion ? '0' : isRendered ? '0' : '1000',
-                    transition: isReducedMotion
-                      ? 'none'
-                      : `stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1) ${sIndex * 120}ms`,
-                  }}
-                  className="pointer-events-none"
+              <g key={`ytick-${idx}`}>
+                <line
+                  x1={paddingLeft}
+                  y1={yPos}
+                  x2={svgWidth - paddingRight}
+                  y2={yPos}
+                  stroke="var(--border-hairline)"
+                  strokeWidth="1"
+                  strokeDasharray={idx === 0 ? undefined : '3 3'}
                 />
+                <text
+                  x={paddingLeft - 6}
+                  y={yPos + 3.5}
+                  textAnchor="end"
+                  className="type-caption fill-[var(--text-chart-tick)] font-tabular select-none"
+                >
+                  {formatINR(val, { compact: true, showDecimals: false })}
+                </text>
+              </g>
+            );
+          })}
 
-                {/* Data Points & 44px Min Touch Targets */}
-                {series.data.map((pt) => {
-                  const xPos = getX(pt.day);
-                  const yPos = getY(pt.amount);
-                  const isPointActive =
-                    activePoint?.seriesId === series.id && activePoint?.day === pt.day;
+          {xTicks.map((day, i) => (
+            <text
+              key={`xtick-${day}`}
+              x={getX(day)}
+              y={height - 6}
+              // The last label hangs left of its bar so it isn't cut off at the edge.
+              textAnchor={i > 0 && i === xTicks.length - 1 ? 'end' : 'middle'}
+              className="type-caption fill-[var(--text-chart-tick)] select-none"
+            >
+              {buckets[day - 1]?.tick}
+            </text>
+          ))}
 
-                  return (
-                    <g key={`pt-${series.id}-${pt.day}`}>
-                      {/* Visual Dot */}
-                      <circle
-                        cx={xPos}
-                        cy={yPos}
-                        r={isPointActive ? 5.5 : 3}
-                        fill={isPointActive ? series.color : 'var(--bg-surface)'}
-                        stroke={series.color}
-                        strokeWidth={isPointActive ? 2.5 : 1.5}
-                        className="transition-all duration-150 pointer-events-none"
-                      />
-
-                      {/* Accessible 44px Touch Target (Radius = 22px) */}
-                      <circle
-                        cx={xPos}
-                        cy={yPos}
-                        r={22}
-                        fill="transparent"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`${series.name} on ${pt.dateStr}: ${formatINR(pt.amount, { showDecimals: false })}`}
-                        onClick={() =>
-                          handlePointTap({
-                            seriesId: series.id,
-                            seriesName: series.name,
-                            seriesColor: series.color,
-                            day: pt.day,
-                            amount: pt.amount,
-                            dateStr: pt.dateStr,
-                            svgX: xPos,
-                            svgY: yPos,
-                          })
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            handlePointTap({
-                              seriesId: series.id,
-                              seriesName: series.name,
-                              seriesColor: series.color,
-                              day: pt.day,
-                              amount: pt.amount,
-                              dateStr: pt.dateStr,
-                              svgX: xPos,
-                              svgY: yPos,
-                            });
-                          }
-                        }}
-                        className="cursor-pointer focus:outline-none"
-                      />
-                    </g>
-                  );
-                })}
+          {series.data.map((pt) => {
+            const x = getX(pt.day);
+            const y = getY(pt.amount);
+            const h = paddingTop + chartAreaHeight - y;
+            const active = activePoint?.day === pt.day;
+            const dim = activePoint && !active;
+            return (
+              <g key={`bar-${pt.day}`}>
+                {pt.amount > 0 && (
+                  <rect
+                    x={x - barWidth / 2}
+                    y={y}
+                    width={barWidth}
+                    height={Math.max(2, h)}
+                    rx={Math.min(3, barWidth / 2)}
+                    fill="var(--accent)"
+                    opacity={dim ? 0.35 : 1}
+                    style={{
+                      transformOrigin: `${x}px ${paddingTop + chartAreaHeight}px`,
+                      transform: isRendered || isReducedMotion ? 'scaleY(1)' : 'scaleY(0)',
+                      transition: isReducedMotion ? 'none' : 'transform 500ms cubic-bezier(0.32, 0.72, 0, 1), opacity 150ms',
+                    }}
+                  />
+                )}
+                {/* Whole column is the tap target */}
+                <rect
+                  x={x - slot / 2}
+                  y={paddingTop}
+                  width={slot}
+                  height={chartAreaHeight}
+                  fill="transparent"
+                  role="button"
+                  tabIndex={pt.amount > 0 ? 0 : -1}
+                  aria-label={`${pt.dateStr}: ${formatINR(pt.amount, { showDecimals: false })}`}
+                  onClick={() => selectPoint(pt)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      selectPoint(pt);
+                    }
+                  }}
+                  className="cursor-pointer focus:outline-none"
+                />
               </g>
             );
           })}
         </svg>
-
       </div>
-
-      {/* Selected Point Status Bar */}
-      {activePoint && (
-        <div className="flex items-center justify-between px-3.5 py-2 rounded-[16px] glass-flat type-caption shadow-xs">
-          <div className="flex items-center gap-2">
-            <ChartBar size={20} className="text-[var(--accent)]" />
-            <span className="text-[var(--text-secondary)]">
-              <strong className="text-[var(--text-primary)]">{activePoint.seriesName}</strong> on{' '}
-              <strong className="text-[var(--text-primary)]">{activePoint.dateStr}</strong>:
-            </span>
-            <span className="font-bold font-tabular text-[var(--text-primary)]">
-              {formatINR(activePoint.amount, { showDecimals: false })}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={handleDismissTooltip}
-            className="min-h-[44px] min-w-[44px] -my-2 -mr-2 flex items-center justify-center rounded-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-            title="Clear selection"
-            aria-label="Clear selection"
-          >
-            <X size={14} weight="bold" />
-          </button>
-        </div>
-      )}
     </div>
   );
 };

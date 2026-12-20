@@ -10,8 +10,8 @@
  * - 7-step typography scale + .font-tabular
  */
 
-import React, { useState } from 'react';
-import { Plus, ChartPieSlice } from '@/ui/icons';
+import React, { useMemo, useState } from 'react';
+import { Plus, ChartPieSlice, CaretDown } from '@/ui/icons';
 import { formatINR } from '../../core/format/currency';
 import { hapticSelection } from '../../core/haptics/haptics';
 import { CategoryIcon } from '../../ui';
@@ -51,7 +51,35 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
   const [editingCategory, setEditingCategory] = useState<CategoryBudgetProgress | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-  const filteredList = progressList;
+  // Collapsed: only the few that matter (budgeted first, then by spend). Remembered.
+  const COLLAPSED_COUNT = 3;
+  const [expanded, setExpanded] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('spendsense_budgets_expanded') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleExpanded = () => {
+    hapticSelection();
+    setExpanded((v) => {
+      try {
+        localStorage.setItem('spendsense_budgets_expanded', v ? '0' : '1');
+      } catch {
+        // ignore
+      }
+      return !v;
+    });
+  };
+  const sortedList = useMemo(
+    () =>
+      [...progressList].sort(
+        (a, b) => Number(b.hasBudget) - Number(a.hasBudget) || b.spent - a.spent
+      ),
+    [progressList]
+  );
+  const canCollapse = sortedList.length > COLLAPSED_COUNT;
+  const filteredList = expanded || !canCollapse ? sortedList : sortedList.slice(0, COLLAPSED_COUNT);
 
   const handleOpenEdit = (item: CategoryBudgetProgress) => {
     hapticSelection();
@@ -95,14 +123,27 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
     <div className={`space-y-3 ${className}`}>
       <div className="flex items-center justify-between px-1">
         <h2 className="type-headline text-[var(--text-primary)]">Budgets</h2>
-        <button
-          type="button"
-          onClick={handleOpenNewBudget}
-          aria-label="Add budget"
-          className="w-11 h-11 -mr-1 rounded-full flex items-center justify-center text-[var(--accent)] active:bg-[var(--accent-subtle)] transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-        </button>
+        <div className="flex items-center -mr-1">
+          <button
+            type="button"
+            onClick={handleOpenNewBudget}
+            aria-label="Add budget"
+            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--accent)] active:bg-[var(--accent-subtle)] transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+          {canCollapse && (
+            <button
+              type="button"
+              onClick={toggleExpanded}
+              aria-expanded={expanded}
+              aria-label={expanded ? 'Show fewer budgets' : 'Show all budgets'}
+              className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-secondary)] active:bg-[var(--accent-subtle)] transition-colors"
+            >
+              <CaretDown size={18} weight="bold" className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+            </button>
+          )}
+        </div>
       </div>
 
       {showPeriodSwitcher && (
@@ -179,6 +220,17 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
               <CategoryBudgetItemRow item={item} onEdit={() => handleOpenEdit(item)} statusTone={statusTone(item.status)} />
             </div>
           ))}
+          {canCollapse && (
+            <button
+              type="button"
+              onClick={toggleExpanded}
+              aria-expanded={expanded}
+              className="flex w-full min-h-[44px] items-center justify-center gap-1 type-footnote font-semibold text-[var(--accent)]"
+            >
+              {expanded ? 'Show fewer' : `Show all ${sortedList.length}`}
+              <CaretDown size={14} weight="bold" className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+            </button>
+          )}
         </div>
       )}
 
