@@ -19,6 +19,7 @@ import {
   generateStatementImagePages,
   generateStatementPdf,
   saveToPublicDownloads,
+  statementFolderFor,
   shareStatementFiles,
   buildStatementShareText,
 } from './statementGenerator';
@@ -165,9 +166,11 @@ export function useBorrowerStatement({
         activeFormat === 'png'
           ? await generateStatementImagePages(statementData, options)
           : [activeOutput];
+      // Download/SpendSense/Statements/<person>/<date>/
+      const saveFolder = statementFolderFor(statementData.borrower.name);
       let where = '';
       for (const f of files) {
-        where = await saveToPublicDownloads(f.filename, f.blob, mime);
+        where = await saveToPublicDownloads(f.filename, f.blob, mime, saveFolder);
       }
       const folder = where.includes('/') ? where.slice(0, where.lastIndexOf('/')) : 'Downloads';
       toast.success(

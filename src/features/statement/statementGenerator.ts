@@ -16,7 +16,7 @@ import type {
 } from './types';
 import { getStatementPalette } from './statementThemes';
 import { generatePdfStatement } from './pdfGenerator';
-import { logWarn } from '@/core/logging';
+import { logWarn, logError } from '@/core/logging';
 
 export interface StatementPlatformRuntime {
   isNativePlatform?: () => boolean;
@@ -1139,20 +1139,51 @@ export async function generateStatementImagePages(
 }
 
 
+/** Local date as YYYY-MM-DD, for folder names. */
+function localDateStamp(ms: number): string {
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 /**
- * Saves into the phone's Downloads folder (Download/SpendSense) so it shows up
- * in the Files app. Returns the folder path to show the user.
+ * Where a person's statements go: Statements/<name>/<date>. The same person
+ * always lands in the same folder, with one sub-folder per export date.
+ */
+export function statementFolderFor(personName: string, at = Date.now()): string {
+  const name =
+    String(personName || '')
+      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^\.+|\.+$/g, '')
+      .slice(0, 60) || 'Someone';
+  return `Statements/${name}/${localDateStamp(at)}`;
+}
+
+/**
+ * Saves into the phone's Downloads folder (Download/SpendSense[/folder]) so it
+ * shows up in the Files app. If that fails, saves to the app's Documents folder
+ * instead. Returns the saved file's path to show the user.
  */
 export async function saveToPublicDownloads(
   filename: string,
   content: Blob,
-  mimeType: string
+  mimeType: string,
+  folder?: string
 ): Promise<string> {
-  const safeFilename = sanitizeStatementFilename(filename);
+  const safeFilename = sanitizeStatementFilename(filename, mimeType === 'application/pdf' ? 'pdf' : 'png');
   if (Capacitor.isNativePlatform()) {
     const data = await blobToBase64(content);
-    const res = await saveToDownloadsNative({ filename: safeFilename, data, mimeType });
-    return res.path;
+    try {
+      const res = await saveToDownloadsNative({ filename: safeFilename, data, mimeType, folder });
+      return res.path;
+    } catch (err) {
+      void logError('APP', err, { where: 'statementGenerator.saveToPublicDownloads', mimeType });
+      const path = `SpendSense/${folder ? `${folder}/` : ''}${safeFilename}`;
+      await Filesystem.writeFile({ path, data, directory: Directory.Documents, recursive: true });
+      return `Documents/${path}`;
+    }
   }
   return exportStatementToDevice(safeFilename, content, mimeType);
 }

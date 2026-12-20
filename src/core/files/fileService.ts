@@ -1003,12 +1003,12 @@ export async function deleteReceipt(
  * Exports data (JSON, CSV, backup, etc.) to the device filesystem or triggers a browser download.
  */
 interface DownloadsPluginApi {
-  save(opts: { filename: string; data: string; mimeType: string }): Promise<{ uri: string; path: string }>;
+  save(opts: { filename: string; data: string; mimeType: string; folder?: string }): Promise<{ uri: string; path: string }>;
 }
 const DownloadsPlugin = registerPlugin<DownloadsPluginApi>('Downloads');
 
-/** Native-only: writes base64 data to Download/SpendSense. Throws on failure. */
-export function saveToDownloadsNative(opts: { filename: string; data: string; mimeType: string }) {
+/** Native-only: writes base64 data to Download/SpendSense[/folder]. Throws on failure. */
+export function saveToDownloadsNative(opts: { filename: string; data: string; mimeType: string; folder?: string }) {
   return DownloadsPlugin.save(opts);
 }
 
