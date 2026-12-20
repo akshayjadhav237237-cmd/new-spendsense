@@ -24,7 +24,7 @@ import { BottomSheet } from '../../ui/BottomSheet';
 import { CategoryIcon } from '../../ui/CategoryIcon';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/useToast';
-import { formatINR } from '../../core/format/currency';
+import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
 import type { Goal } from '../../db';
 import { GOAL_COLORS, type GoalColorKey } from './types';
 import { logError } from '@/core/logging';
@@ -99,7 +99,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
   const savePace = useMemo(() => {
     if (isAchieved || remaining <= 0 || deadlineInfo.days === null || deadlineInfo.days < 0) return null;
     const days = deadlineInfo.days;
-    const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+    const inr = (n: number) => formatINR(n, { showDecimals: false });
     if (days <= 1) return { label: days === 0 ? 'Save today to finish' : 'Save by tomorrow', amount: inr(Math.ceil(remaining)) };
     const perDay = Math.ceil(remaining / days);
     const perWeek = days >= 14 ? ` · ${inr(Math.ceil(remaining / (days / 7)))}/week` : '';
@@ -255,7 +255,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           <span className="font-medium">
             {isAchieved
               ? 'Done'
-              : `₹${remaining.toLocaleString('en-IN')} remaining`}
+              : `${formatINR(remaining, { showDecimals: false })} remaining`}
           </span>
           {percentage < 100 && (
             <span className="type-caption font-semibold font-tabular text-[var(--text-secondary)]">
@@ -323,7 +323,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
 
           <div>
             <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
-              Custom amount (₹)
+              Custom amount ({getActiveCurrencySymbol()})
             </label>
             <Input
               type="number"

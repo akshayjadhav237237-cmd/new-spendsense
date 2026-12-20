@@ -3,6 +3,7 @@
  * Supports multi-wallet types: Cash, UPI / Wallet, Card, and Bank / Savings.
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect } from 'react';
 import { Wallet, CreditCard, Money, Bank, Check } from '../../ui/icons';
 import { BottomSheet, Button, Input } from '../../ui';
@@ -29,7 +30,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
   onClose,
   initialData,
   onSave,
-  defaultCurrency = '₹',
+  defaultCurrency = getActiveCurrencySymbol(),
 }) => {
   const isEditing = Boolean(initialData);
 

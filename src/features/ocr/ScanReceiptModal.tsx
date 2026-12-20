@@ -10,6 +10,7 @@
  * - Liquid Glass look with tokens and Phosphor icons
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Camera,
@@ -845,7 +846,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                     <CurrencyInr size={14} weight="regular" className="text-[var(--accent)]" />
-                    <span>Total amount (₹)</span>
+                    <span>Total amount ({getActiveCurrencySymbol()})</span>
                   </label>
                   {isLowConfidence(confidence.amount) ? (
                     <span className="flex items-center gap-1 px-2 py-0.5 rounded-full type-caption !font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[color:color-mix(in_oklab,var(--semantic-warning)_30%,transparent)]">

@@ -33,7 +33,7 @@ export function useSmsAutoAddedNotice(): void {
       const { text, tab } = autoAddedMessage(detail);
       toast.show(text, {
         variant: 'success',
-        duration: 5000,
+        duration: 4000,
         action: {
           label: 'View',
           onClick: () => window.dispatchEvent(new CustomEvent('spendsense:open-tab', { detail: { tab } })),

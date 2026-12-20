@@ -12,8 +12,10 @@ export interface ToastData {
   message: string;
   title?: string;
   variant?: ToastVariant;
-  duration?: number; // ms, default 2000 (errors and toasts with a button: 3500)
+  duration?: number; // ms, default 1600 (errors and toasts with a button: 3000)
   action?: ToastAction;
+  /** Goes up when the same message is shown again, restarting its timer instead of stacking. */
+  repeat?: number;
 }
 
 export interface ToastOptions {
@@ -37,17 +39,19 @@ let toastCount = 0;
 
 export const toast = {
   show: (message: string, options?: ToastOptions): string => {
+    const variant = options?.variant || 'info';
+    const duration = options?.duration ?? (variant === 'error' || options?.action ? 3000 : 1600);
+    // Tapping the same button again doesn't pile up notices: the one on screen just stays a bit longer.
+    const current = toastsState[0];
+    if (current && current.message === message && current.variant === variant && current.title === options?.title) {
+      toastsState = [{ ...current, duration, action: options?.action ?? current.action, repeat: (current.repeat ?? 0) + 1 }];
+      notify();
+      return current.id;
+    }
     toastCount += 1;
     const id = `toast-${Date.now()}-${toastCount}`;
-    const newToast: ToastData = {
-      id,
-      message,
-      title: options?.title,
-      variant: options?.variant || 'info',
-      duration: options?.duration ?? (options?.variant === 'error' || options?.action ? 3500 : 2000),
-      action: options?.action,
-    };
-    toastsState = [newToast, ...toastsState].slice(0, 5); // limit visible stack
+    // One notice at a time; a new one replaces the old.
+    toastsState = [{ id, message, title: options?.title, variant, duration, action: options?.action, repeat: 0 }];
     notify();
     return id;
   },

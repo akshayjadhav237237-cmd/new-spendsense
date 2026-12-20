@@ -4,6 +4,7 @@
  * on-device generation, 44px touch targets, and native Share / Downloads integration.
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import { STATEMENT_ROWS_PER_PAGE } from './statementGenerator';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -128,7 +129,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
       scale: 2,
       width: 800,
       customNote,
-      currencySymbol: '₹',
+      currencySymbol: getActiveCurrencySymbol(),
     };
   }, [isDarkMode, customNote]);
 

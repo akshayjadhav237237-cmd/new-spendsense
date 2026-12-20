@@ -69,7 +69,9 @@ import {
   exportLogs,
 } from './core/logging';
 import { generateBackupPayload, generateManifestPayload, importDataFromString } from './features/data/exportImport';
-import { dataEvents } from './core/data/dataEvents';
+import { dataEvents, subscribeDataChange } from './core/data/dataEvents';
+import { setActiveCurrencySymbol } from './core/format/currency';
+import { settingsRepo } from './db/repositories/settings';
 import { injectError, clearInjectedError } from './core/test/errorInjection';
 import { Capacitor } from '@capacitor/core';
 
@@ -152,6 +154,27 @@ const AppContent: React.FC = () => {
 
   // Drain SMS received while the app was closed, on open and on every return to foreground
   useSmsBackgroundSync(dbStatus === 'ready');
+
+  // Amounts everywhere follow the currency picked in Settings. Changing it redraws the screens.
+  const [currencyKey, setCurrencyKey] = useState(0);
+  useEffect(() => {
+    if (dbStatus !== 'ready') return;
+    let active = true;
+    const load = () => {
+      settingsRepo
+        .get('currency_symbol')
+        .then((sym) => {
+          if (active && setActiveCurrencySymbol(sym)) setCurrencyKey((k) => k + 1);
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const unsubscribe = subscribeDataChange('settings:changed', load);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [dbStatus]);
   useDueReminderNudge(dbStatus === 'ready');
 
   useEffect(() => {
@@ -219,7 +242,7 @@ const AppContent: React.FC = () => {
   return (
     <div className="relative h-full w-full ss-ambient text-[var(--text-primary)] antialiased font-sans select-none overflow-hidden">
       {/* Main 5-tab Navigation Shell */}
-      <NavShell onOpenThemeSettings={() => setIsSettingsOpen(true)} />
+      <NavShell key={currencyKey} onOpenThemeSettings={() => setIsSettingsOpen(true)} />
 
       {/* Full-Screen Settings Page (single scroll container, zero drag gestures) */}
       {isSettingsOpen && (

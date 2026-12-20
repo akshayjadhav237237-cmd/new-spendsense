@@ -3,6 +3,7 @@
  * button that lists who is due, and the per-loan schedules.
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect } from 'react';
 import { ChevronRight } from '@/ui/icons';
 import { Button } from '../../ui/button';
@@ -23,7 +24,7 @@ import { logWarn } from '@/core/logging';
 
 export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> = ({
   onOpenLendingReminder,
-  currencySymbol = '₹',
+  currencySymbol = getActiveCurrencySymbol(),
 }) => {
   const {
     rules,

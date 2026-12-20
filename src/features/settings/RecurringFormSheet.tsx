@@ -3,6 +3,7 @@
  * Fully tokenized UI with frequency picker, category chips, account selector, and date input.
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect } from 'react';
 import { Calendar, Tag, Wallet, FileText, Check } from '../../ui/icons';
 import { BottomSheet, Button, Input, CategoryIcon } from '../../ui';
@@ -54,7 +55,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
   categories,
   accounts,
   onSave,
-  currencySymbol = '₹',
+  currencySymbol = getActiveCurrencySymbol(),
 }) => {
   const isEditing = Boolean(initialData);
 

@@ -9,6 +9,7 @@
  * - Tokens only, no hardcoded colors
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect } from 'react';
 import { Check, ArrowCounterClockwise, Calendar, Tag, FileText, Wallet } from '@/ui/icons';
 import { EXPENSE_CATEGORIES } from '../expenses/types';
@@ -140,11 +141,11 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
           htmlFor="voice-amount-input"
           className="type-caption font-medium text-[var(--text-secondary)]"
         >
-          Amount (₹)
+          Amount ({getActiveCurrencySymbol()})
         </label>
         <div className="relative flex items-center">
           <span className="absolute left-4 type-title font-bold text-[var(--text-secondary)] pointer-events-none select-none">
-            ₹
+            {getActiveCurrencySymbol()}
           </span>
           <input
             id="voice-amount-input"

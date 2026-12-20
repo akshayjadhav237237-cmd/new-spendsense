@@ -4,7 +4,7 @@
  * at most 6 compact sections, 320dp @ 1.5x text-scale safe.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   User,
   CreditCard,
@@ -72,7 +72,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onBack,
 }) => {
   useErrorInjection('SettingsScreen');
-  const { getSetting, setSetting, clearAllData } = useSettings();
+  const { getSetting, setSetting, clearAllData, loading: settingsLoading } = useSettings();
   const {
     accounts,
     refresh: refreshAccounts,
@@ -96,10 +96,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   } = usePrivacy();
 
   const [name, setName] = useState<string>('');
-  const [isNameSaving, setIsNameSaving] = useState<boolean>(false);
   const [currency, setCurrency] = useState<string>('₹');
   const [budget, setBudget] = useState<string>('30000');
-  const [isBudgetSaving, setIsBudgetSaving] = useState<boolean>(false);
+  const [budgetError, setBudgetError] = useState<string | undefined>(undefined);
+  // Settings apply on their own: no Save buttons, no toasts. A field says "Saved" for a moment.
+  const [savedField, setSavedField] = useState<'name' | 'budget' | null>(null);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const storedRef = useRef<{ name: string; budget: string }>({ name: '', budget: '30000' });
 
   const [isDataManagerOpen, setIsDataManagerOpen] = useState<boolean>(false);
   const [isAccountSheetOpen, setIsAccountSheetOpen] = useState<boolean>(false);
@@ -142,57 +145,81 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     }
   };
 
+  // Load stored values once; later settings refreshes must not overwrite what you're typing.
+  const loadedRef = useRef(false);
   useEffect(() => {
-    const storedName = getSetting('user_name', '');
-    if (storedName) setName(storedName);
-
-    const storedCurrency = getSetting('currency_symbol', '₹');
-    if (storedCurrency) setCurrency(storedCurrency);
-
-    const storedBudget = getSetting('monthly_budget', '30000');
-    if (storedBudget) setBudget(storedBudget);
-  }, [getSetting]);
-
-  const handleSaveName = async () => {
-    if (!name.trim()) return;
-    setIsNameSaving(true);
-    triggerHaptic(15);
-    try {
-      await setSetting('user_name', name.trim());
-      toast.success('Name updated');
-    } catch {
-      toast.error("Couldn't update name");
-    } finally {
-      setIsNameSaving(false);
+    const storedName = getSetting('user_name', '') || '';
+    const storedCurrency = getSetting('currency_symbol', '₹') || '₹';
+    const storedBudget = getSetting('monthly_budget', '30000') || '30000';
+    storedRef.current = { name: storedName, budget: storedBudget };
+    setCurrency(storedCurrency);
+    if (!loadedRef.current && !settingsLoading) {
+      loadedRef.current = true;
+      setName(storedName);
+      setBudget(storedBudget);
     }
-  };
+  }, [getSetting, settingsLoading]);
+
+  const flashSaved = useCallback((field: 'name' | 'budget') => {
+    setSavedField(field);
+    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = setTimeout(() => setSavedField(null), 1600);
+  }, []);
+  useEffect(() => () => {
+    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+  }, []);
+
+  const commitName = useCallback(async (value: string) => {
+    const next = value.trim();
+    // Nothing to save: empty, or the same as what's stored.
+    if (!next || next === storedRef.current.name) return;
+    storedRef.current.name = next;
+    try {
+      await setSetting('user_name', next);
+      flashSaved('name');
+    } catch {
+      toast.error("Couldn't save your name");
+    }
+  }, [setSetting, flashSaved]);
+
+  const commitBudget = useCallback(async (value: string, showError: boolean) => {
+    const num = parseFloat(value);
+    if (!value.trim() || isNaN(num) || num < 0) {
+      if (showError) setBudgetError('Enter an amount, like 30000');
+      return;
+    }
+    setBudgetError(undefined);
+    const next = String(num);
+    if (next === storedRef.current.budget) return;
+    storedRef.current.budget = next;
+    try {
+      await setSetting('monthly_budget', next);
+      flashSaved('budget');
+    } catch {
+      toast.error("Couldn't save the budget");
+    }
+  }, [setSetting, flashSaved]);
+
+  // Save shortly after you stop typing.
+  useEffect(() => {
+    if (!loadedRef.current) return;
+    const t = setTimeout(() => void commitName(name), 900);
+    return () => clearTimeout(t);
+  }, [name, commitName]);
+  useEffect(() => {
+    if (!loadedRef.current) return;
+    const t = setTimeout(() => void commitBudget(budget, false), 900);
+    return () => clearTimeout(t);
+  }, [budget, commitBudget]);
 
   const handleSelectCurrency = async (newSymbol: string) => {
+    if (newSymbol === currency) return;
     setCurrency(newSymbol);
     triggerHaptic(10);
     try {
       await setSetting('currency_symbol', newSymbol);
-      toast.success(`Currency set to ${newSymbol}`);
     } catch {
-      toast.error("Couldn't update currency");
-    }
-  };
-
-  const handleSaveBudget = async () => {
-    const num = parseFloat(budget);
-    if (isNaN(num) || num < 0) {
-      toast.error('Enter a valid budget amount');
-      return;
-    }
-    setIsBudgetSaving(true);
-    triggerHaptic(15);
-    try {
-      await setSetting('monthly_budget', String(num));
-      toast.success('Budget updated');
-    } catch {
-      toast.error("Couldn't update budget");
-    } finally {
-      setIsBudgetSaving(false);
+      toast.error("Couldn't change the currency");
     }
   };
 
@@ -274,6 +301,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     try {
       await clearAllData();
       await refreshAccounts();
+      storedRef.current = { name: '', budget: '30000' };
       setName('');
       setCurrency('₹');
       setBudget('30000');
@@ -352,31 +380,21 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           {/* 1. Profile */}
           <GroupedList title="Profile">
             <div className="p-3.5 space-y-3">
-              <div className="flex flex-wrap items-end gap-2 min-w-0">
-                <div className="flex-1 min-w-[160px]">
-                  <Input
-                    label="Display name"
-                    placeholder="Your name"
-                    value={name}
-                    aria-label="Display name"
-                    prefixIcon={<User className="w-4 h-4" />}
-                    onChange={(e) => setName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSaveName();
-                    }}
-                  />
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="primary"
-                  isLoading={isNameSaving}
-                  onClick={handleSaveName}
-                  className="min-h-[44px] min-w-[64px] shrink-0"
-                >
-                  Save
-                </Button>
-              </div>
+              <Input
+                label="Display name"
+                placeholder="Your name"
+                value={name}
+                aria-label="Display name"
+                prefixIcon={<User className="w-4 h-4" />}
+                suffixText={savedField === 'name' ? 'Saved' : undefined}
+                autoComplete="off"
+                enterKeyHint="done"
+                onChange={(e) => setName(e.target.value)}
+                onBlur={() => void commitName(name)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                }}
+              />
 
               <div
                 role="radiogroup"
@@ -487,31 +505,22 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           {/* 3. Money & Wallets */}
           <GroupedList title="Money & wallets">
             <div className="p-3.5">
-              <div className="flex flex-wrap items-end gap-2 min-w-0">
-                <div className="flex-1 min-w-[160px]">
-                  <Input
-                    label={`Monthly budget (${currency})`}
-                    type="number"
-                    placeholder="30000"
-                    value={budget}
-                    aria-label="Monthly budget"
-                    onChange={(e) => setBudget(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSaveBudget();
-                    }}
-                  />
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="primary"
-                  isLoading={isBudgetSaving}
-                  onClick={handleSaveBudget}
-                  className="min-h-[44px] min-w-[64px] shrink-0"
-                >
-                  Save
-                </Button>
-              </div>
+              <Input
+                label={`Monthly budget (${currency})`}
+                type="number"
+                inputMode="decimal"
+                enterKeyHint="done"
+                placeholder="30000"
+                value={budget}
+                aria-label="Monthly budget"
+                error={budgetError}
+                suffixText={savedField === 'budget' ? 'Saved' : undefined}
+                onChange={(e) => setBudget(e.target.value)}
+                onBlur={() => void commitBudget(budget, true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                }}
+              />
             </div>
 
             <GroupedRow

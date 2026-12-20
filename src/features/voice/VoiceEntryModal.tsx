@@ -7,6 +7,7 @@
  * Liquid Glass styling with design tokens and Phosphor icons.
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Microphone,
@@ -475,12 +476,12 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           {liveManualMulti.length >= 2 ? (
             <p className="type-caption text-[var(--text-secondary)] px-1">
               Preview: <span className="font-semibold text-[var(--text-primary)]">{liveManualMulti.length} expenses</span>
-              {' · ₹'}
+              {` · ${getActiveCurrencySymbol()}`}
               {liveManualMulti.reduce((s, p) => s + (p.amount || 0), 0)}
             </p>
           ) : liveManualPreview && liveManualPreview.amount !== null && (
             <p className="type-caption text-[var(--text-secondary)] px-1">
-              Preview: <span className="font-semibold text-[var(--text-primary)]">₹{liveManualPreview.amount}</span>
+              Preview: <span className="font-semibold text-[var(--text-primary)]">{getActiveCurrencySymbol()}{liveManualPreview.amount}</span>
               {liveManualPreview.description ? ` • ${liveManualPreview.description}` : ''}
               {liveManualPreview.category ? ` • ${liveManualPreview.category}` : ''}
               {liveManualPreview.paymentMode ? ` • ${liveManualPreview.paymentMode.toUpperCase()}` : ''}

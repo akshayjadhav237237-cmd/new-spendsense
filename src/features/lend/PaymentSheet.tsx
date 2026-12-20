@@ -11,7 +11,7 @@ import { Input } from '../../ui/Input';
 import { Button } from '../../ui/button';
 import { Chip } from '../../ui/Chip';
 import { toast } from '../../ui/useToast';
-import { formatINR } from '../../core/format/currency';
+import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
 import { toLocalDateInputValue } from '../../core/format/date';
 import { usePayments } from '../../core/data/usePayments';
 import type { LendingWithDetails } from '../../db/types';
@@ -179,7 +179,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
         {/* Amount Input */}
         <div>
           <Input
-            label="Amount (₹)"
+            label={`Amount (${getActiveCurrencySymbol()})`}
             type="number"
             step="any"
             min="1"
@@ -194,7 +194,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
                 ? parsedAmount >= remainingBalance
                   ? 'Full loan payoff'
                   : 'Partial payment towards balance'
-                : 'Enter payment amount in ₹'
+                : `Enter payment amount in ${getActiveCurrencySymbol()}`
             }
             autoFocus
             required
@@ -228,7 +228,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
                 onSelect={() => setAmountStr('500')}
                 className="type-caption min-h-[44px] py-2 px-3.5 rounded-[12px] font-medium font-tabular"
               >
-                ₹500
+                {formatINR(500, { showDecimals: false })}
               </Chip>
             )}
 
@@ -238,7 +238,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
                 onSelect={() => setAmountStr('1000')}
                 className="type-caption min-h-[44px] py-2 px-3.5 rounded-[12px] font-medium font-tabular"
               >
-                ₹1,000
+                {formatINR(1000, { showDecimals: false })}
               </Chip>
             )}
           </div>

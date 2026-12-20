@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { CheckCircle, WarningCircle, Info, X } from '@/ui/icons';
+import { CheckCircle, WarningCircle, Info } from '@/ui/icons';
 import { ToastData } from './useToast';
 import { cn } from './utils';
 
@@ -13,157 +13,90 @@ export interface ToastProps {
   position?: 'top' | 'bottom';
 }
 
-export const Toast: React.FC<ToastProps> = ({
-  toast,
-  onDismiss,
-  className,
-  index = 0,
-  position = 'top',
-}) => {
-  const { id, message, title, variant = 'info', duration = 2000, action } = toast;
-  const [progress, setProgress] = useState(100);
+/**
+ * A short notice in a single compact pill. Tap or swipe it away; it pauses while
+ * pressed or focused (WCAG 2.2.1), and showing the same message again restarts it.
+ */
+export const Toast: React.FC<ToastProps> = ({ toast, onDismiss, className, position = 'top' }) => {
+  const { id, message, title, variant = 'info', duration = 1600, action, repeat = 0 } = toast;
   const [isPaused, setIsPaused] = useState(false);
-
   const shouldReduceMotion = useReducedMotion();
+  const remainingRef = useRef(duration);
 
-  // Auto-dismiss timer with pause-on-hover/focus (WCAG 2.2.1 Timing Adjustable)
+  // Restart the clock when the same message is shown again.
   useEffect(() => {
-    if (duration <= 0) return;
+    remainingRef.current = duration;
+  }, [duration, repeat]);
 
-    const intervalTime = 30;
-    const step = (intervalTime / duration) * 100;
+  useEffect(() => {
+    if (duration <= 0 || isPaused) return;
+    const startedAt = Date.now();
+    const timer = setTimeout(() => onDismiss(id), remainingRef.current);
+    return () => {
+      clearTimeout(timer);
+      remainingRef.current = Math.max(400, remainingRef.current - (Date.now() - startedAt));
+    };
+  }, [id, duration, repeat, isPaused, onDismiss]);
 
-    const interval = setInterval(() => {
-      if (!isPaused) {
-        setProgress((prev) => {
-          if (prev <= step) {
-            clearInterval(interval);
-            onDismiss(id);
-            return 0;
-          }
-          return prev - step;
-        });
-      }
-    }, intervalTime);
-
-    return () => clearInterval(interval);
-  }, [id, duration, onDismiss, isPaused]);
-
-  const getVariantStyles = () => {
-    switch (variant) {
-      case 'success':
-        return {
-          icon: <CheckCircle size={18} weight="fill" className="text-[var(--semantic-success)] shrink-0" aria-hidden="true" />,
-          progress: 'bg-[var(--semantic-success)]',
-          border: '!border-[color-mix(in_oklab,var(--semantic-success)_60%,transparent)]',
-        };
-      case 'error':
-        return {
-          icon: <WarningCircle size={18} weight="fill" className="text-[var(--semantic-expense)] shrink-0" aria-hidden="true" />,
-          progress: 'bg-[var(--semantic-expense)]',
-          border: '!border-[color-mix(in_oklab,var(--semantic-expense)_60%,transparent)]',
-        };
-      case 'warning':
-        return {
-          icon: <WarningCircle size={18} weight="fill" className="text-[var(--semantic-warning-fg)] shrink-0" aria-hidden="true" />,
-          progress: 'bg-[var(--semantic-warning)]',
-          border: '!border-[color-mix(in_oklab,var(--semantic-warning)_50%,transparent)]',
-        };
-      case 'info':
-      default:
-        return {
-          icon: <Info size={18} weight="fill" className="text-[var(--accent)] shrink-0" aria-hidden="true" />,
-          progress: 'bg-[var(--accent)]',
-          border: '!border-[color-mix(in_oklab,var(--accent)_45%,transparent)]',
-        };
-    }
-  };
-
-  const { icon, progress: progressBarColor, border } = getVariantStyles();
-
-  const stackScale = 1;
-  const stackOpacity = Math.max(0.85, 1 - index * 0.08);
-
-  const initialY = position === 'bottom' ? 24 : -24;
+  const icon =
+    variant === 'success' ? (
+      <CheckCircle size={16} weight="fill" className="text-[var(--semantic-success)] shrink-0" aria-hidden="true" />
+    ) : variant === 'error' ? (
+      <WarningCircle size={16} weight="fill" className="text-[var(--semantic-expense)] shrink-0" aria-hidden="true" />
+    ) : variant === 'warning' ? (
+      <WarningCircle size={16} weight="fill" className="text-[var(--semantic-warning-fg)] shrink-0" aria-hidden="true" />
+    ) : (
+      <Info size={16} weight="fill" className="text-[var(--accent)] shrink-0" aria-hidden="true" />
+    );
 
   return (
     <motion.div
-      // Swipe left or right to dismiss, like system notifications.
       drag="x"
       dragDirectionLock
       dragSnapToOrigin
       dragElastic={0.6}
       onDragStart={() => setIsPaused(true)}
       onDragEnd={(_, info) => {
-        const far = Math.abs(info.offset.x) > 80;
-        const fast = Math.abs(info.velocity.x) > 500;
-        if (far || fast) onDismiss(id);
+        if (Math.abs(info.offset.x) > 70 || Math.abs(info.velocity.x) > 500) onDismiss(id);
         else setIsPaused(false);
       }}
-      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: initialY }}
-      animate={{ opacity: stackOpacity, y: 0, scale: stackScale }}
-      exit={{ opacity: 0, transition: { duration: shouldReduceMotion ? 0 : 0.12 } }}
-      transition={{ duration: shouldReduceMotion ? 0 : 0.15, ease: 'easeOut' }}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: position === 'bottom' ? 12 : -12, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96, transition: { duration: shouldReduceMotion ? 0 : 0.12 } }}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: [0.32, 0.72, 0, 1] }}
+      onPointerDown={() => setIsPaused(true)}
+      onPointerUp={() => setIsPaused(false)}
+      onPointerCancel={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
+      onClick={() => onDismiss(id)}
       role={variant === 'error' ? 'alert' : 'status'}
       aria-live={variant === 'error' ? 'assertive' : 'polite'}
       aria-atomic="true"
       className={cn(
-        'relative w-full max-w-[380px] rounded-[22px] glass-strong bg-[var(--bg-sheet)] overflow-hidden !border-[1.5px] !border-solid',
-        'select-none touch-pan-y shadow-[var(--shadow-elevated)]',
-        border,
+        'inline-flex max-w-full items-center gap-2 rounded-full pl-3.5 min-h-[40px] glass-strong bg-[var(--bg-sheet)]',
+        'border border-[var(--border-hairline)] shadow-[var(--shadow-elevated)] select-none touch-pan-y cursor-default',
+        action ? 'pr-1' : 'pr-4',
         className
       )}
     >
-      <div className="p-3.5 flex items-start gap-3">
-        <div className="pt-0.5 shrink-0">{icon}</div>
-
-        <div className="flex-1 min-w-0 pr-1">
-          {title && (
-            <h4 className="type-headline font-semibold text-[var(--text-primary)] truncate mb-0.5">
-              {title}
-            </h4>
-          )}
-          <p className="type-footnote text-[var(--text-secondary)] leading-snug break-words">
-            {message}
-          </p>
-
-          {action && (
-            <button
-              type="button"
-              onClick={() => {
-                action.onClick();
-                onDismiss(id);
-              }}
-              className="mt-2 type-footnote font-semibold text-[var(--accent)] hover:underline focus-visible:outline-none min-h-[44px] inline-flex items-center"
-            >
-              {action.label}
-            </button>
-          )}
-        </div>
-
-        {/* Dismiss Button */}
+      {icon}
+      <p className="type-footnote font-medium text-[var(--text-primary)] leading-snug py-2 line-clamp-2 min-w-0">
+        {title ? <span className="font-semibold">{title}: </span> : null}
+        {message}
+      </p>
+      {action && (
         <button
           type="button"
-          onClick={() => onDismiss(id)}
-          aria-label="Dismiss notification"
-          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[rgba(0,0,0,0.05)] dark:hover:bg-[rgba(255,255,255,0.08)] transition-colors focus-visible:outline-none cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation();
+            action.onClick();
+            onDismiss(id);
+          }}
+          className="shrink-0 min-h-[36px] px-3 rounded-full type-footnote font-semibold text-[var(--accent)] bg-[var(--accent-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          <X size={16} aria-hidden="true" />
+          {action.label}
         </button>
-      </div>
-
-      {/* Auto-dismiss countdown progress bar */}
-      {duration > 0 && (
-        <div className="w-full h-0.5 bg-[var(--border-hairline)] overflow-hidden" aria-hidden="true">
-          <div
-            style={{ width: `${progress}%` }}
-            className={cn('h-full transition-all duration-75 ease-linear', progressBarColor)}
-          />
-        </div>
       )}
     </motion.div>
   );

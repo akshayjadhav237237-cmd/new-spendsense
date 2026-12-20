@@ -3,6 +3,7 @@
  * Displays recurring rules list, status toggles, due badges, add/edit sheet, and confirm deletion dialog.
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Calendar,
@@ -59,7 +60,7 @@ export function getDueBadge(dueDate: number): {
 }
 
 export const RecurringSection: React.FC<RecurringSectionProps> = ({
-  currencySymbol = '₹',
+  currencySymbol = getActiveCurrencySymbol(),
 }) => {
   const {
     recurring,

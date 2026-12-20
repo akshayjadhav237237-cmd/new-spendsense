@@ -11,6 +11,7 @@
  *  - Phosphor icons, concentric control radii (12px), liquid glass styling
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect } from 'react';
 import { Calendar, Check, X } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
@@ -169,7 +170,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
-              Target amount (₹) *
+              Target amount ({getActiveCurrencySymbol()}) *
             </label>
             <Input
               type="number"
@@ -188,7 +189,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
 
           <div>
             <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
-              Saved so far (₹)
+              Saved so far ({getActiveCurrencySymbol()})
             </label>
             <Input
               type="number"

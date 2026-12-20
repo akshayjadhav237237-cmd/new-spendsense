@@ -12,6 +12,7 @@
  * - Edit / Undo split with safe guard blocking deletion if payments exist.
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Users,
@@ -364,7 +365,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
 
               {calculation.discrepancy === 0 ? (
                 <Pill variant="success" size="sm" className="font-tabular">
-                  ₹0 remaining
+                  {getActiveCurrencySymbol()}0 remaining
                 </Pill>
               ) : calculation.discrepancy > 0 ? (
                 <Pill variant="warning" size="sm" className="font-tabular">
@@ -612,7 +613,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                             step="0.01"
                             min="0"
                             placeholder="0.00"
-                            prefixText="₹"
+                            prefixText={getActiveCurrencySymbol()}
                             value={
                               customAmounts[share.borrowerId] ??
                               (isPayer ? share.amount.toString() : '')

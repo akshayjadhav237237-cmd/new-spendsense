@@ -20,7 +20,7 @@ import {
   CircleNotch,
 } from '@/ui/icons';
 import type { WeeklyRecapResult, SafeToSpendResult } from './types';
-import { formatINR } from '../../core/format/currency';
+import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
 import { renderRecapToCanvas, shareRecapImage } from './canvasShare';
 import { cn } from '../../ui/utils';
 import { logError } from '@/core/logging';
@@ -227,7 +227,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                         {item.amount > 0 ? (
                           formatINR(item.amount, { compact: true, showDecimals: false })
                         ) : (
-                          <span className="text-[var(--text-primary)] font-semibold tabular-nums">₹0</span>
+                          <span className="text-[var(--text-primary)] font-semibold tabular-nums">{getActiveCurrencySymbol()}0</span>
                         )}
                       </span>
 

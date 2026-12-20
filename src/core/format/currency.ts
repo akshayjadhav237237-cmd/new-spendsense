@@ -13,6 +13,25 @@ export const CRORE = 10_000_000;
 const NF_TWO = new Intl.NumberFormat(LOCALE_IN, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const NF_ZERO = new Intl.NumberFormat(LOCALE_IN, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const NF_SMART = new Intl.NumberFormat(LOCALE_IN, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const NF_TWO_INTL = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const NF_ZERO_INTL = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const NF_SMART_INTL = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+/**
+ * The currency picked in Settings. ₹ keeps lakh/crore grouping (1,00,000 and 1.5L);
+ * any other symbol uses thousands grouping (100,000 and 1.5M).
+ */
+let activeSymbol: string = CURRENCY_SYMBOL;
+export function setActiveCurrencySymbol(symbol: string | null | undefined): boolean {
+  const next = (symbol || '').trim() || CURRENCY_SYMBOL;
+  if (next === activeSymbol) return false;
+  activeSymbol = next;
+  return true;
+}
+export function getActiveCurrencySymbol(): string {
+  return activeSymbol;
+}
+
 const NF_CUSTOM_CACHE = new Map<string, Intl.NumberFormat>();
 function getCachedNumberFormat(minDigits?: number, maxDigits?: number): Intl.NumberFormat {
   if (minDigits === undefined && maxDigits === undefined) return NF_SMART;
@@ -77,7 +96,7 @@ export interface FormatINROptions {
  */
 export function formatINR(amount: number, options: FormatINROptions = {}): string {
   if (!Number.isFinite(amount)) {
-    return `${CURRENCY_SYMBOL}0`;
+    return `${activeSymbol}0`;
   }
 
   const {
@@ -87,6 +106,8 @@ export function formatINR(amount: number, options: FormatINROptions = {}): strin
     accounting = false,
   } = options;
 
+  const sym = activeSymbol;
+  const indian = sym === CURRENCY_SYMBOL;
   const isNegative = amount < 0;
   const absAmount = Math.abs(amount);
 
@@ -95,10 +116,16 @@ export function formatINR(amount: number, options: FormatINROptions = {}): strin
     let divisor = 1;
     let suffix = '';
 
-    if (absAmount >= CRORE) {
+    if (!indian && absAmount >= 1_000_000_000) {
+      divisor = 1_000_000_000;
+      suffix = 'B';
+    } else if (!indian && absAmount >= 1_000_000) {
+      divisor = 1_000_000;
+      suffix = 'M';
+    } else if (indian && absAmount >= CRORE) {
       divisor = CRORE;
       suffix = 'Cr';
-    } else if (absAmount >= LAKH) {
+    } else if (indian && absAmount >= LAKH) {
       divisor = LAKH;
       suffix = 'L';
     } else if (absAmount >= 1_000) {
@@ -112,14 +139,14 @@ export function formatINR(amount: number, options: FormatINROptions = {}): strin
     if (options.showDecimals === false) {
       formattedNumber = Math.round(value).toString();
     } else if (options.showDecimals === true) {
-      formattedNumber = NF_TWO.format(value);
+      formattedNumber = (indian ? NF_TWO : NF_TWO_INTL).format(value);
     } else {
       // Smart decimals: up to 2 decimal places, trimming trailing zeros (e.g. 1.5 instead of 1.50, 45 instead of 45.00)
       const rounded = Number(value.toFixed(2));
-      formattedNumber = NF_SMART.format(rounded);
+      formattedNumber = (indian ? NF_SMART : NF_SMART_INTL).format(rounded);
     }
 
-    const core = `${CURRENCY_SYMBOL}${formattedNumber}${suffix}`;
+    const core = `${sym}${formattedNumber}${suffix}`;
 
     if (isNegative) {
       if (accounting) return `(${core})`;
@@ -135,23 +162,23 @@ export function formatINR(amount: number, options: FormatINROptions = {}): strin
   }
 
   // Standard Mode: ₹1,00,000.00 or ₹1,00,000
-  const nf = showDecimals ? NF_TWO : NF_ZERO;
+  const nf = indian ? (showDecimals ? NF_TWO : NF_ZERO) : showDecimals ? NF_TWO_INTL : NF_ZERO_INTL;
   const formatted = nf.format(absAmount);
 
   if (accounting && isNegative) {
-    return `(${CURRENCY_SYMBOL}${formatted})`;
+    return `(${sym}${formatted})`;
   }
 
   if (isNegative) {
-    if (signDisplay === 'never') return `${CURRENCY_SYMBOL}${formatted}`;
-    return `-${CURRENCY_SYMBOL}${formatted}`;
+    if (signDisplay === 'never') return `${sym}${formatted}`;
+    return `-${sym}${formatted}`;
   }
 
   if (signDisplay === 'always' && amount > 0) {
-    return `+${CURRENCY_SYMBOL}${formatted}`;
+    return `+${sym}${formatted}`;
   }
 
-  return `${CURRENCY_SYMBOL}${formatted}`;
+  return `${sym}${formatted}`;
 }
 
 /**

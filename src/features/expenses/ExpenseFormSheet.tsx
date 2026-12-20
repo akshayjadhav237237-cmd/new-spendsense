@@ -1,3 +1,4 @@
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Camera,
@@ -215,7 +216,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
     const newErrors: { amount?: string; category?: string; account?: string } = {};
 
     if (!amount || parsedAmount <= 0) {
-      newErrors.amount = 'Please enter an amount greater than ₹0';
+      newErrors.amount = `Please enter an amount greater than ${getActiveCurrencySymbol()}0`;
     }
     if (!categoryId) {
       newErrors.category = 'Please select a category';
@@ -352,7 +353,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             step="any"
             min="0"
             placeholder="0.00"
-            prefixText="₹"
+            prefixText={getActiveCurrencySymbol()}
             value={amount}
             onChange={(e) => {
               setAmount(e.target.value);

@@ -1,3 +1,4 @@
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ArrowCounterClockwise } from '@/ui/icons';
 import { CategoryIcon } from '../../ui/CategoryIcon';
@@ -121,7 +122,7 @@ export const MultiExpenseReview: React.FC<MultiExpenseReviewProps> = ({ items, o
                 className="min-w-0 flex-1 min-h-[44px] rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 type-subhead text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               />
               <div className="flex w-[92px] shrink-0 items-center rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2">
-                <span className="type-footnote text-[var(--text-tertiary)]">₹</span>
+                <span className="type-footnote text-[var(--text-tertiary)]">{getActiveCurrencySymbol()}</span>
                 <input
                   value={r.amount}
                   inputMode="decimal"

@@ -14,7 +14,7 @@ import {
 import { Button } from '../../../ui/button';
 import { Input } from '../../../ui/Input';
 import { SelectMenu } from '../../../ui/SelectMenu';
-import { formatINR } from '../../../core/format/currency';
+import { formatINR, getActiveCurrencySymbol } from '../../../core/format/currency';
 import { formatDateTime } from '../../../core/format/date';
 import type { SmsInboxItem, Account, Category, LendingWithDetails } from '../../../db';
 import type { ApproveItemOverrides } from '../useSmsInbox';
@@ -157,7 +157,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
-                Amount (₹)
+                Amount ({getActiveCurrencySymbol()})
               </label>
               <Input
                 type="number"

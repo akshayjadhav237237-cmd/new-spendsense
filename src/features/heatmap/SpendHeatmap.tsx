@@ -11,6 +11,7 @@
  * - Accessible screen-reader text & weekly summaries
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useMemo, useState } from 'react';
 import {
   CaretLeft,
@@ -275,13 +276,13 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
           role="group"
           aria-label="Heatmap intensity scale from 0 spend to max spend"
         >
-          <span className="type-caption text-[var(--text-tertiary)]">₹0</span>
+          <span className="type-caption text-[var(--text-tertiary)]">{getActiveCurrencySymbol()}0</span>
 
           {/* Level 0 */}
           <div
             className="w-5 h-5 rounded-md glass-flat"
             role="img"
-            title="₹0"
+            title={`${getActiveCurrencySymbol()}0`}
             aria-label="Level 0: ₹0 spend"
           />
 

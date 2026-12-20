@@ -5,6 +5,7 @@
  * remaining balance recalculation, and custom ConfirmDialog deletion.
  */
 
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
@@ -569,7 +570,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           {/* Amount */}
           <div>
             <Input
-              label="Amount (₹)"
+              label={`Amount (${getActiveCurrencySymbol()})`}
               type="number"
               step="any"
               min="1"

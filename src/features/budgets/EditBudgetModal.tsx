@@ -19,7 +19,7 @@ import {
   TrendUp,
 } from '@/ui/icons';
 import { BottomSheet, Button, Input, Chip, CategoryIcon } from '../../ui';
-import { formatINR } from '../../core/format/currency';
+import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
 import { hapticSelection, hapticNotification } from '../../core/haptics/haptics';
 import { toast } from '../../ui/useToast';
 import { calculateBudgetStatus } from './budgetsEngine';
@@ -134,7 +134,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
     }
 
     if (numericLimit <= 0) {
-      setError('Enter a budget limit greater than ₹0');
+      setError(`Enter a budget limit greater than ${getActiveCurrencySymbol()}0`);
       return;
     }
 
@@ -317,13 +317,13 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
         {/* Budget Limit Input */}
         <div>
           <Input
-            label="Limit (₹)"
+            label={`Limit (${getActiveCurrencySymbol()})`}
             type="number"
             inputMode="numeric"
             step="100"
             min="1"
             placeholder="e.g. 5000"
-            prefixText="₹"
+            prefixText={getActiveCurrencySymbol()}
             value={limitInput}
             onChange={(e) => {
               setLimitInput(e.target.value);
