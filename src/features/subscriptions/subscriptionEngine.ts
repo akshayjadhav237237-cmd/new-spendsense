@@ -382,6 +382,12 @@ export const subscriptionEngine = {
     // 3. Map interval_days to recurring frequency
     const intervalDays =
       'intervalDays' in item ? item.intervalDays : item.interval_days || 30;
+    const isQuarterly =
+      ('interval' in item && item.interval === 'quarterly') ||
+      (intervalDays >= 80 && intervalDays <= 105);
+    if (isQuarterly) {
+      throw new Error("Quarterly subscriptions can't be converted to recurring rules yet.");
+    }
     let frequency: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'monthly';
     if (intervalDays <= 9) frequency = 'weekly';
     else if (intervalDays >= 350) frequency = 'yearly';

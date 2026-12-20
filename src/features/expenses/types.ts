@@ -38,3 +38,11 @@ export const PAYMENT_MODES: PaymentModeItem[] = [
   { id: 'card', label: 'Card' },
   { id: 'other', label: 'Other' },
 ];
+
+export const PAYMENT_MODE_LABELS: Record<string, string> = {
+  upi: 'UPI',
+  cash: 'Cash',
+  card: 'Card',
+  netbanking: 'Net banking',
+  other: 'Other',
+};

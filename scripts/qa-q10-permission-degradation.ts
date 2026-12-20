@@ -297,7 +297,7 @@ async function runQ10PermissionSuite() {
   totalChecks++;
   // f) Deep link helper `openAppSettings()` functions properly across all denied-forever scenarios.
   const openResult = await openAppSettings();
-  assert.equal(openResult, true, 'openAppSettings() must resolve cleanly without uncaught exception');
+  assert.equal(openResult, false, 'openAppSettings() must return false when native bridge is unavailable');
   console.log(`  ✓ openAppSettings() verified across web, Node.js, and Capacitor native platforms`);
   passedChecks++;
 

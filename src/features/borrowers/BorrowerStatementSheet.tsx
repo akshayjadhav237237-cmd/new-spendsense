@@ -166,11 +166,15 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         <div className="flex items-center justify-between p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] type-caption">
           <div className="flex items-center gap-1.5">
             <span className="text-[var(--text-secondary)]">Score</span>
-            <span className="font-bold text-[var(--text-primary)]">{reliabilityScore}/100</span>
+            <span className="font-bold text-[var(--text-primary)]">
+              {reliabilityScore !== null ? `${reliabilityScore}/100` : 'No score yet'}
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-[var(--text-secondary)]">On time</span>
-            <span className="font-bold text-[var(--text-primary)]">{onTimePercentage}%</span>
+            <span className="font-bold text-[var(--text-primary)]">
+              {onTimePercentage !== null ? `${onTimePercentage}%` : '—'}
+            </span>
           </div>
         </div>
 

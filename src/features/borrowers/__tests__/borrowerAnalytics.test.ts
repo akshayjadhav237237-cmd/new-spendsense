@@ -50,9 +50,9 @@ describe('Borrower Analytics & Reliability Engine', () => {
     assert.strictEqual(stats.totalReturned, 0);
     assert.strictEqual(stats.outstandingBalance, 0);
     assert.strictEqual(stats.averageDaysToRepay, null);
-    assert.strictEqual(stats.onTimePercentage, 100);
-    assert.strictEqual(stats.reliabilityScore, 100);
-    assert.strictEqual(stats.reliabilityGrade, 'excellent');
+    assert.strictEqual(stats.onTimePercentage, null);
+    assert.strictEqual(stats.reliabilityScore, null);
+    assert.strictEqual(stats.reliabilityGrade, null);
   });
 
   it('awards +5 per on-time settlement and clamps at 100', () => {

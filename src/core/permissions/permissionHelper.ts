@@ -1,4 +1,6 @@
+import { Capacitor } from '@capacitor/core';
 import { logWarn } from '@/core/logging';
+import { QuickAddPlugin } from '@/features/quickadd/quickAddPlugin';
 /**
  * SpendSense v2 - Permission Helper System
  * Explain-first permission workflow, rationale modals, and graceful degradation.
@@ -261,21 +263,13 @@ export async function checkPermission(permission: AppPermissionName): Promise<'g
  */
 export async function openAppSettings(): Promise<boolean> {
   try {
-    if (typeof window !== 'undefined') {
-      const { Plugins } = window as any;
-      if (Plugins?.QuickAddPlugin?.openSettings) {
-        await Plugins.QuickAddPlugin.openSettings();
-        return true;
-      }
-      if (Plugins?.App?.openAppSettings) {
-        await Plugins.App.openAppSettings();
-        return true;
-      }
+    if (Capacitor.isNativePlatform()) {
+      const result = await QuickAddPlugin.openSettings();
+      return result?.success !== false;
     }
   } catch (err) {
     void logWarn('APP', 'Native openSettings not available:', { where: 'permissionHelper.openAppSettings' });
   }
 
-  // Fallback for web preview / headless tests / environments without native bridge
-  return true;
+  return false;
 }

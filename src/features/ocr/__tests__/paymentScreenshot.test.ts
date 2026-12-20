@@ -38,4 +38,14 @@ describe('OCR merchant on payment screenshots', () => {
     const text = ['SHREE GANESH SWEETS', 'MG Road, Pune', 'Tax Invoice', 'Total 320.00'].join('\n');
     assert.strictEqual(extractMerchant(text).merchant, 'SHREE GANESH SWEETS');
   });
+
+  it('does not treat "add more sugar" as More Retail', () => {
+    const text = ['add more sugar', 'Total 50.00'].join('\n');
+    assert.notStrictEqual(extractMerchant(text).merchant, 'More Retail');
+  });
+
+  it('does not treat "social media" as Social', () => {
+    const text = ['social media', 'Total 120.00'].join('\n');
+    assert.notStrictEqual(extractMerchant(text).merchant, 'Social');
+  });
 });

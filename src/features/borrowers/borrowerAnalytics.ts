@@ -298,17 +298,6 @@ export function calculateBorrowerStats(
     borrowerPayments,
     now
   );
-  const reliabilityScore = Math.max(
-    RELIABILITY_FORMULA.MIN_SCORE,
-    Math.min(
-      RELIABILITY_FORMULA.MAX_SCORE,
-      reliabilityBreakdown.baseScore -
-        reliabilityBreakdown.overdueDaysPenalty -
-        reliabilityBreakdown.unpaidOverduePenalty +
-        reliabilityBreakdown.onTimeSettlementBonus
-    )
-  );
-  const reliabilityGrade = getReliabilityGrade(reliabilityScore);
 
   // 4. On-time percentage (settled before or on due date)
   // Evaluates settled loans and unpaid overdue loans
@@ -316,12 +305,25 @@ export function calculateBorrowerStats(
     reliabilityBreakdown.settledLoansCount +
     reliabilityBreakdown.unpaidOverdueLoansCount;
 
-  let onTimePercentage = 100;
-  if (totalEvaluated > 0) {
-    onTimePercentage = Math.round(
-      (reliabilityBreakdown.onTimeSettlementsCount / totalEvaluated) * 100
-    );
-  }
+  const hasHistory = totalEvaluated > 0;
+  const reliabilityScore = hasHistory
+    ? Math.max(
+        RELIABILITY_FORMULA.MIN_SCORE,
+        Math.min(
+          RELIABILITY_FORMULA.MAX_SCORE,
+          reliabilityBreakdown.baseScore -
+            reliabilityBreakdown.overdueDaysPenalty -
+            reliabilityBreakdown.unpaidOverduePenalty +
+            reliabilityBreakdown.onTimeSettlementBonus
+        )
+      )
+    : null;
+  const reliabilityGrade =
+    reliabilityScore !== null ? getReliabilityGrade(reliabilityScore) : null;
+
+  const onTimePercentage = hasHistory
+    ? Math.round((reliabilityBreakdown.onTimeSettlementsCount / totalEvaluated) * 100)
+    : null;
 
   return {
     totalLent,
@@ -443,7 +445,13 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
 
   const dateStr = formatIndianDate(generatedAt, 'medium');
   const gradeLabel =
-    reliabilityScore >= 80 ? 'Excellent' : reliabilityScore >= 50 ? 'Fair' : 'Often late';
+    reliabilityScore === null
+      ? 'No score yet'
+      : reliabilityScore >= 80
+      ? 'Excellent'
+      : reliabilityScore >= 50
+      ? 'Fair'
+      : 'Often late';
 
   const lines: string[] = [
     `*SPENDSENSE ACCOUNT STATEMENT*`,
@@ -466,8 +474,10 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
     `• Total Lent: ${formatINR(totalLent)}`,
     `• Total Returned: ${formatINR(totalReturned)}`,
     `• Outstanding Balance: ${formatINR(outstandingBalance)}`,
-    `• Score ${reliabilityScore}/100 (${gradeLabel})`,
-    `• Paid on time: ${onTimePercentage}%`,
+    reliabilityScore !== null
+      ? `• Score ${reliabilityScore}/100 (${gradeLabel})`
+      : `• Score: No score yet`,
+    `• Paid on time: ${onTimePercentage !== null ? `${onTimePercentage}%` : '—'}`,
     `----------------------------------------`,
     `*Transaction History:*`
   );

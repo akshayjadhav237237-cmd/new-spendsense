@@ -126,10 +126,10 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
     return new Date(currentYear, currentMonth, 1);
   }, [currentYear, currentMonth]);
 
-  // Month Total & Count (unfiltered within month)
+  // Month Total (unfiltered within month)
   const monthStats = useMemo(() => {
     const total = expenses.reduce((sum, item) => sum + spentAmount(item), 0);
-    return { total, count: expenses.length };
+    return { total };
   }, [expenses]);
 
   // Filtered & Sorted Expenses
@@ -177,6 +177,11 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
     const total = selectedList.reduce((sum, e) => sum + spentAmount(e), 0);
     return { count: selectedIds.size, total };
   }, [expenses, selectedIds]);
+
+  const filteredTotal = useMemo(
+    () => filteredExpenses.reduce((sum, item) => sum + spentAmount(item), 0),
+    [filteredExpenses]
+  );
 
   const visibleExpenses = useMemo(
     () => filteredExpenses.slice(0, visibleLimit),
@@ -483,7 +488,14 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 : 'Spent this month'}
             </p>
             <p className="truncate type-large-title font-bold font-tabular text-[var(--text-primary)]">
-              {formatINR(monthStats.total, { showDecimals: !Number.isInteger(monthStats.total) })}
+              {(() => {
+                const headerTotal = isSelectMode
+                  ? selectedStats.total
+                  : hasActiveFilters
+                  ? filteredTotal
+                  : monthStats.total;
+                return formatINR(headerTotal, { showDecimals: !Number.isInteger(headerTotal) });
+              })()}
             </p>
           </div>
 

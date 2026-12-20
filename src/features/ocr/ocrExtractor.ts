@@ -43,7 +43,7 @@ const KNOWN_MERCHANTS: KnownMerchantDef[] = [
   { regex: /\b(dmart|avenue\s+supermarts(\s+ltd)?)\b/i, canonicalName: 'DMart', category: 'cat_shopping' },
   { regex: /\b(reliance\s+(fresh|smart|retail|super))\b/i, canonicalName: 'Reliance Fresh', category: 'cat_shopping' },
   { regex: /\b(nature'?s\s+basket)\b/i, canonicalName: "Nature's Basket", category: 'cat_shopping' },
-  { regex: /\b(more\s+(retail|megastore|supermarket)?)\b/i, canonicalName: 'More Retail', category: 'cat_shopping' },
+  { regex: /\b(more\s+(retail|megastore|supermarket))\b/i, canonicalName: 'More Retail', category: 'cat_shopping' },
   { regex: /\b(spencer'?s(\s+retail)?)\b/i, canonicalName: "Spencer's Retail", category: 'cat_shopping' },
   { regex: /\b(star\s+bazaar)\b/i, canonicalName: 'Star Bazaar', category: 'cat_shopping' },
   { regex: /\b(big\s+bazaar)\b/i, canonicalName: 'Big Bazaar', category: 'cat_shopping' },
@@ -77,7 +77,7 @@ const KNOWN_MERCHANTS: KnownMerchantDef[] = [
   { regex: /\b(meghana\s+foods)\b/i, canonicalName: 'Meghana Foods', category: 'cat_food' },
   { regex: /\b(bawarchi(\s+restaurant)?)\b/i, canonicalName: 'Bawarchi Restaurant', category: 'cat_food' },
   { regex: /\b(punjab\s+grill)\b/i, canonicalName: 'Punjab Grill', category: 'cat_food' },
-  { regex: /\b(social(\s+offline)?)\b/i, canonicalName: 'Social', category: 'cat_food' },
+  { regex: /\b(social\s+offline)\b/i, canonicalName: 'Social', category: 'cat_food' },
 ];
 
 // Header lines that should NOT be considered as merchant names

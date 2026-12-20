@@ -321,7 +321,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Receipt"
-          className="fixed inset-0 z-[80] flex flex-col bg-[var(--bg-base)] text-[var(--text-primary)]"
+          className="fixed inset-0 z-[var(--z-viewer)] flex flex-col bg-[var(--bg-base)] text-[var(--text-primary)]"
         >
           {/* Top Header */}
           <div className="px-4 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.75rem)] pb-3 flex items-center justify-between border-b border-[var(--border-hairline)] glass-card shrink-0 min-h-[52px]">

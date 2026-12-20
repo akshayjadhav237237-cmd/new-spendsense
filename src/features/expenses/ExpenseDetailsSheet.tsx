@@ -10,13 +10,7 @@ import { CategoryIcon } from '@/ui/CategoryIcon';
 import { formatINR, formatIndianTime, spentAmount } from '@/core/format';
 import { formatIndianDate } from '@/core/format/date';
 import type { ExpenseWithDetails } from '@/db';
-
-const PAYMENT_LABEL: Record<string, string> = {
-  upi: 'UPI',
-  cash: 'Cash',
-  card: 'Card',
-  netbanking: 'Net banking',
-};
+import { PAYMENT_MODE_LABELS } from './types';
 
 export interface ExpenseDetailsSheetProps {
   expense: ExpenseWithDetails | null;
@@ -101,7 +95,7 @@ export const ExpenseDetailsSheet: React.FC<ExpenseDetailsSheetProps> = ({
               {formatIndianDate(e.date, 'long')}, {formatIndianTime(e.date)}
             </Row>
             <Row label="Category">{category}</Row>
-            {e.payment_mode && <Row label="Paid by">{PAYMENT_LABEL[e.payment_mode] ?? e.payment_mode}</Row>}
+            {e.payment_mode && <Row label="Paid by">{PAYMENT_MODE_LABELS[e.payment_mode] ?? e.payment_mode}</Row>}
             {e.account_name && <Row label="Wallet">{e.account_name}</Row>}
             {e.note?.trim() && title !== e.note.trim() ? <Row label="Note">{e.note}</Row> : null}
             {hasSplit && <Row label="Split">Shared with friends</Row>}

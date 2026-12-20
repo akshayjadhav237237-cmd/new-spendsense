@@ -22,6 +22,7 @@ import {
 } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Pill } from '../../ui/Pill';
+import { toast } from '../../ui/useToast';
 import { SubscriptionCard } from './SubscriptionCard';
 import { useSubscriptions } from './useSubscriptions';
 import { formatINR } from '../../core/format/currency';
@@ -58,6 +59,10 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
     try {
       setProcessingId(item.id);
       await convertToRecurring(item);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Couldn't convert this subscription to recurring."
+      );
     } finally {
       setProcessingId(null);
     }

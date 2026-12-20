@@ -28,6 +28,7 @@
     --accent-foreground: white;
     --radius: 1.25rem;
     --z-sheet: 70;
+    --z-viewer: 75;
     --z-confirm-dialog: 80;
     --z-toast: 100;
     --z-integrity-modal: 120;

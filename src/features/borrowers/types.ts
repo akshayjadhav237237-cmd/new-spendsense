@@ -41,12 +41,12 @@ export interface BorrowerStats {
   outstandingBalance: number;
   /** Average days taken to fully repay settled loans (null if no settled loans) */
   averageDaysToRepay: number | null;
-  /** Percentage of settled loans that were repaid on or before due date (0 - 100) */
-  onTimePercentage: number;
-  /** Deterministic reliability score clamped between 0 and 100 */
-  reliabilityScore: number;
-  /** Categorical grade: 'excellent' (>=80), 'fair' (50-79), 'poor' (<50) */
-  reliabilityGrade: ReliabilityGrade;
+  /** Percentage of settled loans that were repaid on or before due date (0 - 100), or null when no loans evaluated */
+  onTimePercentage: number | null;
+  /** Deterministic reliability score clamped between 0 and 100, or null when no loans evaluated */
+  reliabilityScore: number | null;
+  /** Categorical grade: 'excellent' (>=80), 'fair' (50-79), 'poor' (<50), or null when no loans evaluated */
+  reliabilityGrade: ReliabilityGrade | null;
   /** Comprehensive breakdown of all penalties and bonuses */
   reliabilityBreakdown: ReliabilityBreakdown;
 }
@@ -75,8 +75,8 @@ export interface BorrowerStatement {
   outstandingBalance: number;
   activeLoansCount: number;
   settledLoansCount: number;
-  reliabilityScore: number;
-  onTimePercentage: number;
+  reliabilityScore: number | null;
+  onTimePercentage: number | null;
   transactions: BorrowerTimelineEvent[];
 }
 

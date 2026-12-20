@@ -189,25 +189,27 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
     );
   }
 
-  const score = stats?.reliabilityScore ?? 100;
-  const grade = stats?.reliabilityGrade ?? 'excellent';
+  const score = stats?.reliabilityScore ?? null;
+  const grade = stats?.reliabilityGrade ?? null;
   const breakdown = stats?.reliabilityBreakdown;
 
   // Grade color tokens
-  const scoreColors = {
-    excellent: {
-      badge: 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)] border-[var(--semantic-success-border)]',
-      label: 'Excellent',
-    },
-    fair: {
-      badge: 'bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning-fg)] border-[var(--semantic-warning-border)]',
-      label: 'Fair',
-    },
-    poor: {
-      badge: 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense-fg)] border-[var(--semantic-expense-border)]',
-      label: 'Often late',
-    },
-  }[grade];
+  const scoreColors = grade
+    ? {
+        excellent: {
+          badge: 'bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)] border-[var(--semantic-success-border)]',
+          label: 'Excellent',
+        },
+        fair: {
+          badge: 'bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning-fg)] border-[var(--semantic-warning-border)]',
+          label: 'Fair',
+        },
+        poor: {
+          badge: 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense-fg)] border-[var(--semantic-expense-border)]',
+          label: 'Often late',
+        },
+      }[grade]
+    : null;
 
   return (
     <div className="flex flex-col gap-5 pb-6 text-[var(--text-primary)]">
@@ -383,15 +385,19 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             <div
               className={`px-1 py-1.5 font-bold type-title flex items-baseline gap-1 text-[var(--text-primary)]`}
             >
-              <span>{score}</span>
-              <span className="type-caption font-medium text-[var(--text-secondary)]">/100</span>
+              <span>{score !== null ? score : '—'}</span>
+              {score !== null && (
+                <span className="type-caption font-medium text-[var(--text-secondary)]">/100</span>
+              )}
             </div>
             <div className="flex flex-col">
               <span className="type-footnote !font-semibold text-[var(--text-primary)]">
-                {scoreColors.label}
+                {scoreColors ? scoreColors.label : 'No score yet'}
               </span>
               <span className="type-caption text-[var(--text-secondary)]">
-                {score >= 80
+                {score === null
+                  ? 'Shows after a loan is settled or overdue'
+                  : score >= 80
                   ? 'Pays back on time'
                   : score >= 50
                   ? 'Sometimes pays late'
@@ -466,7 +472,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                 )}
                 <div className="flex justify-between font-bold pt-1 border-t border-[var(--border-subtle)]">
                   <span>Score</span>
-                  <span className="font-tabular">{score}/100</span>
+                  <span className="font-tabular">{score !== null ? `${score}/100` : 'No score yet'}</span>
                 </div>
               </div>
             )}
@@ -480,7 +486,9 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             className="bg-[var(--bg-surface)]"
             icon={<CheckCircle2 className="w-3.5 h-3.5 text-[var(--semantic-success-fg)]" />}
           >
-            {stats?.onTimePercentage ?? 100}% on time
+            {stats?.onTimePercentage !== null && stats?.onTimePercentage !== undefined
+              ? `${stats.onTimePercentage}% on time`
+              : '—'}
           </Chip>
 
           <Chip

@@ -14,6 +14,7 @@ import {
 } from '@/ui/icons';
 import { BottomSheet } from '../../../ui/BottomSheet';
 import { Button } from '../../../ui/button';
+import { Switch } from '../../../ui/Switch';
 import { toast } from '../../../ui/useToast';
 import { PermissionRationaleModal } from '../../../core/permissions/PermissionRationaleModal';
 import { useSmsInbox } from '../useSmsInbox';
@@ -130,27 +131,17 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={autoAddEnabled}
-                aria-label="Toggle auto add mode"
-                onClick={() => {
-                  if (!autoAddEnabled && permissionStatus !== 'granted') {
+              <Switch
+                checked={autoAddEnabled}
+                ariaLabel="Toggle auto add mode"
+                onChange={(next) => {
+                  if (next && permissionStatus !== 'granted') {
                     setShowPermissionModal(true);
+                    return;
                   }
-                  toggleAutoAdd(!autoAddEnabled);
+                  toggleAutoAdd(next);
                 }}
-                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  autoAddEnabled ? 'bg-[var(--accent)]' : 'bg-[color-mix(in_oklab,var(--text-muted)_45%,transparent)]'
-                }`}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-6 w-6 transform rounded-full shadow-sm transition duration-200 ${
-                    autoAddEnabled ? 'translate-x-5 bg-[var(--accent-foreground)]' : 'translate-x-0 bg-white'
-                  }`}
-                />
-              </button>
+              />
 
               <button
                 type="button"
