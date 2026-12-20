@@ -69,6 +69,8 @@ export {
 
 export const MAX_AUTO_BACKUPS = 5;
 export const DEVICE_BACKUP_FOLDER = 'SpendSenseBackups';
+export const AUTO_BACKUP_FREQUENCY_SETTING_KEY = 'auto_backup_frequency';
+export type AutoBackupFrequency = 'off' | 'daily' | 'weekly';
 const DEVICE_FOLDER_WEBSTORE_PREFIX = 'bkp_devfolder_';
 
 const RESERVED_WINDOWS_FILENAMES = new Set([
@@ -647,6 +649,31 @@ export async function runAutoBackup(force: boolean = false): Promise<BackupRecor
     return null;
   }
 
+  if (!force) {
+    try {
+      const db = await getDb();
+      const freqRes = await db.query(
+        'SELECT value FROM settings WHERE key = ? LIMIT 1;',
+        [AUTO_BACKUP_FREQUENCY_SETTING_KEY]
+      );
+      const rawFreq = String(freqRes.values?.[0]?.value || 'daily').toLowerCase();
+      if (rawFreq === 'off') {
+        hasAutoBackupRunInSession = true;
+        return null;
+      }
+      const intervalMs =
+        rawFreq === 'weekly' ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
+      const existing = await backupsRepo.getAll();
+      const latestAuto = existing.find((b) => b.status === 'auto' || b.id.startsWith('bkp_auto_'));
+      if (latestAuto && Date.now() - latestAuto.created_at < intervalMs) {
+        hasAutoBackupRunInSession = true;
+        return null;
+      }
+    } catch {
+      // Proceed with backup if reading frequency setting fails
+    }
+  }
+
   // Pre-backup storage space verification (<200MB warning)
   await checkFreeStorage(true);
 
@@ -952,6 +979,13 @@ export async function exportBackupToDeviceFolder(
  * Exports a recorded SQLite backup snapshot as a self-contained, checksummed JSON file
  * into `Documents/SpendSenseBackups/`.
  */
+export async function shareBackupRecord(backup: BackupRecord): Promise<boolean> {
+  const rawJson = await readBackupSnapshot(backup.file_path);
+  const portableJson = await preparePortableBackupJson(rawJson, { pretty: true });
+  const fileName = sanitizeBackupFilename(`spendsense_${backup.id}.json`);
+  return await shareBackupToDevice(fileName, portableJson);
+}
+
 export async function exportBackupRecordToDeviceFolder(
   backup: BackupRecord,
   options?: {

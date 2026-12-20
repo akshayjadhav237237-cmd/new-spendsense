@@ -1434,6 +1434,93 @@ export async function mergeImportData(
 }
 
 /**
+ * Escapes a single CSV cell per RFC 4180.
+ */
+function csvCell(value: unknown): string {
+  const str = value === null || value === undefined ? '' : String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/**
+ * Exports all expenses as a CSV spreadsheet (UTF-8, RFC 4180).
+ * Shares via the OS sheet on native platforms or downloads in browser.
+ */
+export async function exportExpensesCsv(): Promise<{ filename: string; count: number; size: number }> {
+  const db = await getDb();
+  const res = await db.query(`
+    SELECT e.date, e.amount, e.payment_mode, e.note, c.name AS category_name, a.name AS wallet_name
+    FROM expenses e
+    LEFT JOIN categories c ON c.id = e.category_id
+    LEFT JOIN accounts a ON a.id = e.account_id
+    ORDER BY e.date DESC;
+  `);
+  const rows = (res.values || []) as Array<{
+    date: number;
+    amount: number;
+    payment_mode?: string;
+    note?: string;
+    category_name?: string;
+    wallet_name?: string;
+  }>;
+
+  const header = ['Date', 'Category', 'Amount', 'Payment mode', 'Wallet', 'Note'].join(',');
+  const lines = rows.map((r) => {
+    const dt = new Date(Number(r.date) || 0);
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}-${mm}-${dd}`;
+    const amt = Number.isFinite(Number(r.amount)) ? Number(r.amount).toFixed(2) : '0.00';
+    return [
+      csvCell(dateStr),
+      csvCell(r.category_name || 'Other'),
+      csvCell(amt),
+      csvCell(r.payment_mode || ''),
+      csvCell(r.wallet_name || ''),
+      csvCell(r.note || ''),
+    ].join(',');
+  });
+
+  const csvContent = [header, ...lines].join('\r\n');
+  const size = getUtf8ByteLength(csvContent);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const filename = `spendsense_expenses_${stamp}.csv`;
+
+  if (Capacitor.isNativePlatform()) {
+    const sharePlugin = (Capacitor as any).Plugins?.Share ?? Share;
+    const savedUri = await writeUtf8FileSafe(
+      Filesystem,
+      `share_cache/${filename}`,
+      Directory.Cache,
+      csvContent
+    );
+    if (sharePlugin && typeof sharePlugin.share === 'function') {
+      try {
+        await sharePlugin.share({
+          title: 'SpendSense expenses CSV',
+          text: `SpendSense expenses spreadsheet (${rows.length} expenses)`,
+          files: [savedUri],
+          dialogTitle: 'Export expenses CSV',
+        });
+      } catch (shareErr: any) {
+        const msg = String(shareErr?.message || '');
+        if (!/cancel|abort|dismiss/i.test(msg)) {
+          void logWarn('APP', '[Export] Native CSV Share sheet failed:', { where: 'exportImport.exportExpensesCsv' });
+        }
+      }
+    }
+  } else {
+    await exportToDevice(filename, csvContent, 'text/csv;charset=utf-8');
+  }
+
+  toast.success(`Exported ${rows.length} ${rows.length === 1 ? 'expense' : 'expenses'} as CSV`);
+  return { filename, count: rows.length, size };
+}
+
+/**
  * W1-17: Imports data from a raw JSON string.
  * Validates payload schema, performs atomic merge, and emits UI update events.
  */

@@ -1,13 +1,13 @@
 /**
- * SpendSense v2 - Data Manager Screen
- * 
- * Provides unified interface for:
- * - W1-17 Export & Import Engine (full JSON export with receipts, schema & checksum validation, preview dialog, atomic merge)
- * - W1-18 Automatic & Manual Backups (snapshot triggers, 5-backup pruning policy, backups list, restore action)
- * - Scoped Storage Device Folder (`Documents/SpendSenseBackups/`) export, discovery, and SAF file-picker restore after reinstall
+ * SpendSense - Data & backups screen
+ *
+ * Simple top-level backup, restore, and export controls, saved backups list,
+ * and a collapsed More options section for schedule, photo compression, storage,
+ * device-folder backups, and error logs.
  */
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Download,
   Upload,
@@ -15,30 +15,21 @@ import {
   RefreshCw,
   FileJson,
   CheckCircle2,
-  AlertCircle,
   AlertTriangle,
-  HardDrive,
-  CheckCircle,
-  Layers,
-  Clock,
-  Receipt,
-  Tag,
-  CreditCard,
-  X,
-  Target,
-  Wallet,
+  CaretDown,
+  CaretRight,
   Trash,
   ArrowsClockwise,
   FileText,
   Share2,
   RotateCcw,
   File,
-  Info,
+  X,
 } from '@/ui/icons';
 import { Button } from '@/ui/button';
 import { Switch } from '@/ui/Switch';
 import { ProgressBar } from '@/ui/ProgressBar';
-import { Pill } from '@/ui/Pill';
+import { SegmentedControl } from '@/ui/SegmentedControl';
 import { useSettings } from '@/core/data/useSettings';
 import { toast } from '@/ui/useToast';
 import { formatDateTime, formatIndianDate } from '@/core/format/date';
@@ -47,12 +38,14 @@ import { checkFreeStorage } from '@/core/files';
 import { cn } from '@/ui/utils';
 import {
   exportAllData,
+  exportExpensesCsv,
   validateBackupPayload,
   inspectImportPreview,
   formatBytes,
 } from './exportImport';
 import { getLogsSummary, exportLogs, clearAllLogs, logError, logWarn } from '@/core/logging';
 import {
+  AUTO_BACKUP_FREQUENCY_SETTING_KEY,
   runAutoBackup,
   createManualBackup,
   listBackups,
@@ -69,6 +62,7 @@ import {
   restoreBackupFromJsonString,
   generateChecksummedBackupPayload,
   DEVICE_BACKUP_FOLDER,
+  type AutoBackupFrequency,
   type StorageAudit,
 } from './backupsEngine';
 import { BackupsList } from './BackupsList';
@@ -81,6 +75,20 @@ import type {
   ChecksumVerificationResult,
 } from './types';
 
+function formatRelativeBackupTime(timestamp: number | null | undefined): string {
+  if (!timestamp || !Number.isFinite(timestamp) || timestamp <= 0) return 'Never';
+  const diffMs = Date.now() - timestamp;
+  if (diffMs < 60_000) return 'Just now';
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 60) return `${mins} min ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs === 1 ? '1 hr ago' : `${hrs} hrs ago`;
+  const days = Math.floor(hrs / 24);
+  if (days === 1) return 'Yesterday';
+  if (days < 30) return `${days} days ago`;
+  return formatIndianDate(timestamp, 'short');
+}
+
 export interface DataManagerScreenProps {
   onBack?: () => void;
   className?: string;
@@ -90,14 +98,16 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
   className,
 }) => {
   const { getSetting, setSetting } = useSettings();
-  const [isExporting, setIsExporting] = useState<boolean>(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  const [isExportingJson, setIsExportingJson] = useState<boolean>(false);
+  const [isExportingCsv, setIsExportingCsv] = useState<boolean>(false);
   const [isCreatingManualBackup, setIsCreatingManualBackup] = useState<boolean>(false);
   const [isRunningAutoBackup, setIsRunningAutoBackup] = useState<boolean>(false);
+  const [isMoreOptionsOpen, setIsMoreOptionsOpen] = useState<boolean>(false);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
-  const [totalBackupsCount, setTotalBackupsCount] = useState<number>(0);
   const [latestBackup, setLatestBackup] = useState<BackupRecord | null>(null);
 
-  // Storage audit, low-storage guard (<200MB) & cleanup state
   const [storageAudit, setStorageAudit] = useState<StorageAudit | null>(null);
   const [lowStorageInfo, setLowStorageInfo] = useState<{
     isLow: boolean;
@@ -108,7 +118,6 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
   const [isPruningPool, setIsPruningPool] = useState<boolean>(false);
   const [isFullCleaning, setIsFullCleaning] = useState<boolean>(false);
 
-  // Scoped storage device folder (`Documents/SpendSenseBackups/`) state
   const [isExportingDeviceFolder, setIsExportingDeviceFolder] = useState<boolean>(false);
   const [isSharingBackup, setIsSharingBackup] = useState<boolean>(false);
   const [operationProgress, setOperationProgress] = useState<BackupProgress | null>(null);
@@ -119,10 +128,11 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
   const [isScanningDeviceFolder, setIsScanningDeviceFolder] = useState<boolean>(false);
   const [loadingDeviceFile, setLoadingDeviceFile] = useState<string | null>(null);
 
-  // Receipt compression setting: true if auto-compression active (preserve original == '0')
   const isPreserveOriginal = getSetting('receipt_preserve_original', '0') === '1';
+  const rawFrequency = (getSetting(AUTO_BACKUP_FREQUENCY_SETTING_KEY, 'daily') || 'daily').toLowerCase();
+  const autoBackupFrequency: AutoBackupFrequency =
+    rawFrequency === 'off' || rawFrequency === 'weekly' ? rawFrequency : 'daily';
 
-  // Error logs State
   const [logSummary, setLogSummary] = useState<{ totalBytes: number; fileCount: number }>({
     totalBytes: 0,
     fileCount: 0,
@@ -130,7 +140,6 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
   const [isExportingLogs, setIsExportingLogs] = useState<boolean>(false);
   const [isClearingLogs, setIsClearingLogs] = useState<boolean>(false);
 
-  // Import / Restore preview state
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewRawJson, setPreviewRawJson] = useState<string>('');
   const [previewPayload, setPreviewPayload] = useState<SpendSenseExportPayload | null>(null);
@@ -147,14 +156,13 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       setDeviceBackups(result.files);
       setDeviceFolderAccessible(result.accessible);
       setScopedStorageRestricted(result.scopedStorageRestricted);
-    } catch (err) {
-      void logWarn('APP', '[DataManagerScreen] Error scanning device folder:', { where: 'DataManagerScreen.DataManagerScreen' });
+    } catch {
+      void logWarn('APP', '[DataManagerScreen] Error scanning device folder:', { where: 'DataManagerScreen.refreshDeviceFolder' });
     } finally {
       setIsScanningDeviceFolder(false);
     }
   }, []);
 
-  // Load summary metrics for backups, storage audit, free space warning, and device folder
   const refreshStats = useCallback(async () => {
     try {
       const [records, audit, readiness] = await Promise.all([
@@ -162,7 +170,6 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         getStorageAudit(),
         checkBackupStorageReadiness(false),
       ]);
-      setTotalBackupsCount(records.length);
       setLatestBackup(records.length > 0 ? records[0] : null);
       setStorageAudit(audit);
       setLowStorageInfo({
@@ -171,7 +178,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         warningMessage: readiness.warningMessage,
       });
     } catch (err) {
-      void logError('APP', err, { where: 'DataManagerScreen.DataManagerScreen' });
+      void logError('APP', err, { where: 'DataManagerScreen.refreshStats' });
     }
   }, []);
 
@@ -179,8 +186,8 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     try {
       const summary = await getLogsSummary();
       setLogSummary({ totalBytes: summary.totalBytes, fileCount: summary.fileCount });
-    } catch (err) {
-      void logWarn('APP', '[DataManagerScreen] Error loading log summary:', { where: 'DataManagerScreen.DataManagerScreen' });
+    } catch {
+      void logWarn('APP', '[DataManagerScreen] Error loading log summary:', { where: 'DataManagerScreen.refreshLogsSummary' });
     }
   }, []);
 
@@ -201,13 +208,13 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
     const baseValidation = validateBackupPayload(parsed);
     if (!baseValidation.isValid || !baseValidation.payload || !baseValidation.summary) {
-      toast.error(baseValidation.error || 'Invalid backup payload.');
+      toast.error("That file isn't a valid SpendSense backup.");
       return;
     }
 
     const checksumResult = await verifyBackupChecksum(parsed);
     if (!checksumResult.valid) {
-      toast.error(checksumResult.reason || 'Backup checksum verification failed. File may be corrupted.');
+      toast.error("This backup file couldn't be verified. It may be damaged.");
       return;
     }
 
@@ -222,48 +229,95 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     setImportProgress(null);
   };
 
-  const handleExportLogs = async () => {
-    setIsExportingLogs(true);
+  const handleManualBackup = async () => {
+    setIsCreatingManualBackup(true);
     try {
-      const res = await exportLogs();
-      if (res.success) {
-        if (res.method === 'share') {
-          toast.success('Error log shared');
-        } else {
-          toast.success(`Logs exported (${formatBytes(res.totalBytes)})`);
-        }
-      }
-    } catch (err: any) {
-      toast.error(`Export failed: ${err?.message || 'Unknown error'}`);
+      await createManualBackup();
+      setRefreshTrigger((prev) => prev + 1);
+    } catch (err) {
+      void logError('APP', err, { where: 'DataManagerScreen.handleManualBackup' });
     } finally {
-      setIsExportingLogs(false);
+      setIsCreatingManualBackup(false);
     }
   };
 
-  const handleClearLogs = async () => {
-    setIsClearingLogs(true);
+  const handleExportJson = async () => {
+    if (isExportingJson) return;
+    setIsExportingJson(true);
+    setOperationProgress({
+      stage: 'checking_storage',
+      percent: 15,
+      message: 'Checking space...',
+    });
     try {
-      const res = await clearAllLogs();
-      toast.success(res.deletedCount > 0 ? `Cleared ${res.deletedCount} ${res.deletedCount === 1 ? 'log file' : 'log files'}` : 'Cleared');
-      await refreshLogsSummary();
-    } catch (err: any) {
-      toast.error(`Clear failed: ${err?.message || 'Unknown error'}`);
+      await checkFreeStorage(true);
+      setOperationProgress({
+        stage: 'preparing',
+        percent: 55,
+        message: 'Preparing JSON backup...',
+      });
+      await exportAllData();
+      setOperationProgress({
+        stage: 'complete',
+        percent: 100,
+        message: 'Exported',
+      });
+    } catch (err) {
+      void logError('APP', err, { where: 'DataManagerScreen.handleExportJson' });
     } finally {
-      setIsClearingLogs(false);
+      setIsExportingJson(false);
+      setTimeout(() => setOperationProgress(null), 1800);
+    }
+  };
+
+  const handleExportCsv = async () => {
+    if (isExportingCsv) return;
+    setIsExportingCsv(true);
+    try {
+      await exportExpensesCsv();
+    } catch (err) {
+      void logError('APP', err, { where: 'DataManagerScreen.handleExportCsv' });
+      toast.error("Couldn't export CSV file.");
+    } finally {
+      setIsExportingCsv(false);
+    }
+  };
+
+  const handleFrequencyChange = async (next: AutoBackupFrequency) => {
+    try {
+      await setSetting(AUTO_BACKUP_FREQUENCY_SETTING_KEY, next);
+    } catch {
+      toast.error("Couldn't update automatic backup schedule.");
+    }
+  };
+
+  const handleRunAutoBackupNow = async () => {
+    setIsRunningAutoBackup(true);
+    try {
+      const result = await runAutoBackup(true);
+      if (result) {
+        toast.success(`Backup saved (${formatBytes(result.size)})`);
+      } else {
+        toast.info('Backed up');
+      }
+      setRefreshTrigger((prev) => prev + 1);
+    } catch {
+      toast.error("Couldn't run automatic backup.");
+    } finally {
+      setIsRunningAutoBackup(false);
     }
   };
 
   const handleToggleCompression = async (compressEnabled: boolean) => {
     try {
-      // If compress is enabled, preserve_original = '0'
       await setSetting('receipt_preserve_original', compressEnabled ? '0' : '1');
       toast.success(
         compressEnabled
-          ? 'Receipt compression enabled (1600px max edge, JPEG 80%)'
-          : 'Preserve raw original receipts enabled'
+          ? 'Receipt photo compression turned on'
+          : 'Keeping original receipt photos'
       );
     } catch {
-      toast.error("Couldn't change that setting");
+      toast.error("Couldn't change that setting.");
     }
   };
 
@@ -279,8 +333,8 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         toast.info('Nothing to clean up');
       }
       setRefreshTrigger((prev) => prev + 1);
-    } catch (err: any) {
-      toast.error(`Cleanup failed: ${err?.message || 'Unknown error'}`);
+    } catch {
+      toast.error("Couldn't clean up unused files.");
     } finally {
       setIsCleaningOrphans(false);
     }
@@ -291,15 +345,13 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     try {
       const res = await runReceiptPoolGarbageCollection();
       if (res.deletedCount > 0) {
-        toast.success(
-          `Trimmed old backups, freed ${formatBytes(res.freedBytes)}`
-        );
+        toast.success(`Trimmed old backups, freed ${formatBytes(res.freedBytes)}`);
       } else {
         toast.info('Nothing to trim');
       }
       setRefreshTrigger((prev) => prev + 1);
-    } catch (err: any) {
-      toast.error(`Pool pruning failed: ${err?.message || 'Unknown error'}`);
+    } catch {
+      toast.error("Couldn't trim old backups.");
     } finally {
       setIsPruningPool(false);
     }
@@ -311,45 +363,15 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       const res = await runFullStorageCleanup();
       const totalCleaned = res.orphanResult.cleanedCount + res.poolResult.deletedCount;
       if (totalCleaned > 0) {
-        toast.success(
-          `Freed ${formatBytes(res.totalBytesFreed)}`
-        );
+        toast.success(`Freed ${formatBytes(res.totalBytesFreed)}`);
       } else {
         toast.info('Already tidy');
       }
       setRefreshTrigger((prev) => prev + 1);
-    } catch (err: any) {
-      toast.error(`Storage cleanup failed: ${err?.message || 'Unknown error'}`);
+    } catch {
+      toast.error("Couldn't clean up storage.");
     } finally {
       setIsFullCleaning(false);
-    }
-  };
-
-  const handleExport = async () => {
-    setIsExporting(true);
-    setOperationProgress({
-      stage: 'checking_storage',
-      percent: 15,
-      message: 'Checking space...',
-    });
-    try {
-      await checkFreeStorage(true);
-      setOperationProgress({
-        stage: 'preparing',
-        percent: 55,
-        message: 'Packing your data...',
-      });
-      await exportAllData();
-      setOperationProgress({
-        stage: 'complete',
-        percent: 100,
-        message: 'Exported',
-      });
-    } catch (err) {
-      void logError('APP', err, { where: 'DataManagerScreen.handleExport' });
-    } finally {
-      setIsExporting(false);
-      setTimeout(() => setOperationProgress(null), 1800);
     }
   };
 
@@ -358,7 +380,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     setOperationProgress({
       stage: 'checking_storage',
       percent: 5,
-      message: 'Backing up...',
+      message: 'Saving backup...',
     });
     try {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -369,10 +391,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         onProgress: (p) => setOperationProgress(p),
       });
       setLastDeviceExportPath(savedPath);
-      toast.success(`Backup saved to Documents/${DEVICE_BACKUP_FOLDER}/${filename}`);
+      toast.success(`Saved to Documents/${DEVICE_BACKUP_FOLDER}/${filename}`);
       setRefreshTrigger((prev) => prev + 1);
-    } catch (err: any) {
-      toast.error(`Device backup failed: ${err?.message || "Couldn't write to Documents folder."}`);
+    } catch {
+      toast.error("Couldn't save to Files app.");
     } finally {
       setIsExportingDeviceFolder(false);
       setTimeout(() => setOperationProgress(null), 2200);
@@ -392,7 +414,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       setOperationProgress({
         stage: 'writing',
         percent: 70,
-        message: 'Opening share...',
+        message: 'Opening share sheet...',
       });
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       const filename = `spendsense_backup_${stamp}.json`;
@@ -402,9 +424,8 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         percent: 100,
         message: 'Backup ready',
       });
-      toast.success(`Backup prepared for sharing (${filename})`);
-    } catch (err: any) {
-      toast.error(`Share failed: ${err?.message || "Couldn't share backup file."}`);
+    } catch {
+      toast.error("Couldn't share backup.");
     } finally {
       setIsSharingBackup(false);
       setTimeout(() => setOperationProgress(null), 1800);
@@ -415,40 +436,42 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     setLoadingDeviceFile(entry.fileName);
     try {
       const jsonText = await readBackupFromDeviceFolder(entry.relativePath);
-      await openRestorePreviewFromJson(jsonText, `Documents/${entry.relativePath}`);
-    } catch (err: any) {
-      toast.error(err?.message || `Couldn't read ${entry.fileName}. Try Choose backup file.`);
+      await openRestorePreviewFromJson(jsonText, entry.fileName);
+    } catch {
+      toast.error(`Couldn't read ${entry.fileName}. Try Restore from a file instead.`);
     } finally {
       setLoadingDeviceFile(null);
     }
   };
 
-  const handleManualBackup = async () => {
-    setIsCreatingManualBackup(true);
+  const handleExportLogs = async () => {
+    setIsExportingLogs(true);
     try {
-      await createManualBackup();
-      setRefreshTrigger((prev) => prev + 1);
-    } catch (err) {
-      void logError('APP', err, { where: 'DataManagerScreen.handleManualBackup' });
+      const res = await exportLogs();
+      if (res.success) {
+        toast.success(res.method === 'share' ? 'Error log shared' : `Logs exported (${formatBytes(res.totalBytes)})`);
+      }
+    } catch {
+      toast.error("Couldn't export logs.");
     } finally {
-      setIsCreatingManualBackup(false);
+      setIsExportingLogs(false);
     }
   };
 
-  const handleRunAutoBackupNow = async () => {
-    setIsRunningAutoBackup(true);
+  const handleClearLogs = async () => {
+    setIsClearingLogs(true);
     try {
-      const result = await runAutoBackup(true);
-      if (result) {
-        toast.success(`Auto-backup completed (${formatBytes(result.size)})`);
-      } else {
-        toast.info('Backed up');
-      }
-      setRefreshTrigger((prev) => prev + 1);
-    } catch (err: any) {
-      toast.error(`Auto-backup failed: ${err?.message || 'Unknown error'}`);
+      const res = await clearAllLogs();
+      toast.success(
+        res.deletedCount > 0
+          ? `Cleared ${res.deletedCount} ${res.deletedCount === 1 ? 'log file' : 'log files'}`
+          : 'Cleared'
+      );
+      await refreshLogsSummary();
+    } catch {
+      toast.error("Couldn't clear logs.");
     } finally {
-      setIsRunningAutoBackup(false);
+      setIsClearingLogs(false);
     }
   };
 
@@ -467,8 +490,8 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     try {
       const text = await file.text();
       await openRestorePreviewFromJson(text, file.name);
-    } catch (err: any) {
-      toast.error(`Failed to read file: ${err?.message || 'Unknown error'}`);
+    } catch {
+      toast.error("Couldn't read that file.");
     } finally {
       inputEl.value = '';
     }
@@ -505,16 +528,15 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       setPreviewChecksum(null);
       setImportProgress(null);
       setRefreshTrigger((prev) => prev + 1);
-    } catch (err: any) {
-      toast.error(`Restore failed: ${err?.message || 'Database error during atomic restore.'}`);
+    } catch {
+      toast.error("Couldn't restore this backup.");
     } finally {
       setIsImporting(false);
     }
   };
 
   return (
-    <div className={cn('min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] pb-12', className)}>
-      {/* Hidden system file picker (SAF ACTION_OPEN_DOCUMENT / ACTION_GET_CONTENT on Android) */}
+    <div className={cn('text-[var(--text-primary)] pb-8', className)}>
       <input
         ref={fileInputRef}
         type="file"
@@ -524,16 +546,14 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         data-testid="backup-file-input"
       />
 
-      {/* Main Content Container */}
-      <div className="px-4 py-5 max-w-2xl mx-auto space-y-6">
-        {/* Low Storage (<200 MB) Warning Banner */}
+      <div className="px-4 py-4 max-w-2xl mx-auto space-y-5">
         {lowStorageInfo?.isLow && (
           <div
             data-testid="low-storage-warning-banner"
             role="alert"
             className="p-3.5 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning-border)] flex items-start gap-3"
           >
-            <AlertTriangle className="w-5 h-5 text-[var(--semantic-warning-fg)] shrink-0 mt-0.5 stroke-[2]" />
+            <AlertTriangle className="w-5 h-5 text-[var(--semantic-warning-fg)] shrink-0 mt-0.5" />
             <div className="space-y-0.5 type-caption">
               <p className="font-semibold text-[var(--text-primary)]">
                 Phone storage is low
@@ -548,11 +568,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           </div>
         )}
 
-        {/* Active Export / Backup Progress Indicator */}
         {operationProgress && (
           <div
             data-testid="backup-operation-progress"
-            className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)] shadow-sm"
+            className="p-3.5 rounded-[16px] glass-flat"
           >
             <ProgressBar
               value={operationProgress.percent}
@@ -564,451 +583,92 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           </div>
         )}
 
-        {/* Overview Stats Cards */}
-        <section className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {/* Stat 1: Total Backups */}
-          <div className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
-            <span className="type-caption text-[var(--text-secondary)] !font-medium flex items-center gap-1.5">
-              <HardDrive className="w-3.5 h-3.5 text-[var(--accent)] stroke-[1.75]" />
-              Backups
-            </span>
-            <div className="mt-2 flex items-baseline gap-1">
-              <span className="type-large-title !font-bold tracking-tight text-[var(--text-primary)]">
-                {totalBackupsCount}
-              </span>
-              <span className="type-caption text-[var(--text-secondary)]">stored</span>
-            </div>
-          </div>
-
-          {/* Stat 2: Auto Backup Policy */}
-          <div className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
-            <span className="type-caption text-[var(--text-secondary)] !font-medium flex items-center gap-1.5">
-              <CheckCircle size={20} className="text-[var(--accent)]" />
-              Keeps
-            </span>
-            <div className="mt-2">
-              <span className="type-footnote !font-semibold text-[var(--text-primary)]">Last 5</span>
-            </div>
-          </div>
-
-          {/* Stat 3: Quick Action Manual Backup */}
-          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between gap-2">
-            <span className="type-caption text-[var(--text-secondary)] !font-medium flex items-center gap-1.5">
-              <Clock size={20} className="text-[var(--accent)]" />
-              Backup
-            </span>
-            <Button
-              variant="primary"
-              size="sm"
-              isLoading={isCreatingManualBackup}
-              onClick={handleManualBackup}
-              className="w-full type-caption min-h-[44px] gap-1.5 !font-medium"
-            >
-              <Database className="w-3.5 h-3.5 stroke-[2]" />
-              Back up now
-            </Button>
-          </div>
+        {/* Top: Back up now + Last backup */}
+        <section className="space-y-2.5">
+          <Button
+            variant="primary"
+            size="lg"
+            leftIcon={<Database className="w-4 h-4" />}
+            isLoading={isCreatingManualBackup}
+            onClick={handleManualBackup}
+            className="w-full min-h-[48px]"
+          >
+            Back up now
+          </Button>
+          <p className="type-footnote text-[var(--text-secondary)] text-center">
+            Last backup: {formatRelativeBackupTime(latestBackup?.created_at)}
+          </p>
         </section>
 
-        {/* Backup file After Reinstall (Scoped Storage) */}
-        <section
-          className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4 shadow-sm"
-          data-testid="device-folder-backup-card"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shrink-0">
-                <HardDrive className="w-5 h-5 stroke-[2]" />
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
-                    Backup file
-                  </h3>
-                </div>
-                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  Goes to <strong className="text-[var(--text-primary)]">Documents/{DEVICE_BACKUP_FOLDER}</strong>,
-                  so it stays even if you uninstall the app.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Action Buttons: Save to Documents, Share, Pick Backup File */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <Button
-              variant="primary"
-              size="md"
-              isLoading={isExportingDeviceFolder}
-              onClick={handleExportToDeviceFolder}
-              className="w-full type-caption !font-semibold gap-1.5"
-              data-testid="save-device-folder-btn"
-            >
-              <Download className="w-4 h-4 stroke-[2]" />
-              Save to Files app
-            </Button>
-
-            <Button
-              variant="outline"
-              size="md"
-              isLoading={isSharingBackup}
-              onClick={handleShareBackup}
-              className="w-full type-caption !font-semibold gap-1.5"
-              data-testid="share-backup-btn"
-            >
-              <Share2 className="w-4 h-4 stroke-[2]" />
-              Share backup
-            </Button>
-          </div>
-
-          {lastDeviceExportPath && (
-            <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] type-caption text-[var(--text-secondary)] flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 stroke-[2]" />
-              <span className="truncate">
-                Saved in Files app: <strong className="text-[var(--text-primary)]">{lastDeviceExportPath}</strong>
+        {/* Restore and Export rows */}
+        <section className="glass-flat rounded-[24px] overflow-hidden divide-y divide-[var(--border-subtle)]">
+          <button
+            type="button"
+            onClick={handleFileClick}
+            data-testid="pick-backup-file-btn"
+            className="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_3%,transparent)] active:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                <Upload className="w-4 h-4" />
               </span>
-            </div>
-          )}
-
-          {/* Discovered Backups in Documents/SpendSenseBackups (Current Install) */}
-          <div className="space-y-2.5 pt-1 border-t border-[var(--border-subtle)]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="type-caption !font-semibold text-[var(--text-primary)]">
-                Backups on this phone
+              <span className="type-subhead font-medium text-[var(--text-primary)] truncate">
+                Restore from a file
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                isLoading={isScanningDeviceFolder}
-                onClick={refreshDeviceFolder}
-                className="min-h-[44px] px-3 type-caption gap-1.5 text-[var(--text-secondary)]"
-                data-testid="refresh-device-folder-btn"
-              >
-                <RefreshCw className="w-3.5 h-3.5 stroke-[1.75]" />
-                Find backups
-              </Button>
-            </div>
+            </span>
+            <CaretRight className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" weight="bold" />
+          </button>
 
-            {deviceBackups.length > 0 ? (
-              <div className="space-y-2">
-                {deviceBackups.map((entry) => (
-                  <div
-                    key={entry.relativePath}
-                    className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)]"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <File className="w-4 h-4 text-[var(--accent)] shrink-0 stroke-[1.75]" />
-                      <div className="min-w-0">
-                        <p className="type-caption !font-medium text-[var(--text-primary)] truncate">
-                          {entry.fileName}
-                        </p>
-                        <p className="type-caption text-[var(--text-secondary)]">
-                          {entry.size > 0 ? formatBytes(entry.size) : 'JSON backup'}
-                          {entry.modifiedAt ? ` • ${formatDateTime(entry.modifiedAt)}` : ''}
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      isLoading={loadingDeviceFile === entry.fileName}
-                      onClick={() => handleSelectDeviceFolderBackup(entry)}
-                      className="min-h-[44px] px-3 type-caption gap-1 shrink-0"
-                    >
-                      <RotateCcw className="w-3 h-3 stroke-[2]" />
-                      Restore
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="type-caption text-[var(--text-secondary)]">
-                {scopedStorageRestricted || !deviceFolderAccessible
-                  ? `Android hides backups made before a reinstall. Use Choose backup file below.`
-                  : `None found in Documents/${DEVICE_BACKUP_FOLDER} yet.`}
-              </p>
-            )}
-
-            {/* Scoped Storage Post-Reinstall File Picker Guidance + Button */}
-            <div className="p-3 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-start gap-2 min-w-0">
-                <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
-                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  <strong className="text-[var(--text-primary)]">Reinstalled the app?</strong> Pick your
-                  backup file from{' '}
-                  <strong className="text-[var(--text-primary)]">Documents/{DEVICE_BACKUP_FOLDER}</strong> yourself.
-                  Android won't let the app see it on its own.
-                </p>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleFileClick}
-                className="type-caption !font-semibold gap-1.5 shrink-0"
-                data-testid="pick-backup-file-btn"
-              >
-                <FileJson className="w-3.5 h-3.5 stroke-[2]" />
-                Choose backup file
-              </Button>
-            </div>
-          </div>
-        </section>
-
-        {/* Storage Footprint & Receipt Compression Manager */}
-        <section className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4 shadow-sm" data-testid="storage-manager-card">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shrink-0">
-                <HardDrive className="w-5 h-5 stroke-[2]" />
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
-                    Storage
-                  </h3>
-                  <span className="type-caption !font-medium px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
-                    100 MB Budget
-                  </span>
-                </div>
-                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  See how much space SpendSense uses and clear out leftovers.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Budget Progress Bar */}
-          {storageAudit && (
-            <div className="space-y-2 pt-1">
-              <div className="flex justify-between items-baseline type-caption">
-                <span className="text-[var(--text-secondary)] font-medium">Using</span>
-                <span className="font-semibold text-[var(--text-primary)]">
-                  <span className="text-[var(--accent)] font-bold">{formatBytes(storageAudit.totalFootprintBytes)}</span> of 100 MB ({storageAudit.budgetPercent.toFixed(1)}%)
+          <button
+            type="button"
+            onClick={handleExportJson}
+            disabled={isExportingJson}
+            className="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_3%,transparent)] active:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="flex items-center gap-3 min-w-0 py-2">
+              <span className="w-9 h-9 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                <FileJson className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block type-subhead font-medium text-[var(--text-primary)] truncate">
+                  {isExportingJson ? 'Exporting JSON...' : 'Export JSON'}
                 </span>
-              </div>
-              <ProgressBar
-                value={storageAudit.budgetPercent}
-                max={100}
-                variant={storageAudit.budgetPercent > 90 ? 'expense' : storageAudit.budgetPercent > 70 ? 'borrow' : 'primary'}
-                size="md"
-              />
-
-              {/* Sizing Breakdown Grid */}
-              <div className="grid grid-cols-3 gap-2 pt-2 type-caption">
-                <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
-                  <span className="text-[var(--text-secondary)] font-medium flex items-center gap-1">
-                    <Database className="w-3 h-3 text-[var(--accent)] stroke-[1.5]" />
-                    Data
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)] mt-1">
-                    {formatBytes(storageAudit.sqliteDatabaseBytes)}
-                  </span>
-                </div>
-
-                <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
-                  <span className="text-[var(--text-secondary)] font-medium flex items-center gap-1">
-                    <Receipt className="w-3 h-3 text-[var(--accent)] stroke-[1.5]" />
-                    Receipts
-                  </span>
-                  <div className="mt-1 flex items-baseline justify-between">
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      {formatBytes(storageAudit.activeReceiptsBytes)}
-                    </span>
-                    <span className="type-caption text-[var(--text-secondary)]">
-                      {storageAudit.activeReceiptsCount} files
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
-                  <span className="text-[var(--text-secondary)] font-medium flex items-center gap-1">
-                    <Layers className="w-3 h-3 text-[var(--accent)] stroke-[1.5]" />
-                    Backups
-                  </span>
-                  <div className="mt-1 flex items-baseline justify-between">
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      {formatBytes(storageAudit.backupSnapshotsBytes + storageAudit.backupPoolBytes)}
-                    </span>
-                    <span className="type-caption text-[var(--text-secondary)]">
-                      {storageAudit.backupSnapshotsCount} backups
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Receipt Compression Setting Toggle */}
-          <div className="p-3 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
-            <div className="space-y-0.5 min-w-0 pr-2">
-              <span className="type-caption !font-semibold text-[var(--text-primary)] block">
-                Shrink receipt photos
+                <span className="block type-caption text-[var(--text-secondary)]">
+                  All data and receipts
+                </span>
               </span>
-              <p className="type-caption text-[var(--text-secondary)] leading-normal">
-                Downscale long edge to &le;1600px at 80% JPEG quality (~250 KB vs ~4 MB). Crisp for OCR.
-              </p>
-            </div>
-            <Switch
-              checked={!isPreserveOriginal}
-              onChange={handleToggleCompression}
-              ariaLabel="Shrink receipt photos"
-            />
-          </div>
+            </span>
+            <CaretRight className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" weight="bold" />
+          </button>
 
-          {/* Maintenance Actions */}
-          <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                isLoading={isCleaningOrphans}
-                onClick={handleCleanOrphans}
-                className="type-caption min-h-[44px] py-2 gap-1.5 !font-medium"
-              >
-                <Trash className="w-3.5 h-3.5 stroke-[2]" />
-                Remove unused files
-              </Button>
-
-              <Button
-                variant="outline"
-                size="sm"
-                isLoading={isPruningPool}
-                onClick={handlePrunePool}
-                className="type-caption min-h-[44px] py-2 gap-1.5 !font-medium"
-              >
-                <RefreshCw className="w-3.5 h-3.5 stroke-[2]" />
-                Trim old backups
-              </Button>
-            </div>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              isLoading={isFullCleaning}
-              onClick={handleFullCleanup}
-              className="type-caption min-h-[44px] py-2 gap-1.5 !font-semibold ml-auto"
-            >
-              <ArrowsClockwise className="w-3.5 h-3.5 stroke-[2]" />
-              Clean up everything
-            </Button>
-          </div>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={isExportingCsv}
+            className="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_3%,transparent)] active:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="flex items-center gap-3 min-w-0 py-2">
+              <span className="w-9 h-9 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                <FileText className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block type-subhead font-medium text-[var(--text-primary)] truncate">
+                  {isExportingCsv ? 'Exporting CSV...' : 'Export CSV'}
+                </span>
+                <span className="block type-caption text-[var(--text-secondary)]">
+                  Expenses spreadsheet
+                </span>
+              </span>
+            </span>
+            <CaretRight className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" weight="bold" />
+          </button>
         </section>
 
-        {/* W1-17: Export & Import Actions */}
-        <section className="space-y-3">
-          <h2 className="type-caption !font-bold text-[var(--text-secondary)] px-1">
-            Export and import
+        {/* Backups list */}
+        <section className="space-y-2">
+          <h2 className="type-caption font-semibold text-[var(--text-tertiary)] px-3">
+            Backups
           </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {/* Export Card */}
-            <div className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3 flex flex-col justify-between transition-all hover:border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)]">
-              <div className="space-y-1.5">
-                <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center">
-                  <Download className="w-4 h-4 stroke-[2]" />
-                </div>
-                <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
-                  Export all data
-                </h3>
-                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  Export all expenses, wallets, categories, loans, and receipt image attachments
-                  into a structured JSON backup.
-                </p>
-              </div>
-
-              <Button
-                variant="outline"
-                size="md"
-                isLoading={isExporting}
-                onClick={handleExport}
-                className="w-full type-caption !font-semibold gap-1.5 hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
-              >
-                <Download className="w-4 h-4 stroke-[2]" />
-                Export data
-              </Button>
-            </div>
-
-            {/* Import Card */}
-            <div className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3 flex flex-col justify-between transition-all hover:border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)]">
-              <div className="space-y-1.5">
-                <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] border border-[var(--border-subtle)] flex items-center justify-center">
-                  <Upload className="w-4 h-4 stroke-[2]" />
-                </div>
-                <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
-                  Import data
-                </h3>
-                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  Restore data from a SpendSense backup file. Includes schema &amp; checksum verification,
-                  preview summary, and safe ID deduplication.
-                </p>
-
-                {/* Legacy v1 Migration Helper Banner */}
-                <div className="mt-2.5 p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-start gap-2">
-                  <Info size={20} className="text-[var(--accent)] shrink-0 mt-0.5" />
-                  <p className="type-caption leading-relaxed text-[var(--text-secondary)]">
-                    Works with any SpendSense backup file.
-                  </p>
-                </div>
-              </div>
-
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={handleFileClick}
-                className="w-full type-caption !font-semibold gap-1.5"
-              >
-                <FileJson className="w-4 h-4 stroke-[2]" />
-                Choose file
-              </Button>
-            </div>
-          </div>
-        </section>
-
-        {/* W1-18: Auto-Backup Management */}
-        <section className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
-                <RefreshCw className="w-4 h-4 stroke-[2]" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
-                  Daily backups
-                </h3>
-                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  SpendSense takes an automatic backup whenever you open the app and keeps the 5 most recent backups.
-                </p>
-                {latestBackup && (
-                  <p className="type-caption text-[var(--text-secondary)] pt-1">
-                    Latest backup: <span className="text-[var(--text-primary)] font-medium">{formatDateTime(latestBackup.created_at)}</span> ({formatBytes(latestBackup.size)})
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-2 flex justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              isLoading={isRunningAutoBackup}
-              onClick={handleRunAutoBackupNow}
-              className="type-caption gap-1.5 !font-medium"
-            >
-              <RefreshCw className="w-3.5 h-3.5 stroke-[2]" />
-              Run automatic backup now
-            </Button>
-          </div>
-        </section>
-
-        {/* Saved Snapshots List */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="type-caption !font-bold text-[var(--text-secondary)]">
-              Stored backups ({totalBackupsCount})
-            </h2>
-          </div>
-
           <BackupsList
             refreshTrigger={refreshTrigger}
             onRestoreSuccess={() => setRefreshTrigger((prev) => prev + 1)}
@@ -1016,114 +676,364 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           />
         </section>
 
-        {/* Crash & Diagnostics Logs */}
-        <section className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3.5 shadow-sm" data-testid="crash-logs-card">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5 stroke-[2]" />
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="type-footnote !font-semibold text-[var(--text-primary)] tracking-tight">
-                    Error logs
-                  </h3>
-                  <span className="type-caption !font-medium px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-                    Up to 500 KB
-                  </span>
-                </div>
-                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  Rolling error logs (3 files, 500 KB max) with amounts, names, phones, and SMS text redacted.
-                </p>
-                <div className="pt-1 flex items-center gap-2 type-caption">
-                  <span className="text-[var(--text-secondary)] font-medium">Size</span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {logSummary.totalBytes > 0
-                      ? `${formatBytes(logSummary.totalBytes)} (${logSummary.fileCount} file${logSummary.fileCount === 1 ? '' : 's'})`
-                      : '0 B (System healthy)'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+        {/* Collapsed More options */}
+        <section className="glass-flat rounded-[24px] overflow-hidden">
+          <button
+            type="button"
+            aria-expanded={isMoreOptionsOpen}
+            aria-controls="backups-more-options"
+            onClick={() => setIsMoreOptionsOpen((open) => !open)}
+            className="w-full px-4 min-h-[52px] flex items-center justify-between gap-3 transition-colors hover:bg-[color-mix(in_oklab,var(--text-primary)_3%,transparent)] active:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="type-subhead font-medium text-[var(--text-primary)]">
+              More options
+            </span>
+            <CaretDown
+              className={cn(
+                'w-4 h-4 text-[var(--text-tertiary)] shrink-0',
+                !prefersReducedMotion && 'transition-transform duration-200',
+                isMoreOptionsOpen && 'rotate-180'
+              )}
+              weight="bold"
+              aria-hidden="true"
+            />
+          </button>
 
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-2.5">
-            <Button
-              variant="outline"
-              size="sm"
-              isLoading={isClearingLogs}
-              onClick={handleClearLogs}
-              className="w-full sm:w-auto type-caption gap-1.5 !font-medium hover:text-[var(--semantic-expense-fg)] hover:border-[var(--semantic-expense-border)]"
-              data-testid="clear-logs-btn"
-            >
-              <Trash className="w-3.5 h-3.5 stroke-[2]" />
-              Clear logs
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              isLoading={isExportingLogs}
-              onClick={handleExportLogs}
-              className="w-full sm:w-auto type-caption gap-1.5 !font-medium"
-              data-testid="export-logs-btn"
-            >
-              <Share2 className="w-3.5 h-3.5 stroke-[2]" />
-              Export logs
-            </Button>
-          </div>
+          <AnimatePresence initial={false}>
+            {isMoreOptionsOpen && (
+              <motion.div
+                key="more-options-panel"
+                id="backups-more-options"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0.12 : 0.18 }}
+                className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]"
+              >
+                {/* Automatic backup frequency */}
+                <div className="p-4 space-y-3">
+                  <div className="space-y-0.5">
+                    <h3 className="type-subhead font-medium text-[var(--text-primary)]">
+                      Automatic backups
+                    </h3>
+                    <p className="type-caption text-[var(--text-secondary)]">
+                      Keeps your last 5 automatic backups.
+                    </p>
+                  </div>
+                  <SegmentedControl
+                    options={[
+                      { value: 'off', label: 'Off' },
+                      { value: 'daily', label: 'Daily' },
+                      { value: 'weekly', label: 'Weekly' },
+                    ]}
+                    value={autoBackupFrequency}
+                    onChange={(val) => {
+                      void handleFrequencyChange(val as AutoBackupFrequency);
+                    }}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+                    isLoading={isRunningAutoBackup}
+                    onClick={handleRunAutoBackupNow}
+                    className="min-h-[44px] w-full"
+                  >
+                    Run automatic backup now
+                  </Button>
+                </div>
+
+                {/* Receipt photo compression */}
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <div className="space-y-0.5 min-w-0">
+                    <span className="type-subhead font-medium text-[var(--text-primary)] block">
+                      Shrink receipt photos
+                    </span>
+                    <p className="type-caption text-[var(--text-secondary)] leading-normal">
+                      Saves space by resizing large photos while keeping text clear.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={!isPreserveOriginal}
+                    onChange={handleToggleCompression}
+                    ariaLabel="Shrink receipt photos"
+                  />
+                </div>
+
+                {/* Storage used */}
+                <div className="p-4 space-y-3" data-testid="storage-manager-card">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="type-subhead font-medium text-[var(--text-primary)]">
+                      Storage used
+                    </h3>
+                    <span className="type-caption text-[var(--text-secondary)]">
+                      100 MB limit
+                    </span>
+                  </div>
+
+                  {storageAudit && (
+                    <div className="space-y-2.5">
+                      <div className="flex justify-between items-baseline type-caption">
+                        <span className="text-[var(--text-secondary)]">Using</span>
+                        <span className="font-semibold text-[var(--text-primary)] font-tabular">
+                          {formatBytes(storageAudit.totalFootprintBytes)} of 100 MB ({storageAudit.budgetPercent.toFixed(1)}%)
+                        </span>
+                      </div>
+                      <ProgressBar
+                        value={storageAudit.budgetPercent}
+                        max={100}
+                        variant={storageAudit.budgetPercent > 90 ? 'expense' : storageAudit.budgetPercent > 70 ? 'borrow' : 'primary'}
+                        size="md"
+                      />
+
+                      <div className="grid grid-cols-3 gap-2 pt-1 type-caption">
+                        <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
+                          <span className="text-[var(--text-secondary)]">Data</span>
+                          <span className="font-semibold text-[var(--text-primary)] font-tabular mt-1">
+                            {formatBytes(storageAudit.sqliteDatabaseBytes)}
+                          </span>
+                        </div>
+
+                        <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
+                          <span className="text-[var(--text-secondary)]">Receipts</span>
+                          <span className="font-semibold text-[var(--text-primary)] font-tabular mt-1">
+                            {formatBytes(storageAudit.activeReceiptsBytes)}
+                          </span>
+                        </div>
+
+                        <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
+                          <span className="text-[var(--text-secondary)]">Backups</span>
+                          <span className="font-semibold text-[var(--text-primary)] font-tabular mt-1">
+                            {formatBytes(storageAudit.backupSnapshotsBytes + storageAudit.backupPoolBytes)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Trash className="w-3.5 h-3.5" />}
+                      isLoading={isCleaningOrphans}
+                      onClick={handleCleanOrphans}
+                      className="min-h-[44px]"
+                    >
+                      Remove unused files
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+                      isLoading={isPruningPool}
+                      onClick={handlePrunePool}
+                      className="min-h-[44px]"
+                    >
+                      Trim old backups
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      leftIcon={<ArrowsClockwise className="w-3.5 h-3.5" />}
+                      isLoading={isFullCleaning}
+                      onClick={handleFullCleanup}
+                      className="min-h-[44px]"
+                    >
+                      Clean up everything
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Save to Files app / find backups */}
+                <div className="p-4 space-y-3" data-testid="device-folder-backup-card">
+                  <div className="space-y-0.5">
+                    <h3 className="type-subhead font-medium text-[var(--text-primary)]">
+                      Files app backup
+                    </h3>
+                    <p className="type-caption text-[var(--text-secondary)]">
+                      Saves to Documents/{DEVICE_BACKUP_FOLDER} so your copy stays even if you uninstall the app.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Download className="w-4 h-4" />}
+                      isLoading={isExportingDeviceFolder}
+                      onClick={handleExportToDeviceFolder}
+                      className="min-h-[44px] w-full"
+                      data-testid="save-device-folder-btn"
+                    >
+                      Save to Files app
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Share2 className="w-4 h-4" />}
+                      isLoading={isSharingBackup}
+                      onClick={handleShareBackup}
+                      className="min-h-[44px] w-full"
+                      data-testid="share-backup-btn"
+                    >
+                      Share backup
+                    </Button>
+                  </div>
+
+                  {lastDeviceExportPath && (
+                    <p className="type-caption text-[var(--text-secondary)] truncate">
+                      Saved: <span className="text-[var(--text-primary)] font-medium">{lastDeviceExportPath}</span>
+                    </p>
+                  )}
+
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="type-caption font-semibold text-[var(--text-secondary)]">
+                        Backups on this phone
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+                        isLoading={isScanningDeviceFolder}
+                        onClick={refreshDeviceFolder}
+                        className="min-h-[44px] px-3 type-caption"
+                        data-testid="refresh-device-folder-btn"
+                      >
+                        Find backups
+                      </Button>
+                    </div>
+
+                    {deviceBackups.length > 0 ? (
+                      <div className="space-y-2">
+                        {deviceBackups.map((entry) => (
+                          <div
+                            key={entry.relativePath}
+                            className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)]"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <File className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                              <div className="min-w-0">
+                                <p className="type-caption font-medium text-[var(--text-primary)] truncate">
+                                  {entry.fileName}
+                                </p>
+                                <p className="type-caption text-[var(--text-secondary)] font-tabular">
+                                  {entry.size > 0 ? formatBytes(entry.size) : 'Backup file'}
+                                  {entry.modifiedAt ? ` · ${formatDateTime(entry.modifiedAt)}` : ''}
+                                </p>
+                              </div>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              leftIcon={<RotateCcw className="w-3 h-3" />}
+                              isLoading={loadingDeviceFile === entry.fileName}
+                              onClick={() => handleSelectDeviceFolderBackup(entry)}
+                              className="min-h-[44px] px-3 type-caption shrink-0"
+                            >
+                              Restore
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="type-caption text-[var(--text-secondary)]">
+                        {scopedStorageRestricted || !deviceFolderAccessible
+                          ? 'Android hides older backups after a reinstall. Use Restore from a file above.'
+                          : `None found in Documents/${DEVICE_BACKUP_FOLDER}.`}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Error logs */}
+                <div className="p-4 space-y-3" data-testid="crash-logs-card">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="type-subhead font-medium text-[var(--text-primary)]">
+                      Error logs
+                    </h3>
+                    <span className="type-caption text-[var(--text-secondary)] font-tabular">
+                      {logSummary.totalBytes > 0
+                        ? formatBytes(logSummary.totalBytes)
+                        : '0 B'}
+                    </span>
+                  </div>
+                  <p className="type-caption text-[var(--text-secondary)]">
+                    Amounts, names, phone numbers, and messages are removed before saving.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Trash className="w-3.5 h-3.5" />}
+                      isLoading={isClearingLogs}
+                      onClick={handleClearLogs}
+                      className="min-h-[44px]"
+                      data-testid="clear-logs-btn"
+                    >
+                      Clear logs
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Share2 className="w-3.5 h-3.5" />}
+                      isLoading={isExportingLogs}
+                      onClick={handleExportLogs}
+                      className="min-h-[44px]"
+                      data-testid="export-logs-btn"
+                    >
+                      Export logs
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       </div>
 
-      {/* Import / Restore Preview Modal */}
+      {/* Restore preview modal */}
       {previewPayload && previewSummary && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop */}
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-black/45"
             onClick={closePreviewModal}
           />
 
-          {/* Modal Card */}
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Restore this backup?"
             className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 shadow-2xl space-y-4"
           >
-            {/* Modal Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-[16px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-5 h-5 stroke-[2]" />
+                <div className="w-9 h-9 rounded-[16px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="type-body !font-semibold text-[var(--text-primary)] tracking-tight">
+                  <h3 className="type-body font-semibold text-[var(--text-primary)]">
                     Restore this backup?
                   </h3>
-                  <p className="type-caption text-[var(--text-secondary)] truncate max-w-[200px]">
+                  <p className="type-caption text-[var(--text-secondary)] truncate max-w-[220px]">
                     {previewFileName}
                   </p>
                 </div>
               </div>
 
               <button
+                type="button"
                 disabled={isImporting}
                 onClick={closePreviewModal}
-                className="min-w-[44px] min-h-[44px] p-2 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] shrink-0"
+                className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] shrink-0"
                 aria-label="Close preview"
               >
-                <X className="w-5 h-5 stroke-[2]" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Metadata Summary Banner */}
             <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1.5 type-caption" data-testid="import-preview-summary">
-              <div className="flex justify-between text-[var(--text-secondary)]">
-                <span>Format</span>
-                <span className="font-medium text-[var(--text-primary)]">
-                  {previewSummary.detectedFormat === 'v1_legacy' ? 'v1 Legacy Export' : `v${previewSummary.version} Backup`}
-                </span>
-              </div>
               <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Made on</span>
                 <span className="font-medium text-[var(--text-primary)]">
@@ -1140,135 +1050,30 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               )}
               <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Items</span>
-                <span className="font-semibold text-[var(--accent)]">
-                  {previewSummary.totalRecords} records
+                <span className="font-semibold text-[var(--accent)] font-tabular">
+                  {previewSummary.totalRecords}
                 </span>
               </div>
               <div className="flex justify-between text-[var(--text-secondary)]">
-                <span>Duplicates Found (Merged):</span>
-                <span className="font-medium text-[var(--text-primary)]" data-testid="preview-duplicates-count">
+                <span>Already saved</span>
+                <span className="font-medium text-[var(--text-primary)] font-tabular" data-testid="preview-duplicates-count">
                   {previewSummary.duplicatesCount ?? 0}
                 </span>
               </div>
               <div className="flex justify-between items-center text-[var(--text-secondary)]">
-                <span>File check</span>
-                <Pill
-                  variant={previewChecksum?.hasChecksum ? 'success' : 'neutral'}
-                  size="sm"
-                  className="type-caption"
-                >
-                  {previewChecksum?.hasChecksum
-                    ? 'SHA-256 Verified'
-                    : 'Legacy Backup (No Checksum)'}
-                </Pill>
+                <span>Status</span>
+                <span className="font-medium text-[var(--text-primary)]">
+                  {previewChecksum?.hasChecksum ? 'Verified' : 'Older backup'}
+                </span>
               </div>
             </div>
 
-            {/* Counts Breakdown Grid */}
-            <div className="space-y-1.5">
-              <span className="type-caption !font-semibold text-[var(--text-secondary)]">
-                What's inside
-              </span>
-              <div className="grid grid-cols-2 gap-2 type-caption">
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <CreditCard className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Expenses
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.expensesCount}
-                  </span>
-                </div>
-
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <Receipt className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Receipts
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.receiptsCount}
-                  </span>
-                </div>
-
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <Layers className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Loans
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.lendingsCount}
-                  </span>
-                </div>
-
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <CheckCircle className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Payments
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.paymentsCount}
-                  </span>
-                </div>
-
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <ArrowsClockwise className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Recurring
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.recurringCount}
-                  </span>
-                </div>
-
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <Target className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Goals
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.goalsCount}
-                  </span>
-                </div>
-
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <Tag className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Categories
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.categoriesCount}
-                  </span>
-                </div>
-
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <Wallet className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Wallets
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.accountsCount}
-                  </span>
-                </div>
-
-                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between col-span-2">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <Info className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Budgets
-                  </span>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {previewSummary.budgetsCount ?? 0}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Totals */}
             {previewSummary.reconciliation && (
               <div
                 className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1.5 type-caption"
                 data-testid="import-reconciliation-preview"
               >
-                <span className="type-caption !font-semibold text-[var(--text-secondary)] block">
+                <span className="font-semibold text-[var(--text-secondary)] block">
                   Totals
                 </span>
                 <div className="flex justify-between text-[var(--text-secondary)]">
@@ -1292,7 +1097,6 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               </div>
             )}
 
-            {/* Warnings / Unmappable Fields */}
             {previewSummary.warnings && previewSummary.warnings.length > 0 && (
               <div
                 className="p-3 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning-border)] type-caption space-y-1"
@@ -1307,7 +1111,6 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               </div>
             )}
 
-            {/* Live Restore Progress or Merge Info */}
             {isImporting && importProgress ? (
               <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)]" data-testid="import-restore-progress">
                 <ProgressBar
@@ -1319,16 +1122,11 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 />
               </div>
             ) : (
-              <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] type-caption text-[var(--text-secondary)] flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
-                <p>
-                  Records will be safely merged into SQLite inside an atomic transaction with
-                  automatic rollback on error. Receipt images will be restored to your local filesystem.
-                </p>
-              </div>
+              <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
+                New items will be added to what's already here, along with your receipt photos. Nothing gets duplicated.
+              </p>
             )}
 
-            {/* Actions */}
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <Button
                 variant="outline"
@@ -1338,15 +1136,13 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               >
                 Cancel
               </Button>
-
               <Button
                 variant="primary"
                 size="md"
+                leftIcon={<CheckCircle2 className="w-4 h-4" />}
                 isLoading={isImporting}
                 onClick={handleConfirmImport}
-                className="gap-1.5"
               >
-                <CheckCircle2 className="w-4 h-4 stroke-[2]" />
                 Restore
               </Button>
             </div>
