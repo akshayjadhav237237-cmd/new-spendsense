@@ -25,10 +25,20 @@ export interface BuildStatementDataInput {
  * Builds a complete StatementData object from borrower, loans, and payments.
  */
 
+/** Note stored on a payment recorded from a bank SMS. Shown as an SMS icon, never as text. */
+export const SMS_PAYMENT_NOTE = '[sms]';
+
+/** True for payments recorded from a bank SMS, including ones saved before the marker existed. */
+export function isSmsPaymentNote(note?: string | null): boolean {
+  const n = (note || '').trim();
+  return n === SMS_PAYMENT_NOTE || /^auto-recorded repayment from sms/i.test(n);
+}
+
 /** Old import labels meant nothing to people; they read as a plain "paid back". */
 export function cleanPaymentNote(note?: string | null): string {
   const n = (note || '').trim();
   if (!n) return '';
+  if (isSmsPaymentNote(n)) return '';
   if (/from v1$/i.test(n) || /^migrated payment/i.test(n) || /^full settlement$/i.test(n) || /^paid back$/i.test(n)) return '';
   return n;
 }

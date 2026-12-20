@@ -934,6 +934,46 @@ async function main() {
     );
   });
 
+  // 16. Auto-add records a credit as a repayment when it names exactly one person who owes you
+  await runTest('Auto-add records a matching credit as a loan repayment, never as an expense', async () => {
+    const makeLoan = (id: string, borrower: string, name: string, amount: number, paid: number, created: number) =>
+      ({
+        id, borrower_id: borrower, amount, type: 'lent' as const, due_date: null, status: 'pending' as const,
+        note: null, created_at: created, updated_at: created, borrower_name: name,
+        total_paid: paid, remaining_amount: amount - paid,
+      });
+    const loans = [
+      makeLoan('l_old', 'b_ravi', 'Ravi Kumar', 300, 0, 1),
+      makeLoan('l_new', 'b_ravi', 'Ravi Kumar', 2000, 0, 2),
+      makeLoan('l_asha', 'b_asha', 'Asha', 500, 0, 3),
+    ];
+    const payments: Array<{ lending_id: string; amount: number; note?: string | null }> = [];
+
+    const db = new SimulatedSqliteDb();
+    db.settings['sms_auto_add'] = '1';
+    const storage = new SimulatedDeviceStorage();
+    const { deps } = db.createDeps(
+      storage.createBridge({
+        readPermission: true,
+        inboxMessages: [
+          { id: '61', sender: 'VM-HDFCBK', body: 'Rs 500.00 credited to HDFC Bank A/c **1234 on 21-Nov-26 by UPI/321456987123/Ravi Kumar/ravi@okaxis.', date: 1700006000000 },
+          { id: '62', sender: 'VM-HDFCBK', body: 'Rs 900.00 credited to HDFC Bank A/c **1234 on 21-Nov-26 by UPI/321456987999/Unknown Person/xyz@okaxis.', date: 1700006100000 },
+        ],
+      })
+    );
+    deps.lendingsRepo = { getAll: async () => loans };
+    deps.paymentsRepo = { create: async (input) => { payments.push(input); return input; } };
+
+    const res = await scanNativeSmsInbox(deps, { nowMs: 1700006200000 });
+    assertEqual(res.autoRepaid, 1, 'one repayment recorded');
+    assertEqual(res.autoAdded, 0, 'no expense for money received');
+    assertEqual(db.expenses.length, 0, 'zero expenses');
+    assertEqual(payments[0]?.lending_id, 'l_new', '₹500 skips the ₹300 loan it would overpay and goes to the next one');
+    assertEqual(payments[0]?.note, '[sms]', 'payment carries the SMS marker, not a long note');
+    const unknown = db.smsInbox.find((i) => i.amount === 900);
+    assertEqual(unknown?.status, 'pending', 'credit from someone who owes nothing stays for review');
+  });
+
   // Report summary
   const passed = results.filter((r) => r.passed).length;
   const failed = results.length - passed;

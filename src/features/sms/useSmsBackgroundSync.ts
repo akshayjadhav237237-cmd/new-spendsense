@@ -8,10 +8,45 @@
 
 import { useEffect } from 'react';
 import { logPluginError } from '@/core/logging';
-import { syncNativeSmsAfterResume } from './smsQueueSync';
+import { toast } from '@/ui/useToast';
+import { syncNativeSmsAfterResume, SMS_AUTO_ADDED_EVENT, type SmsAutoAddedDetail } from './smsQueueSync';
 import { DEFAULT_SYNC_DEPS } from './useSmsInbox';
 
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "Added from SMS: 2 spends, 1 repayment", with a button to the right screen. */
+export function autoAddedMessage({ expenses, repayments }: SmsAutoAddedDetail): { text: string; tab: 'expenses' | 'lend' } {
+  const parts: string[] = [];
+  if (expenses > 0) parts.push(plural(expenses, 'spend', 'spends'));
+  if (repayments > 0) parts.push(plural(repayments, 'repayment', 'repayments'));
+  return { text: `Added from SMS: ${parts.join(', ')}`, tab: expenses > 0 ? 'expenses' : 'lend' };
+}
+
+/** Tells you when SMS were added on their own, wherever you are in the app. */
+export function useSmsAutoAddedNotice(): void {
+  useEffect(() => {
+    const onAdded = (e: Event) => {
+      const detail = (e as CustomEvent<SmsAutoAddedDetail>).detail;
+      if (!detail || detail.expenses + detail.repayments <= 0) return;
+      const { text, tab } = autoAddedMessage(detail);
+      toast.show(text, {
+        variant: 'success',
+        duration: 5000,
+        action: {
+          label: 'View',
+          onClick: () => window.dispatchEvent(new CustomEvent('spendsense:open-tab', { detail: { tab } })),
+        },
+      });
+    };
+    window.addEventListener(SMS_AUTO_ADDED_EVENT, onAdded);
+    return () => window.removeEventListener(SMS_AUTO_ADDED_EVENT, onAdded);
+  }, []);
+}
+
 export function useSmsBackgroundSync(enabled: boolean): void {
+  useSmsAutoAddedNotice();
   useEffect(() => {
     if (!enabled) return;
     let active = true;

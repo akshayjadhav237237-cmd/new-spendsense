@@ -30,6 +30,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
   const {
     items,
     repaymentSuggestions,
+    openLoans,
     accounts,
     categories,
     autoAddEnabled,
@@ -54,6 +55,9 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
   const activeSuggestions = repaymentSuggestions.filter(
     (s) => !dismissedSuggestions.has(s.smsItem.id)
   );
+  // A message shown as a repayment match isn't listed a second time below.
+  const suggestedIds = new Set(activeSuggestions.map((s) => s.smsItem.id));
+  const listItems = items.filter((i) => !suggestedIds.has(i.id));
 
   const handleDismissSuggestion = (smsId: string) => {
     setDismissedSuggestions((prev) => new Set(prev).add(smsId));
@@ -118,9 +122,9 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                 <Lightning size={18} weight={autoAddEnabled ? 'fill' : 'regular'} />
               </div>
               <div className="min-w-0">
-                <div className="type-subhead font-semibold text-[var(--text-primary)] truncate">Auto-add debits</div>
+                <div className="type-subhead font-semibold text-[var(--text-primary)] truncate">Auto-add</div>
                 <p className="type-caption text-[var(--text-secondary)] truncate">
-                  {autoAddEnabled ? 'On' : 'Review first'}
+                  {autoAddEnabled ? 'Spends, and repayments from people who owe you' : 'Review first'}
                 </p>
               </div>
             </div>
@@ -201,9 +205,9 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
           )}
 
           {/* Detected Transaction List */}
-          {items.length > 0 ? (
+          {listItems.length > 0 ? (
             <div className="space-y-3">
-              {items.map((item) => (
+              {listItems.map((item) => (
                 <SmsItemCard
                   key={item.id}
                   item={item}
@@ -211,10 +215,12 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                   categories={categories}
                   onApprove={approveItem}
                   onReject={rejectItem}
+                  openLoans={openLoans}
+                  onRecordRepayment={recordRepayment}
                 />
               ))}
             </div>
-          ) : (
+          ) : activeSuggestions.length > 0 ? null : (
             /* Empty State */
             <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-[24px] glass-flat">
               <div className="w-14 h-14 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">

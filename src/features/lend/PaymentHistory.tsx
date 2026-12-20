@@ -5,10 +5,10 @@
  * strict typography scale, and atomic SQLite deletion.
  */
 
-import { cleanPaymentNote } from '../statement/ledgerCalculator';
+import { cleanPaymentNote, isSmsPaymentNote } from '../statement/ledgerCalculator';
 import React, { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Receipt, Trash, Calendar, WarningCircle } from '@/ui/icons';
+import { Receipt, Trash, Calendar, WarningCircle, ChatCircleDots } from '@/ui/icons';
 import { usePayments } from '../../core/data/usePayments';
 import { formatIndianDate } from '../../core/format/date';
 import { formatINR } from '../../core/format/currency';
@@ -120,7 +120,11 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-[12px] bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--border-hairline)]">
-                  <Receipt size={16} weight="regular" />
+                  {isSmsPaymentNote(p.note) ? (
+                    <ChatCircleDots size={16} weight="regular" aria-label="From bank SMS" />
+                  ) : (
+                    <Receipt size={16} weight="regular" />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="type-footnote font-semibold text-[var(--text-primary)] truncate">

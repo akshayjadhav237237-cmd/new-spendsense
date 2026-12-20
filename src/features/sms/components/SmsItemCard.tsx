@@ -16,7 +16,7 @@ import { Input } from '../../../ui/Input';
 import { SelectMenu } from '../../../ui/SelectMenu';
 import { formatINR } from '../../../core/format/currency';
 import { formatDateTime } from '../../../core/format/date';
-import type { SmsInboxItem, Account, Category } from '../../../db';
+import type { SmsInboxItem, Account, Category, LendingWithDetails } from '../../../db';
 import type { ApproveItemOverrides } from '../useSmsInbox';
 import { logError } from '@/core/logging';
 
@@ -26,6 +26,9 @@ interface SmsItemCardProps {
   categories: Category[];
   onApprove: (item: SmsInboxItem, overrides?: ApproveItemOverrides) => Promise<void>;
   onReject: (id: string) => Promise<void>;
+  /** Loans you gave that are still open; money received can be recorded against one. */
+  openLoans?: LendingWithDetails[];
+  onRecordRepayment?: (item: SmsInboxItem, lendingId: string) => Promise<void>;
 }
 
 export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
@@ -34,8 +37,12 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
   categories,
   onApprove,
   onReject,
+  openLoans = [],
+  onRecordRepayment,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [isPickingLoan, setIsPickingLoan] = useState(false);
+  const [recordingLoanId, setRecordingLoanId] = useState<string | null>(null);
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
 
@@ -81,6 +88,23 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
       void logError('PLUGIN_SMS', err, { where: 'SmsItemCard.handleSaveEdit' });
     } finally {
       setIsApproving(false);
+    }
+  };
+
+  // A loan can only take what is still owed on it.
+  const loansForCredit = openLoans.filter(
+    (l) => l.type === 'lent' && item.amount <= (l.remaining_amount ?? l.amount) + 0.0001
+  );
+
+  const handleRecordRepayment = async (lendingId: string) => {
+    if (!onRecordRepayment) return;
+    try {
+      setRecordingLoanId(lendingId);
+      await onRecordRepayment(item, lendingId);
+    } catch (err) {
+      void logError('PLUGIN_SMS', err, { where: 'SmsItemCard.handleRecordRepayment' });
+    } finally {
+      setRecordingLoanId(null);
     }
   };
 
@@ -220,8 +244,59 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
         </div>
       )}
 
+      {/* Money received: record it against a loan, never as an expense */}
+      {!isDebit && isPickingLoan && (
+        <div className="mt-1 mb-2 rounded-[20px] bg-[var(--bg-glass-elevated)] p-1.5" role="list" aria-label="Who paid you back?">
+          {loansForCredit.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="listitem"
+              disabled={recordingLoanId !== null}
+              onClick={() => handleRecordRepayment(l.id)}
+              className="w-full min-h-[44px] px-3 flex items-center justify-between gap-3 rounded-[14px] text-left active:bg-[var(--bg-glass)] disabled:opacity-60"
+            >
+              <span className="type-footnote font-semibold text-[var(--text-primary)] truncate">
+                {l.borrower_name || 'Someone'}
+              </span>
+              <span className="type-caption text-[var(--text-secondary)] font-tabular shrink-0">
+                {recordingLoanId === l.id ? 'Saving…' : `owes ${formatINR(l.remaining_amount ?? l.amount)}`}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!isDebit && !isEditing && (
+        <div className="pt-1 flex items-center justify-between gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleReject}
+            isLoading={isRejecting}
+            leftIcon={<X size={16} weight="bold" />}
+            className="min-h-[44px] min-w-[44px] type-footnote text-[var(--text-secondary)] hover:text-[var(--semantic-expense)] px-3 rounded-[16px]"
+          >
+            Dismiss
+          </Button>
+          {loansForCredit.length > 0 && onRecordRepayment ? (
+            <Button
+              variant={isPickingLoan ? 'outline' : 'primary'}
+              size="sm"
+              onClick={() => setIsPickingLoan((v) => !v)}
+              leftIcon={isPickingLoan ? undefined : <Check size={16} weight="bold" />}
+              className="min-h-[44px] type-footnote px-4 rounded-[16px]"
+            >
+              {isPickingLoan ? 'Cancel' : 'Paid back by…'}
+            </Button>
+          ) : (
+            <span className="type-caption text-[var(--text-secondary)] text-right">Money received</span>
+          )}
+        </div>
+      )}
+
       {/* Action Footer Buttons (min-h-[44px] touch target compliant) */}
-      {!isEditing && (
+      {isDebit && !isEditing && (
         <div className="pt-1 flex items-center justify-between gap-2">
           <Button
             variant="ghost"

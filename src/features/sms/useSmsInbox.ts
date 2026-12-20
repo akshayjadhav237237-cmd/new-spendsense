@@ -34,6 +34,9 @@ import {
 } from './smsQueueSync';
 import { logPluginError, logError } from '@/core/logging';
 import type { RawSmsMessage } from './parser/types';
+import { suggestRepayment } from './repaymentMatch';
+import { SMS_PAYMENT_NOTE } from '../statement/ledgerCalculator';
+import { formatINR } from '../../core/format/currency';
 
 export interface RepaymentSuggestion {
   smsItem: SmsInboxItem;
@@ -53,6 +56,8 @@ export interface ApproveItemOverrides {
 export interface UseSmsInboxResult {
   items: SmsInboxItem[];
   repaymentSuggestions: RepaymentSuggestion[];
+  /** Loans you gave that are still open, for recording money received. */
+  openLoans: LendingWithDetails[];
   accounts: Account[];
   categories: Category[];
   autoAddEnabled: boolean;
@@ -88,6 +93,8 @@ export const DEFAULT_SYNC_DEPS: SmsSyncDependencies = {
   accountsRepo,
   categoriesRepo,
   settingsRepo,
+  lendingsRepo,
+  paymentsRepo,
   runInTransaction,
   emitDataChange,
 };
@@ -124,6 +131,7 @@ export const SAMPLE_SCAN_MESSAGES: RawSmsMessage[] = [
 export function useSmsInbox(): UseSmsInboxResult {
   const [items, setItems] = useState<SmsInboxItem[]>([]);
   const [repaymentSuggestions, setRepaymentSuggestions] = useState<RepaymentSuggestion[]>([]);
+  const [openLoans, setOpenLoans] = useState<LendingWithDetails[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [autoAddEnabled, setAutoAddEnabled] = useState<boolean>(false);
@@ -156,51 +164,28 @@ export function useSmsInbox(): UseSmsInboxResult {
       setAccounts(accList);
       setCategories(catList);
 
-      // Compute repayment suggestions for credit messages
+      // Suggest a loan for each credit message (money received)
+      const lentOpen = lendingsList.filter((l) => l.type === 'lent' && (l.remaining_amount ?? l.amount) > 0.009);
+      setOpenLoans(lentOpen);
       const suggestions: RepaymentSuggestion[] = [];
-      const creditItems = pendingList.filter((item) => item.direction === 'credit');
-
-      for (const smsItem of creditItems) {
-        for (const lending of lendingsList) {
-          if (lending.type !== 'lent') continue; // only where we lent money
-
-          const borrowerName = (lending.borrower_name || '').toLowerCase();
-          const merchant = (smsItem.merchant || '').toLowerCase();
-          const raw = (smsItem.raw_body || '').toLowerCase();
-
-          const nameMatches =
-            borrowerName.length > 2 &&
-            (merchant.includes(borrowerName) || raw.includes(borrowerName));
-          const amountMatches = Math.abs(lending.amount - smsItem.amount) < 0.01;
-
-          const safeBorrowerName = lending.borrower_name || 'Someone';
-
-          if (nameMatches && amountMatches) {
-            suggestions.push({
-              smsItem,
-              lending,
-              borrowerName: safeBorrowerName,
-              matchedReason: `Exact match: ₹${smsItem.amount} from ${safeBorrowerName}`,
-            });
-            break;
-          } else if (nameMatches) {
-            suggestions.push({
-              smsItem,
-              lending,
-              borrowerName: safeBorrowerName,
-              matchedReason: `Borrower name match (${safeBorrowerName})`,
-            });
-            break;
-          } else if (amountMatches && lending.amount >= 200) {
-            suggestions.push({
-              smsItem,
-              lending,
-              borrowerName: safeBorrowerName,
-              matchedReason: `Exact amount match (₹${smsItem.amount})`,
-            });
-            break;
-          }
-        }
+      for (const smsItem of pendingList) {
+        if (smsItem.direction !== 'credit') continue;
+        const match = suggestRepayment(smsItem, lentOpen);
+        if (!match) continue;
+        // A suggestion must be recordable: it can't be more than what's still owed.
+        if (smsItem.amount > (match.lending.remaining_amount ?? match.lending.amount) + 0.0001) continue;
+        const name = match.lending.borrower_name || 'Someone';
+        suggestions.push({
+          smsItem,
+          lending: match.lending,
+          borrowerName: name,
+          matchedReason:
+            match.strength === 'exact'
+              ? `${formatINR(smsItem.amount)} from ${name}`
+              : match.strength === 'name'
+                ? `Name matches ${name}`
+                : `Same amount as ${name}'s loan`,
+        });
       }
 
       setRepaymentSuggestions(suggestions);
@@ -298,6 +283,8 @@ export function useSmsInbox(): UseSmsInboxResult {
    */
   const approveItem = useCallback(
     async (item: SmsInboxItem, overrides?: ApproveItemOverrides): Promise<void> => {
+      // Money received is never an expense; it's recorded against a loan or dismissed.
+      if (item.direction === 'credit') return;
       await runInTransaction(async (txDb) => {
         // Resolve target account
         let targetAccountId = overrides?.accountId;
@@ -437,7 +424,7 @@ export function useSmsInbox(): UseSmsInboxResult {
             lending_id: lendingId,
             amount: smsItem.amount,
             payment_date: smsItem.parsed_at,
-            note: `Auto-recorded repayment from SMS (${smsItem.sender})`,
+            note: SMS_PAYMENT_NOTE,
           },
           txDb
         );
@@ -594,6 +581,7 @@ export function useSmsInbox(): UseSmsInboxResult {
   return {
     items,
     repaymentSuggestions,
+    openLoans,
     accounts,
     categories,
     autoAddEnabled,

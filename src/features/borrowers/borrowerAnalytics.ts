@@ -24,6 +24,7 @@ import type {
   BorrowerStatement,
 } from './types';
 import { formatIndianDate } from '../../core/format/date';
+import { cleanPaymentNote } from '../statement/ledgerCalculator';
 import { formatINR } from '../../core/format/currency';
 
 export const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -368,7 +369,7 @@ export function buildBorrowerTimeline(
       date: pmt.payment_date,
       amount: pmt.amount,
       lendingId: pmt.lending_id,
-      note: pmt.note,
+      note: cleanPaymentNote(pmt.note) || null,
       remainingBalance: 0, // Calculated below
     });
   }

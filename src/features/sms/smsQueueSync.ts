@@ -22,7 +22,9 @@ import type {
   SmsQueueAckResult,
 } from './parser/types';
 import type { DuplicateCheckCandidate } from './smsInboxRepo';
-import type { Account, Category, SmsInboxItem, SmsStatus } from '../../db/types';
+import type { Account, Category, LendingWithDetails, SmsInboxItem, SmsStatus } from '../../db/types';
+import { SMS_PAYMENT_NOTE } from '../statement/ledgerCalculator';
+import { autoRepaymentTarget } from './repaymentMatch';
 
 export const SMS_LAST_SCAN_SETTING_KEY = 'sms_last_scan_ts';
 export const DEFAULT_SCAN_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
@@ -103,8 +105,21 @@ export interface SmsSyncDependencies {
     get(key: string, txDb?: SQLiteDBConnection): Promise<string | null>;
     set(key: string, value: string, txDb?: SQLiteDBConnection): Promise<void>;
   };
+  /** Optional: when given, auto-add also records money received from someone who owes you. */
+  lendingsRepo?: {
+    getAll(status?: 'pending', txDb?: SQLiteDBConnection): Promise<LendingWithDetails[]>;
+  };
+  paymentsRepo?: {
+    create(
+      input: { lending_id: string; amount: number; payment_date: number; note?: string | null },
+      txDb?: SQLiteDBConnection
+    ): Promise<unknown>;
+  };
   runInTransaction<T>(fn: (txDb: SQLiteDBConnection) => Promise<T>): Promise<T>;
-  emitDataChange(event: 'expenses:changed' | 'accounts:changed', payload?: unknown): void;
+  emitDataChange(
+    event: 'expenses:changed' | 'accounts:changed' | 'lendings:changed' | 'payments:changed',
+    payload?: unknown
+  ): void;
 }
 
 export interface DrainQueueResult {
@@ -113,6 +128,8 @@ export interface DrainQueueResult {
   duplicates: number;
   discarded: number;
   autoAdded: number;
+  /** Repayments recorded automatically from credit SMS. */
+  autoRepaid: number;
   ackedIds: string[];
 }
 
@@ -121,6 +138,7 @@ export interface ScanInboxResult {
   inserted: number;
   duplicates: number;
   autoAdded: number;
+  autoRepaid: number;
 }
 
 export interface SyncNativeSmsResult {
@@ -129,6 +147,14 @@ export interface SyncNativeSmsResult {
   inserted: number;
   duplicates: number;
   autoAdded: number;
+  autoRepaid: number;
+}
+
+/** Fired once per sync that added something on its own, so the app can say so. */
+export const SMS_AUTO_ADDED_EVENT = 'spendsense:sms-auto-added';
+export interface SmsAutoAddedDetail {
+  expenses: number;
+  repayments: number;
 }
 
 const SmsReaderNative = registerPlugin<SmsReaderPluginNative>('SmsReader');
@@ -330,6 +356,48 @@ export function queuedMetadataToParsedResult(item: QueuedSmsMetadata): ParsedSms
   };
 }
 
+/**
+ * Loans open for automatic repayment matching, loaded once per transaction and kept
+ * up to date as payments are recorded, so two SMS in one batch can't overpay a loan.
+ */
+class OpenLoans {
+  private list: LendingWithDetails[] | null = null;
+  constructor(private deps: SmsSyncDependencies, private txDb: SQLiteDBConnection) {}
+
+  get enabled(): boolean {
+    return Boolean(this.deps.lendingsRepo && this.deps.paymentsRepo);
+  }
+
+  async target(item: ParsedSmsResult): Promise<LendingWithDetails | null> {
+    if (!this.enabled) return null;
+    if (!this.list) this.list = await this.deps.lendingsRepo!.getAll('pending', this.txDb);
+    return autoRepaymentTarget(
+      { amount: item.amount, merchant: item.merchant, body: item.body },
+      this.list
+    );
+  }
+
+  async record(item: ParsedSmsResult, lending: LendingWithDetails): Promise<void> {
+    await this.deps.paymentsRepo!.create(
+      { lending_id: lending.id, amount: item.amount, payment_date: item.date, note: SMS_PAYMENT_NOTE },
+      this.txDb
+    );
+    lending.total_paid = (lending.total_paid ?? 0) + item.amount;
+    lending.remaining_amount = Math.max(0, (lending.remaining_amount ?? lending.amount) - item.amount);
+  }
+}
+
+function emitAutoAddChanges(deps: SmsSyncDependencies, autoAdded: number, autoRepaid: number): void {
+  if (autoAdded > 0) {
+    deps.emitDataChange('expenses:changed');
+    deps.emitDataChange('accounts:changed');
+  }
+  if (autoRepaid > 0) {
+    deps.emitDataChange('lendings:changed');
+    deps.emitDataChange('payments:changed');
+  }
+}
+
 function resolveAccountId(accountLast4: string | null, accounts: Account[]): string {
   if (accountLast4) {
     const matched = accounts.find((a) => a.name.includes(accountLast4));
@@ -359,12 +427,12 @@ function resolveCategoryId(
  */
 export async function drainPendingSmsQueue(deps: SmsSyncDependencies): Promise<DrainQueueResult> {
   if (!deps.bridge.isNativeAvailable()) {
-    return { drained: 0, inserted: 0, duplicates: 0, discarded: 0, autoAdded: 0, ackedIds: [] };
+    return { drained: 0, inserted: 0, duplicates: 0, discarded: 0, autoAdded: 0, autoRepaid: 0, ackedIds: [] };
   }
 
   const rawQueue = await deps.bridge.getPendingQueue();
   if (!rawQueue || rawQueue.length === 0) {
-    return { drained: 0, inserted: 0, duplicates: 0, discarded: 0, autoAdded: 0, ackedIds: [] };
+    return { drained: 0, inserted: 0, duplicates: 0, discarded: 0, autoAdded: 0, autoRepaid: 0, ackedIds: [] };
   }
 
   const processedQueueIds: string[] = [];
@@ -373,8 +441,10 @@ export async function drainPendingSmsQueue(deps: SmsSyncDependencies): Promise<D
   let duplicates = 0;
   let discarded = 0;
   let autoAdded = 0;
+  let autoRepaid = 0;
 
   await deps.runInTransaction(async (txDb) => {
+    const openLoans = new OpenLoans(deps, txDb);
     const [autoAddSetting, accounts, categories] = await Promise.all([
       deps.settingsRepo.get('sms_auto_add', txDb),
       deps.accountsRepo.getAll(txDb),
@@ -419,13 +489,18 @@ export async function drainPendingSmsQueue(deps: SmsSyncDependencies): Promise<D
         continue;
       }
 
+      const repayTo =
+        isAutoAdd && parsed.direction === 'credit' ? await openLoans.target(parsed) : null;
       const status: SmsStatus =
-        isAutoAdd && parsed.direction === 'debit' ? 'auto_added' : 'pending';
+        isAutoAdd && (parsed.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
       const didInsert = await deps.smsInboxRepo.insert(parsed, status, txDb);
 
       if (didInsert) {
         inserted++;
-        if (status === 'auto_added') {
+        if (repayTo) {
+          await openLoans.record(parsed, repayTo);
+          autoRepaid++;
+        } else if (status === 'auto_added') {
           const accId = resolveAccountId(parsed.accountLast4, accounts);
           const catId = resolveCategoryId(parsed.categoryHint, parsed.merchant, categories);
           await deps.expensesRepo.create(
@@ -455,10 +530,7 @@ export async function drainPendingSmsQueue(deps: SmsSyncDependencies): Promise<D
     await deps.bridge.ackPendingQueue(processedQueueIds, processedHashes);
   }
 
-  if (autoAdded > 0) {
-    deps.emitDataChange('expenses:changed');
-    deps.emitDataChange('accounts:changed');
-  }
+  emitAutoAddChanges(deps, autoAdded, autoRepaid);
 
   return {
     drained: rawQueue.length,
@@ -466,6 +538,7 @@ export async function drainPendingSmsQueue(deps: SmsSyncDependencies): Promise<D
     duplicates,
     discarded,
     autoAdded,
+    autoRepaid,
     ackedIds: processedQueueIds,
   };
 }
@@ -480,12 +553,12 @@ export async function scanNativeSmsInbox(
   options: { forceFullWindow?: boolean; nowMs?: number } = {}
 ): Promise<ScanInboxResult> {
   if (!deps.bridge.isNativeAvailable()) {
-    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0 };
+    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0, autoRepaid: 0 };
   }
 
   const hasPermission = await deps.bridge.checkReadPermission();
   if (!hasPermission) {
-    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0 };
+    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0, autoRepaid: 0 };
   }
 
   const now = options.nowMs ?? Date.now();
@@ -504,8 +577,10 @@ export async function scanNativeSmsInbox(
   let inserted = 0;
   let duplicates = 0;
   let autoAdded = 0;
+  let autoRepaid = 0;
 
   await deps.runInTransaction(async (txDb) => {
+    const openLoans = new OpenLoans(deps, txDb);
     const [autoAddSetting, accounts, categories] = await Promise.all([
       deps.settingsRepo.get('sms_auto_add', txDb),
       deps.accountsRepo.getAll(txDb),
@@ -535,13 +610,18 @@ export async function scanNativeSmsInbox(
         continue;
       }
 
+      const repayTo =
+        isAutoAdd && item.direction === 'credit' ? await openLoans.target(item) : null;
       const status: SmsStatus =
-        isAutoAdd && item.direction === 'debit' ? 'auto_added' : 'pending';
+        isAutoAdd && (item.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
       const didInsert = await deps.smsInboxRepo.insert(item, status, txDb);
 
       if (didInsert) {
         inserted++;
-        if (status === 'auto_added') {
+        if (repayTo) {
+          await openLoans.record(item, repayTo);
+          autoRepaid++;
+        } else if (status === 'auto_added') {
           const accId = resolveAccountId(item.accountLast4, accounts);
           const catId = resolveCategoryId(item.categoryHint, item.merchant, categories);
           await deps.expensesRepo.create(
@@ -575,16 +655,14 @@ export async function scanNativeSmsInbox(
     await deps.settingsRepo.set(SMS_LAST_SCAN_SETTING_KEY, String(maxMsgTs), txDb);
   });
 
-  if (autoAdded > 0) {
-    deps.emitDataChange('expenses:changed');
-    deps.emitDataChange('accounts:changed');
-  }
+  emitAutoAddChanges(deps, autoAdded, autoRepaid);
 
   return {
     scanned: rawMessages.length,
     inserted,
     duplicates,
     autoAdded,
+    autoRepaid,
   };
 }
 
@@ -604,13 +682,19 @@ export function syncNativeSms(
       forceFullWindow: options.forceFullWindow,
       nowMs: options.nowMs,
     });
-    return {
+    const result: SyncNativeSmsResult = {
       drained: drainRes.drained,
       scanned: scanRes.scanned,
       inserted: drainRes.inserted + scanRes.inserted,
       duplicates: drainRes.duplicates + scanRes.duplicates,
       autoAdded: drainRes.autoAdded + scanRes.autoAdded,
+      autoRepaid: drainRes.autoRepaid + scanRes.autoRepaid,
     };
+    if (result.autoAdded + result.autoRepaid > 0 && typeof window !== 'undefined') {
+      const detail: SmsAutoAddedDetail = { expenses: result.autoAdded, repayments: result.autoRepaid };
+      window.dispatchEvent(new CustomEvent(SMS_AUTO_ADDED_EVENT, { detail }));
+    }
+    return result;
   };
 
   if (options.serializeGlobal === false) {
