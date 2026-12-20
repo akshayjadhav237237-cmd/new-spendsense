@@ -7,6 +7,7 @@ import { getDb, saveStoreIfWeb } from '../connection';
 import type { Payment, CreatePaymentInput } from '../types';
 import { LENDING_DB_STATUS } from '../types';
 import { generateId } from '../utils';
+import { formatINR } from '../../core/format/currency';
 
 export const paymentsRepo = {
   async getByLendingId(lendingId: string, db?: SQLiteDBConnection): Promise<Payment[]> {
@@ -54,7 +55,7 @@ export const paymentsRepo = {
 
     if (input.amount > remaining + 0.0001) {
       throw new Error(
-        `Payment amount (₹${input.amount}) exceeds remaining balance of ₹${remaining}`
+        `Payment amount (${formatINR(input.amount, { showDecimals: !Number.isInteger(input.amount) })}) exceeds remaining balance of ${formatINR(remaining, { showDecimals: !Number.isInteger(remaining) })}`
       );
     }
 

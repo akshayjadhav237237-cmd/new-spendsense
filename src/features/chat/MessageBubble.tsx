@@ -10,6 +10,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from '@/ui/icons';
 import { cn } from '../../ui/utils';
+import { getActiveCurrencySymbol } from '@/core/format/currency';
 
 export interface MessageBubbleProps {
   id: string;
@@ -26,12 +27,21 @@ function formatMessageTime(timestamp: number): string {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /**
  * Wraps currency, percentages, and numbers with .font-tabular
  */
 function wrapTabularNumbers(text: string): React.ReactNode {
-  // Matches ₹ amounts, percentages, and formatted numbers
-  const numberRegex = /(₹[\d,]+(?:\.\d+)?|\b\d+(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+(?:\.\d+)?|\b\d+\/\w+)/g;
+  const sym = escapeRegExp(getActiveCurrencySymbol());
+  const symPattern = sym === '₹' ? '₹' : `(?:${sym}|₹)`;
+  // Matches active currency / ₹ amounts, percentages, and formatted numbers
+  const numberRegex = new RegExp(
+    `(${symPattern}[\\d,]+(?:\\.\\d+)?|\\b\\d+(?:\\.\\d+)?%|\\b\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\b\\d+\\/\\w+)`,
+    'g'
+  );
   const tokens = text.split(numberRegex);
 
   return tokens.map((token, idx) => {
@@ -56,7 +66,8 @@ function renderInlineText(text: string, isAi: boolean): React.ReactNode {
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       const inner = part.slice(2, -2);
-      const hasNumber = /[\d₹%]/.test(inner);
+      const sym = escapeRegExp(getActiveCurrencySymbol());
+      const hasNumber = new RegExp(`[\\d₹%]|${sym}`).test(inner);
       return (
         <strong
           key={idx}

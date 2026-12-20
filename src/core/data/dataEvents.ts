@@ -7,6 +7,7 @@
  */
 
 import { invalidateAllCaches, invalidateCachePrefix } from './queryCache';
+import { formatINR } from '../format/currency';
 import { logError, logWarn } from '@/core/logging';
 
 export type DataChangeEvent =
@@ -150,17 +151,7 @@ export function formatWidgetInr(amount: number): string {
   const roundedWhole = Math.round(safe);
   const isWhole = Math.abs(safe - roundedWhole) < 0.005;
 
-  if (isWhole) {
-    return `₹${roundedWhole.toLocaleString('en-IN', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    })}`;
-  }
-
-  return `₹${safe.toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return formatINR(safe, { showDecimals: !isWhole });
 }
 
 /**

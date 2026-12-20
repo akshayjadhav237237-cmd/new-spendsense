@@ -12,6 +12,7 @@ import {
   type CreatePaymentInput,
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
+import { formatINR } from '../format/currency';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
 import { logError } from '@/core/logging';
 
@@ -61,7 +62,7 @@ export async function addPaymentWithTx(
     // 3. Block overpayment: payment amount cannot exceed remaining balance
     if (input.amount > remainingBalance) {
       throw new Error(
-        `Payment amount (₹${input.amount}) exceeds remaining balance of ₹${remainingBalance}. Overpayment is blocked.`
+        `Payment amount (${formatINR(input.amount, { showDecimals: !Number.isInteger(input.amount) })}) exceeds remaining balance of ${formatINR(remainingBalance, { showDecimals: !Number.isInteger(remainingBalance) })}. Overpayment is blocked.`
       );
     }
 

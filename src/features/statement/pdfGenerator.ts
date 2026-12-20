@@ -116,7 +116,7 @@ export function escapePdfString(text: string): string {
  */
 export function formatPdfCurrency(amount: number, currencySymbol = '₹'): string {
   const safeAmount = Number.isFinite(amount) ? (Object.is(amount, -0) ? 0 : amount) : 0;
-  const formatted = new Intl.NumberFormat('en-IN', {
+  const formatted = new Intl.NumberFormat(currencySymbol === '₹' ? 'en-IN' : 'en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(safeAmount);

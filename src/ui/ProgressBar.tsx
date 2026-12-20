@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { cn } from './utils';
+import { formatINR, getActiveCurrencySymbol } from '@/core/format/currency';
 
 export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
   value: number;
@@ -34,13 +35,11 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       case 'percentage':
         return `${percentage}%`;
       case 'currency':
-        return new Intl.NumberFormat('en-IN', {
-          style: 'currency',
-          currency: 'INR',
-          maximumFractionDigits: 0,
-        }).format(clampedValue);
-      case 'fraction':
-        return `${clampedValue.toLocaleString('en-IN')} / ${safeMax.toLocaleString('en-IN')}`;
+        return formatINR(clampedValue, { showDecimals: false });
+      case 'fraction': {
+        const locale = getActiveCurrencySymbol() === '₹' ? 'en-IN' : 'en-US';
+        return `${clampedValue.toLocaleString(locale)} / ${safeMax.toLocaleString(locale)}`;
+      }
       default:
         return '';
     }

@@ -223,7 +223,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
                     {borrowerName}
                     <span className="text-[var(--text-secondary)] font-tabular">
                       {' '}· {currencySymbol}
-                      {remainingAmount.toLocaleString('en-IN')}
+                      {remainingAmount.toLocaleString(currencySymbol === '₹' ? 'en-IN' : 'en-US')}
                     </span>
                   </span>
                   <span className="block type-caption text-[var(--text-secondary)] truncate font-tabular">

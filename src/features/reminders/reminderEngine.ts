@@ -18,6 +18,7 @@ import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { getDb, saveStoreIfWeb, generateId, settingsRepo } from '../../db';
 import type { LendingWithDetails } from '../../db/types';
 import { formatIndianDate } from '../../core/format/date';
+import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
 import { emitDataChange } from '../../core/data/dataEvents';
 import { openWhatsAppChat } from '../lend/reminders';
 import type {
@@ -635,11 +636,12 @@ export function formatReminderTemplate(
   // People text each other by first name, so use only that.
   const name = vars.name?.trim().split(/\s+/)[0] || 'friend';
 
+  const sym = getActiveCurrencySymbol();
   const formatVal = (val?: number | string) => {
-    if (val === undefined || val === null) return '₹0';
-    if (typeof val === 'number') return `₹${val.toLocaleString('en-IN')}`;
-    if (typeof val === 'string' && val.startsWith('₹')) return val;
-    return `₹${val}`;
+    if (val === undefined || val === null) return formatINR(0, { showDecimals: false });
+    if (typeof val === 'number') return formatINR(val, { showDecimals: !Number.isInteger(val) });
+    if (typeof val === 'string' && (val.startsWith(sym) || val.startsWith('₹'))) return val;
+    return `${sym}${val}`;
   };
 
   const remainingStr = formatVal(vars.remaining ?? vars.amount);

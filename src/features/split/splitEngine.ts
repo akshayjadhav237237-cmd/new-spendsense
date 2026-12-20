@@ -16,6 +16,7 @@ import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { getDb, runInTransaction } from '../../db/connection';
 import { generateId } from '../../db/utils';
 import { emitDataChange } from '../../core/data/dataEvents';
+import { formatINR } from '../../core/format/currency';
 import {
   USER_BORROWER_ID,
   type SplitMode,
@@ -311,8 +312,8 @@ export function calculateSplit(
     if (!validationMessage) {
       validationMessage =
         discrepancy > 0
-          ? `₹${discrepancy.toFixed(2)} remaining to allocate`
-          : `Over-allocated by ₹${Math.abs(discrepancy).toFixed(2)}`;
+          ? `${formatINR(discrepancy, { showDecimals: true })} remaining to allocate`
+          : `Over-allocated by ${formatINR(Math.abs(discrepancy), { showDecimals: true })}`;
     }
   }
 
@@ -391,7 +392,7 @@ export async function canUndoSplit(
     const borrowerStr = paidBorrowers.length > 0 ? paidBorrowers.join(', ') : 'a friend';
     return {
       canUndo: false,
-      message: `Cannot undo split: Payments totaling ₹${totalPaid.toFixed(2)} have already been recorded for ${borrowerStr}. Please delete or settle those payments before modifying or undoing this split.`,
+      message: `Cannot undo split: Payments totaling ${formatINR(totalPaid, { showDecimals: true })} have already been recorded for ${borrowerStr}. Please delete or settle those payments before modifying or undoing this split.`,
       paymentsCount: totalPayments,
       totalPaid,
       paidBorrowers,

@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { CurrencyInr, Calendar, Note, CheckCircle } from '@/ui/icons';
+import { Calendar, Note, CheckCircle } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Input } from '../../ui/Input';
 import { Button } from '../../ui/button';
@@ -182,12 +182,16 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
             label={`Amount (${getActiveCurrencySymbol()})`}
             type="number"
             step="any"
-            min="1"
+            min="0"
             max={remainingBalance}
             value={amountStr}
             onChange={(e) => setAmountStr(e.target.value)}
             error={errorMessage}
-            prefixIcon={<CurrencyInr size={16} weight="bold" className="text-[var(--text-secondary)]" />}
+            prefixIcon={
+              <span className="type-subhead font-bold text-[var(--text-secondary)]">
+                {getActiveCurrencySymbol()}
+              </span>
+            }
             placeholder="0.00"
             helperText={
               parsedAmount > 0

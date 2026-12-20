@@ -14,6 +14,7 @@ import type {
 } from '../types';
 import { LENDING_DB_STATUS } from '../types';
 import { generateId } from '../utils';
+import { formatINR } from '../../core/format/currency';
 
 export const lendingsRepo = {
   async getAll(
@@ -121,7 +122,7 @@ export const lendingsRepo = {
       const totalPaid = Number(paidRes.values?.[0]?.total_paid ?? 0);
       if (input.amount < totalPaid - 0.0001) {
         throw new Error(
-          `Cannot reduce lending amount to ₹${input.amount} below already paid amount ₹${totalPaid}`
+          `Cannot reduce lending amount to ${formatINR(input.amount, { showDecimals: !Number.isInteger(input.amount) })} below already paid amount ${formatINR(totalPaid, { showDecimals: !Number.isInteger(totalPaid) })}`
         );
       }
       newAmount = input.amount;

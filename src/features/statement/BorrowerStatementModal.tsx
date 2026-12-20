@@ -330,7 +330,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               Total lent
             </span>
             <div className="type-caption !font-bold text-lend mt-0.5 tabular-nums">
-              {formatCurrencyString(statementData.summary.totalLent)}
+              {formatCurrencyString(statementData.summary.totalLent, getActiveCurrencySymbol())}
             </div>
           </div>
           <div>
@@ -338,7 +338,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               Total paid
             </span>
             <div className="type-caption !font-bold text-income mt-0.5 tabular-nums">
-              {formatCurrencyString(statementData.summary.totalPaid)}
+              {formatCurrencyString(statementData.summary.totalPaid, getActiveCurrencySymbol())}
             </div>
           </div>
           <div>
@@ -351,7 +351,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
                 isOutstanding ? 'text-borrow' : 'text-income'
               )}
             >
-              {formatCurrencyString(statementData.summary.outstandingBalance)}
+              {formatCurrencyString(statementData.summary.outstandingBalance, getActiveCurrencySymbol())}
             </div>
           </div>
         </div>

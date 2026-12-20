@@ -248,7 +248,7 @@ export function renderRecapToCanvas(
     } else {
       ctx.fillStyle = item.isBestDay ? palette.text : palette.textSoft;
       ctx.font = `600 15px ${FONT_FAMILY}`;
-      ctx.fillText('₹0', colCenterX, barY - 8);
+      ctx.fillText(formatINR(0, { showDecimals: false }), colCenterX, barY - 8);
     }
   });
   ctx.restore();
@@ -297,7 +297,7 @@ export function renderRecapToCanvas(
   const topCatName = recap.topCategory ? recap.topCategory.name : 'None';
   const topCatAmount = recap.topCategory
     ? formatINR(recap.topCategory.amount, { showDecimals: false })
-    : '₹0';
+    : formatINR(0, { showDecimals: false });
   const topCatSub = recap.topCategory ? `${recap.topCategory.percentage}% of week` : 'No expenses';
   drawStatBox(margin + 40, 'Top category', topCatName, `${topCatAmount} (${topCatSub})`, palette.text);
 
@@ -346,7 +346,7 @@ export function renderRecapToCanvas(
 
   const safeVal = safeToSpend
     ? formatINR(safeToSpend.safeToSpendToday, { showDecimals: false })
-    : '₹0';
+    : formatINR(0, { showDecimals: false });
   const remainingDays = safeToSpend ? safeToSpend.daysRemainingInMonth : 1;
   const daysNote = `${remainingDays} ${remainingDays === 1 ? 'day' : 'days'} left this month`;
 

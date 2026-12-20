@@ -11,7 +11,6 @@ import { Capacitor } from '@capacitor/core';
 import {
   User,
   Phone,
-  CurrencyInr,
   Calendar,
   Note,
   Trash,
@@ -573,10 +572,14 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
               label={`Amount (${getActiveCurrencySymbol()})`}
               type="number"
               step="any"
-              min="1"
+              min="0"
               value={amountStr}
               onChange={(e) => setAmountStr(e.target.value)}
-              prefixIcon={<CurrencyInr size={16} weight="bold" className="text-[var(--text-secondary)]" />}
+              prefixIcon={
+                <span className="type-subhead font-bold text-[var(--text-secondary)]">
+                  {getActiveCurrencySymbol()}
+                </span>
+              }
               placeholder="0.00"
               helperText="How much?"
               required

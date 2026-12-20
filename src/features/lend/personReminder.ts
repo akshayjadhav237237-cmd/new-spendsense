@@ -6,6 +6,7 @@
  * each open loan with its date, what it was for and what's been paid.
  */
 
+import { formatINR } from '../../core/format/currency';
 import type { LendingWithDetails } from '../../db/types';
 import { isLendingSettled } from './types';
 
@@ -63,7 +64,7 @@ export function openLentLoans(loans: LendingWithDetails[]): LendingWithDetails[]
 
 function rupees(n: number): string {
   const rounded = Math.round(n * 100) / 100;
-  return `₹${rounded.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  return formatINR(rounded, { showDecimals: !Number.isInteger(rounded) });
 }
 
 function shortDate(ts: number, now: Date): string {

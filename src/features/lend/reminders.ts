@@ -5,6 +5,7 @@
  */
 
 import { formatIndianDate } from '../../core/format/date';
+import { formatINR } from '../../core/format/currency';
 import { toast } from '../../ui/useToast';
 import type { LendingWithDetails } from '../../db/types';
 import { isLendingSettled } from './types';
@@ -177,18 +178,20 @@ export function formatWhatsAppNumber(phone?: string | null): string {
  */
 export function buildReminderMessage(lending: LendingWithDetails): string {
   const name = lending.borrower_name?.trim().split(/\s+/)[0] || 'friend';
-  const original = (lending.amount || 0).toLocaleString('en-IN');
+  const originalVal = lending.amount || 0;
+  const original = formatINR(originalVal, { showDecimals: !Number.isInteger(originalVal) });
   const reason = lending.note?.trim() || 'the loan';
   const date = formatIndianDate(lending.created_at, 'medium');
-  const repaid = (lending.total_paid || 0).toLocaleString('en-IN');
-  const remaining = (
-    lending.remaining_amount !== undefined ? lending.remaining_amount : lending.amount || 0
-  ).toLocaleString('en-IN');
+  const repaidVal = lending.total_paid || 0;
+  const repaid = formatINR(repaidVal, { showDecimals: !Number.isInteger(repaidVal) });
+  const remainingVal =
+    lending.remaining_amount !== undefined ? lending.remaining_amount : lending.amount || 0;
+  const remaining = formatINR(remainingVal, { showDecimals: !Number.isInteger(remainingVal) });
 
   if (!lending.total_paid || lending.total_paid <= 0) {
-    return `Hi ${name}, quick reminder about the ₹${original} for ${reason} (${date}). Send it whenever you can. Thanks.`;
+    return `Hi ${name}, quick reminder about the ${original} for ${reason} (${date}). Send it whenever you can. Thanks.`;
   }
-  return `Hi ${name}, quick reminder about the ₹${original} for ${reason} (${date}). You've paid back ₹${repaid} so far, so ₹${remaining} is left. Send it whenever you can. Thanks.`;
+  return `Hi ${name}, quick reminder about the ${original} for ${reason} (${date}). You've paid back ${repaid} so far, so ${remaining} is left. Send it whenever you can. Thanks.`;
 }
 
 /**
