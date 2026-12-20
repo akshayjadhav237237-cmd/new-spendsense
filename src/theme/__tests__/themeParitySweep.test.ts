@@ -261,11 +261,6 @@ function runTests() {
       '--text-muted',
       '--border-subtle',
       '--border-highlight',
-      '--background',
-      '--foreground',
-      '--card',
-      '--muted-foreground',
-      '--border',
     ];
     for (const token of requiredTokens) {
       assert.ok(lightTokens[token], `Missing ${token} in light tokens`);

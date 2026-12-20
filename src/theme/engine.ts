@@ -133,23 +133,6 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
       '--blur-amount': '24px',
       '--shadow-glass': '0 10px 30px rgba(0, 0, 0, 0.40)',
       '--shadow-elevated': '0 12px 36px rgba(0, 0, 0, 0.50)',
-
-      // Tailwind bridge variables
-      '--background': '231 27% 5%',
-      '--foreground': '0 0% 98%',
-      '--card': '229 20% 9%',
-      '--card-foreground': '0 0% 98%',
-      '--popover': '229 20% 9%',
-      '--popover-foreground': '0 0% 98%',
-      '--primary': '245 60% 84%',
-      '--primary-foreground': '240 40% 6%',
-      '--secondary': '231 14% 15%',
-      '--secondary-foreground': '0 0% 98%',
-      '--muted': '231 14% 15%',
-      '--muted-foreground': '231 12% 72%',
-      '--border': '231 12% 16%',
-      '--input': '231 12% 16%',
-      '--ring': '245 60% 84%',
     };
   }
 
@@ -235,23 +218,6 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
     '--blur-amount': '24px',
     '--shadow-glass': '0 6px 24px rgba(0, 0, 0, 0.06)',
     '--shadow-elevated': '0 12px 32px rgba(40, 44, 120, 0.16)',
-
-    // Tailwind bridge variables
-    '--background': '230 40% 96%',
-    '--foreground': '240 20% 10%',
-    '--card': '0 0% 100%',
-    '--card-foreground': '240 20% 10%',
-    '--popover': '0 0% 100%',
-    '--popover-foreground': '240 20% 10%',
-    '--primary': '244 35% 42%',
-    '--primary-foreground': '0 0% 100%',
-    '--secondary': '230 30% 93%',
-    '--secondary-foreground': '240 20% 10%',
-    '--muted': '230 30% 93%',
-    '--muted-foreground': '236 10% 38%',
-    '--border': '232 25% 89%',
-    '--input': '232 25% 89%',
-    '--ring': '244 35% 42%',
   };
 }
 
@@ -295,18 +261,6 @@ export function accentOverrides(palette: AccentPalette, mode: ResolvedModeType):
       '--semantic-info-bg': 'rgba(255, 255, 255, 0.08)',
       '--semantic-info-border': 'rgba(255, 255, 255, 0.16)',
       '--semantic-info-subtle': 'rgba(255, 255, 255, 0.08)',
-      '--primary': '0 0% 93%',
-      '--primary-foreground': '240 10% 4%',
-      '--ring': '0 0% 93%',
-      // neutral greys for the older Tailwind tokens (the defaults carry a blue-violet tint)
-      '--background': '240 6% 5%',
-      '--card': '240 5% 9%',
-      '--popover': '240 5% 9%',
-      '--secondary': '240 4% 15%',
-      '--muted': '240 4% 15%',
-      '--muted-foreground': '240 4% 72%',
-      '--border': '240 4% 16%',
-      '--input': '240 4% 16%',
     };
   }
   return {
@@ -320,17 +274,8 @@ export function accentOverrides(palette: AccentPalette, mode: ResolvedModeType):
     '--semantic-info-bg': 'rgba(28, 28, 34, 0.06)',
     '--semantic-info-border': 'rgba(28, 28, 34, 0.14)',
     '--semantic-info-subtle': 'rgba(28, 28, 34, 0.06)',
-    '--primary': '240 10% 12%',
-    '--primary-foreground': '0 0% 100%',
-    '--ring': '240 10% 12%',
     // the default light shadow carries an indigo tint
     '--shadow-elevated': '0 12px 32px rgba(0, 0, 0, 0.12)',
-    '--background': '240 5% 96%',
-    '--secondary': '240 5% 93%',
-    '--muted': '240 5% 93%',
-    '--muted-foreground': '240 4% 38%',
-    '--border': '240 5% 89%',
-    '--input': '240 5% 89%',
   };
 }
 

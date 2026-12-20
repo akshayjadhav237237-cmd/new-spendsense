@@ -20,25 +20,8 @@
 
 @layer base {
   :root {
-    --background: 230 40% 96%;
-    --foreground: 240 20% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 20% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 20% 10%;
-    --primary: 244 35% 42%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 230 30% 93%;
-    --secondary-foreground: 240 20% 10%;
-    --muted: 230 30% 93%;
-    --muted-foreground: 236 10% 38%;
     --accent: oklch(0.48 0.13 277);
     --accent-foreground: white;
-    --destructive: 8 70% 42%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 232 25% 89%;
-    --input: 232 25% 89%;
-    --ring: 244 35% 42%;
     --radius: 1.25rem;
     --z-sheet: 70;
     --z-confirm-dialog: 80;
@@ -53,29 +36,12 @@
   }
 
   .dark {
-    --background: 231 27% 5%;
-    --foreground: 0 0% 98%;
-    --card: 229 20% 9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 229 20% 9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 245 60% 84%;
-    --primary-foreground: 240 40% 6%;
-    --secondary: 231 14% 15%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 231 14% 15%;
-    --muted-foreground: 231 12% 72%;
     --accent: oklch(0.80 0.07 277);
     --accent-foreground: oklch(0.15 0.02 277);
-    --destructive: 8 80% 68%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 231 12% 16%;
-    --input: 231 12% 16%;
-    --ring: 245 60% 84%;
   }
 
   * {
-    @apply border-border;
+    border-color: var(--border-subtle);
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
   }
