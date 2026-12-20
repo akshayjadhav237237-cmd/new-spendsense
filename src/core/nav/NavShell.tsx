@@ -5,7 +5,6 @@ import { PageTransition } from './PageTransition';
 import { executeBackButtonPolicy, BackButtonOutcome } from './backButtonPolicy';
 import { resolveWidgetDeepLinkRoute } from '../data/dataEvents';
 import { HomeScreen } from '../../features/home';
-import { HomeQuickAdd } from '../../features/home/HomeQuickAdd';
 import { cn } from '../../ui/utils';
 
 // Lazy route chunks for non-Home tabs to optimize cold-start performance
@@ -168,8 +167,6 @@ export const NavShell: React.FC<NavShellProps> = ({
             </Suspense>
           </PageTransition>
         </div>
-
-        {currentTab === 'home' && <HomeQuickAdd />}
 
         {/* Bottom 5-Tab Navigation Bar with Glass Blur and Safe Insets */}
         <BottomNav

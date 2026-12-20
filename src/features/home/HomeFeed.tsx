@@ -89,7 +89,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
   const { expenses } = useExpenses();
   const { lendings } = useLendings();
 
-  // Merged stream of newest 5 transactions (expenses + lendings)
+  // Merged stream of the newest transactions (expenses + lendings); the list scrolls.
   const recentItems = useMemo(() => {
     const feedItems: FeedItemData[] = [];
 
@@ -121,12 +121,12 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
     });
 
     feedItems.sort((a, b) => b.date - a.date);
-    return feedItems.slice(0, 5);
+    return feedItems.slice(0, 30);
   }, [expenses, lendings]);
 
   return (
     <section className={cn('relative z-10', className)}>
-      <div className="mb-1 flex items-center justify-between px-1">
+      <div className="flex shrink-0 items-center justify-between px-1">
         <h2 className="type-headline font-semibold text-[var(--text-primary)]">Recent</h2>
         <button
           type="button"
@@ -140,7 +140,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
       </div>
 
       {recentItems.length === 0 ? (
-        <div className="glass flex flex-col items-center gap-2 rounded-[28px] p-8 text-center">
+        <div className="glass flex flex-col items-center justify-center gap-2 rounded-[28px] p-6 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-subtle)] text-[var(--accent)]">
             <Receipt size={24} weight="regular" />
           </div>
@@ -157,7 +157,11 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
           </Button>
         </div>
       ) : (
-        <div className="glass overflow-hidden rounded-[28px] divide-y divide-[var(--border-hairline)]">
+        <div className="glass min-h-0 flex-1 overflow-hidden rounded-[28px]">
+          <div
+            data-testid="home-recent-scroll"
+            className="h-full overflow-y-auto overscroll-contain no-scrollbar divide-y divide-[var(--border-hairline)]"
+          >
           {recentItems.map((item) => (
             <FeedItemRow
               key={item.id}
@@ -165,6 +169,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
               onClick={() => onNavigateTab?.(item.source === 'expense' ? 'expenses' : 'lend')}
             />
           ))}
+          </div>
         </div>
       )}
     </section>

@@ -1,6 +1,5 @@
 import React, { useMemo, useCallback } from 'react';
 import { Gear, Eye, EyeSlash, Flame } from '../../ui/icons';
-import { Avatar } from '../../ui/Avatar';
 import { useSettings } from '../../core/data/useSettings';
 import { useExpenses } from '../../core/data/useExpenses';
 import { useLendings } from '../../core/data/useLendings';
@@ -21,7 +20,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenThemeSettings, cla
   const { expenses } = useExpenses();
   const { lendings } = useLendings();
 
-  const userName = getSetting('user_name') || getSetting('name') || 'SpendSense';
+  const userName = (getSetting('user_name') || getSetting('name') || '').trim();
+  const firstName = userName.split(/\s+/)[0] || '';
+  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
 
   const hideSetting = getSetting('hide_amounts');
   const isAmountsHidden = hideSetting === '1' || hideSetting === 'true';
@@ -40,13 +41,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenThemeSettings, cla
         className
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <Avatar name={userName} size="md" className="shrink-0" />
-        <div className="min-w-0">
-          <h1 className="truncate type-headline font-semibold leading-tight text-[var(--text-primary)]">
-            {userName}
-          </h1>
-        </div>
+      {/* Plain text: today's date, and a short hello (no avatar). */}
+      <div className="min-w-0 flex-1">
+        <p className="truncate type-caption text-[var(--text-tertiary)]">{today}</p>
+        <h1 className="truncate type-headline font-semibold leading-tight text-[var(--text-primary)]">
+          {firstName ? `Hi, ${firstName}` : 'SpendSense'}
+        </h1>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
