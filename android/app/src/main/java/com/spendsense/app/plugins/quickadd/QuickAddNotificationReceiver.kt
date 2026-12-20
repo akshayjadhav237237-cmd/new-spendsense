@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.RemoteInput
+import com.spendsense.app.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -47,7 +48,7 @@ class QuickAddNotificationReceiver : BroadcastReceiver() {
             // Re-post notification so inline RemoteInput progress spinner stops immediately.
             QuickAddPlugin.showQuickAddNotification(
                 context,
-                "Enter an amount and note (e.g. 200 chai)"
+                context.getString(R.string.quickadd_empty_input)
             )
             return
         }
@@ -92,9 +93,9 @@ class QuickAddNotificationReceiver : BroadcastReceiver() {
             } else {
                 String.format(Locale.US, "%.2f", parsed.amount)
             }
-            "Logged ₹$formattedAmount (${parsed.note}) — Reply to add another"
+            context.getString(R.string.quickadd_logged_amount, formattedAmount, parsed.note)
         } else {
-            "Logged \"${parsed.note}\" (₹0) — Reply to add another"
+            context.getString(R.string.quickadd_logged_note_only, parsed.note)
         }
 
         // Update notification immediately to clear RemoteInput's spinning progress bar.

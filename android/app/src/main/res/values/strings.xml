@@ -4,5 +4,19 @@
     <string name="title_activity_main">SpendSense</string>
     <string name="package_name">com.spendsense.app</string>
     <string name="custom_url_scheme">com.spendsense.app</string>
-    <string name="widget_label">SpendSense Quick Add</string>
+    <string name="widget_label">SpendSense quick add</string>
+    <string name="quickadd_channel_name">SpendSense quick add</string>
+    <string name="quickadd_channel_description">Quick expense entry shortcut from notification drawer</string>
+    <string name="quickadd_reply_hint">Type expense (e.g. 200 chai)</string>
+    <string name="quickadd_action_label">Quick add</string>
+    <string name="quickadd_notification_title">SpendSense quick add</string>
+    <string name="quickadd_notification_text">Tap to open or reply to log expense</string>
+    <string name="quickadd_empty_input">Enter an amount and note (e.g. 200 chai)</string>
+    <string name="quickadd_logged_amount">Logged ₹%1$s (%2$s) — reply to add another</string>
+    <string name="quickadd_logged_note_only">Logged \"%1$s\" (₹0) — reply to add another</string>
+    <string name="widget_today_compact">Today: %1$s</string>
+    <string name="widget_spent_today">Spent today: %1$s</string>
+    <string name="widget_month">Month: %1$s</string>
+    <string name="widget_add_compact">+ Add</string>
+    <string name="widget_add_expense">+ Expense</string>
 </resources>

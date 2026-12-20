@@ -141,10 +141,10 @@ class QuickAddPlugin : Plugin() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
                     NOTIFICATION_CHANNEL_ID,
-                    "SpendSense Quick Add",
+                    context.getString(R.string.quickadd_channel_name),
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = "Quick expense entry shortcut from notification drawer"
+                    description = context.getString(R.string.quickadd_channel_description)
                     setShowBadge(false)
                 }
                 notificationManager.createNotificationChannel(channel)
@@ -169,7 +169,7 @@ class QuickAddPlugin : Plugin() {
             )
 
             val remoteInput = RemoteInput.Builder(KEY_TEXT_REPLY)
-                .setLabel("Type expense (e.g. 200 chai)")
+                .setLabel(context.getString(R.string.quickadd_reply_hint))
                 .build()
 
             // Android 14+ (API 34+) throws IllegalArgumentException for mutable PendingIntents
@@ -192,17 +192,17 @@ class QuickAddPlugin : Plugin() {
 
             val action = NotificationCompat.Action.Builder(
                 R.drawable.ic_notification,
-                "Quick Add",
+                context.getString(R.string.quickadd_action_label),
                 pendingReply
             )
                 .addRemoteInput(remoteInput)
                 .setAllowGeneratedReplies(false)
                 .build()
 
-            val bodyText = statusText ?: "Tap to open or reply to log expense"
+            val bodyText = statusText ?: context.getString(R.string.quickadd_notification_text)
             val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("SpendSense Quick Add")
+                .setContentTitle(context.getString(R.string.quickadd_notification_title))
                 .setContentText(bodyText)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

@@ -126,7 +126,11 @@ class SpendSenseWidgetProvider : AppWidgetProvider() {
             val isCompact = minWidthDp in 1 until COMPACT_WIDTH_DP
 
             val formattedToday = formatInr(spentToday)
-            val todayLabel = if (isCompact) "Today: $formattedToday" else "Spent Today: $formattedToday"
+            val todayLabel = if (isCompact) {
+                context.getString(R.string.widget_today_compact, formattedToday)
+            } else {
+                context.getString(R.string.widget_spent_today, formattedToday)
+            }
 
             val views = RemoteViews(context.packageName, R.layout.widget_layout)
 
@@ -146,14 +150,21 @@ class SpendSenseWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_spent_today, todayLabel)
 
             if (spentMonth != null) {
-                val monthPrefix = if (isCompact) "" else "Month: "
-                views.setTextViewText(R.id.widget_spent_month, "$monthPrefix${formatInr(spentMonth)}")
+                val monthText = if (isCompact) {
+                    formatInr(spentMonth)
+                } else {
+                    context.getString(R.string.widget_month, formatInr(spentMonth))
+                }
+                views.setTextViewText(R.id.widget_spent_month, monthText)
                 views.setViewVisibility(R.id.widget_spent_month, View.VISIBLE)
             } else {
                 views.setViewVisibility(R.id.widget_spent_month, View.GONE)
             }
 
-            views.setTextViewText(R.id.btn_quick_add, if (isCompact) "+ Add" else "+ Expense")
+            views.setTextViewText(
+                R.id.btn_quick_add,
+                context.getString(if (isCompact) R.string.widget_add_compact else R.string.widget_add_expense)
+            )
 
             val chipButtons = intArrayOf(R.id.btn_quick_add, R.id.btn_voice, R.id.btn_scan)
             val chipTextColor = ContextCompat.getColor(themedContext, R.color.widget_chip_text)
