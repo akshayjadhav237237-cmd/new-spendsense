@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCategoryStyle, setCategoryStyle } from '../expenses/categoryStyle';
 import {
   User,
@@ -25,6 +26,9 @@ import {
   Database,
   ChatCircleDots,
   BookOpen,
+  Sun,
+  Moon,
+  CaretDown,
 } from '@/ui/icons';
 import {
   Button,
@@ -54,12 +58,12 @@ import { exportLogs } from '../../core/logging';
 import type { Account, CreateAccountInput, UpdateAccountInput } from '../../db';
 
 const CURRENCY_OPTIONS = [
-  { symbol: '₹', code: 'INR', name: 'Indian Rupee' },
-  { symbol: '$', code: 'USD', name: 'US Dollar' },
+  { symbol: '₹', code: 'INR', name: 'Indian rupee' },
+  { symbol: '$', code: 'USD', name: 'US dollar' },
   { symbol: '€', code: 'EUR', name: 'Euro' },
-  { symbol: '£', code: 'GBP', name: 'British Pound' },
-  { symbol: '¥', code: 'JPY', name: 'Japanese Yen' },
-  { symbol: 'د.إ', code: 'AED', name: 'UAE Dirham' },
+  { symbol: '£', code: 'GBP', name: 'British pound' },
+  { symbol: '¥', code: 'JPY', name: 'Japanese yen' },
+  { symbol: 'د.إ', code: 'AED', name: 'UAE dirham' },
 ];
 
 export interface SettingsScreenProps {
@@ -121,6 +125,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [isRemindersSheetOpen, setIsRemindersSheetOpen] = useState<boolean>(false);
   const [isReminderLogOpen, setIsReminderLogOpen] = useState<boolean>(false);
   const [isExportingLogs, setIsExportingLogs] = useState<boolean>(false);
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState<boolean>(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!onBack || typeof window === 'undefined') return;
@@ -391,6 +397,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 suffixText={savedField === 'name' ? 'Saved' : undefined}
                 autoComplete="off"
                 enterKeyHint="done"
+                className="border-[var(--border-subtle)]"
                 onChange={(e) => setName(e.target.value)}
                 onBlur={() => void commitName(name)}
                 onKeyDown={(e) => {
@@ -401,7 +408,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <div
                 role="radiogroup"
                 aria-label="Currency"
-                className="grid grid-cols-3 gap-2 pt-1"
+                className="flex flex-wrap gap-1.5 pt-1"
               >
                 {CURRENCY_OPTIONS.map((curr) => {
                   const isSelected = currency === curr.symbol;
@@ -411,16 +418,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
-                      aria-label={`${curr.name} (${curr.symbol})`}
+                      aria-label={curr.name}
                       onClick={() => handleSelectCurrency(curr.symbol)}
-                      className={`min-h-[44px] px-2.5 py-2 rounded-[16px] border text-left flex items-center justify-between gap-1 min-w-0 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                      className={`flex-1 min-w-[44px] min-h-[44px] px-2 rounded-[16px] border flex items-center justify-center transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                         isSelected
                           ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent font-semibold'
-                          : 'bg-[var(--bg-glass)] border-[var(--glass-border)] text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-glass)] border-[var(--border-subtle)] text-[var(--text-primary)]'
                       }`}
                     >
-                      <span className="type-subhead font-semibold shrink-0">{curr.symbol}</span>
-                      <span className={`type-caption truncate ${isSelected ? 'opacity-80' : 'text-[var(--text-secondary)]'}`}>{curr.code}</span>
+                      <span className="type-subhead font-semibold">{curr.symbol}</span>
                     </button>
                   );
                 })}
@@ -433,8 +439,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <div className="p-3">
               <SegmentedControl
                 options={[
-                  { value: 'light', label: 'Light' },
-                  { value: 'dark', label: 'Dark' },
+                  { value: 'light', label: '', icon: <Sun className="w-5 h-5" />, ariaLabel: 'Light' },
+                  { value: 'dark', label: '', icon: <Moon className="w-5 h-5" />, ariaLabel: 'Dark' },
                 ]}
                 value={theme.mode}
                 onChange={(val) => {
@@ -495,7 +501,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 />
               </div>
             </div>
+          </GroupedList>
 
+          {/* 3. Privacy */}
+          <GroupedList title="Privacy">
             <GroupedRow
               icon={<Lock size={20} />}
               title="Block screenshots"
@@ -519,105 +528,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 />
               }
             />
-          </GroupedList>
-
-          {/* 3. Money & Wallets */}
-          <GroupedList title="Money & wallets">
-            <div className="p-3.5">
-              <Input
-                label={`Monthly budget (${currency})`}
-                type="number"
-                inputMode="decimal"
-                enterKeyHint="done"
-                placeholder="30000"
-                value={budget}
-                aria-label="Monthly budget"
-                error={budgetError}
-                suffixText={savedField === 'budget' ? 'Saved' : undefined}
-                onChange={(e) => setBudget(e.target.value)}
-                onBlur={() => void commitBudget(budget, true)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                }}
-              />
-            </div>
-
-            <GroupedRow
-              icon={<SlidersHorizontal className="w-5 h-5" />}
-              title="Category budgets"
-              onClick={() => {
-                triggerHaptic(8);
-                setIsBudgetsSheetOpen(true);
-              }}
-            />
-
-            {accounts.map((acc) => (
-              <div
-                key={acc.id}
-                className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 select-none min-w-0"
-              >
-                <div className="flex items-center gap-3 flex-1 min-w-[140px]">
-                  <div className="w-9 h-9 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent)] shrink-0">
-                    {getAccountIcon(acc.type)}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="type-subhead font-medium text-[var(--text-primary)] break-words leading-snug">
-                      {acc.name}
-                    </div>
-                    <div className="type-footnote text-[var(--text-secondary)] font-tabular">
-                      {acc.currency}{acc.balance.toLocaleString('en-IN')}
-                      {acc.is_default === 1 ? ' · Default' : ''}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {acc.is_default !== 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleSetDefaultAccount(acc.id)}
-                      className="min-h-[44px] px-2.5 rounded-lg type-caption font-medium text-[var(--accent)] hover:bg-[var(--accent-subtle)] cursor-pointer"
-                    >
-                      Set default
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    aria-label={`Edit ${acc.name} wallet`}
-                    onClick={() => handleOpenEditAccount(acc)}
-                    className="min-w-[44px] min-h-[44px] rounded-[16px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center cursor-pointer"
-                  >
-                    <PencilSimple className="w-4 h-4" />
-                  </button>
-                  {acc.is_default !== 1 && (
-                    <button
-                      type="button"
-                      aria-label={`Delete ${acc.name} wallet`}
-                      onClick={() => {
-                        triggerHaptic(12);
-                        setAccountToDelete(acc);
-                      }}
-                      className="min-w-[44px] min-h-[44px] rounded-[16px] text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] flex items-center justify-center cursor-pointer"
-                    >
-                      <Trash className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-
-            <div className="px-4 py-2.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                leftIcon={<Plus className="w-4 h-4" />}
-                onClick={handleOpenAddAccount}
-                className="w-full min-h-[44px]"
-              >
-                Add wallet
-              </Button>
-            </div>
           </GroupedList>
 
           {/* 4. Automation */}
@@ -654,74 +564,213 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             />
           </GroupedList>
 
-          {/* 5. Backup & Restore */}
-          <GroupedList title="Backup & restore">
-            <GroupedRow
-              icon={<Database className="w-5 h-5" />}
-              title="Backups"
-              onClick={() => {
-                triggerHaptic(10);
-                setIsDataManagerOpen(true);
-              }}
-            />
-          </GroupedList>
-
-          {/* 6. Advanced */}
-          <GroupedList title="Advanced">
-            <GroupedRow
-              icon={<BookOpen className="w-5 h-5" />}
-              title="Category rules"
+          {/* 5. Advanced (collapsed by default) */}
+          <GroupedList>
+            <button
+              type="button"
+              aria-expanded={isAdvancedOpen}
+              aria-controls="settings-advanced-panel"
               onClick={() => {
                 triggerHaptic(8);
-                setIsLearnedRulesOpen(true);
+                setIsAdvancedOpen((open) => !open);
               }}
-            />
+              className="w-full px-4 min-h-[52px] flex items-center justify-between gap-3 transition-colors select-none hover:bg-[color-mix(in_oklab,var(--text-primary)_3%,transparent)] active:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
+            >
+              <span className="flex items-center gap-3 flex-1 min-w-0 py-2">
+                <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--accent-subtle)] text-[var(--accent)]">
+                  <SlidersHorizontal className="w-5 h-5" />
+                </span>
+                <span className="type-subhead font-medium text-[var(--text-primary)] break-words leading-snug">
+                  Advanced
+                </span>
+              </span>
+              <CaretDown
+                className={`w-4 h-4 text-[var(--text-tertiary)] shrink-0 ${
+                  prefersReducedMotion ? '' : 'transition-transform duration-200'
+                } ${isAdvancedOpen ? 'rotate-180' : ''}`}
+                weight="bold"
+                aria-hidden="true"
+              />
+            </button>
 
-            <GroupedRow
-              icon={<Clock className="w-5 h-5" />}
-              title="Reminder history"
-              rightElement={
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setIsReminderLogOpen(true)}
-                  className="min-h-[44px] px-3"
+            <AnimatePresence initial={false}>
+              {isAdvancedOpen && (
+                <motion.div
+                  key="advanced-panel"
+                  id="settings-advanced-panel"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0.12 : 0.18 }}
+                  className="divide-y divide-[var(--glass-border)]"
                 >
-                  History
-                </Button>
-              }
-            />
+                  <GroupedRow
+                    icon={<SlidersHorizontal className="w-5 h-5" />}
+                    title="Category budgets"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      setIsBudgetsSheetOpen(true);
+                    }}
+                  />
 
-            <GroupedRow
-              icon={<FileText className="w-5 h-5" />}
-              title="Export error log"
-              rightElement={
-                isExportingLogs ? (
-                  <span className="type-caption text-[var(--text-secondary)]">Exporting...</span>
-                ) : undefined
-              }
-              onClick={handleExportLogs}
-            />
+                  {/* Cash / wallets */}
+                  <div className="p-3.5 space-y-2">
+                    <div className="type-caption font-semibold text-[var(--text-tertiary)] select-none px-0.5">
+                      Cash / wallets
+                    </div>
+                    <Input
+                      label={`Monthly budget (${currency})`}
+                      type="number"
+                      inputMode="decimal"
+                      enterKeyHint="done"
+                      placeholder="30000"
+                      value={budget}
+                      aria-label="Monthly budget"
+                      error={budgetError}
+                      suffixText={savedField === 'budget' ? 'Saved' : undefined}
+                      className="border-[var(--border-subtle)]"
+                      onChange={(e) => setBudget(e.target.value)}
+                      onBlur={() => void commitBudget(budget, true)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                      }}
+                    />
+                  </div>
 
-            <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="type-subhead font-medium text-[var(--semantic-expense)] min-w-0">
-                Erase all data
-              </div>
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                leftIcon={<ArrowCounterClockwise className="w-4 h-4" />}
-                className="min-h-[44px] shrink-0"
-                onClick={() => {
-                  triggerHaptic(15);
-                  setIsResetConfirmOpen(true);
-                }}
-              >
-                Erase all data
-              </Button>
-            </div>
+                  {accounts.map((acc) => (
+                    <div
+                      key={acc.id}
+                      className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 select-none min-w-0"
+                    >
+                      <div className="flex items-center gap-3 flex-1 min-w-[140px]">
+                        <div className="w-9 h-9 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center text-[var(--accent)] shrink-0">
+                          {getAccountIcon(acc.type)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="type-subhead font-medium text-[var(--text-primary)] break-words leading-snug">
+                            {acc.name}
+                          </div>
+                          <div className="type-footnote text-[var(--text-secondary)] font-tabular">
+                            {acc.currency}{acc.balance.toLocaleString('en-IN')}
+                            {acc.is_default === 1 ? ' · Default' : ''}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {acc.is_default !== 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleSetDefaultAccount(acc.id)}
+                            className="min-h-[44px] px-2.5 rounded-lg type-caption font-medium text-[var(--accent)] hover:bg-[var(--accent-subtle)] cursor-pointer"
+                          >
+                            Set default
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Edit ${acc.name} wallet`}
+                          onClick={() => handleOpenEditAccount(acc)}
+                          className="min-w-[44px] min-h-[44px] rounded-[16px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center cursor-pointer"
+                        >
+                          <PencilSimple className="w-4 h-4" />
+                        </button>
+                        {acc.is_default !== 1 && (
+                          <button
+                            type="button"
+                            aria-label={`Delete ${acc.name} wallet`}
+                            onClick={() => {
+                              triggerHaptic(12);
+                              setAccountToDelete(acc);
+                            }}
+                            className="min-w-[44px] min-h-[44px] rounded-[16px] text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] flex items-center justify-center cursor-pointer"
+                          >
+                            <Trash className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="px-4 py-2.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Plus className="w-4 h-4" />}
+                      onClick={handleOpenAddAccount}
+                      className="w-full min-h-[44px]"
+                    >
+                      Add wallet
+                    </Button>
+                  </div>
+
+                  <GroupedRow
+                    icon={<Database className="w-5 h-5" />}
+                    title="Backups"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setIsDataManagerOpen(true);
+                    }}
+                  />
+
+                  <GroupedRow
+                    icon={<BookOpen className="w-5 h-5" />}
+                    title="Category rules"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      setIsLearnedRulesOpen(true);
+                    }}
+                  />
+
+                  <GroupedRow
+                    icon={<Clock className="w-5 h-5" />}
+                    title="Reminder history"
+                    rightElement={
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setIsReminderLogOpen(true)}
+                        className="min-h-[44px] px-3"
+                      >
+                        History
+                      </Button>
+                    }
+                  />
+
+                  <GroupedRow
+                    icon={<FileText className="w-5 h-5" />}
+                    title="Export error log"
+                    rightElement={
+                      isExportingLogs ? (
+                        <span className="type-caption text-[var(--text-secondary)]">Exporting...</span>
+                      ) : undefined
+                    }
+                    onClick={handleExportLogs}
+                  />
+
+                  <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="type-subhead font-medium text-[var(--semantic-expense)] min-w-0">
+                      Erase all data
+                    </div>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      leftIcon={<ArrowCounterClockwise className="w-4 h-4" />}
+                      className="min-h-[44px] shrink-0"
+                      onClick={() => {
+                        triggerHaptic(15);
+                        setIsResetConfirmOpen(true);
+                      }}
+                    >
+                      Erase all data
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </GroupedList>
         </div>
       </div>

@@ -85,7 +85,7 @@ export function SegmentedControl<T extends string = string>({
               }`}
             >
               {option.icon && <span className="shrink-0">{option.icon}</span>}
-              <span className="truncate">{option.label}</span>
+              {option.label && <span className="truncate">{option.label}</span>}
             </span>
           </button>
         );
