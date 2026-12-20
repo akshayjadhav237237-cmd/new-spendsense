@@ -345,7 +345,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 {/* Modal Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle,hsl(var(--border)))]">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-[16px] bg-primary/20 text-primary flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-[16px] bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] text-[var(--accent)] flex items-center justify-center">
                       <RotateCcw className="w-4 h-4" />
                     </div>
                     <div>
@@ -377,7 +377,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 {/* Loading State */}
                 {this.state.isLoadingBackups ? (
                   <div className="py-8 flex flex-col items-center justify-center text-center">
-                    <CircleNotch className="w-6 h-6 animate-spin text-primary mb-2" />
+                    <CircleNotch className="w-6 h-6 animate-spin text-[var(--accent)] mb-2" />
                     <p className="text-xs text-[var(--text-secondary,hsl(var(--muted-foreground)))]">
                       Looking for backups...
                     </p>

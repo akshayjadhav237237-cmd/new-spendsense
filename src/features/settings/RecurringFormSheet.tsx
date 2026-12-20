@@ -187,7 +187,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="p-3 rounded-[16px] bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+          <div className="p-3 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] text-xs font-medium">
             {error}
           </div>
         )}
@@ -207,7 +207,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
         {/* 2. Frequency Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground select-none">
+          <label className="text-xs font-semibold text-[var(--text-secondary)] select-none">
             Frequency
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -220,8 +220,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   onClick={() => setFrequency(f.id)}
                   className={`p-2.5 rounded-[16px] border text-left transition-all ${
                     isSelected
-                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] ring-1 ring-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <div className="text-xs font-semibold">{f.label}</div>
@@ -236,7 +236,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
         <div className="space-y-1.5">
           <label
             htmlFor="rec-next-due-date"
-            className="text-xs font-semibold text-muted-foreground select-none flex items-center gap-1.5"
+            className="text-xs font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5"
           >
             <Calendar className="w-3.5 h-3.5 stroke-[2]" />
             <span>Next due</span>
@@ -247,13 +247,13 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
             required
             value={dueDateStr}
             onChange={(e) => setDueDateStr(e.target.value)}
-            className="w-full min-h-[44px] h-11 px-3.5 py-2 text-sm rounded-[16px] transition-all duration-150 bg-card text-foreground border border-input shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-ring"
+            className="w-full min-h-[44px] h-11 px-3.5 py-2 text-sm rounded-[16px] transition-all duration-150 bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:border-[var(--accent)]"
           />
         </div>
 
         {/* 4. Category Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground select-none flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5">
             <Tag className="w-3.5 h-3.5 stroke-[2]" />
             <span>Category</span>
           </label>
@@ -267,8 +267,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   onClick={() => setCategoryId(cat.id)}
                   className={`p-2 rounded-[16px] border text-center flex flex-col items-center justify-center gap-1 transition-all ${
                     isSelected
-                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] ring-1 ring-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <CategoryIcon category={cat.name || cat.icon || 'Coins'} size={20} />
@@ -283,7 +283,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
         {/* 5. Account / Wallet Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground select-none flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-[var(--text-secondary)] select-none flex items-center gap-1.5">
             <Wallet className="w-3.5 h-3.5 stroke-[2]" />
             <span>Paid from</span>
           </label>
@@ -297,8 +297,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   onClick={() => setAccountId(acc.id)}
                   className={`p-2.5 rounded-[16px] border text-left flex items-center justify-between transition-all ${
                     isSelected
-                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] ring-1 ring-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <div className="min-w-0 pr-1">

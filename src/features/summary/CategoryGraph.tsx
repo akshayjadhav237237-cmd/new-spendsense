@@ -53,9 +53,9 @@ export interface CategoryGraphProps {
 }
 
 const CATEGORY_SERIES_COLORS = [
-  'hsl(var(--primary))',
   'var(--accent)',
-  'hsl(var(--muted-foreground))',
+  'var(--accent)',
+  'var(--text-secondary)',
 ];
 
 export const CategoryGraph: React.FC<CategoryGraphProps> = ({
@@ -246,7 +246,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
 
   if (loading) {
     return (
-      <div className="w-full h-56 rounded-[16px] glass-flat animate-pulse flex items-center justify-center text-muted-foreground type-caption">
+      <div className="w-full h-56 rounded-[16px] glass-flat animate-pulse flex items-center justify-center text-[var(--text-secondary)] type-caption">
         Loading...
       </div>
     );
@@ -255,11 +255,11 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
   if (seriesList.length === 0) {
     return (
       <div className="p-6 rounded-[24px] glass-flat text-center space-y-2">
-        <div className="w-10 h-10 mx-auto rounded-[12px] bg-muted/50 text-muted-foreground border border-border flex items-center justify-center">
+        <div className="w-10 h-10 mx-auto rounded-[12px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)] flex items-center justify-center">
           <Stack size={20} weight="regular" />
         </div>
-        <h4 className="type-headline text-foreground">Nothing spent yet</h4>
-        <p className="type-caption text-muted-foreground max-w-xs mx-auto">
+        <h4 className="type-headline text-[var(--text-primary)]">Nothing spent yet</h4>
+        <p className="type-caption text-[var(--text-secondary)] max-w-xs mx-auto">
           No expenses in {periodName}.
         </p>
       </div>
@@ -285,8 +285,8 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
               onClick={() => toggleSeries(series.id)}
               className={`min-h-[44px] px-3.5 py-1.5 rounded-[12px] type-caption font-semibold flex items-center gap-2 transition-all duration-200 select-none border ${
                 isHidden
-                  ? 'bg-muted/30 border-transparent text-muted-foreground opacity-50'
-                  : 'glass-flat text-foreground shadow-xs'
+                  ? 'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border-transparent text-[var(--text-secondary)] opacity-50'
+                  : 'glass-flat text-[var(--text-primary)] shadow-xs'
               }`}
             >
               <span className="inline-flex shrink-0" style={{ color: series.color }}>
@@ -317,7 +317,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
                     y1={yPos}
                     x2={svgWidth - paddingRight}
                     y2={yPos}
-                    stroke="hsl(var(--border))"
+                    stroke="var(--border-subtle)"
                     strokeWidth="1"
                     strokeOpacity="0.7"
                   />
@@ -358,7 +358,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
               y1={paddingTop}
               x2={activePoint.svgX}
               y2={height - paddingBottom}
-              stroke="hsl(var(--primary))"
+              stroke="var(--accent)"
               strokeWidth="1"
               strokeOpacity="0.35"
               strokeDasharray="3 3"
@@ -411,7 +411,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
                         cx={xPos}
                         cy={yPos}
                         r={isPointActive ? 5.5 : 3}
-                        fill={isPointActive ? series.color : 'hsl(var(--card))'}
+                        fill={isPointActive ? series.color : 'var(--bg-surface)'}
                         stroke={series.color}
                         strokeWidth={isPointActive ? 2.5 : 1.5}
                         className="transition-all duration-150 pointer-events-none"
@@ -469,19 +469,19 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
       {activePoint && (
         <div className="flex items-center justify-between px-3.5 py-2 rounded-[16px] glass-flat type-caption shadow-xs">
           <div className="flex items-center gap-2">
-            <ChartBar size={20} className="text-primary" />
-            <span className="text-muted-foreground">
-              <strong className="text-foreground">{activePoint.seriesName}</strong> on{' '}
-              <strong className="text-foreground">{activePoint.dateStr}</strong>:
+            <ChartBar size={20} className="text-[var(--accent)]" />
+            <span className="text-[var(--text-secondary)]">
+              <strong className="text-[var(--text-primary)]">{activePoint.seriesName}</strong> on{' '}
+              <strong className="text-[var(--text-primary)]">{activePoint.dateStr}</strong>:
             </span>
-            <span className="font-bold font-tabular text-foreground">
+            <span className="font-bold font-tabular text-[var(--text-primary)]">
               {formatINR(activePoint.amount, { showDecimals: false })}
             </span>
           </div>
           <button
             type="button"
             onClick={handleDismissTooltip}
-            className="min-h-[44px] min-w-[44px] -my-2 -mr-2 flex items-center justify-center rounded-[12px] text-muted-foreground hover:text-foreground transition-colors"
+            className="min-h-[44px] min-w-[44px] -my-2 -mr-2 flex items-center justify-center rounded-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             title="Clear selection"
             aria-label="Clear selection"
           >

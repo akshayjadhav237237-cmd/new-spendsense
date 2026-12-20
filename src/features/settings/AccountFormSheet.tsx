@@ -133,7 +133,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="p-3 rounded-[16px] bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+          <div className="p-3 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] text-xs font-medium">
             {error}
           </div>
         )}
@@ -150,7 +150,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
 
         {/* 2. Account Type Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-muted-foreground select-none">
+          <label className="text-xs font-semibold text-[var(--text-secondary)] select-none">
             Account type
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -164,17 +164,17 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
                   onClick={() => setType(t.id)}
                   className={`p-3 rounded-[16px] border text-left flex items-start gap-2.5 transition-all ${
                     isSelected
-                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] ring-1 ring-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <Icon className="w-5 h-5 stroke-[2] shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-foreground flex items-center justify-between">
+                    <div className="text-xs font-semibold text-[var(--text-primary)] flex items-center justify-between">
                       <span>{t.label}</span>
                       {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
                     </div>
-                    <div className="text-[12px] text-muted-foreground truncate mt-0.5">
+                    <div className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5">
                       {t.desc}
                     </div>
                   </div>
@@ -197,12 +197,12 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
         />
 
         {/* 4. Set Default Account */}
-        <div className="p-3 rounded-[16px] bg-card border border-border flex items-center justify-between gap-2">
+        <div className="p-3 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between gap-2">
           <div className="space-y-0.5 pr-2 min-w-0">
-            <span className="text-xs font-semibold text-foreground">
+            <span className="text-xs font-semibold text-[var(--text-primary)]">
               Use by default
             </span>
-            <p className="text-[12px] text-muted-foreground">
+            <p className="text-[12px] text-[var(--text-secondary)]">
               New expenses use this account.
             </p>
           </div>

@@ -171,7 +171,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
     return (
       <div className="p-6">
         <EmptyState
-          icon={<AlertCircle className="w-10 h-10 text-destructive" />}
+          icon={<AlertCircle className="w-10 h-10 text-[var(--semantic-expense-fg)]" />}
           title="Person not found"
           description={error?.message || "Could not retrieve the requested borrower's profile."}
           action={
@@ -209,29 +209,29 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
   }[grade];
 
   return (
-    <div className="flex flex-col gap-5 pb-6 text-foreground">
+    <div className="flex flex-col gap-5 pb-6 text-[var(--text-primary)]">
       {/* 1. Header with Avatar, Details & Quick Remind */}
-      <div className="flex flex-col gap-3 p-4 rounded-[24px] border border-border bg-card shadow-sm">
+      <div className="flex flex-col gap-3 p-4 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Avatar name={borrower.name} size="xl" className="shadow-sm" />
             <div className="flex flex-col min-w-0">
-              <h2 className="text-xl font-bold truncate text-foreground">
+              <h2 className="text-xl font-bold truncate text-[var(--text-primary)]">
                 {borrower.name}
               </h2>
               {borrower.phone ? (
                 <a
                   href={`tel:${borrower.phone.replace(/[^\d+]/g, '')}`}
-                  className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors min-h-[44px] py-1"
+                  className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors min-h-[44px] py-1"
                 >
                   <Phone className="w-3.5 h-3.5 shrink-0" />
                   <span>{borrower.phone}</span>
                 </a>
               ) : (
-                <span className="text-xs text-muted-foreground">No phone recorded</span>
+                <span className="text-xs text-[var(--text-secondary)]">No phone recorded</span>
               )}
               {borrower.email && (
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground py-0.5">
+                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] py-0.5">
                   <Mail className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{borrower.email}</span>
                 </div>
@@ -247,13 +247,13 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               onClick={() => (isEditing ? setIsEditing(false) : startEditing())}
               className="min-h-[44px] min-w-[44px]"
             >
-              <Edit2 className="w-4 h-4 text-muted-foreground" />
+              <Edit2 className="w-4 h-4 text-[var(--text-secondary)]" />
             </IconButton>
           </div>
         </div>
 
         {borrower.notes && !isEditing && (
-          <div className="p-2.5 rounded-[16px] bg-secondary/50 text-xs text-muted-foreground italic border border-border/50">
+          <div className="p-2.5 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-xs text-[var(--text-secondary)] italic border border-[var(--border-subtle)]">
             "{borrower.notes}"
           </div>
         )}
@@ -284,14 +284,14 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
       {/* Inline Edit Form Drawer */}
       {isEditing && (
-        <div className="p-4 rounded-[24px] border border-primary/30 bg-primary/5 flex flex-col gap-3">
+        <div className="p-4 rounded-[24px] border border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)] bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-primary uppercase">
+            <span className="text-xs font-semibold text-[var(--accent)] uppercase">
               Edit details
             </span>
             <button
               onClick={() => setIsEditing(false)}
-              className="text-xs text-muted-foreground hover:text-foreground"
+              className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Cancel
             </button>
@@ -309,7 +309,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             value={editPhone}
             onChange={(e) => setEditPhone(e.target.value)}
             placeholder="10-digit mobile number"
-            prefixIcon={<Phone className="w-4 h-4 text-muted-foreground" />}
+            prefixIcon={<Phone className="w-4 h-4 text-[var(--text-secondary)]" />}
           />
 
           <Input
@@ -318,17 +318,17 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             value={editEmail}
             onChange={(e) => setEditEmail(e.target.value)}
             placeholder="name@example.com"
-            prefixIcon={<Mail className="w-4 h-4 text-muted-foreground" />}
+            prefixIcon={<Mail className="w-4 h-4 text-[var(--text-secondary)]" />}
           />
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-foreground">Notes</label>
+            <label className="text-xs font-medium text-[var(--text-primary)]">Notes</label>
             <textarea
               value={editNotes}
               onChange={(e) => setEditNotes(e.target.value)}
               placeholder="Anything to remember"
               rows={2}
-              className="w-full rounded-[16px] border border-input bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
             />
           </div>
 
@@ -359,8 +359,8 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       <div className="p-4 rounded-[24px] glass-flat flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle size={20} className="text-primary" />
-            <span className="font-semibold text-sm text-foreground">
+            <CheckCircle size={20} className="text-[var(--accent)]" />
+            <span className="font-semibold text-sm text-[var(--text-primary)]">
               Pays back
             </span>
           </div>
@@ -368,7 +368,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
           <button
             type="button"
             onClick={() => setShowFormulaInfo(!showFormulaInfo)}
-            className="min-h-[44px] min-w-[44px] px-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors inline-flex items-center justify-center gap-1 text-xs"
+            className="min-h-[44px] min-w-[44px] px-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] transition-colors inline-flex items-center justify-center gap-1 text-xs"
             aria-label="How this score works"
           >
             <HelpCircle className="w-4 h-4" />
@@ -380,16 +380,16 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-[var(--accent-subtle)]">
           <div className="flex items-center gap-3">
             <div
-              className={`px-1 py-1.5 font-bold type-title flex items-baseline gap-1 text-foreground`}
+              className={`px-1 py-1.5 font-bold type-title flex items-baseline gap-1 text-[var(--text-primary)]`}
             >
               <span>{score}</span>
-              <span className="type-caption font-medium text-muted-foreground">/100</span>
+              <span className="type-caption font-medium text-[var(--text-secondary)]">/100</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-semibold text-foreground">
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
                 {scoreColors.label}
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-[var(--text-secondary)]">
                 {score >= 80
                   ? 'Pays back on time'
                   : score >= 50
@@ -402,19 +402,19 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
         {/* Formula Explainer Info Tooltip Box */}
         {showFormulaInfo && (
-          <div className="p-3.5 rounded-[16px] border border-primary/25 bg-primary/5 text-xs flex flex-col gap-2">
-            <div className="flex items-center justify-between font-semibold text-foreground">
+          <div className="p-3.5 rounded-[16px] border border-[color:color-mix(in_oklab,var(--accent)_25%,transparent)] bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] text-xs flex flex-col gap-2">
+            <div className="flex items-center justify-between font-semibold text-[var(--text-primary)]">
               <span>How this score works</span>
               <button
                 type="button"
                 aria-label="Close formula info"
                 onClick={() => setShowFormulaInfo(false)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            <div className="text-muted-foreground leading-relaxed flex flex-col gap-1">
+            <div className="text-[var(--text-secondary)] leading-relaxed flex flex-col gap-1">
               <div>
                 • <strong>Starts at</strong> 100 points
               </div>
@@ -431,8 +431,8 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
             </div>
 
             {breakdown && (
-              <div className="mt-1 pt-2 border-t border-border/60 text-[12px] flex flex-col gap-1 text-foreground">
-                <span className="font-semibold text-muted-foreground text-[12px]">
+              <div className="mt-1 pt-2 border-t border-[var(--border-subtle)] text-[12px] flex flex-col gap-1 text-[var(--text-primary)]">
+                <span className="font-semibold text-[var(--text-secondary)] text-[12px]">
                   For {borrower.name}
                 </span>
                 <div className="flex justify-between">
@@ -463,7 +463,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                     <span className="font-mono">-{breakdown.unpaidOverduePenalty} pts</span>
                   </div>
                 )}
-                <div className="flex justify-between font-bold pt-1 border-t border-border/40">
+                <div className="flex justify-between font-bold pt-1 border-t border-[var(--border-subtle)]">
                   <span>Score</span>
                   <span className="font-mono">{score}/100</span>
                 </div>
@@ -476,7 +476,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         <div className="flex flex-wrap gap-2 pt-1">
           <Chip
             variant="default"
-            className="bg-card"
+            className="bg-[var(--bg-surface)]"
             icon={<CheckCircle2 className="w-3.5 h-3.5 text-[var(--semantic-success-fg)]" />}
           >
             {stats?.onTimePercentage ?? 100}% on time
@@ -484,7 +484,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
           <Chip
             variant="default"
-            className="bg-card"
+            className="bg-[var(--bg-surface)]"
             icon={<Clock className="w-3.5 h-3.5 text-[var(--accent)]" />}
           >
             {stats?.averageDaysToRepay !== null && stats?.averageDaysToRepay !== undefined
@@ -492,11 +492,11 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               : 'No repayments yet'}
           </Chip>
 
-          <Chip variant="default" className="bg-card">
+          <Chip variant="default" className="bg-[var(--bg-surface)]">
             {breakdown?.activeLoansCount ?? 0} open
           </Chip>
 
-          <Chip variant="default" className="bg-card">
+          <Chip variant="default" className="bg-[var(--bg-surface)]">
             {breakdown?.settledLoansCount ?? 0} settled
           </Chip>
         </div>
@@ -505,16 +505,16 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       {/* 3. Financial summary */}
       <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--glass-border)]">
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-foreground truncate">{formatINR(stats?.totalLent || 0, { showDecimals: false })}</div>
-          <div className="type-caption text-muted-foreground mt-0.5">Lent</div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">{formatINR(stats?.totalLent || 0, { showDecimals: false })}</div>
+          <div className="type-caption text-[var(--text-secondary)] mt-0.5">Lent</div>
         </div>
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-foreground truncate">{formatINR(stats?.totalReturned || 0, { showDecimals: false })}</div>
-          <div className="type-caption text-muted-foreground mt-0.5">Returned</div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">{formatINR(stats?.totalReturned || 0, { showDecimals: false })}</div>
+          <div className="type-caption text-[var(--text-secondary)] mt-0.5">Returned</div>
         </div>
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-foreground truncate">{formatINR(stats?.outstandingBalance || 0, { showDecimals: false })}</div>
-          <div className="type-caption text-muted-foreground mt-0.5">Owed</div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">{formatINR(stats?.outstandingBalance || 0, { showDecimals: false })}</div>
+          <div className="type-caption text-[var(--text-secondary)] mt-0.5">Owed</div>
         </div>
       </div>
 
@@ -524,9 +524,9 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         size="md"
         fullWidth
         onClick={handleOpenStatement}
-        className="min-h-[44px] justify-between border-primary/30 hover:bg-primary/5 text-foreground"
-        leftIcon={<FileText className="w-4 h-4 text-primary" />}
-        rightIcon={<ExternalLink className="w-4 h-4 text-muted-foreground" />}
+        className="min-h-[44px] justify-between border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)] hover:opacity-90 text-[var(--text-primary)]"
+        leftIcon={<FileText className="w-4 h-4 text-[var(--accent)]" />}
+        rightIcon={<ExternalLink className="w-4 h-4 text-[var(--text-secondary)]" />}
       >
         <span>Make a statement</span>
       </Button>
@@ -534,19 +534,19 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       {/* 5. Unified Chronological Timeline */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
-          <h3 className="text-xs font-semibold text-muted-foreground">
+          <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
             Timeline ({timeline.length})
           </h3>
-          <span className="text-[12px] text-muted-foreground">Newest first</span>
+          <span className="text-[12px] text-[var(--text-secondary)]">Newest first</span>
         </div>
 
         {timeline.length === 0 ? (
-          <div className="p-8 text-center border border-dashed border-border rounded-[24px] bg-card/40 flex flex-col items-center gap-2">
-            <Calendar className="w-8 h-8 text-muted-foreground/60" />
-            <span className="text-sm font-medium text-foreground">
+          <div className="p-8 text-center border border-dashed border-[var(--border-subtle)] rounded-[24px] bg-[var(--bg-glass)] flex flex-col items-center gap-2">
+            <Calendar className="w-8 h-8 text-[var(--text-tertiary)]" />
+            <span className="text-sm font-medium text-[var(--text-primary)]">
               No history yet
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs text-[var(--text-secondary)]">
               Loans and repayments will show up here.
             </span>
           </div>
@@ -557,7 +557,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               return (
                 <div key={event.id} className="flex flex-col gap-1 group">
                   {/* Event Content Card */}
-                  <div className="p-3.5 rounded-[16px] border border-border bg-card shadow-xs flex items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
@@ -575,20 +575,20 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
 
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-foreground">
+                          <span className="text-xs font-semibold text-[var(--text-primary)]">
                             {isLoan ? 'Lent' : 'Paid back'}
                           </span>
                           {isLoan && event.dueDate && (
-                            <span className="text-[12px] text-muted-foreground">
+                            <span className="text-[12px] text-[var(--text-secondary)]">
                               Due: {formatIndianDate(event.dueDate, 'short')}
                             </span>
                           )}
                         </div>
-                        <span className="text-[12px] text-muted-foreground">
+                        <span className="text-[12px] text-[var(--text-secondary)]">
                           {formatIndianDate(event.date, 'medium')}
                         </span>
                         {event.note && (
-                          <span className="text-xs text-foreground/80 mt-0.5 truncate">
+                          <span className="text-xs text-[var(--text-secondary)] mt-0.5 truncate">
                             {event.note}
                           </span>
                         )}
@@ -606,7 +606,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                         {isLoan ? '+' : '-'}
                         {formatINR(event.amount)}
                       </span>
-                      <span className="text-[12px] text-muted-foreground mt-0.5">
+                      <span className="text-[12px] text-[var(--text-secondary)] mt-0.5">
                         Bal: {formatINR(event.remainingBalance)}
                       </span>
                     </div>

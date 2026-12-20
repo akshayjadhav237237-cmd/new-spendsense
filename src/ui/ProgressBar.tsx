@@ -65,9 +65,9 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   return (
     <div className={cn('w-full flex flex-col gap-1.5', className)} {...props}>
       {(label || showValue) && (
-        <div className="flex items-center justify-between text-xs font-medium text-muted-foreground select-none">
+        <div className="flex items-center justify-between text-xs font-medium text-[var(--text-secondary)] select-none">
           {label && <span className="truncate">{label}</span>}
-          {showValue && <span className="font-semibold text-foreground ml-auto">{formatText()}</span>}
+          {showValue && <span className="font-semibold text-[var(--text-primary)] ml-auto">{formatText()}</span>}
         </div>
       )}
 
@@ -78,7 +78,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         aria-valuemax={safeMax}
         aria-label={label || 'Progress'}
         className={cn(
-          'w-full bg-muted/80 rounded-full overflow-hidden relative shadow-inner',
+          'w-full bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] rounded-full overflow-hidden relative shadow-inner',
           {
             'h-1.5': size === 'sm',
             'h-2.5': size === 'md',

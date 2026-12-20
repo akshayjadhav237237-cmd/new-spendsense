@@ -178,7 +178,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
 
   if (loading) {
     return (
-      <div className="w-full h-56 rounded-[16px] glass-flat animate-pulse flex items-center justify-center text-muted-foreground type-caption">
+      <div className="w-full h-56 rounded-[16px] glass-flat animate-pulse flex items-center justify-center text-[var(--text-secondary)] type-caption">
         Loading...
       </div>
     );
@@ -187,11 +187,11 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
   if (!hasTransactions) {
     return (
       <div className="p-6 rounded-[24px] glass-flat text-center space-y-2">
-        <div className="w-10 h-10 mx-auto rounded-[12px] bg-muted/50 text-muted-foreground border border-border flex items-center justify-center">
+        <div className="w-10 h-10 mx-auto rounded-[12px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)] flex items-center justify-center">
           <ChartLine size={20} weight="regular" />
         </div>
-        <h4 className="type-headline text-foreground">No expenses in 90 days</h4>
-        <p className="type-caption text-muted-foreground max-w-xs mx-auto">
+        <h4 className="type-headline text-[var(--text-primary)]">No expenses in 90 days</h4>
+        <p className="type-caption text-[var(--text-secondary)] max-w-xs mx-auto">
           Nothing in the last 90 days yet.
         </p>
       </div>
@@ -219,7 +219,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
                     y1={yPos}
                     x2={svgWidth - paddingRight}
                     y2={yPos}
-                    stroke="hsl(var(--border))"
+                    stroke="var(--border-subtle)"
                     strokeWidth="1"
                     strokeOpacity="0.7"
                   />
@@ -260,7 +260,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
           <path
             d={linePathD}
             fill="none"
-            stroke="hsl(var(--primary))"
+            stroke="var(--accent)"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -288,7 +288,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
               y1={paddingTop}
               x2={activePoint.svgX}
               y2={height - paddingBottom}
-              stroke="hsl(var(--primary))"
+              stroke="var(--accent)"
               strokeWidth="1"
               strokeOpacity="0.35"
               strokeDasharray="3 3"
@@ -311,8 +311,8 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
                     cx={xPos}
                     cy={yPos}
                     r={isPointActive ? 5.5 : 2.5}
-                    fill={isPointActive ? 'hsl(var(--primary))' : 'hsl(var(--card))'}
-                    stroke="hsl(var(--primary))"
+                    fill={isPointActive ? 'var(--accent)' : 'var(--bg-surface)'}
+                    stroke="var(--accent)"
                     strokeWidth={isPointActive ? 2.5 : 1.5}
                     className="transition-all duration-150 pointer-events-none"
                   />
@@ -361,21 +361,21 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
       {activePoint && (
         <div className="flex items-center justify-between px-3.5 py-2 rounded-[16px] glass-flat type-caption shadow-xs">
           <div className="flex items-center gap-2">
-            <ChartLine size={20} className="text-primary" />
-            <span className="text-muted-foreground">
+            <ChartLine size={20} className="text-[var(--accent)]" />
+            <span className="text-[var(--text-secondary)]">
               Spent on{' '}
-              <strong className="text-foreground">
+              <strong className="text-[var(--text-primary)]">
                 {new Date(activePoint.timestamp).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
               </strong>
             </span>
-            <span className="font-bold font-tabular text-foreground">
+            <span className="font-bold font-tabular text-[var(--text-primary)]">
               {formatINR(activePoint.total, { showDecimals: false })}
             </span>
           </div>
           <button
             type="button"
             onClick={handleDismissTooltip}
-            className="min-h-[44px] min-w-[44px] -my-2 -mr-2 flex items-center justify-center rounded-[12px] text-muted-foreground hover:text-foreground transition-colors"
+            className="min-h-[44px] min-w-[44px] -my-2 -mr-2 flex items-center justify-center rounded-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             title="Clear selection"
             aria-label="Clear selection"
           >

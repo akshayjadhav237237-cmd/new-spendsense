@@ -135,8 +135,8 @@ export const BackupsList: React.FC<BackupsListProps> = ({
   if (isLoading) {
     return (
       <div className={cn('py-12 flex flex-col items-center justify-center gap-3', className)}>
-        <Database className="w-8 h-8 text-primary animate-pulse stroke-[1.5]" />
-        <p className="text-sm text-muted-foreground">Loading backups...</p>
+        <Database className="w-8 h-8 text-[var(--accent)] animate-pulse stroke-[1.5]" />
+        <p className="text-sm text-[var(--text-secondary)]">Loading backups...</p>
       </div>
     );
   }
@@ -145,7 +145,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
     return (
       <div className={cn('py-6', className)}>
         <EmptyState
-          icon={<HardDrive className="w-9 h-9 text-muted-foreground stroke-[1.5]" />}
+          icon={<HardDrive className="w-9 h-9 text-[var(--text-secondary)] stroke-[1.5]" />}
           title="No backups yet"
           description="SpendSense saves a backup each day you open it. You can also make one now."
         />
@@ -161,7 +161,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         return (
           <div
             key={bkp.id}
-            className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-[16px] bg-card border border-border shadow-sm gap-3.5 transition-all hover:border-primary/30"
+            className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm gap-3.5 transition-all hover:border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)]"
           >
             {/* Backup Info */}
             <div className="flex items-start gap-3 min-w-0">
@@ -169,8 +169,8 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                 className={cn(
                   'w-10 h-10 rounded-[16px] flex items-center justify-center shrink-0 border select-none',
                   isAuto
-                    ? 'bg-secondary text-secondary-foreground border-border'
-                    : 'bg-primary/10 text-primary border-primary/20'
+                    ? 'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] border-[var(--border-subtle)]'
+                    : 'bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]'
                 )}
               >
                 {isAuto ? (
@@ -182,7 +182,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
 
               <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="text-sm font-semibold text-foreground tracking-tight truncate">
+                  <h4 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight truncate">
                     {formatDateTime(bkp.created_at)}
                   </h4>
                   <Pill
@@ -194,7 +194,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                   </Pill>
                 </div>
 
-                <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)] flex-wrap">
                   <span className="flex items-center gap-1">
                     <Layers className="w-3.5 h-3.5 stroke-[1.5]" />
                     {bkp.record_count} records
@@ -214,7 +214,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                className="min-h-[44px] px-2.5 text-xs font-medium gap-1.5 hover:border-primary/50 hover:text-primary"
+                className="min-h-[44px] px-2.5 text-xs font-medium gap-1.5 hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
                 onClick={() => {
                   setRestoreProgress(null);
                   setRestoreTarget(bkp);
@@ -229,7 +229,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="min-h-[44px] min-w-[44px] p-0 text-muted-foreground hover:text-foreground"
+                className="min-h-[44px] min-w-[44px] p-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 isLoading={downloadingId === bkp.id}
                 onClick={() => handleDownloadBackup(bkp)}
                 title={`Export portable backup to Documents/${DEVICE_BACKUP_FOLDER}/`}
@@ -241,7 +241,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
               <Button
                 variant="ghost"
                 size="sm"
-                className="min-h-[44px] min-w-[44px] p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                className="min-h-[44px] min-w-[44px] p-0 text-[var(--text-secondary)] hover:text-[var(--semantic-expense-fg)] hover:bg-[var(--semantic-expense-subtle)]"
                 onClick={() => setDeleteTarget(bkp)}
                 title="Delete backup"
               >
@@ -265,24 +265,24 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         title="Restore backup"
         description={
           restoreTarget ? (
-            <div className="space-y-2 text-xs text-muted-foreground">
+            <div className="space-y-2 text-xs text-[var(--text-secondary)]">
               <p>
                 Are you sure you want to restore data from{' '}
-                <strong className="text-foreground">
+                <strong className="text-[var(--text-primary)]">
                   {formatDateTime(restoreTarget.created_at)}
                 </strong>
                 ?
               </p>
-              <div className="p-2.5 rounded-lg bg-muted/50 border border-border space-y-1">
+              <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1">
                 <div className="flex justify-between">
                   <span>Total records:</span>
-                  <span className="font-medium text-foreground">
+                  <span className="font-medium text-[var(--text-primary)]">
                     {restoreTarget.record_count}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>File size:</span>
-                  <span className="font-medium text-foreground">
+                  <span className="font-medium text-[var(--text-primary)]">
                     {formatBytes(restoreTarget.size)}
                   </span>
                 </div>
@@ -298,7 +298,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                   />
                 </div>
               ) : (
-                <p className="text-destructive font-medium">
+                <p className="text-[var(--semantic-expense-fg)] font-medium">
                   We'll check the file first, then add its records to what's already here.
                 </p>
               )}
@@ -309,7 +309,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         cancelText="Cancel"
         isDestructive={true}
         isLoading={isRestoring}
-        icon={<AlertTriangle size={20} className="text-destructive" />}
+        icon={<AlertTriangle size={20} className="text-[var(--semantic-expense-fg)]" />}
       />
 
       {/* Delete Confirmation Dialog */}
@@ -322,7 +322,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
           deleteTarget ? (
             <span>
               This will permanently remove the backup created on{' '}
-              <strong className="text-foreground">
+              <strong className="text-[var(--text-primary)]">
                 {formatDateTime(deleteTarget.created_at)}
               </strong>{' '}
               ({formatBytes(deleteTarget.size)}) from your device storage.

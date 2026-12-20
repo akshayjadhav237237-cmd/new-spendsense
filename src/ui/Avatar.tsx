@@ -25,10 +25,10 @@ function getAvatarColorClass(name: string): string {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
   const palettes = [
-    'bg-muted/80 text-foreground border-border/80',
+    'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] border-[var(--border-subtle)]',
     'bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--border-subtle)]',
-    'bg-secondary text-secondary-foreground border-border/60',
-    'bg-card text-foreground border-border/80',
+    'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] border-[var(--border-subtle)]',
+    'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]',
   ];
   const index = Math.abs(hash) % palettes.length;
   return palettes[index];

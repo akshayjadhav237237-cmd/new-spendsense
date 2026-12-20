@@ -161,7 +161,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
 
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="type-headline font-bold text-foreground truncate">
+              <h4 className="type-headline font-bold text-[var(--text-primary)] truncate">
                 {goal.name}
               </h4>
               {isAchieved && (
@@ -180,22 +180,22 @@ export const GoalCard: React.FC<GoalCardProps> = ({
                   <span>Target met</span>
                 </div>
               ) : deadlineInfo.isOverdue ? (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-destructive/10 border border-destructive/20 text-destructive type-caption font-medium">
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense-fg)] type-caption font-medium">
                   <Clock size={12} weight="regular" />
                   <span>{deadlineInfo.text}</span>
                 </div>
               ) : deadlineInfo.isUrgent ? (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-primary/10 border border-primary/20 text-primary type-caption font-medium">
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-[var(--accent)] type-caption font-medium">
                   <Clock size={12} weight="regular" />
                   <span>{deadlineInfo.text}</span>
                 </div>
               ) : goal.deadline ? (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-border text-muted-foreground type-caption font-medium">
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] type-caption font-medium">
                   <Calendar size={12} weight="regular" />
                   <span>{deadlineInfo.text}</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-border text-muted-foreground type-caption font-medium">
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] type-caption font-medium">
                   <span>No deadline</span>
                 </div>
               )}
@@ -208,7 +208,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           <button
             type="button"
             onClick={() => onEdit(goal)}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[12px] text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] transition-colors"
             title={`Edit ${goal.name}`}
             aria-label={`Edit ${goal.name}`}
           >
@@ -217,7 +217,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           <button
             type="button"
             onClick={() => setIsDeleteOpen(true)}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[12px] text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[12px] text-[var(--text-secondary)] hover:text-[var(--semantic-expense-fg)] hover:bg-[var(--semantic-expense-subtle)] transition-colors"
             title={`Delete ${goal.name}`}
             aria-label={`Delete ${goal.name}`}
           >
@@ -229,13 +229,13 @@ export const GoalCard: React.FC<GoalCardProps> = ({
       {/* Progress Bar Section with Specular Highlight */}
       <div className="space-y-1.5 relative z-10">
         <div className="flex items-baseline justify-between text-xs">
-          <span className="type-caption text-muted-foreground">
-            <strong className="text-foreground font-bold font-tabular text-sm">
+          <span className="type-caption text-[var(--text-secondary)]">
+            <strong className="text-[var(--text-primary)] font-bold font-tabular text-sm">
               {formatINR(goal.current_amount, { showDecimals: false })}
             </strong>{' '}
             / {formatINR(goal.target_amount, { showDecimals: false })}
           </span>
-          <span className="type-headline font-bold font-tabular tracking-tight text-foreground">
+          <span className="type-headline font-bold font-tabular tracking-tight text-[var(--text-primary)]">
             {percentage}%
           </span>
         </div>
@@ -247,7 +247,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           aria-valuemin={0}
           aria-valuemax={goal.target_amount}
           aria-label={`${goal.name} savings progress (${percentage}%)`}
-          className="relative w-full h-3 rounded-full bg-muted/60 p-0.5 border border-border shadow-inner overflow-hidden"
+          className="relative w-full h-3 rounded-full bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] p-0.5 border border-[var(--border-subtle)] shadow-inner overflow-hidden"
         >
           {/* Flat Progress Fill Bar */}
           <div
@@ -260,14 +260,14 @@ export const GoalCard: React.FC<GoalCardProps> = ({
         </div>
 
         {/* Subtext info */}
-        <div className="flex items-center justify-between type-caption text-muted-foreground pt-0.5">
+        <div className="flex items-center justify-between type-caption text-[var(--text-secondary)] pt-0.5">
           <span className="font-medium">
             {isAchieved
               ? 'Done'
               : `₹${remaining.toLocaleString('en-IN')} remaining`}
           </span>
           {percentage < 100 && (
-            <span className="type-caption font-semibold font-tabular text-muted-foreground">
+            <span className="type-caption font-semibold font-tabular text-[var(--text-secondary)]">
               {Math.round(100 - percentage)}% left
             </span>
           )}
@@ -292,7 +292,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
             variant="outline"
             size="sm"
             onClick={() => setIsAddFundsOpen(true)}
-            className="w-full min-h-[52px] flex items-center justify-center gap-1.5 type-footnote font-semibold rounded-[12px] glass-flat hover:bg-muted/20 transition-all shadow-xs"
+            className="w-full min-h-[52px] flex items-center justify-center gap-1.5 type-footnote font-semibold rounded-[12px] glass-flat hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] transition-all shadow-xs"
           >
             <Plus size={16} weight="bold" />
             <span>Add funds</span>
@@ -318,7 +318,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
         <div className="p-4 space-y-4 pb-8">
           {/* Quick preset chips - 44px min touch targets, concentric control radii 12px */}
           <div>
-            <label className="block type-caption font-medium text-muted-foreground mb-2">
+            <label className="block type-caption font-medium text-[var(--text-secondary)] mb-2">
               Amount
             </label>
             <div className="grid grid-cols-4 gap-2">
@@ -327,7 +327,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
                   key={preset}
                   type="button"
                   onClick={() => setFundsAmount(String(preset))}
-                  className="min-h-[44px] px-2 rounded-[12px] glass-flat type-footnote font-semibold font-tabular text-foreground hover:border-primary hover:text-primary transition-all shadow-xs"
+                  className="min-h-[44px] px-2 rounded-[12px] glass-flat type-footnote font-semibold font-tabular text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all shadow-xs"
                 >
                   +{formatINR(preset, { compact: true, showDecimals: false })}
                 </button>
@@ -336,7 +336,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           </div>
 
           <div>
-            <label className="block type-caption font-medium text-muted-foreground mb-1.5">
+            <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
               Custom amount (₹)
             </label>
             <Input

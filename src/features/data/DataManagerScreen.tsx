@@ -517,7 +517,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
   };
 
   return (
-    <div className={cn('min-h-screen bg-background text-foreground pb-12', className)}>
+    <div className={cn('min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] pb-12', className)}>
       {/* Hidden system file picker (SAF ACTION_OPEN_DOCUMENT / ACTION_GET_CONTENT on Android) */}
       <input
         ref={fileInputRef}
@@ -539,13 +539,13 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           >
             <AlertTriangle className="w-5 h-5 text-[var(--semantic-warning-fg)] shrink-0 mt-0.5 stroke-[2]" />
             <div className="space-y-0.5 text-xs">
-              <p className="font-semibold text-foreground">
+              <p className="font-semibold text-[var(--text-primary)]">
                 Phone storage is low
                 {lowStorageInfo.freeBytes !== null
                   ? ` (${formatBytes(lowStorageInfo.freeBytes)} free)`
                   : ' (< 200 MB)'}
               </p>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-[var(--text-secondary)] leading-relaxed">
                 {lowStorageInfo.warningMessage}
               </p>
             </div>
@@ -556,7 +556,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         {operationProgress && (
           <div
             data-testid="backup-operation-progress"
-            className="p-3.5 rounded-[16px] bg-card border border-primary/30 shadow-sm"
+            className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)] shadow-sm"
           >
             <ProgressBar
               value={operationProgress.percent}
@@ -571,34 +571,34 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         {/* Overview Stats Cards */}
         <section className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {/* Stat 1: Total Backups */}
-          <div className="p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between">
-            <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-              <HardDrive className="w-3.5 h-3.5 text-primary stroke-[1.75]" />
+          <div className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
+            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+              <HardDrive className="w-3.5 h-3.5 text-[var(--accent)] stroke-[1.75]" />
               Backups
             </span>
             <div className="mt-2 flex items-baseline gap-1">
-              <span className="text-2xl font-bold tracking-tight text-foreground">
+              <span className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {totalBackupsCount}
               </span>
-              <span className="text-xs text-muted-foreground">stored</span>
+              <span className="text-xs text-[var(--text-secondary)]">stored</span>
             </div>
           </div>
 
           {/* Stat 2: Auto Backup Policy */}
-          <div className="p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between">
-            <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-              <CheckCircle size={20} className="text-primary" />
+          <div className="p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
+            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+              <CheckCircle size={20} className="text-[var(--accent)]" />
               Keeps
             </span>
             <div className="mt-2">
-              <span className="text-sm font-semibold text-foreground">Last 5</span>
+              <span className="text-sm font-semibold text-[var(--text-primary)]">Last 5</span>
             </div>
           </div>
 
           {/* Stat 3: Quick Action Manual Backup */}
-          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between gap-2">
-            <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-              <Clock size={20} className="text-primary" />
+          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between gap-2">
+            <span className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1.5">
+              <Clock size={20} className="text-[var(--accent)]" />
               Backup
             </span>
             <Button
@@ -616,22 +616,22 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
         {/* Backup file After Reinstall (Scoped Storage) */}
         <section
-          className="p-4 rounded-[16px] bg-card border border-border space-y-4 shadow-sm"
+          className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4 shadow-sm"
           data-testid="device-folder-backup-card"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shrink-0">
                 <HardDrive className="w-5 h-5 stroke-[2]" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
                     Backup file
                   </h3>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Goes to <strong className="text-foreground">Documents/{DEVICE_BACKUP_FOLDER}</strong>,
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  Goes to <strong className="text-[var(--text-primary)]">Documents/{DEVICE_BACKUP_FOLDER}</strong>,
                   so it stays even if you uninstall the app.
                 </p>
               </div>
@@ -666,18 +666,18 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           </div>
 
           {lastDeviceExportPath && (
-            <div className="p-2.5 rounded-lg bg-primary/5 border border-primary/20 text-xs text-muted-foreground flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-primary shrink-0 stroke-[2]" />
+            <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-xs text-[var(--text-secondary)] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0 stroke-[2]" />
               <span className="truncate">
-                Saved in Files app: <strong className="text-foreground">{lastDeviceExportPath}</strong>
+                Saved in Files app: <strong className="text-[var(--text-primary)]">{lastDeviceExportPath}</strong>
               </span>
             </div>
           )}
 
           {/* Discovered Backups in Documents/SpendSenseBackups (Current Install) */}
-          <div className="space-y-2.5 pt-1 border-t border-border">
+          <div className="space-y-2.5 pt-1 border-t border-[var(--border-subtle)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-foreground">
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
                 Backups on this phone
               </span>
               <Button
@@ -685,7 +685,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 size="sm"
                 isLoading={isScanningDeviceFolder}
                 onClick={refreshDeviceFolder}
-                className="min-h-[44px] px-3 text-xs gap-1.5 text-muted-foreground"
+                className="min-h-[44px] px-3 text-xs gap-1.5 text-[var(--text-secondary)]"
                 data-testid="refresh-device-folder-btn"
               >
                 <RefreshCw className="w-3.5 h-3.5 stroke-[1.75]" />
@@ -698,15 +698,15 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 {deviceBackups.map((entry) => (
                   <div
                     key={entry.relativePath}
-                    className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-muted/40 border border-border"
+                    className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <File className="w-4 h-4 text-primary shrink-0 stroke-[1.75]" />
+                      <File className="w-4 h-4 text-[var(--accent)] shrink-0 stroke-[1.75]" />
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-foreground truncate">
+                        <p className="text-xs font-medium text-[var(--text-primary)] truncate">
                           {entry.fileName}
                         </p>
-                        <p className="text-[12px] text-muted-foreground">
+                        <p className="text-[12px] text-[var(--text-secondary)]">
                           {entry.size > 0 ? formatBytes(entry.size) : 'JSON backup'}
                           {entry.modifiedAt ? ` • ${formatDateTime(entry.modifiedAt)}` : ''}
                         </p>
@@ -726,7 +726,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-[var(--text-secondary)]">
                 {scopedStorageRestricted || !deviceFolderAccessible
                   ? `Android hides backups made before a reinstall. Use Choose backup file below.`
                   : `None found in Documents/${DEVICE_BACKUP_FOLDER} yet.`}
@@ -734,13 +734,13 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             )}
 
             {/* Scoped Storage Post-Reinstall File Picker Guidance + Button */}
-            <div className="p-3 rounded-lg bg-muted/30 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2 min-w-0">
-                <Info className="w-4 h-4 text-primary shrink-0 mt-0.5 stroke-[2]" />
-                <p className="text-[12px] text-muted-foreground leading-relaxed">
-                  <strong className="text-foreground">Reinstalled the app?</strong> Pick your
+                <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
+                <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
+                  <strong className="text-[var(--text-primary)]">Reinstalled the app?</strong> Pick your
                   backup file from{' '}
-                  <strong className="text-foreground">Documents/{DEVICE_BACKUP_FOLDER}</strong> yourself.
+                  <strong className="text-[var(--text-primary)]">Documents/{DEVICE_BACKUP_FOLDER}</strong> yourself.
                   Android won't let the app see it on its own.
                 </p>
               </div>
@@ -759,22 +759,22 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         </section>
 
         {/* Storage Footprint & Receipt Compression Manager */}
-        <section className="p-4 rounded-[16px] bg-card border border-border space-y-4 shadow-sm" data-testid="storage-manager-card">
+        <section className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4 shadow-sm" data-testid="storage-manager-card">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shrink-0">
                 <HardDrive className="w-5 h-5 stroke-[2]" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
                     Storage
                   </h3>
-                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)]">
                     100 MB Budget
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   See how much space SpendSense uses and clear out leftovers.
                 </p>
               </div>
@@ -785,9 +785,9 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           {storageAudit && (
             <div className="space-y-2 pt-1">
               <div className="flex justify-between items-baseline text-xs">
-                <span className="text-muted-foreground font-medium">Using</span>
-                <span className="font-semibold text-foreground">
-                  <span className="text-primary font-bold">{formatBytes(storageAudit.totalFootprintBytes)}</span> of 100 MB ({storageAudit.budgetPercent.toFixed(1)}%)
+                <span className="text-[var(--text-secondary)] font-medium">Using</span>
+                <span className="font-semibold text-[var(--text-primary)]">
+                  <span className="text-[var(--accent)] font-bold">{formatBytes(storageAudit.totalFootprintBytes)}</span> of 100 MB ({storageAudit.budgetPercent.toFixed(1)}%)
                 </span>
               </div>
               <ProgressBar
@@ -799,41 +799,41 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
               {/* Sizing Breakdown Grid */}
               <div className="grid grid-cols-3 gap-2 pt-2 text-[12px]">
-                <div className="p-2.5 rounded-lg bg-muted/40 border border-border flex flex-col justify-between">
-                  <span className="text-muted-foreground font-medium flex items-center gap-1">
-                    <Database className="w-3 h-3 text-primary stroke-[1.5]" />
+                <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
+                  <span className="text-[var(--text-secondary)] font-medium flex items-center gap-1">
+                    <Database className="w-3 h-3 text-[var(--accent)] stroke-[1.5]" />
                     Data
                   </span>
-                  <span className="font-semibold text-foreground mt-1">
+                  <span className="font-semibold text-[var(--text-primary)] mt-1">
                     {formatBytes(storageAudit.sqliteDatabaseBytes)}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-muted/40 border border-border flex flex-col justify-between">
-                  <span className="text-muted-foreground font-medium flex items-center gap-1">
-                    <Receipt className="w-3 h-3 text-primary stroke-[1.5]" />
+                <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
+                  <span className="text-[var(--text-secondary)] font-medium flex items-center gap-1">
+                    <Receipt className="w-3 h-3 text-[var(--accent)] stroke-[1.5]" />
                     Receipts
                   </span>
                   <div className="mt-1 flex items-baseline justify-between">
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-[var(--text-primary)]">
                       {formatBytes(storageAudit.activeReceiptsBytes)}
                     </span>
-                    <span className="text-[12px] text-muted-foreground">
+                    <span className="text-[12px] text-[var(--text-secondary)]">
                       {storageAudit.activeReceiptsCount} files
                     </span>
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-muted/40 border border-border flex flex-col justify-between">
-                  <span className="text-muted-foreground font-medium flex items-center gap-1">
-                    <Layers className="w-3 h-3 text-primary stroke-[1.5]" />
+                <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
+                  <span className="text-[var(--text-secondary)] font-medium flex items-center gap-1">
+                    <Layers className="w-3 h-3 text-[var(--accent)] stroke-[1.5]" />
                     Backups
                   </span>
                   <div className="mt-1 flex items-baseline justify-between">
-                    <span className="font-semibold text-foreground">
+                    <span className="font-semibold text-[var(--text-primary)]">
                       {formatBytes(storageAudit.backupSnapshotsBytes + storageAudit.backupPoolBytes)}
                     </span>
-                    <span className="text-[12px] text-muted-foreground">
+                    <span className="text-[12px] text-[var(--text-secondary)]">
                       {storageAudit.backupSnapshotsCount} backups
                     </span>
                   </div>
@@ -843,12 +843,12 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           )}
 
           {/* Receipt Compression Setting Toggle */}
-          <div className="p-3 rounded-lg bg-muted/30 border border-border flex items-center justify-between gap-3">
+          <div className="p-3 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0 pr-2">
-              <span className="text-xs font-semibold text-foreground block">
+              <span className="text-xs font-semibold text-[var(--text-primary)] block">
                 Shrink receipt photos
               </span>
-              <p className="text-[12px] text-muted-foreground leading-normal">
+              <p className="text-[12px] text-[var(--text-secondary)] leading-normal">
                 Downscale long edge to &le;1600px at 80% JPEG quality (~250 KB vs ~4 MB). Crisp for OCR.
               </p>
             </div>
@@ -900,21 +900,21 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
         {/* W1-17: Export & Import Actions */}
         <section className="space-y-3">
-          <h2 className="text-xs font-bold text-muted-foreground px-1">
+          <h2 className="text-xs font-bold text-[var(--text-secondary)] px-1">
             Export and import
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* Export Card */}
-            <div className="p-4 rounded-[16px] bg-card border border-border space-y-3 flex flex-col justify-between transition-all hover:border-primary/30">
+            <div className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3 flex flex-col justify-between transition-all hover:border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)]">
               <div className="space-y-1.5">
-                <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center">
                   <Download className="w-4 h-4 stroke-[2]" />
                 </div>
-                <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
                   Export all data
                 </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Export all expenses, wallets, categories, loans, and receipt image attachments
                   into a structured JSON backup.
                 </p>
@@ -925,7 +925,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 size="md"
                 isLoading={isExporting}
                 onClick={handleExport}
-                className="w-full text-xs font-semibold gap-1.5 hover:border-primary/50 hover:text-primary"
+                className="w-full text-xs font-semibold gap-1.5 hover:border-[color:color-mix(in_oklab,var(--accent)_50%,transparent)] hover:text-[var(--accent)]"
               >
                 <Download className="w-4 h-4 stroke-[2]" />
                 Export data
@@ -933,23 +933,23 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             </div>
 
             {/* Import Card */}
-            <div className="p-4 rounded-[16px] bg-card border border-border space-y-3 flex flex-col justify-between transition-all hover:border-primary/30">
+            <div className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3 flex flex-col justify-between transition-all hover:border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)]">
               <div className="space-y-1.5">
-                <div className="w-9 h-9 rounded-lg bg-secondary text-secondary-foreground border border-border flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] border border-[var(--border-subtle)] flex items-center justify-center">
                   <Upload className="w-4 h-4 stroke-[2]" />
                 </div>
-                <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
                   Import data
                 </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Restore data from a SpendSense backup file. Includes schema &amp; checksum verification,
                   preview summary, and safe ID deduplication.
                 </p>
 
                 {/* Legacy v1 Migration Helper Banner */}
-                <div className="mt-2.5 p-2.5 rounded-lg bg-primary/5 border border-primary/20 flex items-start gap-2">
-                  <Info size={20} className="text-primary shrink-0 mt-0.5" />
-                  <p className="text-[12px] leading-relaxed text-muted-foreground">
+                <div className="mt-2.5 p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-start gap-2">
+                  <Info size={20} className="text-[var(--accent)] shrink-0 mt-0.5" />
+                  <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
                     Works with any SpendSense backup file.
                   </p>
                 </div>
@@ -969,22 +969,22 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         </section>
 
         {/* W1-18: Auto-Backup Management */}
-        <section className="p-4 rounded-[16px] bg-card border border-border space-y-3">
+        <section className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-secondary text-secondary-foreground border border-border flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
                 <RefreshCw className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
                   Daily backups
                 </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   SpendSense takes an automatic backup whenever you open the app and keeps the 5 most recent backups.
                 </p>
                 {latestBackup && (
-                  <p className="text-[12px] text-muted-foreground pt-1">
-                    Latest backup: <span className="text-foreground font-medium">{formatDateTime(latestBackup.created_at)}</span> ({formatBytes(latestBackup.size)})
+                  <p className="text-[12px] text-[var(--text-secondary)] pt-1">
+                    Latest backup: <span className="text-[var(--text-primary)] font-medium">{formatDateTime(latestBackup.created_at)}</span> ({formatBytes(latestBackup.size)})
                   </p>
                 )}
               </div>
@@ -1008,7 +1008,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         {/* Saved Snapshots List */}
         <section className="space-y-3">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-xs font-bold text-muted-foreground">
+            <h2 className="text-xs font-bold text-[var(--text-secondary)]">
               Stored backups ({totalBackupsCount})
             </h2>
           </div>
@@ -1021,27 +1021,27 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         </section>
 
         {/* Crash & Diagnostics Logs */}
-        <section className="p-4 rounded-[16px] bg-card border border-border space-y-3.5 shadow-sm" data-testid="crash-logs-card">
+        <section className="p-4 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-3.5 shadow-sm" data-testid="crash-logs-card">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5 stroke-[2]" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-foreground tracking-tight">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
                     Error logs
                   </h3>
-                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                     Up to 500 KB
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Rolling error logs (3 files, 500 KB max) with amounts, names, phones, and SMS text redacted.
                 </p>
                 <div className="pt-1 flex items-center gap-2 text-xs">
-                  <span className="text-muted-foreground font-medium">Size</span>
-                  <span className="font-semibold text-foreground">
+                  <span className="text-[var(--text-secondary)] font-medium">Size</span>
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {logSummary.totalBytes > 0
                       ? `${formatBytes(logSummary.totalBytes)} (${logSummary.fileCount} file${logSummary.fileCount === 1 ? '' : 's'})`
                       : '0 B (System healthy)'}
@@ -1057,7 +1057,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               size="sm"
               isLoading={isClearingLogs}
               onClick={handleClearLogs}
-              className="w-full sm:w-auto text-xs gap-1.5 font-medium hover:text-destructive hover:border-destructive/30"
+              className="w-full sm:w-auto text-xs gap-1.5 font-medium hover:text-[var(--semantic-expense-fg)] hover:border-[var(--semantic-expense-border)]"
               data-testid="clear-logs-btn"
             >
               <Trash className="w-3.5 h-3.5 stroke-[2]" />
@@ -1092,19 +1092,19 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="Restore this backup?"
-            className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[24px] bg-card border border-border p-5 shadow-2xl space-y-4"
+            className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 shadow-2xl space-y-4"
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-[16px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-[16px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-5 h-5 stroke-[2]" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base font-semibold text-foreground tracking-tight">
+                  <h3 className="text-base font-semibold text-[var(--text-primary)] tracking-tight">
                     Restore this backup?
                   </h3>
-                  <p className="text-xs text-muted-foreground truncate max-w-[200px]">
+                  <p className="text-xs text-[var(--text-secondary)] truncate max-w-[200px]">
                     {previewFileName}
                   </p>
                 </div>
@@ -1113,7 +1113,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               <button
                 disabled={isImporting}
                 onClick={closePreviewModal}
-                className="min-w-[44px] min-h-[44px] p-2 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+                className="min-w-[44px] min-h-[44px] p-2 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] shrink-0"
                 aria-label="Close preview"
               >
                 <X className="w-5 h-5 stroke-[2]" />
@@ -1121,40 +1121,40 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             </div>
 
             {/* Metadata Summary Banner */}
-            <div className="p-3 rounded-[16px] bg-muted/50 border border-border space-y-1.5 text-xs" data-testid="import-preview-summary">
-              <div className="flex justify-between text-muted-foreground">
+            <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1.5 text-xs" data-testid="import-preview-summary">
+              <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Format</span>
-                <span className="font-medium text-foreground">
+                <span className="font-medium text-[var(--text-primary)]">
                   {previewSummary.detectedFormat === 'v1_legacy' ? 'v1 Legacy Export' : `v${previewSummary.version} Backup`}
                 </span>
               </div>
-              <div className="flex justify-between text-muted-foreground">
+              <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Made on</span>
-                <span className="font-medium text-foreground">
+                <span className="font-medium text-[var(--text-primary)]">
                   {formatDateTime(previewSummary.exportedAt)}
                 </span>
               </div>
               {previewSummary.dateRange && (
-                <div className="flex justify-between text-muted-foreground gap-2">
+                <div className="flex justify-between text-[var(--text-secondary)] gap-2">
                   <span>Covers</span>
-                  <span className="font-medium text-foreground text-right">
+                  <span className="font-medium text-[var(--text-primary)] text-right">
                     {formatIndianDate(previewSummary.dateRange.min, 'short')} – {formatIndianDate(previewSummary.dateRange.max, 'short')}
                   </span>
                 </div>
               )}
-              <div className="flex justify-between text-muted-foreground">
+              <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Items</span>
-                <span className="font-semibold text-primary">
+                <span className="font-semibold text-[var(--accent)]">
                   {previewSummary.totalRecords} records
                 </span>
               </div>
-              <div className="flex justify-between text-muted-foreground">
+              <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Duplicates Found (Merged):</span>
-                <span className="font-medium text-foreground" data-testid="preview-duplicates-count">
+                <span className="font-medium text-[var(--text-primary)]" data-testid="preview-duplicates-count">
                   {previewSummary.duplicatesCount ?? 0}
                 </span>
               </div>
-              <div className="flex justify-between items-center text-muted-foreground">
+              <div className="flex justify-between items-center text-[var(--text-secondary)]">
                 <span>File check</span>
                 <Pill
                   variant={previewChecksum?.hasChecksum ? 'success' : 'neutral'}
@@ -1170,96 +1170,96 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
             {/* Counts Breakdown Grid */}
             <div className="space-y-1.5">
-              <span className="text-[12px] font-semibold text-muted-foreground">
+              <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                 What's inside
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <CreditCard className="w-3.5 h-3.5 stroke-[1.75]" />
                     Expenses
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.expensesCount}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <Receipt className="w-3.5 h-3.5 stroke-[1.75]" />
                     Receipts
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.receiptsCount}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <Layers className="w-3.5 h-3.5 stroke-[1.75]" />
                     Loans
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.lendingsCount}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <CheckCircle className="w-3.5 h-3.5 stroke-[1.75]" />
                     Payments
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.paymentsCount}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <ArrowsClockwise className="w-3.5 h-3.5 stroke-[1.75]" />
                     Recurring
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.recurringCount}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <Target className="w-3.5 h-3.5 stroke-[1.75]" />
                     Goals
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.goalsCount}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <Tag className="w-3.5 h-3.5 stroke-[1.75]" />
                     Categories
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.categoriesCount}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <Wallet className="w-3.5 h-3.5 stroke-[1.75]" />
                     Wallets
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.accountsCount}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between col-span-2">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between col-span-2">
+                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                     <Info className="w-3.5 h-3.5 stroke-[1.75]" />
                     Budgets
                   </span>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {previewSummary.budgetsCount ?? 0}
                   </span>
                 </div>
@@ -1269,27 +1269,27 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
             {/* Totals */}
             {previewSummary.reconciliation && (
               <div
-                className="p-3 rounded-[16px] bg-muted/40 border border-border space-y-1.5 text-xs"
+                className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] space-y-1.5 text-xs"
                 data-testid="import-reconciliation-preview"
               >
-                <span className="text-[12px] font-semibold text-muted-foreground block">
+                <span className="text-[12px] font-semibold text-[var(--text-secondary)] block">
                   Totals
                 </span>
-                <div className="flex justify-between text-muted-foreground">
+                <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Expenses</span>
-                  <span className="font-semibold font-tabular text-foreground">
+                  <span className="font-semibold font-tabular text-[var(--text-primary)]">
                     {formatINR(previewSummary.reconciliation.totalExpensesAmount)}
                   </span>
                 </div>
-                <div className="flex justify-between text-muted-foreground">
+                <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Lent</span>
-                  <span className="font-semibold font-tabular text-foreground">
+                  <span className="font-semibold font-tabular text-[var(--text-primary)]">
                     {formatINR(previewSummary.reconciliation.totalLendingsPrincipal)}
                   </span>
                 </div>
-                <div className="flex justify-between text-muted-foreground">
+                <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Paid back</span>
-                  <span className="font-semibold font-tabular text-foreground">
+                  <span className="font-semibold font-tabular text-[var(--text-primary)]">
                     {formatINR(previewSummary.reconciliation.totalPaymentsAmount)}
                   </span>
                 </div>
@@ -1302,9 +1302,9 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 className="p-3 rounded-[16px] bg-[var(--semantic-warning-subtle)] border border-[var(--semantic-warning-border)] text-xs space-y-1"
                 data-testid="import-preview-warnings"
               >
-                <span className="font-semibold text-foreground block">Notes</span>
+                <span className="font-semibold text-[var(--text-primary)] block">Notes</span>
                 {previewSummary.warnings.map((w, idx) => (
-                  <p key={idx} className="text-muted-foreground leading-snug break-words">
+                  <p key={idx} className="text-[var(--text-secondary)] leading-snug break-words">
                     • {w}
                   </p>
                 ))}
@@ -1313,7 +1313,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
 
             {/* Live Restore Progress or Merge Info */}
             {isImporting && importProgress ? (
-              <div className="p-3 rounded-[16px] bg-muted/40 border border-border" data-testid="import-restore-progress">
+              <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)]" data-testid="import-restore-progress">
                 <ProgressBar
                   value={importProgress.percent}
                   max={100}
@@ -1323,8 +1323,8 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 />
               </div>
             ) : (
-              <div className="p-3 rounded-[16px] bg-primary/5 border border-primary/20 text-xs text-muted-foreground flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 text-primary shrink-0 mt-0.5 stroke-[2]" />
+              <div className="p-3 rounded-[16px] bg-[color-mix(in_oklab,var(--accent)_5%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5 stroke-[2]" />
                 <p>
                   Records will be safely merged into SQLite inside an atomic transaction with
                   automatic rollback on error. Receipt images will be restored to your local filesystem.

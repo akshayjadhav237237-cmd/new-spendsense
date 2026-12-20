@@ -89,22 +89,22 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 p-3.5 rounded-[16px] border border-border/80 bg-card text-card-foreground transition-all',
-        isEditing && 'ring-2 ring-primary/40 border-primary'
+        'flex flex-col gap-2 p-3.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-card-foreground transition-all',
+        isEditing && 'ring-2 ring-[color:color-mix(in_oklab,var(--accent)_40%,transparent)] border-[var(--accent)]'
       )}
     >
       <div className="flex items-center justify-between gap-3">
         {/* Token name & Hits metadata */}
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-sm text-foreground capitalize truncate">
+            <span className="font-semibold text-sm text-[var(--text-primary)] capitalize truncate">
               {rule.token}
             </span>
-            <span className="text-[12px] px-1.5 py-0.5 rounded-full font-mono bg-muted text-muted-foreground shrink-0">
+            <span className="text-[12px] px-1.5 py-0.5 rounded-full font-mono bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] shrink-0">
               {rule.hits} {rule.hits === 1 ? 'hit' : 'hits'}
             </span>
           </div>
-          <span className="text-[12px] text-muted-foreground flex items-center gap-1 mt-0.5">
+          <span className="text-[12px] text-[var(--text-secondary)] flex items-center gap-1 mt-0.5">
             <History className="w-3 h-3 stroke-[2] shrink-0" />
             Used {formatRelativeDate(rule.lastUsed)}
           </span>
@@ -113,7 +113,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
         {/* Current Category Pill & Action buttons */}
         {!isEditing ? (
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/80 text-foreground text-xs font-medium border border-border/60">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] text-xs font-medium border border-[var(--border-subtle)]">
               <span className="select-none inline-flex items-center" aria-hidden="true">
                 <CategoryIcon category={rule.categoryId || rule.categoryIcon} size={20} />
               </span>
@@ -124,7 +124,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
               type="button"
               aria-label={`Edit category for ${rule.token}`}
               onClick={() => onStartEdit(rule.token)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:scale-95 transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] hover:text-[var(--text-primary)] active:scale-95 transition-colors cursor-pointer"
             >
               <Edit2 className="w-4 h-4 stroke-[2]" />
             </button>
@@ -134,7 +134,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
               aria-label={`Delete rule for ${rule.token}`}
               onClick={handleDelete}
               disabled={isDeleting}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive active:scale-95 transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--semantic-expense-subtle)] hover:text-[var(--semantic-expense-fg)] active:scale-95 transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4 stroke-[2]" />
             </button>
@@ -145,7 +145,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
               type="button"
               aria-label="Save updated category"
               onClick={handleSave}
-              className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95 transition-all cursor-pointer shadow-sm shadow-primary/20"
+              className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm shadow-primary/20"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -153,7 +153,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
               type="button"
               aria-label="Cancel editing"
               onClick={onCancelEdit}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground active:scale-95 transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] hover:text-[var(--text-primary)] active:scale-95 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4 stroke-[2]" />
             </button>
@@ -163,8 +163,8 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
 
       {/* Category picker grid when in edit mode */}
       {isEditing && (
-        <div className="pt-2 border-t border-border/50">
-          <label className="text-[12px] font-medium text-muted-foreground mb-1.5 block">
+        <div className="pt-2 border-t border-[var(--border-subtle)]">
+          <label className="text-[12px] font-medium text-[var(--text-secondary)] mb-1.5 block">
             Select new category:
           </label>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
@@ -176,8 +176,8 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
                 className={cn(
                   'flex items-center gap-1 px-2 py-1.5 min-h-[44px] rounded-lg text-xs font-medium border text-left transition-all cursor-pointer',
                   selectedCat === cat.id
-                    ? 'bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/25 font-semibold'
-                    : 'bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground border-border/60'
+                    ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)] shadow-sm shadow-primary/25 font-semibold'
+                    : 'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border-subtle)]'
                 )}
               >
                 <span className="select-none inline-flex items-center" aria-hidden="true">
@@ -259,9 +259,9 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2">
-          <Brain className="w-5 h-5 text-primary stroke-[2]" />
+          <Brain className="w-5 h-5 text-[var(--accent)] stroke-[2]" />
           <span>Category rules</span>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-mono font-medium">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] font-mono font-medium">
             {rules.length}
           </span>
         </div>
@@ -273,13 +273,13 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
         {/* Search & Actions Bar */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground stroke-[2]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)] stroke-[2]" />
             <Input
               type="text"
               placeholder="Search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-11 min-h-[44px] text-xs bg-muted/40"
+              className="pl-9 h-11 min-h-[44px] text-xs bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)]"
             />
           </div>
 
@@ -289,7 +289,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
               variant="outline"
               size="sm"
               onClick={() => setIsConfirmClearOpen(true)}
-              className="h-11 min-h-[44px] px-3 text-xs text-destructive hover:bg-destructive/10 border-destructive/30 shrink-0 cursor-pointer"
+              className="h-11 min-h-[44px] px-3 text-xs text-[var(--semantic-expense-fg)] hover:bg-[var(--semantic-expense-subtle)] border-[var(--semantic-expense-border)] shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5 mr-1 stroke-[2]" />
               Reset all
@@ -299,13 +299,13 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
 
         {/* List of Rules */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-12 gap-2 text-muted-foreground">
-            <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          <div className="flex flex-col items-center justify-center py-12 gap-2 text-[var(--text-secondary)]">
+            <div className="w-6 h-6 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
             <span className="text-xs">Loading...</span>
           </div>
         ) : filteredRules.length === 0 ? (
           <EmptyState
-            icon={<Brain className="w-8 h-8 text-muted-foreground stroke-[1.5]" />}
+            icon={<Brain className="w-8 h-8 text-[var(--text-secondary)] stroke-[1.5]" />}
             title={searchQuery ? 'No matching rules' : 'No learned rules yet'}
             description={
               searchQuery

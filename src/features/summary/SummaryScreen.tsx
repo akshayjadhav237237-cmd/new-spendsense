@@ -69,7 +69,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-full w-full max-w-[430px] mx-auto text-foreground">
+    <div className="flex flex-col min-h-full w-full max-w-[430px] mx-auto text-[var(--text-primary)]">
       {/* iOS Liquid Glass Large Title Header (collapses on scroll) */}
       <div className="pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]" aria-hidden="true" />
       <h1 className="sr-only">Spending summary</h1>
@@ -98,22 +98,22 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
             onClick={() => setIsSubscriptionsOpen(true)}
             className="w-full flex items-center gap-3 px-4 min-h-[60px] text-left active:bg-[var(--accent-subtle)] transition-colors"
           >
-            <span className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-primary flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
               <Clock size={20} weight="regular" />
             </span>
-            <span className="flex-1 min-w-0 type-subhead font-semibold text-foreground truncate">Subscriptions</span>
-            <CaretRight size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
+            <span className="flex-1 min-w-0 type-subhead font-semibold text-[var(--text-primary)] truncate">Subscriptions</span>
+            <CaretRight size={16} className="text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={openRecapModal}
             className="w-full flex items-center gap-3 px-4 min-h-[60px] text-left active:bg-[var(--accent-subtle)] transition-colors"
           >
-            <span className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-primary flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
               <ChartBar size={20} weight="regular" />
             </span>
-            <span className="flex-1 min-w-0 type-subhead font-semibold text-foreground truncate">Weekly recap</span>
-            <CaretRight size={16} className="text-muted-foreground shrink-0" aria-hidden="true" />
+            <span className="flex-1 min-w-0 type-subhead font-semibold text-[var(--text-primary)] truncate">Weekly recap</span>
+            <CaretRight size={16} className="text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
           </button>
         </div>
       </div>

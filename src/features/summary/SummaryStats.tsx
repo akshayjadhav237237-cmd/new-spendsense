@@ -144,7 +144,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
     return period === 'this-year' ? String(d.getFullYear()) : MONTH_NAMES[d.getMonth()];
   }, [period, dateRange]);
 
-  const skeleton = <span className="inline-block w-16 h-5 bg-muted/60 rounded-[8px]" />;
+  const skeleton = <span className="inline-block w-16 h-5 bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] rounded-[8px]" />;
 
   return (
     <div className="space-y-4">
@@ -165,7 +165,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
             className={`flex-1 min-h-[44px] px-2 flex items-center justify-center type-footnote font-semibold rounded-[16px] transition-all duration-200 select-none whitespace-nowrap ${
               period === p.id
                 ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                : 'text-muted-foreground'
+                : 'text-[var(--text-secondary)]'
             }`}
           >
             {p.label}
@@ -201,10 +201,10 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
           { label: 'Owed', value: stillOwed },
         ].map((m) => (
           <div key={m.label} className="px-3 py-4 min-w-0 text-center">
-            <div className="type-subhead font-semibold font-tabular text-foreground truncate">
+            <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">
               {isLoading ? skeleton : formatINR(m.value, { showDecimals: false })}
             </div>
-            <div className="type-caption text-muted-foreground mt-0.5">{m.label}</div>
+            <div className="type-caption text-[var(--text-secondary)] mt-0.5">{m.label}</div>
           </div>
         ))}
       </div>

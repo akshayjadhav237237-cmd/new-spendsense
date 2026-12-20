@@ -148,7 +148,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
       <form onSubmit={handleSubmit} className="p-4 space-y-4 pb-8">
         {/* Goal Title */}
         <div>
-          <label className="block type-caption font-medium text-muted-foreground mb-1.5">
+          <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
             Goal title *
           </label>
           <Input
@@ -167,7 +167,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         {/* Target & Current Amounts */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block type-caption font-medium text-muted-foreground mb-1.5">
+            <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
               Target amount (₹) *
             </label>
             <Input
@@ -186,7 +186,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
           </div>
 
           <div>
-            <label className="block type-caption font-medium text-muted-foreground mb-1.5">
+            <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
               Saved so far (₹)
             </label>
             <Input
@@ -203,7 +203,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
 
         {/* 12 Icon Options */}
         <div>
-          <label className="block type-caption font-medium text-muted-foreground mb-1.5">
+          <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
             Icon
           </label>
           <div className="grid grid-cols-6 gap-2 p-2 rounded-[16px] glass-flat">
@@ -216,8 +216,8 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
                   onClick={() => setIcon(emoji)}
                   className={`h-11 min-w-[44px] rounded-[12px] flex items-center justify-center transition-colors ${
                     isSelected
-                      ? 'bg-primary/20 ring-2 ring-primary'
-                      : 'hover:bg-muted/50'
+                      ? 'bg-[color-mix(in_oklab,var(--accent)_20%,transparent)] ring-2 ring-[var(--accent)]'
+                      : 'hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]'
                   }`}
                   aria-label={`Select icon ${emoji}`}
                   aria-pressed={isSelected}
@@ -231,7 +231,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
 
         {/* 6 Color Swatches */}
         <div>
-          <label className="block type-caption font-medium text-muted-foreground mb-1.5">
+          <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
             Colour
           </label>
           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-[16px] glass-flat">
@@ -245,14 +245,14 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
                   onClick={() => setColor(cKey)}
                   className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-all ${swatch.bgClass} ${
                     isSelected
-                      ? 'ring-2 ring-primary ring-offset-2 ring-offset-background shadow-sm'
+                      ? 'ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg-base)] shadow-sm'
                       : 'opacity-85 hover:opacity-100'
                   }`}
                   title={swatch.name}
                   aria-label={`Select ${swatch.name} colour`}
                   aria-pressed={isSelected}
                 >
-                  {isSelected && <Check size={16} weight="bold" className="text-primary-foreground" />}
+                  {isSelected && <Check size={16} weight="bold" className="text-[var(--accent-foreground)]" />}
                 </button>
               );
             })}
@@ -262,7 +262,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         {/* Deadline Date Picker */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="type-caption font-medium text-muted-foreground flex items-center gap-1.5">
+            <label className="type-caption font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
               <Calendar size={14} weight="regular" />
               <span>Target deadline (optional)</span>
             </label>
@@ -270,7 +270,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
               <button
                 type="button"
                 onClick={() => setDeadlineStr('')}
-                className="type-caption text-muted-foreground hover:text-destructive flex items-center gap-1 min-h-[44px] min-w-[44px] px-2"
+                className="type-caption text-[var(--text-secondary)] hover:text-[var(--semantic-expense-fg)] flex items-center gap-1 min-h-[44px] min-w-[44px] px-2"
               >
                 <X size={12} weight="bold" />
                 Clear
@@ -281,7 +281,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
             type="date"
             value={deadlineStr}
             onChange={(e) => setDeadlineStr(e.target.value)}
-            className="w-full min-h-[44px] h-11 px-3 py-2 type-footnote rounded-[12px] glass-flat text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+            className="w-full min-h-[44px] h-11 px-3 py-2 type-footnote rounded-[12px] glass-flat text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent transition-all"
           />
         </div>
 

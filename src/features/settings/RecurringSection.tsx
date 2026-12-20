@@ -161,11 +161,11 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
-            <Repeat className="w-4 h-4 stroke-[2] text-primary" />
+          <h2 className="text-sm font-semibold text-[var(--text-secondary)] flex items-center gap-2">
+            <Repeat className="w-4 h-4 stroke-[2] text-[var(--accent)]" />
             <span>Recurring expenses</span>
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             Rent, bills and subscriptions, added on the day.
           </p>
         </div>
@@ -184,18 +184,18 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
 
       {/* List or Loading or Empty State */}
       {recurringLoading && recurring.length === 0 ? (
-        <div className="p-6 rounded-[24px] bg-card border border-border text-center space-y-2">
-          <Clock className="w-6 h-6 stroke-[2] mx-auto text-muted-foreground animate-pulse" />
-          <p className="text-xs text-muted-foreground">Loading recurring expenses...</p>
+        <div className="p-6 rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center space-y-2">
+          <Clock className="w-6 h-6 stroke-[2] mx-auto text-[var(--text-secondary)] animate-pulse" />
+          <p className="text-xs text-[var(--text-secondary)]">Loading recurring expenses...</p>
         </div>
       ) : recurring.length === 0 ? (
-        <div className="p-8 rounded-[24px] bg-card border border-dashed border-border text-center space-y-3">
-          <div className="w-12 h-12 rounded-[24px] bg-primary/10 border border-primary/20 text-primary mx-auto flex items-center justify-center">
+        <div className="p-8 rounded-[24px] bg-[var(--bg-surface)] border border-dashed border-[var(--border-subtle)] text-center space-y-3">
+          <div className="w-12 h-12 rounded-[24px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] text-[var(--accent)] mx-auto flex items-center justify-center">
             <Repeat className="w-6 h-6 stroke-[2]" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">No recurring expenses set</h3>
-            <p className="text-xs text-muted-foreground max-w-xs mx-auto mt-1">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">No recurring expenses set</h3>
+            <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto mt-1">
               Add rent, bills or subscriptions and they'll be added on the due date.
             </p>
           </div>
@@ -222,8 +222,8 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                 key={item.id}
                 className={`p-3.5 rounded-[24px] border transition-all ${
                   isPaused
-                    ? 'bg-muted/40 border-border opacity-70'
-                    : 'bg-card border-border shadow-sm hover:border-ring/50'
+                    ? 'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border-[var(--border-subtle)] opacity-70'
+                    : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] shadow-sm hover:border-[var(--accent)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -241,17 +241,17 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground truncate">
+                        <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
                           {item.note || cat?.name || 'Recurring expense'}
                         </span>
                         {isPaused && (
-                          <span className="text-[12px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0">
+                          <span className="text-[12px] font-semibold px-1.5 py-0.5 rounded bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-secondary)] border border-[var(--border-subtle)] shrink-0">
                             Paused
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                      <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mt-0.5">
                         <span className="capitalize font-medium">{item.frequency}</span>
                         <span>•</span>
                         <span className="truncate">{accountName}</span>
@@ -261,21 +261,21 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
 
                   {/* Right: Amount */}
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-bold text-foreground">
+                    <div className="text-sm font-bold text-[var(--text-primary)]">
                       {currencySymbol}
                       {item.amount.toLocaleString('en-IN')}
                     </div>
-                    <div className="text-[12px] text-muted-foreground capitalize">
+                    <div className="text-[12px] text-[var(--text-secondary)] capitalize">
                       per {item.frequency === 'daily' ? 'day' : item.frequency === 'weekly' ? 'week' : item.frequency === 'yearly' ? 'year' : 'month'}
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom Row: Next due & Controls */}
-                <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between text-xs">
+                <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
                   {/* Due Date & Badge */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[12px] text-muted-foreground flex items-center gap-1">
+                    <span className="text-[12px] text-[var(--text-secondary)] flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 stroke-[2]" />
                       <span>{formatIndianDate(item.next_due_date, 'medium')}</span>
                     </span>
@@ -286,8 +286,8 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                           dueBadge.variant === 'today'
                             ? 'bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning-fg)] border-[var(--semantic-warning-border)]'
                             : dueBadge.variant === 'overdue'
-                            ? 'bg-destructive/15 text-destructive border-destructive/30'
-                            : 'bg-primary/10 text-primary border-primary/25'
+                            ? 'bg-[var(--semantic-expense-subtle)] text-[var(--semantic-expense-fg)] border-[var(--semantic-expense-border)]'
+                            : 'bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border-[color:color-mix(in_oklab,var(--accent)_25%,transparent)]'
                         }`}
                       >
                         {dueBadge.variant === 'today' ? (
@@ -312,8 +312,8 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       onClick={() => handleToggleActive(item)}
                       className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border transition-colors ${
                         isPaused
-                          ? 'border-border bg-card text-primary hover:bg-[var(--accent-subtle)]'
-                          : 'border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
+                          ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent)] hover:bg-[var(--accent-subtle)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {isPaused ? (
@@ -329,7 +329,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       aria-label="Edit recurring rule"
                       title="Edit rule"
                       onClick={() => handleOpenEdit(item)}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)] transition-colors"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)] transition-colors"
                     >
                       <Edit2 className="w-3.5 h-3.5 stroke-[2]" />
                     </button>
@@ -340,7 +340,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                       aria-label="Delete recurring rule"
                       title="Delete rule"
                       onClick={() => setItemToDelete(item)}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-border bg-card text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--semantic-expense-fg)] hover:bg-[var(--semantic-expense-subtle)] hover:border-[var(--semantic-expense-border)] transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5 stroke-[2]" />
                     </button>

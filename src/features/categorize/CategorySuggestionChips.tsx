@@ -50,7 +50,7 @@ const SuggestionChipItem: React.FC<SuggestionChipItemProps> = ({
       className={cn(
         // Min 44px touch target height for mobile ergonomics and WCAG compliance
         'inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all select-none border',
-        'cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        'cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]',
         isSelected
           ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]'
           : 'bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border-[var(--border-hairline)]'
@@ -95,12 +95,12 @@ export const CategorySuggestionChips: React.FC<CategorySuggestionChipsProps> = (
 
   return (
     <div className={cn('flex flex-col gap-1.5 py-1', className)}>
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
         <span className="inline-flex items-center gap-1.5 font-medium">
           <span className="truncate">{label}</span>
         </span>
         {isLoading && (
-          <span className="text-[12px] text-muted-foreground animate-pulse font-mono">
+          <span className="text-[12px] text-[var(--text-secondary)] animate-pulse font-mono">
             Thinking...
           </span>
         )}
@@ -123,7 +123,7 @@ export const CategorySuggestionChips: React.FC<CategorySuggestionChipsProps> = (
       </div>
 
       {showReason && suggestions[0]?.reason && (
-        <p className="text-[12px] text-muted-foreground italic truncate">
+        <p className="text-[12px] text-[var(--text-secondary)] italic truncate">
           Why: {suggestions[0].reason}
         </p>
       )}

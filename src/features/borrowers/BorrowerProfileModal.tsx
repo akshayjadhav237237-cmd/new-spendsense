@@ -22,8 +22,8 @@ export const BorrowerProfileModal: React.FC<BorrowerProfileModalProps> = ({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2">
-          <User className="w-5 h-5 text-primary" />
-          <span className="font-semibold text-foreground">Profile</span>
+          <User className="w-5 h-5 text-[var(--accent)]" />
+          <span className="font-semibold text-[var(--text-primary)]">Profile</span>
         </div>
       }
       maxHeight="95vh"

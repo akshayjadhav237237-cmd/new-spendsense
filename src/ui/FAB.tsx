@@ -37,12 +37,12 @@ export const FAB = React.forwardRef<HTMLButtonElement, FABProps>(
           positionClassName || 'fixed bottom-[calc(var(--ss-inset-bottom,env(safe-area-inset-bottom,0px))+5rem)] right-[max(1.25rem,var(--ss-inset-right,0px))] z-40',
           // 56px standard Material/iOS FAB sizing with min touch area
           'w-14 h-14 min-w-[56px] min-h-[56px] rounded-full flex items-center justify-center shadow-lg select-none',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]',
           // Variant tokens
           {
-            'bg-primary text-primary-foreground hover:bg-primary/90':
+            'bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90':
               variant === 'primary',
-            'bg-secondary text-secondary-foreground hover:bg-secondary/80':
+            'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]':
               variant === 'secondary',
             'bg-accent text-accent-foreground hover:bg-accent/80':
               variant === 'accent',

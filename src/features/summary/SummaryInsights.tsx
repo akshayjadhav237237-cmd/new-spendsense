@@ -62,7 +62,7 @@ const Donut: React.FC<{ slices: Slice[]; total: number; active: string | null; o
               cy={size / 2}
               r={r}
               fill="none"
-              stroke={s.id === '__other' ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary))'}
+              stroke={s.id === '__other' ? 'var(--text-secondary)' : 'var(--accent)'}
               strokeOpacity={s.id === '__other' ? 0.25 : SLICE_OPACITY[i] ?? 0.2}
               strokeWidth={active === s.id ? stroke + 4 : stroke}
               strokeDasharray={`${Math.max(0, len - gap)} ${c}`}
@@ -77,10 +77,10 @@ const Donut: React.FC<{ slices: Slice[]; total: number; active: string | null; o
         })}
       </svg>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-        <span className="type-caption text-muted-foreground truncate max-w-full">
+        <span className="type-caption text-[var(--text-secondary)] truncate max-w-full">
           {activeSlice ? activeSlice.name : 'Total'}
         </span>
-        <span className="type-subhead font-semibold font-tabular text-foreground">
+        <span className="type-subhead font-semibold font-tabular text-[var(--text-primary)]">
           {formatINR(activeSlice ? activeSlice.amount : total, {
             compact: (activeSlice ? activeSlice.amount : total) >= 1_000_000,
             showDecimals: false,
@@ -154,26 +154,26 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
       ? 'text-[var(--semantic-success-fg)]'
       : insights.comparisonType === 'increase'
         ? 'text-[var(--semantic-expense-fg)]'
-        : 'text-muted-foreground';
+        : 'text-[var(--text-secondary)]';
 
   return (
     <div className="glass-flat rounded-[24px] divide-y divide-[var(--glass-border)]">
       <div className="flex items-center gap-3 px-4 py-3.5 min-h-[56px]">
-        <div className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-primary flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
           <TopCatIcon size={20} weight="regular" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="type-caption text-muted-foreground">Top category in {noun}</p>
-          <p className="type-subhead text-foreground font-semibold truncate">
+          <p className="type-caption text-[var(--text-secondary)]">Top category in {noun}</p>
+          <p className="type-subhead text-[var(--text-primary)] font-semibold truncate">
             {insights.topCat ? insights.topCat.name : `Nothing spent in ${noun}`}
           </p>
         </div>
         {insights.topCat && (
           <div className="text-right shrink-0">
-            <p className="type-subhead font-semibold font-tabular text-foreground">
+            <p className="type-subhead font-semibold font-tabular text-[var(--text-primary)]">
               {formatINR(insights.topCat.amount, { showDecimals: false })}
             </p>
-            <p className="type-caption text-muted-foreground font-tabular">{insights.slices[0]?.pct ?? 0}%</p>
+            <p className="type-caption text-[var(--text-secondary)] font-tabular">{insights.slices[0]?.pct ?? 0}%</p>
           </div>
         )}
       </div>
@@ -193,13 +193,13 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
                   }`}
                 >
                   <span
-                    className="inline-flex shrink-0 text-primary"
+                    className="inline-flex shrink-0 text-[var(--accent)]"
                     style={{ opacity: s.id === '__other' ? 0.45 : Math.max(0.45, SLICE_OPACITY[i] ?? 0.45) }}
                   >
                     <CategoryIcon category={s.id === '__other' ? 'other' : s.id} size={14} weight="bold" />
                   </span>
-                  <span className="flex-1 min-w-0 truncate type-caption text-foreground">{s.name}</span>
-                  <span className="shrink-0 type-caption font-tabular text-muted-foreground">{s.pct}%</span>
+                  <span className="flex-1 min-w-0 truncate type-caption text-[var(--text-primary)]">{s.name}</span>
+                  <span className="shrink-0 type-caption font-tabular text-[var(--text-secondary)]">{s.pct}%</span>
                 </button>
               </li>
             ))}
@@ -212,7 +212,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
           <div className={`w-10 h-10 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center shrink-0 ${shiftTone}`}>
             <ShiftIcon size={20} weight="bold" />
           </div>
-          <p className="type-footnote text-foreground flex-1 min-w-0 break-words">{insights.comparisonText}</p>
+          <p className="type-footnote text-[var(--text-primary)] flex-1 min-w-0 break-words">{insights.comparisonText}</p>
         </div>
       )}
     </div>

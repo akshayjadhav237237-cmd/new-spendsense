@@ -104,14 +104,14 @@ export const GoalsSection: React.FC = () => {
       {/* Section Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[12px] bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
+          <div className="w-8 h-8 rounded-[12px] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] border border-[color:color-mix(in_oklab,var(--accent)_20%,transparent)] flex items-center justify-center shadow-xs">
             <Target size={18} weight="regular" />
           </div>
           <div>
-            <h3 className="type-headline text-foreground">
+            <h3 className="type-headline text-[var(--text-primary)]">
               Savings goals
             </h3>
-            <p className="type-caption text-muted-foreground">
+            <p className="type-caption text-[var(--text-secondary)]">
               {activeGoals.length} active &bull; {achievedGoals.length} achieved
             </p>
           </div>
@@ -144,8 +144,8 @@ export const GoalsSection: React.FC = () => {
             onClick={() => setFilter('all')}
             className={`flex-1 min-h-[44px] flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all select-none ${
               filter === 'all'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]'
             }`}
           >
             All ({goals.length})
@@ -157,8 +157,8 @@ export const GoalsSection: React.FC = () => {
             onClick={() => setFilter('active')}
             className={`flex-1 min-h-[44px] flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all select-none ${
               filter === 'active'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]'
             }`}
           >
             Active ({activeGoals.length})
@@ -170,8 +170,8 @@ export const GoalsSection: React.FC = () => {
             onClick={() => setFilter('achieved')}
             className={`flex-1 min-h-[44px] flex items-center justify-center type-footnote font-semibold rounded-[12px] transition-all select-none ${
               filter === 'achieved'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)]'
             }`}
           >
             Achieved ({achievedGoals.length})
