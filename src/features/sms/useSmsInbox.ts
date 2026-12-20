@@ -30,6 +30,8 @@ import {
   requestSmsReadAccess,
   syncNativeSms,
   syncNativeSmsAfterResume,
+  SMS_AUTO_ADD_SINCE_SETTING_KEY,
+  SMS_LAST_SCAN_SETTING_KEY,
   type SmsSyncDependencies,
 } from './smsQueueSync';
 import { logPluginError, logError } from '@/core/logging';
@@ -471,8 +473,9 @@ export function useSmsInbox(): UseSmsInboxResult {
         let autoAddedCount = 0;
 
         await runInTransaction(async (txDb) => {
-          const [autoAddSetting, dbAccounts, dbCategories] = await Promise.all([
+          const [autoAddSetting, autoAddSinceRaw, dbAccounts, dbCategories] = await Promise.all([
             settingsRepo.get('sms_auto_add', txDb),
+            settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb),
             accountsRepo.getAll(txDb),
             categoriesRepo.getAll(txDb),
           ]);
@@ -480,6 +483,12 @@ export function useSmsInbox(): UseSmsInboxResult {
             autoAddSetting !== null
               ? autoAddSetting === '1' || autoAddSetting === 'true'
               : autoAddRef.current;
+          const now = Date.now();
+          let autoAddSinceTs = autoAddSinceRaw ? parseInt(autoAddSinceRaw, 10) : NaN;
+          if (isAutoAdd && (!Number.isFinite(autoAddSinceTs) || autoAddSinceTs <= 0)) {
+            autoAddSinceTs = now;
+            await settingsRepo.set(SMS_AUTO_ADD_SINCE_SETTING_KEY, String(now), txDb);
+          }
 
           for (const item of valid) {
             const existing = await smsInboxRepo.findDuplicate(
@@ -499,7 +508,10 @@ export function useSmsInbox(): UseSmsInboxResult {
             );
 
             if (!existing) {
-              const status = isAutoAdd && item.direction === 'debit' ? 'auto_added' : 'pending';
+              const status =
+                isAutoAdd && item.direction === 'debit' && item.date >= autoAddSinceTs
+                  ? 'auto_added'
+                  : 'pending';
               const didInsert = await smsInboxRepo.insert(item, status, txDb);
               if (didInsert) {
                 newInsertedCount++;
@@ -556,8 +568,21 @@ export function useSmsInbox(): UseSmsInboxResult {
    */
   const toggleAutoAdd = useCallback(
     async (enabled: boolean): Promise<void> => {
+      const now = String(Date.now());
       await runInTransaction(async (txDb) => {
+        const prev = await settingsRepo.get('sms_auto_add', txDb);
+        const wasEnabled = prev === '1' || prev === 'true';
         await settingsRepo.set('sms_auto_add', enabled ? '1' : '0', txDb);
+        if (enabled) {
+          const existingSince = await settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb);
+          const hasSince = existingSince !== null && Number(existingSince) > 0;
+          if (!hasSince) {
+            await settingsRepo.set(SMS_AUTO_ADD_SINCE_SETTING_KEY, now, txDb);
+            await settingsRepo.set(SMS_LAST_SCAN_SETTING_KEY, now, txDb);
+          } else if (!wasEnabled) {
+            await settingsRepo.set(SMS_AUTO_ADD_SINCE_SETTING_KEY, now, txDb);
+          }
+        }
       });
       emitDataChange('settings:changed', { sms_auto_add: enabled ? '1' : '0' });
       setAutoAddEnabled(enabled);

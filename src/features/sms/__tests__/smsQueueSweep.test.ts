@@ -25,6 +25,7 @@ import {
   queuedMetadataToParsedResult,
   sanitizeQueuedMetadataForStorage,
   SMS_LAST_SCAN_SETTING_KEY,
+  SMS_AUTO_ADD_SINCE_SETTING_KEY,
   INCREMENTAL_SCAN_OVERLAP_MS,
   type SmsNativeBridge,
   type SmsSyncDependencies,
@@ -695,6 +696,7 @@ async function main() {
 
     const db = new SimulatedSqliteDb();
     db.settings['sms_auto_add'] = '1';
+    db.settings[SMS_AUTO_ADD_SINCE_SETTING_KEY] = '1';
     db.throwOnExpenseCreateCount = 2; // Fail mid-transaction on 2nd item!
 
     const { deps } = db.createDeps(storage.createBridge());
@@ -737,6 +739,7 @@ async function main() {
 
     const db = new SimulatedSqliteDb();
     db.settings['sms_auto_add'] = '1';
+    db.settings[SMS_AUTO_ADD_SINCE_SETTING_KEY] = '1';
     const { deps } = db.createDeps(storage.createBridge());
 
     let ackFailed = false;
@@ -878,6 +881,7 @@ async function main() {
 
     const db = new SimulatedSqliteDb();
     db.settings['sms_auto_add'] = '1';
+    db.settings[SMS_AUTO_ADD_SINCE_SETTING_KEY] = '1';
     const { deps } = db.createDeps(storage.createBridge({ readPermission: false }));
 
     const res = await drainPendingSmsQueue(deps);
@@ -951,6 +955,7 @@ async function main() {
 
     const db = new SimulatedSqliteDb();
     db.settings['sms_auto_add'] = '1';
+    db.settings[SMS_AUTO_ADD_SINCE_SETTING_KEY] = '1';
     const storage = new SimulatedDeviceStorage();
     const { deps } = db.createDeps(
       storage.createBridge({
@@ -972,6 +977,52 @@ async function main() {
     assertEqual(payments[0]?.note, '[sms]', 'payment carries the SMS marker, not a long note');
     const unknown = db.smsInbox.find((i) => i.amount === 900);
     assertEqual(unknown?.status, 'pending', 'credit from someone who owes nothing stays for review');
+  });
+
+  // 17. First sync with auto-add on must NOT auto-add old SMS, keeps them pending, and auto-adds newer SMS
+  await runTest('Auto-add skips 10-day-old debit on first sync, keeps it pending, and auto-adds messages after enable time', async () => {
+    const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
+    const now = Date.UTC(2026, 11, 20, 12, 0, 0);
+    const oldTs = now - TEN_DAYS_MS;
+    const newTs = now + 60_000;
+
+    const db = new SimulatedSqliteDb();
+    db.settings['sms_auto_add'] = '1';
+    const storage = new SimulatedDeviceStorage();
+    const { deps } = db.createDeps(
+      storage.createBridge({
+        readPermission: true,
+        inboxMessages: [
+          { id: '71', sender: 'VM-HDFCBK', body: 'Rs. 450.00 debited from HDFC Bank A/c **1234 on 10-Dec-26 to SWIGGY.', date: oldTs },
+        ],
+      })
+    );
+
+    const firstRes = await scanNativeSmsInbox(deps, { nowMs: now });
+    assertEqual(firstRes.autoAdded, 0, '(a) 10-day-old debit SMS is NOT auto-added on first sync');
+    assertEqual(db.expenses.length, 0, 'no expense created for old SMS');
+    assertEqual(db.settings[SMS_AUTO_ADD_SINCE_SETTING_KEY], String(now), 'auto-add enable timestamp saved');
+    assertEqual(db.smsInbox.length, 1, '(c) old SMS still lands in inbox');
+    assertEqual(db.smsInbox[0].status, 'pending', '(c) old SMS lands as pending for manual review');
+
+    const { deps: deps2 } = db.createDeps(
+      storage.createBridge({
+        readPermission: true,
+        inboxMessages: [
+          { id: '71', sender: 'VM-HDFCBK', body: 'Rs. 450.00 debited from HDFC Bank A/c **1234 on 10-Dec-26 to SWIGGY.', date: oldTs },
+          { id: '72', sender: 'VM-HDFCBK', body: 'Rs. 220.00 debited from HDFC Bank A/c **1234 on 20-Dec-26 to ZOMATO.', date: newTs },
+        ],
+      })
+    );
+
+    const secondRes = await scanNativeSmsInbox(deps2, { nowMs: newTs + 1000 });
+    assertEqual(secondRes.autoAdded, 1, '(b) debit received after auto-add enable IS auto-added');
+    assertEqual(db.expenses.length, 1, 'one expense created for new SMS');
+    assertEqual(db.expenses[0].amount, 220, 'new SMS expense amount matches');
+    const oldItem = db.smsInbox.find((i) => i.amount === 450);
+    const newItem = db.smsInbox.find((i) => i.amount === 220);
+    assertEqual(oldItem?.status, 'pending', 'old SMS remains pending');
+    assertEqual(newItem?.status, 'auto_added', 'new SMS marked auto_added');
   });
 
   // Report summary

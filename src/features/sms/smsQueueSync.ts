@@ -27,6 +27,7 @@ import { SMS_PAYMENT_NOTE } from '../statement/ledgerCalculator';
 import { autoRepaymentTarget } from './repaymentMatch';
 
 export const SMS_LAST_SCAN_SETTING_KEY = 'sms_last_scan_ts';
+export const SMS_AUTO_ADD_SINCE_SETTING_KEY = 'sms_auto_add_since';
 export const DEFAULT_SCAN_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
 export const INCREMENTAL_SCAN_OVERLAP_MS = 5 * 60 * 1000;
 
@@ -421,11 +422,30 @@ function resolveCategoryId(
   return categories[0]?.id || 'cat_other';
 }
 
+async function resolveAutoAddCutoff(
+  deps: SmsSyncDependencies,
+  autoAddSetting: string | null,
+  autoAddSinceRaw: string | null,
+  now: number,
+  txDb: SQLiteDBConnection
+): Promise<{ isAutoAdd: boolean; autoAddSinceTs: number }> {
+  const isAutoAdd = autoAddSetting === '1' || autoAddSetting === 'true';
+  let autoAddSinceTs = autoAddSinceRaw ? parseInt(autoAddSinceRaw, 10) : NaN;
+  if (isAutoAdd && (!Number.isFinite(autoAddSinceTs) || autoAddSinceTs <= 0)) {
+    autoAddSinceTs = now;
+    await deps.settingsRepo.set(SMS_AUTO_ADD_SINCE_SETTING_KEY, String(now), txDb);
+  }
+  return { isAutoAdd, autoAddSinceTs };
+}
+
 /**
  * Imports queued PII-free SMS metadata from SharedPreferences into SQLite inside a
  * single transaction, then atomically acknowledges ONLY committed items AFTER commit.
  */
-export async function drainPendingSmsQueue(deps: SmsSyncDependencies): Promise<DrainQueueResult> {
+export async function drainPendingSmsQueue(
+  deps: SmsSyncDependencies,
+  options: { nowMs?: number } = {}
+): Promise<DrainQueueResult> {
   if (!deps.bridge.isNativeAvailable()) {
     return { drained: 0, inserted: 0, duplicates: 0, discarded: 0, autoAdded: 0, autoRepaid: 0, ackedIds: [] };
   }
@@ -443,14 +463,22 @@ export async function drainPendingSmsQueue(deps: SmsSyncDependencies): Promise<D
   let autoAdded = 0;
   let autoRepaid = 0;
 
+  const now = options.nowMs ?? Date.now();
   await deps.runInTransaction(async (txDb) => {
     const openLoans = new OpenLoans(deps, txDb);
-    const [autoAddSetting, accounts, categories] = await Promise.all([
+    const [autoAddSetting, autoAddSinceRaw, accounts, categories] = await Promise.all([
       deps.settingsRepo.get('sms_auto_add', txDb),
+      deps.settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb),
       deps.accountsRepo.getAll(txDb),
       deps.categoriesRepo.getAll(txDb),
     ]);
-    const isAutoAdd = autoAddSetting === '1' || autoAddSetting === 'true';
+    const { isAutoAdd, autoAddSinceTs } = await resolveAutoAddCutoff(
+      deps,
+      autoAddSetting,
+      autoAddSinceRaw,
+      now,
+      txDb
+    );
 
     for (let i = 0; i < rawQueue.length; i++) {
       const rawItem = rawQueue[i] || {};
@@ -489,10 +517,11 @@ export async function drainPendingSmsQueue(deps: SmsSyncDependencies): Promise<D
         continue;
       }
 
+      const canAutoAdd = isAutoAdd && parsed.date >= autoAddSinceTs;
       const repayTo =
-        isAutoAdd && parsed.direction === 'credit' ? await openLoans.target(parsed) : null;
+        canAutoAdd && parsed.direction === 'credit' ? await openLoans.target(parsed) : null;
       const status: SmsStatus =
-        isAutoAdd && (parsed.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
+        canAutoAdd && (parsed.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
       const didInsert = await deps.smsInboxRepo.insert(parsed, status, txDb);
 
       if (didInsert) {
@@ -571,8 +600,21 @@ export async function scanNativeSmsInbox(
       : Math.max(0, lastScanTs - INCREMENTAL_SCAN_OVERLAP_MS);
 
   const rawMessages = await deps.bridge.getInboxMessages(since, 200);
-  const parsed = parseSmsBatch(rawMessages);
-  const valid = parsed.filter((p) => !p.isIgnored);
+  // Keep the real message arrival time (body dates without a time default to 12:00 local).
+  const receivedTsById = new Map<string, number>();
+  const valid: ParsedSmsResult[] = [];
+  for (const rawMsg of rawMessages) {
+    const parsedOne = parseSmsBatch([rawMsg])[0];
+    if (!parsedOne || parsedOne.isIgnored) continue;
+    const rawTs =
+      typeof rawMsg.date === 'number'
+        ? rawMsg.date
+        : typeof rawMsg.timestamp === 'number'
+        ? rawMsg.timestamp
+        : parsedOne.date;
+    receivedTsById.set(parsedOne.id, rawTs);
+    valid.push(parsedOne);
+  }
 
   let inserted = 0;
   let duplicates = 0;
@@ -581,12 +623,19 @@ export async function scanNativeSmsInbox(
 
   await deps.runInTransaction(async (txDb) => {
     const openLoans = new OpenLoans(deps, txDb);
-    const [autoAddSetting, accounts, categories] = await Promise.all([
+    const [autoAddSetting, autoAddSinceRaw, accounts, categories] = await Promise.all([
       deps.settingsRepo.get('sms_auto_add', txDb),
+      deps.settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb),
       deps.accountsRepo.getAll(txDb),
       deps.categoriesRepo.getAll(txDb),
     ]);
-    const isAutoAdd = autoAddSetting === '1' || autoAddSetting === 'true';
+    const { isAutoAdd, autoAddSinceTs } = await resolveAutoAddCutoff(
+      deps,
+      autoAddSetting,
+      autoAddSinceRaw,
+      now,
+      txDb
+    );
 
     for (const item of valid) {
       const existing = await deps.smsInboxRepo.findDuplicate(
@@ -610,10 +659,12 @@ export async function scanNativeSmsInbox(
         continue;
       }
 
+      const msgTs = receivedTsById.get(item.id) ?? item.date;
+      const canAutoAdd = isAutoAdd && msgTs >= autoAddSinceTs;
       const repayTo =
-        isAutoAdd && item.direction === 'credit' ? await openLoans.target(item) : null;
+        canAutoAdd && item.direction === 'credit' ? await openLoans.target(item) : null;
       const status: SmsStatus =
-        isAutoAdd && (item.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
+        canAutoAdd && (item.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
       const didInsert = await deps.smsInboxRepo.insert(item, status, txDb);
 
       if (didInsert) {
@@ -677,7 +728,7 @@ export function syncNativeSms(
   options: { forceFullWindow?: boolean; serializeGlobal?: boolean; nowMs?: number } = {}
 ): Promise<SyncNativeSmsResult> {
   const execute = async (): Promise<SyncNativeSmsResult> => {
-    const drainRes = await drainPendingSmsQueue(deps);
+    const drainRes = await drainPendingSmsQueue(deps, { nowMs: options.nowMs });
     const scanRes = await scanNativeSmsInbox(deps, {
       forceFullWindow: options.forceFullWindow,
       nowMs: options.nowMs,
