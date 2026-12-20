@@ -27,6 +27,8 @@ const unitSuites: TestSuite[] = [
   { name: 'S3: Dual-SIM SMS Send & Fallback Sweep', script: 'src/features/reminders/__tests__/smsSendSweep.test.ts' },
   { name: 'S4: Voice Offline Pack & Fallback Sweep', script: 'src/features/voice/__tests__/voiceSweep.test.ts' },
   { name: 'S5: Camera, EXIF, 12MP & Restart Receipt Sweep', script: 'src/features/ocr/__tests__/cameraGallerySweep.test.ts' },
+  { name: 'OCR: 40 Indian receipts', script: 'src/features/ocr/__tests__/ocrExtractor.test.ts' },
+  { name: 'OCR: payment-app screenshots', script: 'src/features/ocr/__tests__/paymentScreenshot.test.ts' },
   { name: 'S6: WhatsApp Phone Formats & Clipboard Sweep', script: 'src/features/lend/__tests__/whatsappReminder.test.ts' },
   { name: 'S7: Contact Picker Multi-Number & Permission Sweep', script: 'src/features/lend/__tests__/contactPicker.test.ts' },
   { name: 'S8: Widget Deep-Link, Auto-Sync & Night Token Sweep', script: 'src/features/quickadd/__tests__/widgetSweep.test.ts' },

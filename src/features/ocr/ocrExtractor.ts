@@ -524,9 +524,39 @@ export function cleanMerchantString(raw: string): string {
     .trim();
 }
 
+// Payment-app screenshots (PhonePe, Google Pay, Paytm, bank apps) are not
+// receipts: their top lines are a status ("Bill Payment Successful"), not a shop.
+const PAYMENT_STATUS =
+  /\b(payment|transaction|transfer|recharge|bill\s*payment|money\s*sent)\s+(was\s+)?(successful|success|completed|complete|failed|pending|processing)\b|^(paid|sent)\s+successfully\b|^(payment|transaction)\s+(successful|completed)$/i;
+const PAYMENT_NOISE =
+  /@|\b(upi|utr|txn|transaction|ref(erence)?)\s*(id|no|number|ref)\b|\b(debited|credited)\s+(from|to)\b|\bbanking\s+name\b|\b(view|share)\s+(details|receipt)\b|\bsplit\s+expense\b|\bpowered\s+by\b|^(completed|successful|success|pending|failed|done)$|^\+?\d[\d\s-]{7,}$/i;
+const PAID_TO = /^(?:paid|sent|payment|transferred|bill\s+paid)\s+(?:successfully\s+)?to\b[:\s-]*(.*)$|^to\b[:\s-]+(.+)$|^to$/i;
+
+function isPaymentScreenshot(lines: string[]): boolean {
+  return lines.slice(0, 15).some((l) => PAYMENT_STATUS.test(l.trim()));
+}
+
+/** "Paid to Rahul Sharma" / "To: Airtel" / "Paid to" with the name on the next line. */
+function extractPaidTo(lines: string[]): { name: string; lineIndex: number } | null {
+  for (let i = 0; i < Math.min(lines.length, 20); i++) {
+    const m = lines[i].trim().match(PAID_TO);
+    if (!m) continue;
+    const inline = cleanMerchantString(m[1] || m[2] || '');
+    if (inline && /[a-z]{2,}/i.test(inline) && !PAYMENT_NOISE.test(inline)) return { name: inline, lineIndex: i };
+    for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
+      const next = cleanMerchantString(lines[j].trim());
+      if (!next || PAYMENT_NOISE.test(next) || PAYMENT_STATUS.test(next)) continue;
+      if ((next.match(/[a-z]/gi) || []).length < 2) continue;
+      return { name: next, lineIndex: j };
+    }
+  }
+  return null;
+}
+
 /**
  * Extracts merchant name from receipt text.
  * Checks known Indian brands first, then inspects top lines while filtering noise/headers.
+ * Payment-app screenshots use the "Paid to" name, or nothing rather than a status line.
  */
 export function extractMerchant(text: string): {
   merchant: string | null;
@@ -535,6 +565,15 @@ export function extractMerchant(text: string): {
   lineIndex: number;
 } {
   const lines = text.split('\n');
+
+  if (isPaymentScreenshot(lines)) {
+    const paidTo = extractPaidTo(lines);
+    if (!paidTo) return { merchant: null, confidence: 0, category: 'cat_other', lineIndex: -1 };
+    const known = KNOWN_MERCHANTS.find((km) => km.regex.test(paidTo.name));
+    return known
+      ? { merchant: known.canonicalName, confidence: 0.9, category: known.category, lineIndex: paidTo.lineIndex }
+      : { merchant: paidTo.name, confidence: 0.8, category: 'cat_other', lineIndex: paidTo.lineIndex };
+  }
 
   // Check for known brands across first 10 lines
   const topText = lines.slice(0, 10).join(' ');

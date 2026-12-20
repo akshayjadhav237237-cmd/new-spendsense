@@ -225,13 +225,14 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
 export type AccentPalette = 'indigo' | 'black';
 export const ACCENT_STORAGE_KEY = 'spendsense_accent';
 
+/** Black is the default; Purple only when the user picked it. */
 export function loadAccentPalette(): AccentPalette {
   try {
-    return typeof localStorage !== 'undefined' && localStorage.getItem(ACCENT_STORAGE_KEY) === 'black'
-      ? 'black'
-      : 'indigo';
+    return typeof localStorage !== 'undefined' && localStorage.getItem(ACCENT_STORAGE_KEY) === 'indigo'
+      ? 'indigo'
+      : 'black';
   } catch {
-    return 'indigo';
+    return 'black';
   }
 }
 

@@ -5,6 +5,7 @@ import { useSettings } from '../../core/data/useSettings';
 import { useTheme } from '../../theme';
 import { Button, Input, SegmentedControl } from '../../ui';
 import { logError } from '@/core/logging';
+import { Capacitor } from '@capacitor/core';
 
 export interface OnboardingModalProps {
   isOpen?: boolean;
@@ -36,9 +37,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [currency, setCurrency] = useState<string>('₹');
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
+  // On the phone the database is the source of truth. Android's backup can
+  // restore WebView storage (and this flag) after a reinstall while the
+  // database starts empty, which used to skip onboarding on a fresh install.
   const hasCompleted =
     getSetting('has_completed_onboarding') === 'true' ||
-    (typeof window !== 'undefined' && localStorage.getItem('spendsense_onboarding_dismissed') === 'true');
+    (!Capacitor.isNativePlatform() &&
+      typeof window !== 'undefined' &&
+      localStorage.getItem('spendsense_onboarding_dismissed') === 'true');
   const shouldShow = forceOpen || (propIsOpen !== undefined ? propIsOpen : !settingsLoading && !hasCompleted);
 
   useEffect(() => {

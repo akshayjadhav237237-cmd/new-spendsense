@@ -17,4 +17,6 @@
     <exclude domain="sharedpref" path="SpendSensePrefs.xml" />
     <exclude domain="sharedpref" path="SpendSensePrefs_de.xml" />
     <exclude domain="sharedpref" path="." />
+    <!-- WebView storage (localStorage, IndexedDB) lives under app_webview -->
+    <exclude domain="root" path="." />
 </full-backup-content>

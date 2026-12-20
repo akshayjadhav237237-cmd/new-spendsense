@@ -22,7 +22,8 @@ export interface ThemeContextValue {
 }
 
 export const DEFAULT_THEME_STATE: ThemeState = {
-  mode: 'system',
+  // Light until the user picks Dark or System in Settings.
+  mode: 'light',
   resolvedMode: 'light',
   reducedMotion: false,
   reducedTransparency: false,

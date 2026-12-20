@@ -19,6 +19,8 @@
         <exclude domain="sharedpref" path="SpendSensePrefs.xml" />
         <exclude domain="sharedpref" path="SpendSensePrefs_de.xml" />
         <exclude domain="sharedpref" path="." />
+        <!-- WebView storage (localStorage, IndexedDB) lives under app_webview -->
+        <exclude domain="root" path="." />
     </cloud-backup>
     <device-transfer>
         <!-- Exclude database files from adb backup / direct extraction -->
@@ -34,5 +36,7 @@
         <exclude domain="sharedpref" path="SpendSensePrefs.xml" />
         <exclude domain="sharedpref" path="SpendSensePrefs_de.xml" />
         <exclude domain="sharedpref" path="." />
+        <!-- WebView storage (localStorage, IndexedDB) lives under app_webview -->
+        <exclude domain="root" path="." />
     </device-transfer>
 </data-extraction-rules>
