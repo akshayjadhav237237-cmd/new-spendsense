@@ -1,8 +1,9 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CaretDown, Check } from '@/ui/icons';
 import { hapticSelection } from '@/core/haptics';
 import { cn } from './utils';
+import { useDismissOnOutside } from './hooks/useDismissOnOutside';
 
 export interface SelectMenuOption<T extends string = string> {
   value: T;
@@ -72,34 +73,17 @@ export function SelectMenu<T extends string = string>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
+  const dismissRefs = useMemo(() => [menuRef, triggerRef], []);
+  const handleDismiss = useCallback(() => setIsOpen(false), []);
+  useDismissOnOutside(dismissRefs, isOpen, handleDismiss, {
+    returnFocusRef: triggerRef,
+    ignoreScrollInsideRef: menuRef,
+  });
+
   useEffect(() => {
     if (!isOpen) return;
-    const onDown = (ev: MouseEvent | TouchEvent) => {
-      const t = ev.target as Node | null;
-      if (menuRef.current?.contains(t) || triggerRef.current?.contains(t)) return;
-      setIsOpen(false);
-    };
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') {
-        ev.stopPropagation();
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    const onScroll = (ev: Event) => {
-      if (menuRef.current?.contains(ev.target as Node)) return;
-      setIsOpen(false);
-    };
-    document.addEventListener('mousedown', onDown, true);
-    document.addEventListener('touchstart', onDown, true);
-    document.addEventListener('keydown', onKey, true);
-    window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', place);
     return () => {
-      document.removeEventListener('mousedown', onDown, true);
-      document.removeEventListener('touchstart', onDown, true);
-      document.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', place);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

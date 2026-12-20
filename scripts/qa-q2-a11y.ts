@@ -203,23 +203,24 @@ checks.push({
 // ----------------------------------------------------------------------
 // CHECK C: FOCUS TRAP IN MODALS AND SHEETS
 // ----------------------------------------------------------------------
+const focusTrapSrc = readFile('src/ui/hooks/useFocusTrap.ts');
+const sharedFocusTrapValid =
+  focusTrapSrc.includes('focusableElements') &&
+  focusTrapSrc.includes("e.key !== 'Tab'") &&
+  focusTrapSrc.includes('e.shiftKey') &&
+  focusTrapSrc.includes('firstElement') &&
+  focusTrapSrc.includes('lastElement');
+
 const hasBottomSheetFocusTrap =
-  bottomSheetSrc.includes('focusableElements') &&
-  bottomSheetSrc.includes("e.key === 'Tab'") &&
-  bottomSheetSrc.includes('e.shiftKey') &&
-  bottomSheetSrc.includes('firstElement') &&
-  bottomSheetSrc.includes('lastElement');
+  bottomSheetSrc.includes('useFocusTrap(') && sharedFocusTrapValid;
 
 const hasConfirmDialogFocusTrap =
-  confirmDialogSrc.includes('focusableElements') &&
-  confirmDialogSrc.includes("e.key === 'Tab'") &&
-  confirmDialogSrc.includes('e.shiftKey') &&
-  confirmDialogSrc.includes('firstElement') &&
-  confirmDialogSrc.includes('lastElement');
+  confirmDialogSrc.includes('useFocusTrap(') && sharedFocusTrapValid;
 
 const hasFocusRestoration =
-  bottomSheetSrc.includes('previousActiveElement') &&
-  confirmDialogSrc.includes('previousActiveElement');
+  bottomSheetSrc.includes('useFocusTrap(') &&
+  confirmDialogSrc.includes('useFocusTrap(') &&
+  focusTrapSrc.includes('previousActiveElement');
 
 checks.push({
   id: 'C-1',

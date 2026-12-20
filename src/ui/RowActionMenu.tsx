@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DotsThreeVertical } from '@/ui/icons';
 import { cn } from './utils';
+import { useDismissOnOutside } from './hooks/useDismissOnOutside';
 
 export interface RowActionMenuItem {
   id: string;
@@ -53,42 +54,11 @@ export const RowActionMenu: React.FC<RowActionMenuProps> = ({
     setIsOpen(true);
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handlePointerDown = (ev: MouseEvent | TouchEvent) => {
-      const target = ev.target as Node | null;
-      if (
-        menuRef.current?.contains(target) ||
-        triggerRef.current?.contains(target)
-      ) {
-        return;
-      }
-      setIsOpen(false);
-    };
-
-    const handleKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') {
-        ev.stopPropagation();
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    const handleScroll = () => setIsOpen(false);
-
-    document.addEventListener('mousedown', handlePointerDown, true);
-    document.addEventListener('touchstart', handlePointerDown, true);
-    document.addEventListener('keydown', handleKeyDown, true);
-    window.addEventListener('scroll', handleScroll, true);
-
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown, true);
-      document.removeEventListener('touchstart', handlePointerDown, true);
-      document.removeEventListener('keydown', handleKeyDown, true);
-      window.removeEventListener('scroll', handleScroll, true);
-    };
-  }, [isOpen]);
+  const dismissRefs = useMemo(() => [menuRef, triggerRef], []);
+  const handleDismiss = useCallback(() => setIsOpen(false), []);
+  useDismissOnOutside(dismissRefs, isOpen, handleDismiss, {
+    returnFocusRef: triggerRef,
+  });
 
   if (visibleItems.length === 0) return null;
 

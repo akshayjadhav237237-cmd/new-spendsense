@@ -11,6 +11,7 @@ import {
 import { X } from '@/ui/icons';
 import { IconButton } from './IconButton';
 import { cn } from './utils';
+import { useFocusTrap } from './hooks/useFocusTrap';
 
 export type SheetDetent = 'half' | 'full';
 
@@ -257,7 +258,6 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   const backdropRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const previousActiveElement = useRef<HTMLElement | null>(null);
   const focusScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const shouldReduceMotion = useReducedMotion();
@@ -363,50 +363,22 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     }
   }, [isOpen]);
 
-  // Focus trap, Escape key listener, body scroll lock, and focus restoration
+  useFocusTrap(sheetRef, isOpen, {
+    initialFocusRef: closeBtnRef,
+    onlyFocusIfOutside: true,
+  });
+
+  // Escape key listener and body scroll lock
   useEffect(() => {
     if (!isOpen) return;
 
-    previousActiveElement.current = document.activeElement as HTMLElement | null;
-
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
-    const timer = setTimeout(() => {
-      if (
-        sheetRef.current &&
-        (!sheetRef.current.contains(document.activeElement) ||
-          document.activeElement === sheetRef.current)
-      ) {
-        closeBtnRef.current?.focus();
-      }
-    }, 50);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
-        return;
-      }
-
-      if (e.key === 'Tab' && sheetRef.current) {
-        const focusableElements = sheetRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
-            e.preventDefault();
-            lastElement?.focus();
-          }
-        } else {
-          if (document.activeElement === lastElement) {
-            e.preventDefault();
-            firstElement?.focus();
-          }
-        }
       }
     };
 
@@ -415,10 +387,6 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     return () => {
       document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown);
-      clearTimeout(timer);
-      if (previousActiveElement.current) {
-        previousActiveElement.current.focus();
-      }
     };
   }, [isOpen, onClose]);
 

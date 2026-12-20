@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { WarningCircle, Question } from '@/ui/icons';
 import { Button } from './button';
 import { cn } from './utils';
+import { useFocusTrap } from './hooks/useFocusTrap';
 
 export interface ConfirmDialogProps {
   isOpen: boolean;
@@ -36,22 +37,24 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   const modalRef = useRef<HTMLDivElement>(null);
   const cancelBtnRef = useRef<HTMLButtonElement>(null);
-  const previousActiveElement = useRef<HTMLElement | null>(null);
 
   const shouldReduceMotion = useReducedMotion();
 
-  // Focus trap, Escape key listener, body scroll lock, and focus restoration
+  useFocusTrap(modalRef, isOpen, {
+    initialFocusRef: cancelBtnRef,
+    focusableSelector:
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])',
+    capture: true,
+    stopPropagation: true,
+    fallbackToContainer: true,
+  });
+
+  // Escape key listener and body scroll lock
   useEffect(() => {
     if (!isOpen) return;
 
-    previousActiveElement.current = document.activeElement as HTMLElement | null;
-
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
-    const timer = setTimeout(() => {
-      cancelBtnRef.current?.focus();
-    }, 50);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -59,40 +62,6 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         e.stopPropagation();
         e.stopImmediatePropagation();
         if (!isLoading) onClose();
-        return;
-      }
-
-      if (e.key === 'Tab' && modalRef.current) {
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])'
-        );
-        if (focusableElements.length === 0) {
-          e.preventDefault();
-          modalRef.current.focus();
-          return;
-        }
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-
-        if (!modalRef.current.contains(document.activeElement)) {
-          e.preventDefault();
-          (e.shiftKey ? lastElement : firstElement)?.focus();
-          return;
-        }
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
-            e.preventDefault();
-            lastElement?.focus();
-          }
-        } else {
-          if (document.activeElement === lastElement) {
-            e.preventDefault();
-            firstElement?.focus();
-          }
-        }
       }
     };
 
@@ -101,10 +70,6 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     return () => {
       document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown, true);
-      clearTimeout(timer);
-      if (previousActiveElement.current) {
-        previousActiveElement.current.focus();
-      }
     };
   }, [isOpen, onClose, isLoading]);
 
