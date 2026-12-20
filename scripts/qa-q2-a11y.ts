@@ -2,10 +2,10 @@
  * SpendSense v2 - QA Suite Q-2: Accessibility (A11y) & WCAG 2.1 AA Audit
  * 
  * Verifies every screen:
- * - Home (HomeScreen, HomeHeader, HomeStats, HomeGraph, HomeFeed)
+ * - Home (HomeScreen, HomeHeader, HomeStats, HomeFeed)
  * - Expenses (ExpensesScreen, ExpensesList)
  * - Lend (LendScreen, LendList, LendingCard)
- * - Summary (SummaryScreen, SummaryStats, CategoryGraph, GoalsTracker)
+ * - Summary (SummaryScreen, SummaryStats, CategoryGraph, GoalsSection)
  * - Chat (ChatScreen, MessageList, ChatInput)
  * - Settings (SettingsScreen, RecurringSection, ThemeGallery)
  * 
@@ -95,7 +95,6 @@ const screenFiles = [
   'src/features/home/HomeScreen.tsx',
   'src/features/home/HomeHeader.tsx',
   'src/features/home/HomeStats.tsx',
-  'src/features/home/HomeGraph.tsx',
   'src/features/home/HomeFeed.tsx',
   'src/features/expenses/ExpensesScreen.tsx',
   'src/features/expenses/ExpensesList.tsx',
@@ -107,7 +106,7 @@ const screenFiles = [
   'src/features/summary/SummaryScreen.tsx',
   'src/features/summary/SummaryStats.tsx',
   'src/features/summary/CategoryGraph.tsx',
-  'src/features/summary/GoalsTracker.tsx',
+  'src/features/summary/GoalsSection.tsx',
   'src/features/chat/ChatScreen.tsx',
   'src/features/chat/MessageList.tsx',
   'src/features/chat/ChatInput.tsx',

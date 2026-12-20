@@ -2,20 +2,15 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSettings } from '../../core/data/useSettings';
 import { formatINR } from '../../core/format/currency';
 import { hapticImpact } from '../../core/haptics';
-import { useCountUp } from './useCountUp';
 import { cn } from '../../ui/utils';
 
 export interface PrivacyAmountProps {
-  /** Numerical value to format and optionally count up */
+  /** Numerical value to format */
   amount?: number;
   /** Or pre-formatted monetary string */
   formatted?: string;
   /** Custom formatter for numerical amount. Defaults to formatINR(amount, { showDecimals: false }) */
   formatter?: (val: number) => string;
-  /** Whether to animate count-up on initial screen mount */
-  countUp?: boolean;
-  /** Duration for count-up animation in ms. Defaults to 600ms */
-  countUpDuration?: number;
   /** Prefix node (e.g. "-" or "+") */
   prefix?: React.ReactNode;
   /** Suffix node */
@@ -33,16 +28,13 @@ export interface PrivacyAmountProps {
  *
  * Wraps displayed monetary values with privacy hide-amounts support:
  * - Automatically blurs text when `hide_amounts` is active in user settings
- * - Tap-and-hold (or click/press) reveals the value for 2 seconds with haptic feedback
- * - Supports smooth count-up animation on initial mount
+ * - Click/press reveals the value for 2 seconds with haptic feedback
  * - Full WCAG AA contrast, keyboard accessibility (Enter/Space), and screen reader support
  */
 export const PrivacyAmount: React.FC<PrivacyAmountProps> = ({
   amount,
   formatted,
   formatter,
-  countUp = false,
-  countUpDuration = 600,
   prefix,
   suffix,
   className,
@@ -56,19 +48,13 @@ export const PrivacyAmount: React.FC<PrivacyAmountProps> = ({
   const [isPeeking, setIsPeeking] = useState(false);
   const peekTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Animated value if countUp is enabled
   const targetNumber = amount ?? 0;
-  const animatedNumber = useCountUp(
-    targetNumber,
-    countUpDuration,
-    { disabled: !countUp }
-  );
 
   const displayValue = formatted
     ? formatted
     : formatter
-    ? formatter(countUp ? animatedNumber : targetNumber)
-    : formatINR(countUp ? animatedNumber : targetNumber, { showDecimals: false });
+    ? formatter(targetNumber)
+    : formatINR(targetNumber, { showDecimals: false });
 
   // Clean up timer on unmount
   useEffect(() => {

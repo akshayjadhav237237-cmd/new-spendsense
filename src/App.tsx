@@ -3,7 +3,6 @@ import { ErrorBoundary } from './ui/ErrorBoundary';
 import { ThemeProvider } from './theme';
 import { PrivacyProvider } from './core/privacy';
 import { ToastContainer } from './ui/ToastContainer';
-import { OfflineBanner } from './ui/OfflineBanner';
 import { NavShell } from './core/nav/NavShell';
 
 const DevSeedButton = import.meta.env.DEV
@@ -231,14 +230,8 @@ const AppContent: React.FC = () => {
     };
   }, []);
 
-  const showBlobs = false;
-  void showBlobs;
-
   return (
     <div className="relative h-full w-full ss-ambient text-[var(--text-primary)] antialiased font-sans select-none overflow-hidden">
-      {/* Real offline event banner at top of viewport */}
-      <OfflineBanner />
-
       {/* Main 5-tab Navigation Shell */}
       <NavShell onOpenThemeSettings={() => setIsSettingsOpen(true)} />
 

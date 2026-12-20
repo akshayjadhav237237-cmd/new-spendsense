@@ -17,14 +17,3 @@ export {
 
 export type LendTab = 'pending' | 'returned' | 'all';
 export type LendTypeFilter = 'all' | 'lent' | 'borrowed';
-
-export type DebtRecord = {
-  id: string;
-  name: string;
-  initials: string;
-  note: string;
-  amount: number;
-  dueDate: string;
-  status: 'pending' | 'overdue' | 'settled';
-  createdAt: string;
-};

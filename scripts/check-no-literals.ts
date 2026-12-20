@@ -4,10 +4,7 @@ import path from 'path';
 // Allowed files where tokens or system definitions live
 const ALLOWED_FILES = new Set([
   'src/theme/engine.ts',
-  'src/theme/storage.ts',
-  'src/theme/ThemeProvider.tsx',
   'src/index.css',
-  'src/ui/CategoryIcon.tsx',
 ]);
 
 const HEX_COLOR_REGEX = /#(?:[0-9a-fA-F]{3,4}){1,2}\b/g;

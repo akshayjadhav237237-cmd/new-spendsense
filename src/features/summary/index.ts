@@ -12,5 +12,4 @@ export * from './SummaryGraphs';
 export * from './GoalCard';
 export * from './GoalFormSheet';
 export * from './GoalsSection';
-export * from './GoalsTracker';
 export { SummaryScreen, default as default } from './SummaryScreen';

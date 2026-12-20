@@ -71,7 +71,6 @@ export const LendList: React.FC<LendListProps> = ({
   // Compute metrics for liquid glass summary card
   const bannerMetrics = useMemo(() => {
     let pendingToCollect = 0;
-    let totalBorrowed = 0;
     const activeBorrowerSet = new Set<string>();
 
     for (const item of lendings) {
@@ -84,14 +83,11 @@ export const LendList: React.FC<LendListProps> = ({
           pendingToCollect += remaining;
           activeBorrowerSet.add(item.borrower_id || item.borrower_name || item.id);
         }
-      } else if (item.type === 'borrowed') {
-        totalBorrowed += item.amount;
       }
     }
 
     return {
       pendingToCollect,
-      totalBorrowed,
       activeBorrowersCount: activeBorrowerSet.size,
     };
   }, [lendings]);

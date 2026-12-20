@@ -17,7 +17,6 @@ export interface FeedItemData {
   amount: number;
   date: number;
   isExpense: boolean;
-  iconEmoji?: string;
 }
 
 export interface FeedItemRowProps {
@@ -103,7 +102,6 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
         amount: spentAmount(e),
         date: e.date,
         isExpense: true,
-        iconEmoji: e.category_icon,
       });
     });
 

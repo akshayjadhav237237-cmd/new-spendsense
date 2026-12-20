@@ -38,22 +38,6 @@ export const WaveformIndicator: React.FC<WaveformIndicatorProps> = ({
       className={`relative w-full flex flex-col items-center justify-center overflow-hidden py-2 ${className}`}
       style={{ height: `${height}px` }}
     >
-      {/* Background ambient glow pulse when actively hearing speech */}
-      {isListening && (
-        <motion.div
-          animate={{
-            scale: [0.95, 1.05 + audioLevel * 0.3, 0.95],
-            opacity: [0.25, 0.4 + audioLevel * 0.5, 0.25],
-          }}
-          transition={{
-            duration: 1.2,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          className="absolute inset-x-8 h-12 bg-[var(--accent-subtle)] blur-xl rounded-full pointer-events-none"
-        />
-      )}
-
       {/* Frequency audio equalizer bars */}
       <div className="flex items-center justify-center gap-1.5 h-full z-10 px-4">
         {barFactors.map((factor, index) => {

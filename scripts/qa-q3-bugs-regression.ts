@@ -423,30 +423,6 @@ async function runQ3BugRegression() {
   }
 
   // ===========================================================================
-  // Bug 4: Offline banner false on load
-  // v2.3.0 removed misleading/redundant offline status banners cleanly (OfflineBanner returns null)
-  // ===========================================================================
-  try {
-    const bannerPath = path.resolve(process.cwd(), 'src/ui/OfflineBanner.tsx');
-    const bannerCode = fs.readFileSync(bannerPath, 'utf-8');
-
-    const intentionallyNull = bannerCode.includes('=> null');
-    const neverAutoRendersBanner = !bannerCode.includes('You are offline');
-    const passed = intentionallyNull && neverAutoRendersBanner;
-
-    record(
-      4,
-      'Offline banner false on initial load prevention',
-      passed,
-      passed
-        ? `OfflineBanner returns null cleanly (de-slop v2.3.0), guaranteeing zero false offline banners on load or reload.`
-        : `OfflineBanner state verification failed.`
-    );
-  } catch (err: any) {
-    record(4, 'Offline banner false on initial load prevention', false, `Exception: ${err.message}`);
-  }
-
-  // ===========================================================================
   // Bug 5: Nav icon standardization (Material Symbols registry, zero lucide/Phosphor)
   // ===========================================================================
   try {

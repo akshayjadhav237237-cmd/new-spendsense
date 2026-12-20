@@ -16,25 +16,6 @@ export interface HomeStatsProps {
   className?: string;
 }
 
-export function getBudgetBarStyle(budgetPercent: number) {
-  if (budgetPercent > 90) {
-    return {
-      bgGradient: 'bg-[var(--semantic-expense)]',
-      accentText: 'text-[var(--semantic-expense)]',
-    };
-  }
-  if (budgetPercent >= 70) {
-    return {
-      bgGradient: 'bg-[var(--semantic-warning)]',
-      accentText: 'text-[var(--semantic-warning)]',
-    };
-  }
-  return {
-    bgGradient: 'bg-[var(--semantic-success)]',
-    accentText: 'text-[var(--semantic-success)]',
-  };
-}
-
 /**
  * Home summary: one gradient hero (safe to spend today + month progress)
  * and two quiet glass tiles (money to collect / money owed).
@@ -80,10 +61,6 @@ export const HomeStats: React.FC<HomeStatsProps> = ({
         aria-label="Spending overview"
         className="glass-hero relative overflow-hidden rounded-[32px] p-5"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-14 h-44 w-44 rounded-full bg-[var(--hero-track)] blur-2xl"
-        />
         <div className="relative flex items-center justify-between gap-2">
           <span className="type-footnote font-medium text-[var(--hero-foreground-soft)]">
             {heroLabel}
@@ -102,7 +79,7 @@ export const HomeStats: React.FC<HomeStatsProps> = ({
         </div>
 
         <div className="relative mt-1 type-large-title font-tabular text-[var(--hero-foreground)]">
-          <PrivacyAmount amount={safeToSpend ? safeToSpend.safeToSpendToday : currentMonthSpent} countUp />
+          <PrivacyAmount amount={safeToSpend ? safeToSpend.safeToSpendToday : currentMonthSpent} />
         </div>
         {safeToSpend && (
           <div className="relative mt-0.5 type-footnote text-[var(--hero-foreground-soft)]">

@@ -25,8 +25,6 @@ import { settingsRepo } from '../src/db/repositories/settings';
 import { chatRepo } from '../src/db/repositories/chat';
 import * as fs from 'fs';
 import * as path from 'path';
-import { getBudgetBarStyle } from '../src/features/home/HomeStats';
-import { generate30DayTimeline } from '../src/features/home/HomeGraph';
 import {
   validateExpenseAmount,
   validateExpenseNote,
@@ -162,70 +160,6 @@ async function runQ4FeatureE2E() {
     );
   } catch (err: any) {
     record('Home', 'Streak badge calculation', false, `Error: ${err.message}`);
-  }
-
-  // a3: Budget thresholds (69% semantic-success, 70% semantic-warning, 90% semantic-warning, 91% semantic-expense)
-  try {
-    const style69 = getBudgetBarStyle(69);
-    const style70 = getBudgetBarStyle(70);
-    const style90 = getBudgetBarStyle(90);
-    const style91 = getBudgetBarStyle(91);
-
-    const passed =
-      style69.bgGradient.includes('--semantic-success') &&
-      style69.accentText.includes('--semantic-success') &&
-      style70.bgGradient.includes('--semantic-warning') &&
-      style70.accentText.includes('--semantic-warning') &&
-      style90.bgGradient.includes('--semantic-warning') &&
-      style90.accentText.includes('--semantic-warning') &&
-      style91.bgGradient.includes('--semantic-expense') &&
-      style91.accentText.includes('--semantic-expense');
-
-    record(
-      'Home',
-      'Budget gauge semantic token thresholds (69% success, 70%/90% warning, 91% expense)',
-      passed,
-      passed
-        ? `Exact OKLCH threshold tokens verified: 69% -> ${style69.bgGradient}, 70% -> ${style70.bgGradient}, 90% -> ${style90.bgGradient}, 91% -> ${style91.bgGradient}.`
-        : `Threshold mismatch: 69%=${style69.bgGradient}, 70%=${style70.bgGradient}, 90%=${style90.bgGradient}, 91%=${style91.bgGradient}.`
-    );
-  } catch (err: any) {
-    record('Home', 'Budget gauge semantic token thresholds', false, `Error: ${err.message}`);
-  }
-
-  // a4: 30-day interactive graph data points and popup callback
-  try {
-    const fixedToday = new Date(2026, 10, 22);
-    const testExpenses = [
-      { id: 'e1', account_id: 'acc1', category_id: 'cat_food', amount: 500, date: fixedToday.getTime(), created_at: fixedToday.getTime(), updated_at: fixedToday.getTime() },
-      { id: 'e2', account_id: 'acc1', category_id: 'cat_food', amount: 300, date: fixedToday.getTime() - 24 * 3600000, created_at: fixedToday.getTime(), updated_at: fixedToday.getTime() },
-    ] as any;
-    const testLendings = [
-      { id: 'l1', borrower_id: 'b1', amount: 1500, type: 'lent', status: 'pending', created_at: fixedToday.getTime(), updated_at: fixedToday.getTime() },
-    ] as any;
-
-    const timeline = generate30DayTimeline(testExpenses, testLendings, fixedToday);
-
-    const has30Days = timeline.days.length === 30;
-    const has2Series = timeline.series.length === 2; // expenses & lendings
-    const expPointsCount = timeline.series[0]?.data?.length;
-    const lendPointsCount = timeline.series[1]?.data?.length;
-
-    // Verify day metadata includes items for interactive inspect popup callback
-    const lastDayExpensePoint = timeline.series[0]?.data?.[29];
-    const hasMetaForPopup = Boolean(lastDayExpensePoint?.meta && lastDayExpensePoint.meta.total === 500);
-
-    const passed = has30Days && has2Series && expPointsCount === 30 && lendPointsCount === 30 && hasMetaForPopup;
-    record(
-      'Home',
-      '30-day interactive graph data points & popup inspect meta',
-      passed,
-      passed
-        ? `Timeline generated 30 days of data points across Expenses & Lendings series with full meta attachments for interactive inspection.`
-        : `Timeline failed: days=${timeline.days.length}, series=${timeline.series.length}, metaOk=${hasMetaForPopup}.`
-    );
-  } catch (err: any) {
-    record('Home', '30-day interactive graph', false, `Error: ${err.message}`);
   }
 
   // ===========================================================================

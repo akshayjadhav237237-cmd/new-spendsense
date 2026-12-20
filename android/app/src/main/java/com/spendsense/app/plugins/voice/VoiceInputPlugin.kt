@@ -39,10 +39,6 @@ class VoiceInputPlugin : Plugin() {
         private const val ACTION_VOICE_INPUT_SETTINGS = "android.settings.VOICE_INPUT_SETTINGS"
 
         // API 31+ SpeechRecognizer error constants defined explicitly for compileSdk compatibility
-        private const val ERROR_CODE_TOO_MANY_REQUESTS = 10
-        private const val ERROR_CODE_SERVER_DISCONNECTED = 11
-        private const val ERROR_CODE_LANGUAGE_NOT_SUPPORTED = 12
-        private const val ERROR_CODE_LANGUAGE_UNAVAILABLE = 13
         private const val ERROR_CODE_RECOGNITION_UNAVAILABLE = -1
     }
 

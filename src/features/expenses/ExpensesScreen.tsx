@@ -22,9 +22,6 @@ export const ExpensesScreen: React.FC = () => {
   const [isReceiptViewerOpen, setIsReceiptViewerOpen] = useState<boolean>(false);
   const [viewingReceiptExpense, setViewingReceiptExpense] = useState<ExpenseWithDetails | null>(null);
 
-  // Bulk selection state (reported by the list)
-  const [, setIsSelectMode] = useState<boolean>(false);
-
   // Handlers
   const handleOpenAdd = useCallback(() => {
     hapticImpact('light');
@@ -84,7 +81,6 @@ export const ExpensesScreen: React.FC = () => {
           onAddExpense={handleOpenAdd}
           onEditExpense={handleEditExpense}
           onViewReceipt={handleViewReceipt}
-          onSelectModeChange={setIsSelectMode}
         />
       </main>
 

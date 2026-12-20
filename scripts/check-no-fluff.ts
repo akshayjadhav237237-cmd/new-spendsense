@@ -21,11 +21,6 @@ interface AllowlistEntry {
 // Short allowlist: ONLY genuine non-marketing technical/domain patterns
 const ALLOWLIST: AllowlistEntry[] = [
   {
-    filePattern: /^src\/debug\/DevSeeder\.ts$/,
-    matchPattern: /PRIVATE LIMITED/i,
-    reason: 'Realistic Indian merchant corporate tax invoice fixture for OCR dev seeding',
-  },
-  {
     filePattern: /^src\/features\/ocr\/ScanReceiptModal\.tsx$/,
     matchPattern: /STARBUCKS PRIVATE LIMITED/i,
     reason: 'Built-in sample paper receipt fixture matching standard Indian GST invoice header',
