@@ -16,6 +16,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { logError } from '@/core/logging';
 
 export interface UseExpensesResult {
   expenses: ExpenseWithDetails[];
@@ -56,7 +57,7 @@ export function useExpenses(filters?: ExpenseFilters): UseExpensesResult {
         setExpenses(data);
       }
     } catch (err) {
-      console.error('[useExpenses] Failed to fetch expenses:', err);
+      void logError('APP', err, { where: 'useExpenses.useExpenses' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

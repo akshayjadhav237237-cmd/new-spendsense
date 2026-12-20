@@ -18,6 +18,7 @@ import type {
   OverallBudgetSummary,
   OverBudgetCheckResult,
 } from './types';
+import { logError } from '@/core/logging';
 
 export interface UseBudgetsOptions {
   initialPeriod?: BudgetPeriod;
@@ -94,7 +95,7 @@ export function useBudgets(options?: UseBudgetsOptions): UseBudgetsReturn {
         setBudgets(res.allBudgets);
       }
     } catch (err) {
-      console.error('[useBudgets] Error loading budget data:', err);
+      void logError('APP', err, { where: 'useBudgets.useBudgets' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setIsLoading(false);

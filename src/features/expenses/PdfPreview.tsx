@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Receipt as ReceiptIcon } from '@/ui/icons';
+import { logWarn } from '@/core/logging';
 
 export interface PdfPreviewProps {
   /** Loads the PDF bytes. Called once per mount. */
@@ -51,7 +52,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({ load, zoom = 1 }) => {
         docRef.current = doc;
         setState({ status: 'ready', pages: Math.min(doc.numPages, MAX_PAGES) });
       } catch (err) {
-        console.warn('[PdfPreview] Could not open PDF:', err);
+        void logWarn('APP', '[PdfPreview] Could not open PDF:', { where: 'PdfPreview.PdfPreview' });
         if (!cancelled) setState({ status: 'error' });
       }
     })();

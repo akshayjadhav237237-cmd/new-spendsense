@@ -23,6 +23,7 @@ import type { WeeklyRecapResult, SafeToSpendResult } from './types';
 import { formatINR } from '../../core/format/currency';
 import { renderRecapToCanvas, shareRecapImage } from './canvasShare';
 import { cn } from '../../ui/utils';
+import { logError } from '@/core/logging';
 
 export interface WeeklyRecapModalProps {
   isOpen: boolean;
@@ -75,7 +76,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
         setShareFeedback("Couldn't share recap");
       }
     } catch (err) {
-      console.error('[WeeklyRecapModal] Share failed:', err);
+      void logError('APP', err, { where: 'WeeklyRecapModal.WeeklyRecapModal' });
       setShareFeedback("Couldn't share recap");
     } finally {
       setIsSharing(false);

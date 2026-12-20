@@ -5,6 +5,7 @@
 
 import { registerPlugin, WebPlugin } from '@capacitor/core';
 import type { QuickAddItem, QuickAddPluginInterface } from './types';
+import { logWarn } from '@/core/logging';
 
 export const QUEUE_STORAGE_KEY = 'ss_quick_queue';
 export const NOTIFICATION_PREF_KEY = 'spendsense_quick_add_notification';
@@ -132,7 +133,6 @@ export class QuickAddPluginWeb extends WebPlugin implements QuickAddPluginInterf
   }
 
   async openSettings(): Promise<{ success: boolean }> {
-    console.info('[QuickAddWeb] openSettings called');
     return { success: true };
   }
 
@@ -201,7 +201,7 @@ export async function checkQuickAddNotificationPermission(
       return normalizeNotificationPermissionResult(res);
     }
   } catch (err) {
-    console.warn('[QuickAdd] checkNotificationPermission warning:', err);
+    void logWarn('PLUGIN_QUICKADD', '[QuickAdd] checkNotificationPermission warning:', { where: 'quickAddPlugin.checkQuickAddNotificationPermission' });
   }
   return {
     notifications: 'granted',
@@ -227,7 +227,7 @@ export async function requestQuickAddNotificationPermission(
       return normalizeNotificationPermissionResult(res);
     }
   } catch (err) {
-    console.warn('[QuickAdd] requestNotificationPermission warning:', err);
+    void logWarn('PLUGIN_QUICKADD', '[QuickAdd] requestNotificationPermission warning:', { where: 'quickAddPlugin.requestQuickAddNotificationPermission' });
     return {
       notifications: 'denied',
       permanentlyDenied: false,
@@ -254,7 +254,7 @@ export async function updateWidgetSpend(todaySpent: number): Promise<boolean> {
     const res = await QuickAddPlugin.updateWidgetSpentToday({ spentToday: safeAmount });
     return res?.success ?? true;
   } catch (err) {
-    console.warn('[QuickAdd] updateWidgetSpend warning:', err);
+    void logWarn('PLUGIN_QUICKADD', '[QuickAdd] updateWidgetSpend warning:', { where: 'quickAddPlugin.updateWidgetSpend' });
     return false;
   }
 }

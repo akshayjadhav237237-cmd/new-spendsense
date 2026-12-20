@@ -15,6 +15,7 @@ import type {
   SubscriptionItem,
   ConvertToRecurringOptions,
 } from './types';
+import { logError } from '@/core/logging';
 
 export interface UseSubscriptionsResult {
   subscriptions: Subscription[];
@@ -66,7 +67,7 @@ export function useSubscriptions(): UseSubscriptionsResult {
       setSubscriptions(res.subs);
       setCandidates(res.detected);
     } catch (err: any) {
-      console.error('[useSubscriptions] Failed to load subscriptions:', err);
+      void logError('APP', err, { where: 'useSubscriptions.useSubscriptions' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

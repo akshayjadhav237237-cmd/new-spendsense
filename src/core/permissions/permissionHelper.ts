@@ -1,3 +1,4 @@
+import { logWarn } from '@/core/logging';
 /**
  * SpendSense v2 - Permission Helper System
  * Explain-first permission workflow, rationale modals, and graceful degradation.
@@ -272,10 +273,9 @@ export async function openAppSettings(): Promise<boolean> {
       }
     }
   } catch (err) {
-    console.warn('Native openSettings not available:', err);
+    void logWarn('APP', 'Native openSettings not available:', { where: 'permissionHelper.openAppSettings' });
   }
 
   // Fallback for web preview / headless tests / environments without native bridge
-  console.info('Please open Android Settings -> Apps -> SpendSense -> Permissions.');
   return true;
 }

@@ -24,6 +24,7 @@ import { categoriesRepo, type Category, type RecurringTransaction } from '../../
 import { formatIndianDate } from '../../core/format/date';
 import { RecurringFormSheet } from './RecurringFormSheet';
 import { toast } from '../../ui/useToast';
+import { logError } from '@/core/logging';
 
 export interface RecurringSectionProps {
   currencySymbol?: string;
@@ -87,7 +88,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
         if (mounted) setCategories(data);
       })
       .catch((err) => {
-        console.error('[RecurringSection] Failed to load categories:', err);
+        void logError('APP', err, { where: 'RecurringSection.RecurringSection' });
       });
     return () => {
       mounted = false;
@@ -138,7 +139,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
       toast.success('Recurring expense removed');
       setItemToDelete(null);
     } catch (err) {
-      console.error('[RecurringSection] Delete failed:', err);
+      void logError('APP', err, { where: 'RecurringSection.handleConfirmDelete' });
       toast.error("Couldn't delete recurring expense");
     } finally {
       setIsDeleting(false);
@@ -151,7 +152,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
       await toggleActive(item.id, willBeActive);
       toast.info(willBeActive ? 'Recurring expense resumed' : 'Recurring expense paused');
     } catch (err) {
-      console.error('[RecurringSection] Toggle failed:', err);
+      void logError('APP', err, { where: 'RecurringSection.handleToggleActive' });
       toast.error("Couldn't update recurring status");
     }
   };

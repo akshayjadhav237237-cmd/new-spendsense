@@ -13,6 +13,7 @@ import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
 import { processUserQuery } from './chatEngine';
 import { useErrorInjection } from '../../core/test/errorInjection';
+import { logError } from '@/core/logging';
 
 export const ChatScreen: React.FC = () => {
   useErrorInjection('chat');
@@ -56,12 +57,12 @@ export const ChatScreen: React.FC = () => {
         try {
           await addMessage('assistant', aiResponse);
         } catch (err) {
-          console.error('[ChatScreen] Error saving assistant message:', err);
+          void logError('APP', err, { where: 'ChatScreen.ChatScreen' });
         } finally {
           setIsTyping(false);
         }
       } catch (err) {
-        console.error('[ChatScreen] Error saving user message:', err);
+        void logError('APP', err, { where: 'ChatScreen.ChatScreen' });
         setIsTyping(false);
       }
     },
@@ -72,7 +73,7 @@ export const ChatScreen: React.FC = () => {
     try {
       await clearChat();
     } catch (err) {
-      console.error('[ChatScreen] Error clearing chat history:', err);
+      void logError('APP', err, { where: 'ChatScreen.handleClearChatConfirm' });
     } finally {
       setIsClearDialogOpen(false);
     }

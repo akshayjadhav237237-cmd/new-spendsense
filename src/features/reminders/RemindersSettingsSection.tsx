@@ -19,6 +19,7 @@ import { useReminders } from './useReminders';
 import { ReminderLogModal } from './ReminderLogModal';
 import { LendingReminderSheet } from './LendingReminderSheet';
 import type { RemindersSettingsSectionProps } from './types';
+import { logWarn } from '@/core/logging';
 
 export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> = ({
   onOpenLendingReminder,
@@ -52,8 +53,8 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
         }
         setLendingsMap(map);
       })
-      .catch((err) => {
-        console.warn('[RemindersSettingsSection] load lendings error:', err);
+      .catch(() => {
+        void logWarn('APP', '[RemindersSettingsSection] load lendings error:', { where: 'RemindersSettingsSection.RemindersSettingsSection' });
       });
 
     return () => {

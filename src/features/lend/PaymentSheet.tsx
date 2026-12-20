@@ -15,6 +15,7 @@ import { formatINR } from '../../core/format/currency';
 import { toLocalDateInputValue } from '../../core/format/date';
 import { usePayments } from '../../core/data/usePayments';
 import type { LendingWithDetails } from '../../db/types';
+import { logError } from '@/core/logging';
 
 export interface PaymentSheetProps {
   isOpen: boolean;
@@ -132,7 +133,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
       onSuccess?.(isFull);
       onClose();
     } catch (err: any) {
-      console.error('[PaymentSheet] Submit error:', err);
+      void logError('APP', err, { where: 'PaymentSheet.handleSubmit' });
       toast.error(err.message || 'Payment failed');
     } finally {
       setIsSubmitting(false);

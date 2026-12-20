@@ -16,6 +16,7 @@ import type {
 } from './types';
 import { getStatementPalette } from './statementThemes';
 import { generatePdfStatement } from './pdfGenerator';
+import { logWarn } from '@/core/logging';
 
 export interface StatementPlatformRuntime {
   isNativePlatform?: () => boolean;
@@ -938,10 +939,7 @@ export async function exportStatementToDevice(
         );
       } catch (err) {
         lastError = err;
-        console.warn(
-          `[Statement] Native write failed for ${target.directory}/${target.path}:`,
-          err
-        );
+        void logWarn('APP', `[Statement] Native write failed (${target.directory})`, { where: 'statementGenerator.exportStatementToDevice' });
       }
     }
 
@@ -1029,7 +1027,7 @@ export async function shareStatement(
         if (isUserCancelledShareError(err)) {
           return false;
         }
-        console.warn('[Statement] Capacitor Share plugin error, trying fallback:', err);
+        void logWarn('APP', '[Statement] Capacitor Share plugin error, trying fallback:', { where: 'statementGenerator.shareStatement' });
       }
     }
 
@@ -1078,7 +1076,7 @@ export async function shareStatement(
       if (isUserCancelledShareError(err)) {
         return false;
       }
-      console.warn('[Statement] navigator.share error:', err);
+      void logWarn('APP', '[Statement] navigator.share error:', { where: 'statementGenerator.shareStatement' });
     }
   }
 

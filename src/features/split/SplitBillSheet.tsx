@@ -46,6 +46,7 @@ import {
   type SplitDetails,
 } from './types';
 import type { ExpenseWithDetails, Borrower } from '../../db/types';
+import { logError } from '@/core/logging';
 
 export interface SplitBillSheetProps {
   isOpen: boolean;
@@ -153,7 +154,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
           setSharesWeights({});
         }
       } catch (err) {
-        console.error('[SplitBillSheet] Error loading initial data:', err);
+        void logError('APP', err, { where: 'SplitBillSheet.loadInitialData' });
         toast.error("Couldn't load your friends. Close this and try again.");
       }
     }
@@ -248,7 +249,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       setIsAddingFriend(false);
       toast.success(`Added ${created.name}`);
     } catch (err) {
-      console.error('[SplitBillSheet] Failed to create friend:', err);
+      void logError('APP', err, { where: 'SplitBillSheet.handleCreateFriend' });
       toast.error("Couldn't add friend");
     } finally {
       setIsSavingFriend(false);
@@ -280,7 +281,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       onSuccess?.();
       onClose();
     } catch (err: any) {
-      console.error('[SplitBillSheet] Execution error:', err);
+      void logError('APP', err, { where: 'SplitBillSheet.handleConfirmSplit' });
       toast.error(err.message || "Couldn't split expense");
     } finally {
       setIsSubmitting(false);
@@ -318,7 +319,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       onSuccess?.();
       onClose();
     } catch (err: any) {
-      console.error('[SplitBillSheet] Undo error:', err);
+      void logError('APP', err, { where: 'SplitBillSheet.handleConfirmUndo' });
       toast.error(err.message || "Couldn't undo split");
     } finally {
       setIsUndoing(false);

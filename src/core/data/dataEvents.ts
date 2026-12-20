@@ -7,6 +7,7 @@
  */
 
 import { invalidateAllCaches, invalidateCachePrefix } from './queryCache';
+import { logError, logWarn } from '@/core/logging';
 
 export type DataChangeEvent =
   | 'expenses:changed'
@@ -259,7 +260,7 @@ export async function syncWidgetTotals(
     await pushFn(summary);
     return summary;
   } catch (err) {
-    console.warn('[DataEvents] Widget spend auto-sync warning:', err);
+    void logWarn('APP', '[DataEvents] Widget spend auto-sync warning:', { where: 'dataEvents.syncWidgetTotals' });
     return null;
   }
 }
@@ -388,7 +389,7 @@ class DataEventBus {
         try {
           listener(payload);
         } catch (err) {
-          console.error(`[DataEvents] Error in listener for ${event}:`, err);
+          void logError('APP', err, { where: 'dataEvents.emit' });
         }
       });
     }

@@ -18,6 +18,7 @@ import { useExpenses } from '@/core/data';
 import type { ExpenseWithDetails } from '@/db';
 import { ExpenseItemRow } from './ExpenseItemRow';
 import { EXPENSE_CATEGORIES, type SortMode } from './types';
+import { logError } from '@/core/logging';
 
 const LazySplitBillSheet = lazy(() =>
   import('@/features/split').then((m) => ({ default: m.SplitBillSheet }))
@@ -284,7 +285,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
       setIsSingleDeleteOpen(false);
       setExpenseToDelete(null);
     } catch (err) {
-      console.error('[ExpensesList] Failed to delete expense:', err);
+      void logError('APP', err, { where: 'ExpensesList.handleConfirmSingleDelete' });
       toast.error("Couldn't delete expense");
     } finally {
       setIsDeleting(false);
@@ -305,7 +306,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
       onSelectModeChange?.(false);
       setIsBulkDeleteOpen(false);
     } catch (err) {
-      console.error('[ExpensesList] Bulk delete failed:', err);
+      void logError('APP', err, { where: 'ExpensesList.handleConfirmBulkDelete' });
       toast.error("Couldn't delete selected expenses");
     } finally {
       setIsDeleting(false);

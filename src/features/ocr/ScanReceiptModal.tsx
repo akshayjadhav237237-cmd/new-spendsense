@@ -49,6 +49,7 @@ import type {
   PrefilledExpenseData,
   OcrConfidence,
 } from './types';
+import { logError } from '@/core/logging';
 
 export interface ScanReceiptModalProps {
   isOpen: boolean;
@@ -346,7 +347,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
       setStep('review');
       hapticImpact('medium');
     } catch (err: any) {
-      console.error('[ScanReceiptModal] Scan failed:', err);
+      void logError('PLUGIN_OCR', err, { where: 'ScanReceiptModal.processFileAndScan' });
       setCaptureError(err?.message || "Couldn't process this receipt. Please try another file or enter manually.");
       setStep('capture');
     }
@@ -374,7 +375,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
       setStep('review');
       hapticImpact('medium');
     } catch (err: any) {
-      console.error('[ScanReceiptModal] Text scan failed:', err);
+      void logError('PLUGIN_OCR', err, { where: 'ScanReceiptModal.processTextScan' });
       setCaptureError(err?.message || "Couldn't parse receipt text.");
       setStep('capture');
     }

@@ -2,6 +2,7 @@ import React, { createContext, useEffect, useState, useCallback, useRef } from '
 import { settingsRepo } from '../../db/repositories/settings';
 import { emitDataChange, subscribeDataChange } from '../data/dataEvents';
 import { hapticSelect } from '../haptics/haptics';
+import { logWarn } from '@/core/logging';
 
 export interface PrivacyContextValue {
   /** Whether balance and transaction amounts are blurred/hidden globally */
@@ -120,7 +121,7 @@ export const PrivacyProvider: React.FC<PrivacyProviderProps> = ({ children }) =>
         }
       } catch (err) {
         // Fallback to localStorage if SQLite is initializing
-        console.warn('[PrivacyContext] Failed to load settings from SQLite:', err);
+        void logWarn('APP', '[PrivacyContext] Failed to load settings from SQLite:', { where: 'PrivacyContext.loadSettings' });
       }
     }
 
@@ -160,7 +161,7 @@ export const PrivacyProvider: React.FC<PrivacyProviderProps> = ({ children }) =>
       await settingsRepo.set(SETTING_KEY_HIDE_AMOUNTS, hidden ? '1' : '0');
       emitDataChange('settings:changed', { [SETTING_KEY_HIDE_AMOUNTS]: hidden ? '1' : '0' });
     } catch (err) {
-      console.warn('[PrivacyContext] Failed to persist hide_amounts to DB:', err);
+      void logWarn('APP', '[PrivacyContext] Failed to persist hide_amounts to DB:', { where: 'PrivacyContext.PrivacyProvider' });
     }
   }, []);
 
@@ -194,7 +195,7 @@ export const PrivacyProvider: React.FC<PrivacyProviderProps> = ({ children }) =>
       try {
         (window as any).AndroidSecurityBridge.setFlagSecure(isScreenshotSafe);
       } catch (bridgeErr) {
-        console.warn('[PrivacyContext] AndroidSecurityBridge error:', bridgeErr);
+        void logWarn('APP', '[PrivacyContext] AndroidSecurityBridge error:', { where: 'PrivacyContext.PrivacyProvider' });
       }
     }
 
@@ -238,7 +239,7 @@ export const PrivacyProvider: React.FC<PrivacyProviderProps> = ({ children }) =>
       await settingsRepo.set(SETTING_KEY_SCREENSHOT_SAFE, safe ? '1' : '0');
       emitDataChange('settings:changed', { [SETTING_KEY_SCREENSHOT_SAFE]: safe ? '1' : '0' });
     } catch (err) {
-      console.warn('[PrivacyContext] Failed to persist screenshot_safe to DB:', err);
+      void logWarn('APP', '[PrivacyContext] Failed to persist screenshot_safe to DB:', { where: 'PrivacyContext.PrivacyProvider' });
     }
   }, []);
 

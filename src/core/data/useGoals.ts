@@ -13,6 +13,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { logError } from '@/core/logging';
 
 export interface UseGoalsResult {
   goals: Goal[];
@@ -42,7 +43,7 @@ export function useGoals(): UseGoalsResult {
       const data = await coalesceQuery(cacheKey, () => goalsRepo.getAll());
       setGoals(data);
     } catch (err) {
-      console.error('[useGoals] Failed to fetch goals:', err);
+      void logError('APP', err, { where: 'useGoals.useGoals' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

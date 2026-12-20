@@ -21,6 +21,7 @@ import type {
   ExecuteSplitInput,
   UndoSplitResult,
 } from './types';
+import { logError } from '@/core/logging';
 
 export interface UseSplitOptions {
   expenseId?: string;
@@ -81,7 +82,7 @@ export function useSplit(options: UseSplitOptions = {}): UseSplitResult {
 
       setSplitDetails(details);
     } catch (err) {
-      console.error('[useSplit] Failed to load split details:', err);
+      void logError('APP', err, { where: 'useSplit.useSplit' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

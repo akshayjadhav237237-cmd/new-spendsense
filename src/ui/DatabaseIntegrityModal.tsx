@@ -4,6 +4,7 @@ import { WarningCircle, Database, ArrowCounterClockwise } from '@/ui/icons';
 import { Button } from './button';
 import { restoreFromLatestBackup } from '@/features/data/backupsEngine';
 import { toast } from './useToast';
+import { logError } from '@/core/logging';
 
 export interface DatabaseIntegrityModalProps {
   isOpen: boolean;
@@ -33,7 +34,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
       }
       onClose();
     } catch (err: any) {
-      console.error('[IntegrityModal] Recovery failed:', err);
+      void logError('APP', err, { where: 'DatabaseIntegrityModal.handleRestore' });
       toast.error(`Restore failed: ${err?.message || 'Unknown recovery error'}`);
       setStatusMessage(`Recovery error: ${err?.message || String(err)}`);
     } finally {

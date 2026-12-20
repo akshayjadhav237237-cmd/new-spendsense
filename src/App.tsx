@@ -170,28 +170,19 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     let mounted = true;
     initDatabase()
-      .then(async (res) => {
+      .then(async () => {
         if (!mounted) return;
-        console.log(
-          '[SpendSense] Database initialized successfully:',
-          res.dbName,
-          res.isFallback ? '(Web Fallback)' : '(Native SQLite)'
-        );
         setDbStatus('ready');
 
         // Requirement 1: Fast Asynchronous Integrity Check on App Start (< 5ms)
         try {
           const integrity = await checkDatabaseIntegrity();
-          console.log(
-            `[SpendSense] Startup integrity check (${integrity.durationMs.toFixed(1)}ms):`,
-            integrity.ok ? 'OK' : integrity.error
-          );
           if (!integrity.ok && mounted) {
             setIntegrityError(integrity.error || 'Integrity anomaly detected');
             setIsIntegrityAlertOpen(true);
           }
         } catch (integrityErr: any) {
-          console.error('[SpendSense] Integrity check execution error:', integrityErr);
+          void logError('APP', integrityErr, { where: 'App.AppContent' });
         }
 
         // Check & process due recurring expenses on app open
@@ -199,25 +190,20 @@ const AppContent: React.FC = () => {
           const { checkAndProcessRecurring } = await import('./features/settings/recurringEngine');
           await checkAndProcessRecurring();
         } catch (recurringErr) {
-          console.warn('[SpendSense] Recurring check error:', recurringErr);
+          void logWarn('APP', '[SpendSense] Recurring check error:', { where: 'App.AppContent' });
         }
 
         // Run automated backup snapshot asynchronously in background without blocking UI thread (keeps last 5)
         setTimeout(() => {
           if (!mounted) return;
           runAutoBackup()
-            .then((record) => {
-              if (record) {
-                console.log('[SpendSense] Auto-backup completed asynchronously:', record.id);
-              }
-            })
-            .catch((backupErr) => {
-              console.warn('[SpendSense] Auto backup error:', backupErr);
+            .catch(() => {
+              void logWarn('APP', '[SpendSense] Auto backup error:', { where: 'App.AppContent' });
             });
         }, 1000);
       })
       .catch((err) => {
-        console.error('[SpendSense] Database initialization error:', err);
+        void logError('APP', err, { where: 'App.AppContent' });
         if (mounted) {
           setDbStatus('error');
           setIntegrityError(err?.message || 'Database failed to initialize');

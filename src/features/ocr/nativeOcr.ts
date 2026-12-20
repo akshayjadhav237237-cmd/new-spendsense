@@ -6,6 +6,7 @@
  */
 
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { logWarn } from '@/core/logging';
 
 export interface NativeOcrBlock {
   text: string;
@@ -47,7 +48,7 @@ export async function scanReceiptWithNativeOcr(
     }
     return null;
   } catch (err) {
-    console.warn('[nativeOcr] Native OCR unavailable or failed:', err);
+    void logWarn('PLUGIN_OCR', '[nativeOcr] Native OCR unavailable or failed:', { where: 'nativeOcr.scanReceiptWithNativeOcr' });
     return null;
   }
 }
@@ -64,7 +65,7 @@ export async function openNativeAppSettings(): Promise<boolean> {
     const res = await OcrScanner.openAppSettings();
     return Boolean(res?.opened);
   } catch (err) {
-    console.warn('[nativeOcr] Could not open native app settings:', err);
+    void logWarn('PLUGIN_OCR', '[nativeOcr] Could not open native app settings:', { where: 'nativeOcr.openNativeAppSettings' });
     return false;
   }
 }

@@ -28,6 +28,7 @@ import {
   type ReminderRule,
 } from './reminderEngine';
 import type { LendingReminderSheetProps } from './types';
+import { logError, logWarn } from '@/core/logging';
 
 const TAGS: Array<{ tag: string; label: string }> = [
   { tag: '{name}', label: 'name' },
@@ -68,7 +69,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
         setTimeHhmm(existing?.time_hhmm || '10:00');
         setTemplate(existing?.template || DEFAULT_REMINDER_TEMPLATE);
       })
-      .catch((err) => console.warn('[LendingReminderSheet] load error:', err));
+      .catch(() => { void logWarn('APP', '[LendingReminderSheet] load error:', { where: 'LendingReminderSheet.LendingReminderSheet' }); });
     return () => {
       alive = false;
     };
@@ -129,7 +130,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
       onRuleSaved?.(saved);
       onClose();
     } catch (err: any) {
-      console.error('[LendingReminderSheet] save error:', err);
+      void logError('APP', err, { where: 'LendingReminderSheet.handleSave' });
       toast.error(err?.message || "Couldn't save. Try again.");
     } finally {
       setIsSaving(false);

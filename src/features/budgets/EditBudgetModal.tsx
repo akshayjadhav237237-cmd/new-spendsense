@@ -29,6 +29,7 @@ import type {
   CategoryBudgetProgress,
 } from './types';
 import type { Category } from '../../db/types';
+import { logError } from '@/core/logging';
 
 export interface EditBudgetModalProps {
   isOpen: boolean;
@@ -148,7 +149,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
       );
       onClose();
     } catch (err) {
-      console.error('[EditBudgetModal] Failed to save budget:', err);
+      void logError('APP', err, { where: 'EditBudgetModal.handleSubmit' });
       setError("Couldn't save budget limit.");
       hapticNotification('error');
     } finally {
@@ -167,7 +168,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
       toast.info(`Budget removed for ${activeCategory.name}`);
       onClose();
     } catch (err) {
-      console.error('[EditBudgetModal] Failed to remove budget:', err);
+      void logError('APP', err, { where: 'EditBudgetModal.handleDelete' });
       setError("Couldn't delete budget.");
       hapticNotification('error');
     } finally {

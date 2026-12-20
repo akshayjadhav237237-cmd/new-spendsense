@@ -26,6 +26,7 @@ import {
   getExpenseReceipt,
 } from './receiptHelper';
 import { useErrorInjection } from '@/core/test/errorInjection';
+import { logError } from '@/core/logging';
 
 export interface ExpenseFormSheetProps {
   isOpen: boolean;
@@ -178,7 +179,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         }
       }
     } catch (err) {
-      console.error('[ExpenseFormSheet] Receipt capture failed:', err);
+      void logError('APP', err, { where: 'ExpenseFormSheet.handlePickReceipt' });
       toast.error("Couldn't take the photo");
     }
   };
@@ -193,7 +194,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         setReceiptPreviewName(file.name);
       }
     } catch (err) {
-      console.error('[ExpenseFormSheet] File pick failed:', err);
+      void logError('APP', err, { where: 'ExpenseFormSheet.handlePickFile' });
       toast.error("Couldn't attach that file");
     }
   };
@@ -286,7 +287,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
       onExpenseSaved?.(savedExpense);
       onClose();
     } catch (err) {
-      console.error('[ExpenseFormSheet] Failed to save expense:', err);
+      void logError('APP', err, { where: 'ExpenseFormSheet.handleSubmit' });
       toast.error("Couldn't save expense");
       hapticNotification('error');
     } finally {
@@ -598,7 +599,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                     added += 1;
                     onExpenseSaved?.(saved);
                   } catch (err) {
-                    console.error('[ExpenseFormSheet] Voice multi-add failed for one item:', err);
+                    void logError('APP', err, { where: 'ExpenseFormSheet.ExpenseFormSheet' });
                   }
                 }
                 setIsVoiceModalOpen(false);

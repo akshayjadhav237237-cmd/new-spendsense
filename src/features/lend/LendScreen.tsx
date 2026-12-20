@@ -18,6 +18,7 @@ import type { BorrowerGroup } from './BorrowerGroupCard';
 import { syncNudges } from './nudges';
 import { openLentLoans } from './personReminder';
 import { isLendingSettled } from './types';
+import { logError } from '@/core/logging';
 
 const LazyPaymentSheet = lazy(() => import('./PaymentSheet').then((m) => ({ default: m.PaymentSheet })));
 const LazyLendingFormSheet = lazy(() => import('./LendingFormSheet').then((m) => ({ default: m.LendingFormSheet })));
@@ -128,7 +129,7 @@ export const LendScreen: React.FC = () => {
         await markReturned(item.id, 'Full settlement');
         toast.success(`Settled: ${item.borrower_name || 'Someone'}`);
       } catch (err: any) {
-        console.error('[LendScreen] Settle error:', err);
+        void logError('APP', err, { where: 'LendScreen.LendScreen' });
         toast.error(err.message || 'Loan settlement failed');
       }
     },
@@ -155,7 +156,7 @@ export const LendScreen: React.FC = () => {
         await undoReturned(item.id);
         toast.success(`Restored: ${item.borrower_name || 'Someone'}`);
       } catch (err: any) {
-        console.error('[LendScreen] Undo error:', err);
+        void logError('APP', err, { where: 'LendScreen.LendScreen' });
         toast.error(err.message || 'Undo settlement failed');
       }
     },

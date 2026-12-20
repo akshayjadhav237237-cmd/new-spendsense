@@ -28,6 +28,7 @@ import type {
   TransferSummaryInput,
 } from './types';
 import { ACCOUNT_PALETTE_COLORS, ACCOUNT_TYPE_CONFIG } from './types';
+import { logWarn } from '@/core/logging';
 
 export const TRANSFERS_SETTINGS_KEY = 'spendsense_account_transfers_v2';
 export const ACCOUNTS_METADATA_KEY = 'spendsense_accounts_metadata_v2';
@@ -192,7 +193,7 @@ export async function getAllTransfers(db?: SQLiteDBConnection): Promise<AccountT
       }
     }
   } catch (err) {
-    console.warn('[AccountsEngine] Failed to load transfers from settings, using memory:', err);
+    void logWarn('APP', '[AccountsEngine] Failed to load transfers from settings, using memory:', { where: 'accountsEngine.getAllTransfers' });
   }
   return [...inMemoryTransfers];
 }
@@ -214,7 +215,7 @@ export async function saveTransfers(
   try {
     await settingsRepo.set(TRANSFERS_SETTINGS_KEY, JSON.stringify(transfers));
   } catch (err) {
-    console.warn('[AccountsEngine] Failed to save transfers to settings storage:', err);
+    void logWarn('APP', '[AccountsEngine] Failed to save transfers to settings storage:', { where: 'accountsEngine.saveTransfers' });
   }
 }
 
@@ -234,7 +235,7 @@ export async function getAllAccountsMetadata(
       }
     }
   } catch (err) {
-    console.warn('[AccountsEngine] Failed to load accounts metadata from settings:', err);
+    void logWarn('APP', '[AccountsEngine] Failed to load accounts metadata from settings:', { where: 'accountsEngine.getAllAccountsMetadata' });
   }
   return { ...inMemoryMetadata };
 }
@@ -263,7 +264,7 @@ export async function setAccountMetadata(
   try {
     await settingsRepo.set(ACCOUNTS_METADATA_KEY, JSON.stringify(current), db);
   } catch (err) {
-    console.warn('[AccountsEngine] Failed to save metadata to settings:', err);
+    void logWarn('APP', '[AccountsEngine] Failed to save metadata to settings:', { where: 'accountsEngine.setAccountMetadata' });
   }
 
   return updated;

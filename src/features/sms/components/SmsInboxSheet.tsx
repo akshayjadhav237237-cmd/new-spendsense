@@ -19,6 +19,7 @@ import { PermissionRationaleModal } from '../../../core/permissions/PermissionRa
 import { useSmsInbox } from '../useSmsInbox';
 import { RepaymentSuggestionCard } from './RepaymentSuggestionCard';
 import { SmsItemCard } from './SmsItemCard';
+import { logError } from '@/core/logging';
 
 export interface SmsInboxSheetProps {
   isOpen: boolean;
@@ -63,7 +64,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
       setIsBulkApproving(true);
       await bulkApprove();
     } catch (err) {
-      console.error('[SmsInboxSheet] Bulk approve error:', err);
+      void logError('PLUGIN_SMS', err, { where: 'SmsInboxSheet.handleBulkApprove' });
     } finally {
       setIsBulkApproving(false);
     }

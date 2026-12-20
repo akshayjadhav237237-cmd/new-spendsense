@@ -13,6 +13,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { logError } from '@/core/logging';
 
 export interface UsePaymentsResult {
   payments: Payment[];
@@ -131,7 +132,7 @@ export function usePayments(lendingId?: string): UsePaymentsResult {
         setPayments(data);
       }
     } catch (err) {
-      console.error('[usePayments] Failed to fetch payments:', err);
+      void logError('APP', err, { where: 'usePayments.usePayments' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

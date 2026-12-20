@@ -8,6 +8,7 @@ import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import type { WeeklyRecapResult, SafeToSpendResult, RecapShareOptions, RecapShareResult } from './types';
 import { formatINR } from '../../core/format/currency';
+import { logError, logWarn } from '@/core/logging';
 
 export interface RecapShareRuntime {
   isNativePlatform?: () => boolean;
@@ -500,7 +501,7 @@ export async function shareRecapImage(
           if (isCancelledShareError(err)) {
             return { success: false, method: 'capacitor', error: 'Share cancelled' };
           }
-          console.warn('[shareRecapImage] Capacitor share failed, trying fallback:', err);
+          void logWarn('APP', '[shareRecapImage] Capacitor share failed, trying fallback:', { where: 'canvasShare.shareRecapImage' });
         }
       }
 
@@ -515,7 +516,7 @@ export async function shareRecapImage(
         });
         return { success: true, method: 'saved', dataUrl: fullDataUrl };
       } catch (err) {
-        console.warn('[shareRecapImage] Saving to Documents failed:', err);
+        void logWarn('APP', '[shareRecapImage] Saving to Documents failed:', { where: 'canvasShare.shareRecapImage' });
       }
 
       return {
@@ -572,7 +573,7 @@ export async function shareRecapImage(
 
     return { success: false, method: 'none', error: 'No share or download mechanism available' };
   } catch (error) {
-    console.error('[shareRecapImage] Error sharing image:', error);
+    void logError('APP', error, { where: 'canvasShare.shareRecapImage' });
     if (!isNative && typeof document !== 'undefined') {
       try {
         const dataUrl = canvas.toDataURL('image/png');

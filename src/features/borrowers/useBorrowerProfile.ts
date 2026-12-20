@@ -17,6 +17,7 @@ import {
   buildBorrowerTimeline,
   generateBorrowerStatement,
 } from './borrowerAnalytics';
+import { logError } from '@/core/logging';
 
 export interface UseBorrowerProfileResult {
   borrower: Borrower | null;
@@ -148,7 +149,7 @@ export function useBorrowerProfile(
       setTimeline(computedTimeline);
       setStatement(computedStatement);
     } catch (err) {
-      console.error('[useBorrowerProfile] Error loading borrower:', err);
+      void logError('APP', err, { where: 'useBorrowerProfile.useBorrowerProfile' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

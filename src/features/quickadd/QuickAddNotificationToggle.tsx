@@ -24,6 +24,7 @@ import type { QuickAddPluginInterface } from './types';
 import { toast } from '../../ui/useToast';
 import { Switch } from '../../ui/Switch';
 import { attachQuickAddResumeListeners } from './useQuickAddDrainer';
+import { logError } from '@/core/logging';
 
 export interface QuickAddNotificationToggleProps {
   className?: string;
@@ -224,7 +225,7 @@ export async function executeQuickAddNotificationToggle(
       action: 'permission_denied',
     };
   } catch (err) {
-    console.error('[QuickAdd] Failed to toggle notification:', err);
+    void logError('PLUGIN_QUICKADD', err, { where: 'QuickAddNotificationToggle.executeQuickAddNotificationToggle' });
     toastApi.error("Couldn't update notification setting");
     return {
       enabled: params.currentEnabled,
@@ -329,7 +330,7 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
     try {
       await plugin.openSettings();
     } catch (err) {
-      console.error('[QuickAdd] Failed to open notification settings:', err);
+      void logError('PLUGIN_QUICKADD', err, { where: 'QuickAddNotificationToggle.QuickAddNotificationToggle' });
       toast.error("Couldn't open app settings");
     }
   }, [plugin]);

@@ -14,6 +14,7 @@ import type {
   Category,
   Account,
 } from '../../db';
+import { logError } from '@/core/logging';
 
 export interface RecurringFormSheetProps {
   isOpen: boolean;
@@ -148,7 +149,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
       }
       onClose();
     } catch (err) {
-      console.error('[RecurringFormSheet] Save failed:', err);
+      void logError('APP', err, { where: 'RecurringFormSheet.handleSubmit' });
       setError(err instanceof Error ? err.message : "Couldn't save recurring rule.");
     } finally {
       setIsSubmitting(false);

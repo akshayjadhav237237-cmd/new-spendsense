@@ -13,7 +13,7 @@ import { emitDataChange } from '../../core/data/dataEvents';
 import { toast } from '../../ui/useToast';
 import { QuickAddPlugin } from './quickAddPlugin';
 import { categorizeNote } from './categorizer';
-import { logPluginError } from '../../core/logging';
+import { logPluginError, logError, logWarn } from '../../core/logging';
 import type { QuickAddItem, DrainResult, DrainOptions } from './types';
 
 export const RAPID_FIRE_DEDUP_WINDOW_MS = 5000;
@@ -83,7 +83,6 @@ export function showToast(message: string): string {
   try {
     return toast.success(message);
   } catch (err) {
-    console.info('[QuickAdd Toast]:', message);
     return '';
   }
 }
@@ -392,7 +391,7 @@ export async function drainQuickAddQueue(options?: DrainOptions): Promise<DrainR
       try {
         await plugin.clearQueue({ drainedIds: allProcessedIds });
       } catch (clearErr) {
-        console.warn('[QuickAdd] Failed to clear native queue after commit:', clearErr);
+        void logWarn('PLUGIN_QUICKADD', '[QuickAdd] Failed to clear native queue after commit:', { where: 'quickAddDrainer.drainQuickAddQueue' });
       }
     }
 
@@ -403,13 +402,13 @@ export async function drainQuickAddQueue(options?: DrainOptions): Promise<DrainR
       try {
         toastFn(toastMsg);
       } catch (e) {
-        console.warn('[QuickAdd] Toast error:', e);
+        void logWarn('PLUGIN_QUICKADD', '[QuickAdd] Toast error:', { where: 'quickAddDrainer.drainQuickAddQueue' });
       }
 
       try {
         emitFn('expenses:changed', { count: importedCount, ids: importedIds });
       } catch (e) {
-        console.warn('[QuickAdd] Event emission warning:', e);
+        void logWarn('PLUGIN_QUICKADD', '[QuickAdd] Event emission warning:', { where: 'quickAddDrainer.drainQuickAddQueue' });
       }
     }
 
@@ -421,7 +420,7 @@ export async function drainQuickAddQueue(options?: DrainOptions): Promise<DrainR
     };
   } catch (error: any) {
     logPluginError('QUICKADD', error, { context: 'drainQuickAddQueue' });
-    console.error('[QuickAdd] Drain queue failed:', error);
+    void logError('PLUGIN_QUICKADD', error, { where: 'quickAddDrainer.drainQuickAddQueue' });
     return {
       drainedCount: 0,
       importedCount: 0,

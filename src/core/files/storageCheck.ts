@@ -33,7 +33,7 @@ export async function getAvailableStorageBytes(): Promise<number | null> {
       try {
         const bytes = Number(globalObj.AndroidStorageBridge.getFreeDiskSpaceBytes());
         if (!isNaN(bytes) && bytes >= 0) return bytes;
-      } catch {}
+      } catch { /* best effort: Android storage bridge may be unavailable */ }
     }
   }
 
@@ -44,7 +44,7 @@ export async function getAvailableStorageBytes(): Promise<number | null> {
       if (estimate.quota !== undefined && estimate.usage !== undefined) {
         return Math.max(0, estimate.quota - estimate.usage);
       }
-    } catch {}
+    } catch { /* best effort: StorageManager estimate may be blocked */ }
   }
 
   return null;

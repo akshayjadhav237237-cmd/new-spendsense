@@ -49,6 +49,7 @@ import type {
   DeviceFolderBackupsListResult,
   ExportPayloadReceiptAttachment,
 } from './types';
+import { logError, logWarn } from '@/core/logging';
 
 export { getReceiptPoolStorageSize } from './receiptPool';
 export {
@@ -394,7 +395,7 @@ export async function saveBackupSnapshot(fileName: string, jsonString: string): 
       if (isStorageExhaustedError(err)) {
         throw new Error('Storage quota exceeded: insufficient space to save backup snapshot.');
       }
-      console.warn('[Backups Native] Filesystem save failed, falling back to web store:', err);
+      void logWarn('APP', '[Backups Native] Filesystem save failed, falling back to web store:', { where: 'backupsEngine.saveBackupSnapshot' });
     }
   }
 
@@ -459,7 +460,7 @@ export async function readBackupSnapshot(filePath: string): Promise<string> {
         return await result.data.text();
       }
     } catch (err) {
-      console.warn('[Backups Native] Filesystem read error, trying web store fallback:', err);
+      void logWarn('APP', '[Backups Native] Filesystem read error, trying web store fallback:', { where: 'backupsEngine.readBackupSnapshot' });
     }
   }
 
@@ -498,7 +499,7 @@ export async function deleteBackupSnapshot(filePath: string): Promise<boolean> {
       });
       return true;
     } catch (err) {
-      console.warn('[Backups Native] Delete file warning:', err);
+      void logWarn('APP', '[Backups Native] Delete file warning:', { where: 'backupsEngine.deleteBackupSnapshot' });
     }
   }
 
@@ -534,7 +535,7 @@ export async function runReceiptPoolGarbageCollection(): Promise<{ deletedCount:
           }
         }
       } catch (err) {
-        console.warn(`[Backups GC] Could not read manifest for ${bkp.id}:`, err);
+        void logWarn('APP', `[Backups GC] Could not read manifest for ${bkp.id}:`, { where: 'backupsEngine.runReceiptPoolGarbageCollection' });
       }
     }
 
@@ -553,13 +554,13 @@ export async function runReceiptPoolGarbageCollection(): Promise<{ deletedCount:
         }
       }
     } catch (err) {
-      console.warn('[Backups GC] Could not query active DB receipts:', err);
+      void logWarn('APP', '[Backups GC] Could not query active DB receipts:', { where: 'backupsEngine.runReceiptPoolGarbageCollection' });
     }
 
     // 3. Run garbage collection on the receipt pool
     return await garbageCollectReceiptPool(activeReferencedSha256s);
   } catch (err) {
-    console.error('[Backups GC] Error during receipt pool garbage collection:', err);
+    void logError('APP', err, { where: 'backupsEngine.runReceiptPoolGarbageCollection' });
     return { deletedCount: 0, freedBytes: 0 };
   }
 }
@@ -589,7 +590,7 @@ export async function pruneOldAutoBackups(): Promise<number> {
           await backupsRepo.delete(bkp.id);
           prunedCount++;
         } catch (err) {
-          console.warn(`[Backups] Failed to prune auto-backup ${bkp.id}:`, err);
+          void logWarn('APP', `[Backups] Failed to prune auto-backup ${bkp.id}:`, { where: 'backupsEngine.pruneOldAutoBackups' });
         }
       }
     }
@@ -616,7 +617,7 @@ export async function pruneOldAutoBackups(): Promise<number> {
                 directory: Directory.Data,
               });
               prunedCount++;
-            } catch {}
+            } catch { /* best effort: old backup file may already be deleted */ }
           }
         }
       } catch {
@@ -625,14 +626,13 @@ export async function pruneOldAutoBackups(): Promise<number> {
     }
 
     if (prunedCount > 0) {
-      console.log(`[Backups] Pruned ${prunedCount} older auto-backup snapshot(s).`);
       // Run garbage collection on the receipt pool to reclaim storage
       await runReceiptPoolGarbageCollection();
     }
 
     return prunedCount;
   } catch (err) {
-    console.error('[Backups] Pruning error:', err);
+    void logError('APP', err, { where: 'backupsEngine.pruneOldAutoBackups' });
     return 0;
   }
 }
@@ -676,7 +676,7 @@ export async function runAutoBackup(force: boolean = false): Promise<BackupRecor
 
     return record;
   } catch (err) {
-    console.error('[Backups] Failed to create auto-backup:', err);
+    void logError('APP', err, { where: 'backupsEngine.runAutoBackup' });
     return null;
   }
 }
@@ -769,7 +769,7 @@ export async function preparePortableBackupJson(
           attachedIds.add(ref.id);
         }
       } catch (err) {
-        console.warn(`[Backups Export] Could not hydrate receipt "${ref.id}" from pool:`, err);
+        void logWarn('APP', `[Backups Export] Could not hydrate receipt "${ref.id}" from pool:`, { where: 'backupsEngine.preparePortableBackupJson' });
       }
     }
   }
@@ -905,7 +905,7 @@ export async function exportBackupToDeviceFolder(
           });
           return `shared://${safeName}`;
         } catch (shareErr) {
-          console.warn('[Backups Native] Share fallback also failed:', shareErr);
+          void logWarn('APP', '[Backups Native] Share fallback also failed:', { where: 'backupsEngine.exportBackupToDeviceFolder' });
         }
       }
 
@@ -1136,7 +1136,7 @@ export async function readBackupFromDeviceFolder(filePathOrName: string): Promis
         }
       }
 
-      console.warn('[Backups Native] Error reading from Directory.Documents:', docErr);
+      void logWarn('APP', '[Backups Native] Error reading from Directory.Documents:', { where: 'backupsEngine.readBackupFromDeviceFolder' });
 
       // Check internal snapshot fallback only if it exists there
       try {
@@ -1422,7 +1422,7 @@ export async function findLatestBackupSnapshot(): Promise<LatestBackupSnapshotIn
       }
     }
   } catch (dbErr) {
-    console.warn('[Backups] Could not read backups table, searching physical storage directly:', dbErr);
+    void logWarn('APP', '[Backups] Could not read backups table, searching physical storage directly:', { where: 'backupsEngine.findLatestBackupSnapshot' });
   }
 
   // 2. Search native filesystem backups directory directly
@@ -1454,7 +1454,7 @@ export async function findLatestBackupSnapshot(): Promise<LatestBackupSnapshotIn
         }
       }
     } catch (fsErr) {
-      console.warn('[Backups] Could not read native backups directory:', fsErr);
+      void logWarn('APP', '[Backups] Could not read native backups directory:', { where: 'backupsEngine.findLatestBackupSnapshot' });
     }
   } else {
     // 3. Search webStore backup snapshots directly on Web/Node

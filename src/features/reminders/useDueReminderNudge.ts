@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { toast } from '../../ui/useToast';
 import { evaluateDueReminders } from './reminderEngine';
+import { logWarn } from '@/core/logging';
 
 const LAST_CHECK_KEY = 'spendsense:reminder-nudge-day';
 
@@ -39,7 +40,7 @@ export function useDueReminderNudge(enabled: boolean): void {
           { variant: 'info' }
         );
       } catch (err) {
-        console.warn('[useDueReminderNudge] check failed:', err);
+        void logWarn('APP', '[useDueReminderNudge] check failed:', { where: 'useDueReminderNudge.useDueReminderNudge' });
       }
     }, 2500);
 

@@ -14,6 +14,7 @@ import {
   type StoredReceiptFile,
 } from './webStore';
 import { checkFreeStorage } from './storageCheck';
+import { logError, logWarn } from '@/core/logging';
 
 export const MAX_RECEIPT_LONG_EDGE = 1600;
 export const DEFAULT_RECEIPT_JPEG_QUALITY = 0.80;
@@ -743,7 +744,7 @@ export async function saveReceipt(
         mimeType,
       };
     } catch (err) {
-      console.warn('[Filesystem Native] Failed to write to native filesystem, trying web fallback:', err);
+      void logWarn('APP', '[Filesystem Native] Failed to write to native filesystem, trying web fallback:', { where: 'fileService.saveReceipt' });
     }
   }
 
@@ -914,13 +915,13 @@ export async function readReceipt(
           return converted;
         }
       } catch (err) {
-        console.warn('[Filesystem Native] getUri failed, trying base64 fallback:', err);
+        void logWarn('APP', '[Filesystem Native] getUri failed, trying base64 fallback:', { where: 'fileService.readReceipt' });
       }
 
       try {
         return await readReceiptAsDataUrl(normalized, options);
       } catch (fallbackErr) {
-        console.error('[Filesystem Native] Base64 fallback failed:', fallbackErr);
+        void logError('APP', fallbackErr, { where: 'fileService.readReceipt' });
         throw fallbackErr;
       }
     }
@@ -986,7 +987,7 @@ export async function deleteReceipt(
       });
       return true;
     } catch (err) {
-      console.warn('[Filesystem Native] deleteFile warning:', err);
+      void logWarn('APP', '[Filesystem Native] deleteFile warning:', { where: 'fileService.deleteReceipt' });
     }
   }
 
@@ -1029,7 +1030,7 @@ export async function exportToDevice(
       const res = await DownloadsPlugin.save({ filename, data, mimeType });
       return res.path || 'Download/SpendSense';
     } catch (err) {
-      console.warn('[Filesystem Native] Downloads plugin failed, trying Documents:', err);
+      void logWarn('APP', '[Filesystem Native] Downloads plugin failed, trying Documents:', { where: 'fileService.exportToDevice' });
     }
     try {
       const data =
@@ -1047,7 +1048,7 @@ export async function exportToDevice(
 
       return writeResult.uri;
     } catch (err) {
-      console.warn('[Filesystem Native] exportToDevice fallback to web download:', err);
+      void logWarn('APP', '[Filesystem Native] exportToDevice fallback to web download:', { where: 'fileService.exportToDevice' });
     }
   }
 

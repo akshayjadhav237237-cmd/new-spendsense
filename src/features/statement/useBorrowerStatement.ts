@@ -23,6 +23,7 @@ import {
   buildStatementShareText,
 } from './statementGenerator';
 import { toast } from '../../ui/useToast';
+import { logError } from '@/core/logging';
 
 export interface UseBorrowerStatementProps {
   borrower: StatementBorrower;
@@ -93,7 +94,7 @@ export function useBorrowerStatement({
       setGeneratedPdf(pdfOutput);
     } catch (err: any) {
       if (runId !== generationIdRef.current) return;
-      console.error('[useBorrowerStatement] Generation error:', err);
+      void logError('APP', err, { where: 'useBorrowerStatement.useBorrowerStatement' });
       setError(err instanceof Error ? err : new Error(String(err)));
       toast.error("Couldn't generate statement");
     } finally {
@@ -145,7 +146,7 @@ export function useBorrowerStatement({
 
       return await shareStatementFiles(title, files, text, mimeType);
     } catch (err: any) {
-      console.error('[useBorrowerStatement] Share error:', err);
+      void logError('APP', err, { where: 'useBorrowerStatement.useBorrowerStatement' });
       toast.error("Couldn't open share");
       return false;
     }
@@ -174,7 +175,7 @@ export function useBorrowerStatement({
       );
       return where;
     } catch (err: any) {
-      console.error('[useBorrowerStatement] Save error:', err);
+      void logError('APP', err, { where: 'useBorrowerStatement.useBorrowerStatement' });
       toast.error("Couldn't save");
       return null;
     }

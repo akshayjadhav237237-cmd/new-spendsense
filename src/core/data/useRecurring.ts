@@ -16,6 +16,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { logError } from '@/core/logging';
 
 export interface ProcessRecurringResult {
   processedCount: number;
@@ -85,7 +86,7 @@ export function useRecurring(): UseRecurringResult {
       });
       setRecurring(list);
     } catch (err) {
-      console.error('[useRecurring] Failed to fetch recurring:', err);
+      void logError('APP', err, { where: 'useRecurring.useRecurring' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

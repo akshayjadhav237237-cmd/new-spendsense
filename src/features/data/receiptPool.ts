@@ -23,6 +23,7 @@ import {
 } from '@/core/files/webStore';
 import type { Receipt } from '@/db/types';
 import type { BackupManifestReceiptRef } from './types';
+import { logWarn } from '@/core/logging';
 
 export const RECEIPT_POOL_DIR = 'backups/receipt_pool';
 
@@ -177,7 +178,7 @@ export async function getActiveReceiptBytes(
         };
       }
     } catch (err) {
-      console.warn('[ReceiptPool Native] Error reading active receipt from filesystem:', err);
+      void logWarn('APP', '[ReceiptPool Native] Error reading active receipt from filesystem:', { where: 'receiptPool.getActiveReceiptBytes' });
     }
   }
 
@@ -193,7 +194,7 @@ export async function getActiveReceiptBytes(
         fileName,
       };
     } catch (err) {
-      console.warn('[ReceiptPool] Failed to fetch receipt url:', err);
+      void logWarn('APP', '[ReceiptPool] Failed to fetch receipt url:', { where: 'receiptPool.getActiveReceiptBytes' });
     }
   }
 
@@ -249,7 +250,7 @@ export async function saveReceiptToPool(
         });
         return relativePath;
       } catch (err) {
-        console.warn('[ReceiptPool Native] Filesystem pool write error, falling back to web store:', err);
+        void logWarn('APP', '[ReceiptPool Native] Filesystem pool write error, falling back to web store:', { where: 'receiptPool.saveReceiptToPool' });
       }
     }
   }
@@ -324,7 +325,7 @@ export async function getReceiptFromPool(
         return { data, mimeType, fileName: name };
       }
     } catch (err) {
-      console.warn('[ReceiptPool Native] Error finding receipt in pool:', err);
+      void logWarn('APP', '[ReceiptPool Native] Error finding receipt in pool:', { where: 'receiptPool.getReceiptFromPool' });
     }
   }
 
@@ -373,7 +374,7 @@ export async function deleteReceiptFromPool(poolFileName: string): Promise<boole
       });
       return true;
     } catch (err) {
-      console.warn(`[ReceiptPool Native] Failed to delete ${poolFileName} from native pool:`, err);
+      void logWarn('APP', `[ReceiptPool Native] Failed to delete ${poolFileName} from native pool:`, { where: 'receiptPool.deleteReceiptFromPool' });
     }
   }
 
@@ -464,7 +465,7 @@ export async function backupActiveReceiptsToPool(
 
     const bytesInfo = await getActiveReceiptBytes(rcpt.file_path);
     if (!bytesInfo) {
-      console.warn(`[ReceiptPool] Could not read active receipt bytes for ID: ${rcpt.id}`);
+      void logWarn('APP', `[ReceiptPool] Could not read active receipt bytes for ID: ${rcpt.id}`, { where: 'receiptPool.backupActiveReceiptsToPool' });
       continue;
     }
 
@@ -577,15 +578,12 @@ export async function garbageCollectReceiptPool(
           freedBytes += file.size;
         }
       } catch (err) {
-        console.warn(`[ReceiptPool GC] Failed to remove unreferenced pool file ${file.fileName}:`, err);
+        void logWarn('APP', `[ReceiptPool GC] Failed to remove unreferenced pool file ${file.fileName}:`, { where: 'receiptPool.garbageCollectReceiptPool' });
       }
     }
   }
 
   if (deletedCount > 0) {
-    console.log(
-      `[ReceiptPool GC] Pruned ${deletedCount} unreferenced receipt(s) freeing ${(freedBytes / (1024 * 1024)).toFixed(2)} MB.`
-    );
   }
 
   return { deletedCount, freedBytes };

@@ -31,7 +31,7 @@ import {
   syncNativeSms,
   type SmsSyncDependencies,
 } from './smsQueueSync';
-import { logPluginError } from '@/core/logging';
+import { logPluginError, logError } from '@/core/logging';
 import type { RawSmsMessage } from './parser/types';
 
 export interface RepaymentSuggestion {
@@ -205,7 +205,7 @@ export function useSmsInbox(): UseSmsInboxResult {
       setRepaymentSuggestions(suggestions);
     } catch (err) {
       logPluginError('SMS', err, { context: 'refreshInbox' });
-      console.error('[useSmsInbox] Error refreshing inbox:', err);
+      void logError('PLUGIN_SMS', err, { where: 'useSmsInbox.useSmsInbox' });
     } finally {
       setLoading(false);
     }

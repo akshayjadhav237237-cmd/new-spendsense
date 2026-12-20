@@ -9,6 +9,7 @@
  */
 
 import { ModeType, ResolvedModeType, ThemeState } from './types';
+import { logWarn } from '@/core/logging';
 
 export interface CSSVariableDictionary {
   [key: string]: string;
@@ -338,6 +339,6 @@ export function applyThemeTokens(
     }
     colorSchemeMeta.setAttribute('content', theme.resolvedMode);
   } catch (err) {
-    console.warn('[Theme Engine] Failed to update meta tags:', err);
+    void logWarn('APP', '[Theme Engine] Failed to update meta tags:', { where: 'engine.applyThemeTokens' });
   }
 }

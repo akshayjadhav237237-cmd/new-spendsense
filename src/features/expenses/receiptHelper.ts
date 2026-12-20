@@ -19,6 +19,7 @@ import {
 } from '@/core/files';
 import { receiptsRepo, type Receipt } from '@/db';
 import { emitDataChange } from '@/core/data';
+import { logWarn } from '@/core/logging';
 
 export type ReceiptCaptureSource = 'camera' | 'photos';
 
@@ -129,7 +130,7 @@ export async function openReceiptPermissionSettings(): Promise<boolean> {
     const res = await OcrSettingsPlugin.openAppSettings();
     return Boolean(res?.opened);
   } catch (err) {
-    console.warn('[receiptHelper] Could not open native app settings:', err);
+    void logWarn('APP', '[receiptHelper] Could not open native app settings:', { where: 'receiptHelper.openReceiptPermissionSettings' });
     return false;
   }
 }
@@ -225,7 +226,7 @@ export async function captureReceiptDetailed(
         };
       }
 
-      console.warn('[receiptHelper] Camera error:', err);
+      void logWarn('APP', '[receiptHelper] Camera error:', { where: 'receiptHelper.captureReceiptDetailed' });
       if (!allowWebFallback) {
         return {
           status: 'error',
@@ -386,7 +387,7 @@ export async function deleteExpenseReceipts(expenseId: string): Promise<void> {
     try {
       await deleteReceipt(rcpt.file_path);
     } catch (err) {
-      console.warn('[receiptHelper] Could not delete receipt file:', err);
+      void logWarn('APP', '[receiptHelper] Could not delete receipt file:', { where: 'receiptHelper.deleteExpenseReceipts' });
     }
     await receiptsRepo.delete(rcpt.id);
   }

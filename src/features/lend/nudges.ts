@@ -9,6 +9,7 @@
 
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { logWarn } from '@/core/logging';
 
 export interface PersonNudge {
   borrowerId: string;
@@ -142,7 +143,7 @@ export async function syncNudges(stillOwes: (borrowerId: string) => boolean): Pr
         if (perm.display === 'granted') await schedule(n);
       }
     } catch (err) {
-      console.warn('[nudges] sync failed for', n.borrowerId, err);
+      void logWarn('APP', '[nudges] sync failed for', { where: 'nudges.syncNudges' });
     }
   }
 }

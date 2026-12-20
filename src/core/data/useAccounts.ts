@@ -13,6 +13,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { logError } from '@/core/logging';
 
 export interface UseAccountsResult {
   accounts: Account[];
@@ -43,7 +44,7 @@ export function useAccounts(): UseAccountsResult {
       const data = await coalesceQuery(cacheKey, () => accountsRepo.getAll());
       setAccounts(data);
     } catch (err) {
-      console.error('[useAccounts] Failed to fetch accounts:', err);
+      void logError('APP', err, { where: 'useAccounts.useAccounts' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

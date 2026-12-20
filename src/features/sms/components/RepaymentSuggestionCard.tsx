@@ -9,6 +9,7 @@ import { X, HandCoins } from '@/ui/icons';
 import { Button } from '../../../ui/button';
 import { formatINR } from '../../../core/format/currency';
 import type { RepaymentSuggestion } from '../useSmsInbox';
+import { logError } from '@/core/logging';
 
 interface RepaymentSuggestionCardProps {
   suggestion: RepaymentSuggestion;
@@ -29,7 +30,7 @@ export const RepaymentSuggestionCard: React.FC<RepaymentSuggestionCardProps> = (
       setIsRecording(true);
       await onRecordPayment(smsItem, lending.id);
     } catch (err) {
-      console.error('[RepaymentSuggestionCard] Failed to record payment:', err);
+      void logError('PLUGIN_SMS', err, { where: 'RepaymentSuggestionCard.handleRecord' });
     } finally {
       setIsRecording(false);
     }

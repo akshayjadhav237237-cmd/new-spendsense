@@ -30,6 +30,7 @@ import {
   type ReminderLength,
 } from './personReminder';
 import { getNudge, saveNudge, removeNudge } from './nudges';
+import { logError } from '@/core/logging';
 
 export interface PersonReminderTarget {
   borrowerId: string;
@@ -85,7 +86,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
       const dayName = WEEKDAYS.find((d) => d.value === day)?.full || 'Monday';
       toast.success(`We'll nudge you every ${dayName} at ${hhmm}`);
     } catch (err) {
-      console.error('[PersonReminderSheet] nudge error:', err);
+      void logError('APP', err, { where: 'PersonReminderSheet.applyNudge' });
       toast.error("Couldn't set the nudge. Try again.");
     }
   };

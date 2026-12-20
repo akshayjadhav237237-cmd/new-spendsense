@@ -8,6 +8,7 @@ import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { saveFileToWebStore, getFileFromWebStore } from '@/core/files/webStore';
 import { MIGRATIONS_TABLE, SCHEMA_V1, SCHEMA_V2 } from './schema';
+import { logError, logWarn } from '@/core/logging';
 
 export interface Migration {
   version: number;
@@ -76,7 +77,6 @@ export async function runMigrations(
 
   // 4. Apply each pending migration
   for (const m of pending) {
-    console.info(`[DB Migration] Applying migration v${m.version}: ${m.name}`);
 
     // Pre-migration auto-backup snapshot before executing schema migration
     await createPreMigrationBackup(db, m.version, m.name);
@@ -103,20 +103,15 @@ export async function runMigrations(
       if (isTxStarted) {
         await db.commitTransaction();
       }
-      console.info(`[DB Migration] Successfully applied migration v${m.version}`);
     } catch (err) {
       if (isTxStarted) {
         try {
           await db.rollbackTransaction();
         } catch (rbErr) {
-          console.warn(`[DB Migration] Rollback warning:`, rbErr);
+          void logWarn('APP', `[DB Migration] Rollback warning:`, { where: 'migrations.runMigrations' });
         }
       }
-      console.error(
-        `[DB Migration] Failed applying migration v${m.version}:`,
-        err,
-        `Pre-migration snapshot bkp_premigration_v${m.version}.json is preserved for instant restoration.`
-      );
+      void logError('APP', err, { where: 'migrations.runMigrations' });
       throw err;
     }
   }
@@ -150,7 +145,7 @@ export async function createPreMigrationBackup(
         snapshotData[tbl] = rows;
         totalRecords += rows.length;
       } catch (err) {
-        console.warn(`[Pre-Migration Backup] Failed dumping table ${tbl}:`, err);
+        void logWarn('APP', `[Pre-Migration Backup] Failed dumping table ${tbl}:`, { where: 'migrations.createPreMigrationBackup' });
       }
     }
 
@@ -182,7 +177,7 @@ export async function createPreMigrationBackup(
           recursive: true,
         });
       } catch (fsErr) {
-        console.warn('[Pre-Migration Backup] Filesystem write warning:', fsErr);
+        void logWarn('APP', '[Pre-Migration Backup] Filesystem write warning:', { where: 'migrations.createPreMigrationBackup' });
       }
     } else {
       try {
@@ -197,7 +192,7 @@ export async function createPreMigrationBackup(
         });
         storedPath = `idb://backups/${fileName}`;
       } catch (webErr) {
-        console.warn('[Pre-Migration Backup] Web store write warning:', webErr);
+        void logWarn('APP', '[Pre-Migration Backup] Web store write warning:', { where: 'migrations.createPreMigrationBackup' });
       }
     }
 
@@ -217,16 +212,13 @@ export async function createPreMigrationBackup(
           ]
         );
       } catch (bkpErr) {
-        console.warn('[Pre-Migration Backup] Could not insert into backups table:', bkpErr);
+        void logWarn('APP', '[Pre-Migration Backup] Could not insert into backups table:', { where: 'migrations.createPreMigrationBackup' });
       }
     }
 
-    console.info(
-      `[Pre-Migration Backup] Created snapshot ${fileName} (${totalRecords} records across ${tableNames.length} tables)`
-    );
     return storedPath;
   } catch (err) {
-    console.error(`[Pre-Migration Backup] Failed to create backup for v${version}:`, err);
+    void logError('APP', err, { where: 'migrations.createPreMigrationBackup' });
     return null;
   }
 }
@@ -252,7 +244,7 @@ export async function restorePreMigrationBackup(
         });
         jsonString = typeof res.data === 'string' ? res.data : await (res.data as Blob).text();
       } catch (fsErr) {
-        console.warn(`[Pre-Migration Restore] Filesystem read error:`, fsErr);
+        void logWarn('APP', `[Pre-Migration Restore] Filesystem read error:`, { where: 'migrations.restorePreMigrationBackup' });
       }
     }
 
@@ -293,17 +285,14 @@ export async function restorePreMigrationBackup(
           );
           restoredRecords++;
         } catch (rowErr) {
-          console.warn(`[Pre-Migration Restore] Error restoring row in ${tbl}:`, rowErr);
+          void logWarn('APP', `[Pre-Migration Restore] Error restoring row in ${tbl}:`, { where: 'migrations.restorePreMigrationBackup' });
         }
       }
     }
 
-    console.info(
-      `[Pre-Migration Restore] Successfully restored ${restoredRecords} records from ${fileName}`
-    );
     return { success: true, restoredRecords };
   } catch (err: any) {
-    console.error(`[Pre-Migration Restore] Failed to restore from ${fileName}:`, err);
+    void logError('APP', err, { where: 'migrations.restorePreMigrationBackup' });
     return { success: false, restoredRecords: 0, error: err?.message || String(err) };
   }
 }

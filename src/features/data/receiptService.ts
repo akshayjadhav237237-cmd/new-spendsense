@@ -21,6 +21,7 @@ import {
 import {
   runReceiptPoolGarbageCollection,
 } from './backupsEngine';
+import { logWarn } from '@/core/logging';
 
 export interface CleanupOrphansResult {
   cleanedCount: number;
@@ -124,13 +125,13 @@ export async function cleanupOrphanReceipts(): Promise<CleanupOrphansResult> {
             bytesFreed += fileSize;
             deletedFiles.push(name);
           } catch (delErr) {
-            console.warn(`[receiptService] Failed to delete native orphan file "${name}":`, delErr);
+            void logWarn('APP', `[receiptService] Failed to delete native orphan file "${name}":`, { where: 'receiptService.cleanupOrphanReceipts' });
           }
         }
       }
     } catch (err) {
       // Directory may not exist yet if no receipts saved
-      console.warn('[receiptService] Native readdir error in receipts folder:', err);
+      void logWarn('APP', '[receiptService] Native readdir error in receipts folder:', { where: 'receiptService.cleanupOrphanReceipts' });
     }
   }
 
@@ -150,16 +151,13 @@ export async function cleanupOrphanReceipts(): Promise<CleanupOrphansResult> {
             deletedFiles.push(file.id);
           }
         } catch (delErr) {
-          console.warn(`[receiptService] Failed to delete web store orphan "${file.id}":`, delErr);
+          void logWarn('APP', `[receiptService] Failed to delete web store orphan "${file.id}":`, { where: 'receiptService.cleanupOrphanReceipts' });
         }
       }
     }
   }
 
   if (cleanedCount > 0) {
-    console.log(
-      `[receiptService] Cleaned ${cleanedCount} orphan receipt(s), freeing ${(bytesFreed / (1024 * 1024)).toFixed(2)} MB.`
-    );
   }
 
   return { cleanedCount, bytesFreed, deletedFiles };
@@ -212,7 +210,7 @@ export async function getStorageAudit(): Promise<StorageAudit> {
     const pageSize = Number(pageSizeRes.values?.[0]?.page_size || 4096);
     sqliteDatabaseBytes = pageCount * pageSize;
   } catch (err) {
-    console.warn('[receiptService] Error reading SQLite page count:', err);
+    void logWarn('APP', '[receiptService] Error reading SQLite page count:', { where: 'receiptService.getStorageAudit' });
     sqliteDatabaseBytes = 512 * 1024; // Fallback ~512 KB
   }
 
@@ -236,7 +234,7 @@ export async function getStorageAudit(): Promise<StorageAudit> {
               directory: Directory.Data,
             });
             size = stat.size || 0;
-          } catch {}
+          } catch { /* best effort: receipt file may have been removed */ }
         }
         activeReceiptsBytes += size;
         activeReceiptsCount++;
@@ -263,7 +261,7 @@ export async function getStorageAudit(): Promise<StorageAudit> {
     backupSnapshotsCount = allBackups.length;
     backupSnapshotsBytes = allBackups.reduce((sum, b) => sum + (b.size || 0), 0);
   } catch (err) {
-    console.warn('[receiptService] Error querying backups table:', err);
+    void logWarn('APP', '[receiptService] Error querying backups table:', { where: 'receiptService.getStorageAudit' });
   }
 
   // 4. Deduplicated backup receipt pool footprint

@@ -8,6 +8,7 @@ import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacito
 import { createFallbackConnection } from './fallback';
 import { runMigrations } from './migrations';
 import { seedDatabase } from './seeds';
+import { logError, logWarn } from '@/core/logging';
 
 export const DB_NAME = 'spendsense_v2';
 
@@ -41,7 +42,7 @@ async function initializeWebCustomElement(): Promise<boolean> {
     }
     return true;
   } catch (err) {
-    console.warn('[DB] Unable to register jeep-sqlite custom element:', err);
+    void logWarn('APP', '[DB] Unable to register jeep-sqlite custom element:', { where: 'connection.initializeWebCustomElement' });
     return false;
   }
 }
@@ -54,7 +55,7 @@ export async function saveStoreIfWeb(): Promise<void> {
     try {
       await sqliteConnection.saveToStore(DB_NAME);
     } catch (e) {
-      console.warn('[DB] saveToStore warning:', e);
+      void logWarn('APP', '[DB] saveToStore warning:', { where: 'connection.saveStoreIfWeb' });
     }
   }
 }
@@ -104,7 +105,7 @@ export async function getConnection(): Promise<SQLiteDBConnection> {
         }
         isUsingFallback = false;
       } catch (err: any) {
-        console.error('[DB Native] Connection failed, falling back to in-memory store:', err);
+        void logError('APP', err, { where: 'connection.getConnection' });
         isNativeCorrupt = true;
         lastNativeConnectionError = err?.message || String(err);
         activeDbConnection = await createFallbackConnection(DB_NAME);
@@ -141,7 +142,7 @@ export async function getConnection(): Promise<SQLiteDBConnection> {
         }
         isUsingFallback = false;
       } catch (err) {
-        console.warn('[DB Web] jeep-sqlite unavailable, switching to in-memory fallback:', err);
+        void logWarn('APP', '[DB Web] jeep-sqlite unavailable, switching to in-memory fallback:', { where: 'connection.getConnection' });
         activeDbConnection = await createFallbackConnection(DB_NAME);
         isUsingFallback = true;
       }
@@ -153,7 +154,7 @@ export async function getConnection(): Promise<SQLiteDBConnection> {
       await activeDbConnection.execute('PRAGMA journal_mode = WAL;', false);
       await activeDbConnection.execute('PRAGMA synchronous = NORMAL;', false);
     } catch (err: any) {
-      console.warn('[DB] PRAGMA setup warning:', err);
+      void logWarn('APP', '[DB] PRAGMA setup warning:', { where: 'connection.getConnection' });
       const errMsg = String(err?.message || err);
       if (
         errMsg.toLowerCase().includes('corrupt') ||
@@ -478,7 +479,7 @@ async function executeTransactionInternal<T>(
           await db.rollbackTransaction();
         }
       } catch (rollbackErr) {
-        console.warn('[DB] Transaction rollback after commit failure warning:', rollbackErr);
+        void logWarn('APP', '[DB] Transaction rollback after commit failure warning:', { where: 'connection.executeTransactionInternal' });
       }
       throw commitErr;
     }
@@ -498,7 +499,7 @@ async function executeTransactionInternal<T>(
       try {
         await db.rollbackTransaction();
       } catch (rollbackErr) {
-        console.warn('[DB] Transaction rollback warning:', rollbackErr);
+        void logWarn('APP', '[DB] Transaction rollback warning:', { where: 'connection.executeTransactionInternal' });
       }
     }
     throw error;
@@ -547,7 +548,7 @@ export async function closeDatabase(): Promise<void> {
         await sqliteConnection.closeConnection(DB_NAME, false);
       }
     } catch (err) {
-      console.warn('[DB] Close error:', err);
+      void logWarn('APP', '[DB] Close error:', { where: 'connection.closeDatabase' });
     } finally {
       activeDbConnection = null;
       initPromise = null;
@@ -661,11 +662,11 @@ export async function resetDatabaseConnection(): Promise<void> {
       try {
         await CapacitorSQLite.deleteDatabase({ database: DB_NAME });
       } catch (delErr) {
-        console.warn('[DB] deleteDatabase warning during reset:', delErr);
+        void logWarn('APP', '[DB] deleteDatabase warning during reset:', { where: 'connection.resetDatabaseConnection' });
       }
     }
   } catch (err) {
-    console.warn('[DB] Reset database connection warning:', err);
+    void logWarn('APP', '[DB] Reset database connection warning:', { where: 'connection.resetDatabaseConnection' });
   } finally {
     activeDbConnection = null;
     connectionPromise = null;

@@ -13,6 +13,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { logError } from '@/core/logging';
 
 export interface UseSettingsResult {
   settings: Record<string, string>;
@@ -41,7 +42,7 @@ export function useSettings(): UseSettingsResult {
       const data = await coalesceQuery(cacheKey, () => settingsRepo.getAll());
       setSettings(data);
     } catch (err) {
-      console.error('[useSettings] Failed to fetch settings:', err);
+      void logError('APP', err, { where: 'useSettings.useSettings' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

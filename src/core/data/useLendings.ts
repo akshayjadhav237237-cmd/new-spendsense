@@ -20,6 +20,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { logError } from '@/core/logging';
 
 export interface UseLendingsResult {
   lendings: LendingWithDetails[];
@@ -76,7 +77,7 @@ export function useLendings(status?: LendingDbStatus | LendingUiStatus): UseLend
         setSummary(result.sum);
       }
     } catch (err) {
-      console.error('[useLendings] Failed to fetch lendings:', err);
+      void logError('APP', err, { where: 'useLendings.useLendings' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

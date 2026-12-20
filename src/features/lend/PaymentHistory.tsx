@@ -17,6 +17,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { Skeleton } from '../../ui/Skeleton';
 import { toast } from '../../ui/useToast';
 import { cn } from '../../ui/utils';
+import { logError } from '@/core/logging';
 
 export interface PaymentHistoryProps {
   lendingId: string;
@@ -42,7 +43,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
       toast.success('Payment removed');
       onPaymentDeleted?.();
     } catch (err: any) {
-      console.error('[PaymentHistory] Failed to delete payment:', err);
+      void logError('APP', err, { where: 'PaymentHistory.handleDeleteConfirm' });
       toast.error(err.message || 'Removal failed');
     } finally {
       setIsDeleting(false);

@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { Wallet, CreditCard, Money, Bank, Check } from '../../ui/icons';
 import { BottomSheet, Button, Input } from '../../ui';
 import type { Account, CreateAccountInput, UpdateAccountInput } from '../../db';
+import { logError } from '@/core/logging';
 
 export interface AccountFormSheetProps {
   isOpen: boolean;
@@ -94,7 +95,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
       }
       onClose();
     } catch (err) {
-      console.error('[AccountFormSheet] Failed to save account:', err);
+      void logError('APP', err, { where: 'AccountFormSheet.handleSubmit' });
       setError(err instanceof Error ? err.message : "Couldn't save wallet.");
     } finally {
       setIsSubmitting(false);

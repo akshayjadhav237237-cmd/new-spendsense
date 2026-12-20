@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
-    "lint": "tsx scripts/check-chroma.ts && tsx scripts/check-no-fluff.ts && tsx scripts/check-type-scale.ts && tsx scripts/check-no-literals.ts && tsc --noEmit",
+    "lint": "tsx scripts/check-chroma.ts && tsx scripts/check-no-fluff.ts && tsx scripts/check-type-scale.ts && tsx scripts/check-no-literals.ts && tsx scripts/check-no-console.ts && tsc --noEmit",
     "preview": "vite preview",
     "test:unit": "tsx scripts/run-all-unit.ts",
     "test:e2e": "tsx scripts/run-all-e2e.ts",

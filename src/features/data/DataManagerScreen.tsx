@@ -51,11 +51,7 @@ import {
   inspectImportPreview,
   formatBytes,
 } from './exportImport';
-import {
-  getLogsSummary,
-  exportLogs,
-  clearAllLogs,
-} from '@/core/logging';
+import { getLogsSummary, exportLogs, clearAllLogs, logError, logWarn } from '@/core/logging';
 import {
   runAutoBackup,
   createManualBackup,
@@ -152,7 +148,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       setDeviceFolderAccessible(result.accessible);
       setScopedStorageRestricted(result.scopedStorageRestricted);
     } catch (err) {
-      console.warn('[DataManagerScreen] Error scanning device folder:', err);
+      void logWarn('APP', '[DataManagerScreen] Error scanning device folder:', { where: 'DataManagerScreen.DataManagerScreen' });
     } finally {
       setIsScanningDeviceFolder(false);
     }
@@ -175,7 +171,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         warningMessage: readiness.warningMessage,
       });
     } catch (err) {
-      console.error('[DataManagerScreen] Error loading stats:', err);
+      void logError('APP', err, { where: 'DataManagerScreen.DataManagerScreen' });
     }
   }, []);
 
@@ -184,7 +180,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       const summary = await getLogsSummary();
       setLogSummary({ totalBytes: summary.totalBytes, fileCount: summary.fileCount });
     } catch (err) {
-      console.warn('[DataManagerScreen] Error loading log summary:', err);
+      void logWarn('APP', '[DataManagerScreen] Error loading log summary:', { where: 'DataManagerScreen.DataManagerScreen' });
     }
   }, []);
 
@@ -350,7 +346,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         message: 'Exported',
       });
     } catch (err) {
-      console.error('[DataManagerScreen] Export error:', err);
+      void logError('APP', err, { where: 'DataManagerScreen.handleExport' });
     } finally {
       setIsExporting(false);
       setTimeout(() => setOperationProgress(null), 1800);
@@ -433,7 +429,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       await createManualBackup();
       setRefreshTrigger((prev) => prev + 1);
     } catch (err) {
-      console.error('[DataManagerScreen] Manual backup error:', err);
+      void logError('APP', err, { where: 'DataManagerScreen.handleManualBackup' });
     } finally {
       setIsCreatingManualBackup(false);
     }

@@ -15,6 +15,7 @@ import {
 } from '../../db';
 import { emitDataChange } from '../../core/data/dataEvents';
 import { toast } from '../../ui/useToast';
+import { logError } from '@/core/logging';
 
 export interface ProcessedRecurringItem {
   id: string;
@@ -182,7 +183,7 @@ export async function checkAndProcessRecurring(): Promise<CheckAndProcessResult>
 
     return result;
   } catch (err) {
-    console.error('[recurringEngine] Failed to process due recurring items:', err);
+    void logError('APP', err, { where: 'recurringEngine.checkAndProcessRecurring' });
     return { processedCount: 0, processedItems: [], createdExpenses: [] };
   } finally {
     isProcessingRecurring = false;

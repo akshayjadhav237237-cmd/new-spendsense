@@ -35,6 +35,7 @@ import {
 } from './backupsEngine';
 import { formatBytes } from './exportImport';
 import type { BackupRecord, BackupProgress } from './types';
+import { logError } from '@/core/logging';
 
 export interface BackupsListProps {
   onRestoreSuccess?: (backup: BackupRecord) => void;
@@ -68,7 +69,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
       const records = await listBackups();
       setBackups(records);
     } catch (err) {
-      console.error('[BackupsList] Failed to load backups:', err);
+      void logError('APP', err, { where: 'BackupsList.BackupsList' });
     } finally {
       setIsLoading(false);
     }
@@ -96,7 +97,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
       setRestoreProgress(null);
       await loadBackups();
     } catch (err: any) {
-      console.error('[BackupsList] Restore error:', err);
+      void logError('APP', err, { where: 'BackupsList.handleConfirmRestore' });
     } finally {
       setIsRestoring(false);
     }
@@ -112,7 +113,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
       setDeleteTarget(null);
       await loadBackups();
     } catch (err) {
-      console.error('[BackupsList] Delete error:', err);
+      void logError('APP', err, { where: 'BackupsList.handleConfirmDelete' });
     } finally {
       setIsDeleting(false);
     }

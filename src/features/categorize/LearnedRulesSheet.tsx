@@ -31,6 +31,7 @@ import {
 } from './categorizerEngine';
 import type { LearnedRuleItem, CategoryMeta } from './types';
 import { CATEGORY_META_LIST } from './types';
+import { logWarn } from '@/core/logging';
 
 export interface LearnedRulesSheetProps {
   isOpen: boolean;
@@ -210,7 +211,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
       const items = await getLearnedRules();
       setRules(items);
     } catch (err) {
-      console.warn('[LearnedRulesSheet] Failed to load rules:', err);
+      void logWarn('APP', '[LearnedRulesSheet] Failed to load rules:', { where: 'LearnedRulesSheet.LearnedRulesSheet' });
     } finally {
       setIsLoading(false);
     }

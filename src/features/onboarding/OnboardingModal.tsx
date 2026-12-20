@@ -4,6 +4,7 @@ import { Check, User, Moon, Sun } from '@/ui/icons';
 import { useSettings } from '../../core/data/useSettings';
 import { useTheme } from '../../theme';
 import { Button, Input, SegmentedControl } from '../../ui';
+import { logError } from '@/core/logging';
 
 export interface OnboardingModalProps {
   isOpen?: boolean;
@@ -65,7 +66,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       onComplete?.();
       onClose?.();
     } catch (e) {
-      console.error('[Onboarding] Error saving settings:', e);
+      void logError('APP', e, { where: 'OnboardingModal.handleFinishOnboarding' });
     } finally {
       setIsSaving(false);
     }

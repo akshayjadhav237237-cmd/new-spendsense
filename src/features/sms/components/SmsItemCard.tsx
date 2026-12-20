@@ -18,6 +18,7 @@ import { formatINR } from '../../../core/format/currency';
 import { formatDateTime } from '../../../core/format/date';
 import type { SmsInboxItem, Account, Category } from '../../../db';
 import type { ApproveItemOverrides } from '../useSmsInbox';
+import { logError } from '@/core/logging';
 
 interface SmsItemCardProps {
   item: SmsInboxItem;
@@ -58,7 +59,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
       setIsApproving(true);
       await onApprove(item);
     } catch (err) {
-      console.error('[SmsItemCard] Approve failed:', err);
+      void logError('PLUGIN_SMS', err, { where: 'SmsItemCard.handleQuickApprove' });
     } finally {
       setIsApproving(false);
     }
@@ -77,7 +78,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
       });
       setIsEditing(false);
     } catch (err) {
-      console.error('[SmsItemCard] Edit approve failed:', err);
+      void logError('PLUGIN_SMS', err, { where: 'SmsItemCard.handleSaveEdit' });
     } finally {
       setIsApproving(false);
     }
@@ -88,7 +89,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
       setIsRejecting(true);
       await onReject(item.id);
     } catch (err) {
-      console.error('[SmsItemCard] Reject failed:', err);
+      void logError('PLUGIN_SMS', err, { where: 'SmsItemCard.handleReject' });
     } finally {
       setIsRejecting(false);
     }

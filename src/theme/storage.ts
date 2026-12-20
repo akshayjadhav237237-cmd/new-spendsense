@@ -5,6 +5,7 @@
  */
 
 import { ModeType } from './types';
+import { logWarn } from '@/core/logging';
 
 export const APPEARANCE_STORAGE_KEY = 'spendsense_appearance';
 export const LEGACY_THEME_KEYS = [
@@ -136,7 +137,7 @@ export function loadStoredAppearance(): ModeType | null {
       }
     }
   } catch (err) {
-    console.warn('[Theme Storage] Failed to load appearance preference:', err);
+    void logWarn('APP', '[Theme Storage] Failed to load appearance preference:', { where: 'storage.loadStoredAppearance' });
   }
 
   return null;
@@ -150,6 +151,6 @@ export function saveStoredAppearance(mode: ModeType): void {
   try {
     localStorage.setItem(APPEARANCE_STORAGE_KEY, mode);
   } catch (err) {
-    console.warn('[Theme Storage] Failed to save appearance preference:', err);
+    void logWarn('APP', '[Theme Storage] Failed to save appearance preference:', { where: 'storage.saveStoredAppearance' });
   }
 }

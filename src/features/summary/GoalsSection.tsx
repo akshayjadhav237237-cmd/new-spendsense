@@ -16,6 +16,7 @@ import { toast } from '../../ui/useToast';
 import type { Goal } from '../../db';
 import { GoalCard } from './GoalCard';
 import { GoalFormSheet, type GoalFormData } from './GoalFormSheet';
+import { logError } from '@/core/logging';
 
 export type GoalFilter = 'all' | 'active' | 'achieved';
 
@@ -85,7 +86,7 @@ export const GoalsSection: React.FC = () => {
         toast.success(`Added ${data.name}`);
       }
     } catch (err) {
-      console.error('[GoalsSection] Failed to save goal:', err);
+      void logError('APP', err, { where: 'GoalsSection.handleFormSubmit' });
       toast.error("Couldn't save goal");
       throw err;
     }

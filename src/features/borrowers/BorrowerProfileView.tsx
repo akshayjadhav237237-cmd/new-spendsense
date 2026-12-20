@@ -47,6 +47,7 @@ import {
 import { useBorrowerProfile } from './useBorrowerProfile';
 import { BorrowerStatementSheet } from './BorrowerStatementSheet';
 import type { BorrowerProfileViewProps } from './types';
+import { logError } from '@/core/logging';
 
 export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
   borrowerId,
@@ -110,7 +111,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       setIsEditing(false);
       toast.success('Saved');
     } catch (err: any) {
-      console.error('[BorrowerProfileView] Update failed:', err);
+      void logError('APP', err, { where: 'BorrowerProfileView.handleSaveEdit' });
       toast.error(err.message || "Couldn't update borrower details");
     } finally {
       setIsSaving(false);

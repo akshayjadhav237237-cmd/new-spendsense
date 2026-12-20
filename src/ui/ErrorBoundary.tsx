@@ -32,7 +32,7 @@ import {
   generateManifestPayload,
   formatBytes,
 } from '@/features/data/exportImport';
-import { logError } from '@/core/logging';
+import { logError, logWarn } from '@/core/logging';
 import type { BackupRecord } from '@/features/data/types';
 
 export interface ErrorBoundaryProps {
@@ -96,8 +96,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     // Log to on-device rolling crash log with strict PII redaction
     logError('ERROR_BOUNDARY', error, {
       componentStack: errorInfo.componentStack,
-    }).catch((e) => console.warn('[ErrorBoundary] Failed to write crash log:', e));
-    console.error('[SpendSense ErrorBoundary caught error]:', error, errorInfo);
+    }).catch(() => { /* logger already failed; avoid recursive logging */ });
   }
 
   handleTryAgain = (): void => {
@@ -129,7 +128,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isLoadingBackups: false,
       });
     } catch (err) {
-      console.warn('[ErrorBoundary] Failed to query local backups:', err);
+      void logWarn('APP', '[ErrorBoundary] Failed to query local backups:', { where: 'ErrorBoundary.module' });
       this.setState({
         backupsList: [],
         isLoadingBackups: false,

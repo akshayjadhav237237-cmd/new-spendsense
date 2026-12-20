@@ -12,6 +12,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { logError } from '@/core/logging';
 
 export interface UseChatResult {
   messages: ChatMessage[];
@@ -43,7 +44,7 @@ export function useChat(limit: number = 50): UseChatResult {
       const data = await coalesceQuery(cacheKey, () => chatRepo.getRecent(limit));
       setMessages(data);
     } catch (err) {
-      console.error('[useChat] Failed to fetch chat history:', err);
+      void logError('APP', err, { where: 'useChat.useChat' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

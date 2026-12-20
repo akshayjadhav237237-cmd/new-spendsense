@@ -25,6 +25,7 @@ import {
   type GoalColorKey,
   type GoalEmoji,
 } from './types';
+import { logError } from '@/core/logging';
 
 export interface GoalFormData {
   name: string;
@@ -131,7 +132,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
       });
       onClose();
     } catch (err) {
-      console.error('[GoalFormSheet] Save failed:', err);
+      void logError('APP', err, { where: 'GoalFormSheet.handleSubmit' });
     } finally {
       setIsSubmitting(false);
     }

@@ -84,12 +84,12 @@ export function usePrivacy(): PrivacyContextValue {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(STORAGE_KEY_HIDE_AMOUNTS, hidden ? '1' : '0');
-      } catch {}
+      } catch { /* best effort: localStorage may be unavailable or full */ }
     }
     try {
       await settingsRepo.set(SETTING_KEY_HIDE_AMOUNTS, hidden ? '1' : '0');
       emitDataChange('settings:changed', { [SETTING_KEY_HIDE_AMOUNTS]: hidden ? '1' : '0' });
-    } catch {}
+    } catch { /* best effort: settings DB may not be initialized yet */ }
   }, []);
 
   const fallbackToggleAmountsHidden = useCallback(async (): Promise<void> => {
@@ -102,12 +102,12 @@ export function usePrivacy(): PrivacyContextValue {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(STORAGE_KEY_SCREENSHOT_SAFE, safe ? '1' : '0');
-      } catch {}
+      } catch { /* best effort: localStorage may be unavailable or full */ }
     }
     try {
       await settingsRepo.set(SETTING_KEY_SCREENSHOT_SAFE, safe ? '1' : '0');
       emitDataChange('settings:changed', { [SETTING_KEY_SCREENSHOT_SAFE]: safe ? '1' : '0' });
-    } catch {}
+    } catch { /* best effort: settings DB may not be initialized yet */ }
   }, []);
 
   const fallbackToggleScreenshotSafe = useCallback(async (): Promise<void> => {

@@ -19,6 +19,7 @@ import {
   type ReminderEvaluationResult,
 } from './reminderEngine';
 import { subscribeDataChange } from '../../core/data/dataEvents';
+import { logWarn } from '@/core/logging';
 
 export interface UseRemindersResult {
   rules: ReminderRule[];
@@ -61,7 +62,7 @@ export function useReminders(): UseRemindersResult {
       setStats(allStats);
       setGlobalEnabled(isGloballyOn);
     } catch (err: any) {
-      console.warn('[useReminders] refresh error:', err);
+      void logWarn('APP', '[useReminders] refresh error:', { where: 'useReminders.useReminders' });
       setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setLoading(false);

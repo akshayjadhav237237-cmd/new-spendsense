@@ -27,6 +27,7 @@ import type {
   ReminderEvaluationResult,
   ReminderStats,
 } from './types';
+import { logWarn } from '@/core/logging';
 
 export type {
   ReminderRule,
@@ -508,7 +509,7 @@ export async function checkLendingCooldown(
       daysRemaining: getCooldownRemainingDays(lastSentAt, now),
     };
   } catch (err) {
-    console.warn('[Reminders] checkLendingCooldown fallback:', err);
+    void logWarn('APP', '[Reminders] checkLendingCooldown fallback:', { where: 'reminderEngine.checkLendingCooldown' });
     return { inCooldown: false, lastSentAt: null, daysRemaining: 0 };
   }
 }
@@ -562,7 +563,7 @@ export async function checkBorrowerCooldown(
 
     return { inCooldown, lastSentAt, daysRemaining };
   } catch (err) {
-    console.warn('[Reminders] checkBorrowerCooldown fallback:', err);
+    void logWarn('APP', '[Reminders] checkBorrowerCooldown fallback:', { where: 'reminderEngine.checkBorrowerCooldown' });
     return { inCooldown: false, lastSentAt: null, daysRemaining: 0 };
   }
 }
@@ -753,7 +754,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
       return true;
     }
   } catch (err) {
-    console.warn('[Reminders] Clipboard API error:', err);
+    void logWarn('APP', '[Reminders] Clipboard API error:', { where: 'reminderEngine.copyToClipboard' });
   }
 
   try {

@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { suggestCategory } from './categorizerEngine';
 import type { CategorySuggestion } from './types';
 import { CATEGORY_MAP } from './types';
+import { logWarn } from '@/core/logging';
 
 export interface UseSuggestCategoryOptions {
   debounceMs?: number;
@@ -64,7 +65,7 @@ export function useSuggestCategory(
       }
     } catch (err) {
       if (reqId === currentReqRef.current) {
-        console.warn('[useSuggestCategory] Error predicting category:', err);
+        void logWarn('APP', '[useSuggestCategory] Error predicting category:', { where: 'useSuggestCategory.useSuggestCategory' });
         setIsLoading(false);
       }
     }

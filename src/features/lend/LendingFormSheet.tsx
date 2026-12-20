@@ -39,6 +39,7 @@ import { borrowersRepo } from '../../db/repositories/borrowers';
 import { useLendings } from '../../core/data/useLendings';
 import { useErrorInjection } from '../../core/test/errorInjection';
 import type { LendingWithDetails, LendingType, Borrower } from '../../db/types';
+import { logError, logWarn } from '@/core/logging';
 
 export interface LendingFormSheetProps {
   isOpen: boolean;
@@ -91,7 +92,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
       borrowersRepo
         .getAll()
         .then((list) => setPastBorrowers(list))
-        .catch((err) => console.warn('[LendingFormSheet] Failed to load borrowers:', err));
+        .catch(() => { void logWarn('APP', '[LendingFormSheet] Failed to load borrowers:', { where: 'LendingFormSheet.LendingFormSheet' }); });
     }
   }, [isOpen]);
 
@@ -194,7 +195,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           break;
         }
         case 'error': {
-          console.warn('[ContactPicker] Error:', outcome.message);
+          void logWarn('APP', '[ContactPicker] Error:', { where: 'LendingFormSheet.handlePickContact' });
           setContactPickerNotice({
             tone: 'error',
             message: outcome.message,
@@ -207,7 +208,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           break;
       }
     } catch (err) {
-      console.warn('[ContactPicker] Unexpected error:', err);
+      void logWarn('APP', '[ContactPicker] Unexpected error:', { where: 'LendingFormSheet.handlePickContact' });
       toast.error("Couldn't access contacts");
     } finally {
       setIsPickingContact(false);
@@ -314,7 +315,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
       onSuccess?.();
       onClose();
     } catch (err: any) {
-      console.error('[LendingFormSheet] Submit error:', err);
+      void logError('APP', err, { where: 'LendingFormSheet.handleSubmit' });
       toast.error(err.message || 'Save failed');
     } finally {
       setIsSubmitting(false);
@@ -331,7 +332,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
       onSuccess?.();
       onClose();
     } catch (err: any) {
-      console.error('[LendingFormSheet] Delete error:', err);
+      void logError('APP', err, { where: 'LendingFormSheet.handleDelete' });
       toast.error(err.message || 'Delete failed');
     } finally {
       setIsDeleting(false);

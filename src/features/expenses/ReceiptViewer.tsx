@@ -28,6 +28,7 @@ import {
   openReceiptPermissionSettings,
   type ReceiptCaptureSource,
 } from './receiptHelper';
+import { logError, logWarn } from '@/core/logging';
 
 export interface ReceiptViewerProps {
   isOpen: boolean;
@@ -119,7 +120,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
         assignImageUrl(null);
       }
     } catch (err) {
-      console.error('[ReceiptViewer] Failed to load receipt:', err);
+      void logError('APP', err, { where: 'ReceiptViewer.ReceiptViewer' });
       setImageLoadError(true);
       assignImageUrl(null);
       toast.error("Couldn't load receipt");
@@ -158,7 +159,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       setImageLoadError(false);
       assignImageUrl(dataUrl);
     } catch (err) {
-      console.warn('[ReceiptViewer] Base64 fallback failed:', err);
+      void logWarn('APP', '[ReceiptViewer] Base64 fallback failed:', { where: 'ReceiptViewer.handleImageError' });
       setImageLoadError(true);
     }
   };
@@ -207,7 +208,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       const where = await exportReceiptToDevice(receipt);
       toast.success(where && where.includes('/') && !where.startsWith('blob:') && !where.includes('://') ? `Saved to ${where}` : 'Saved to Downloads/SpendSense');
     } catch (err) {
-      console.error('[ReceiptViewer] Export error:', err);
+      void logError('APP', err, { where: 'ReceiptViewer.handleSaveToDevice' });
       toast.error("Couldn't save receipt");
     } finally {
       setIsSaving(false);
@@ -263,7 +264,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
 
       await applyNewReceiptFile(captureResult.file);
     } catch (err) {
-      console.error('[ReceiptViewer] Failed to change photo:', err);
+      void logError('APP', err, { where: 'ReceiptViewer.handleChangePhoto' });
       toast.error("Couldn't update receipt");
     }
   };
@@ -276,7 +277,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       if (!picked) return;
       await applyNewReceiptFile(picked);
     } catch (err) {
-      console.error('[ReceiptViewer] File fallback failed:', err);
+      void logError('APP', err, { where: 'ReceiptViewer.handleFileFallback' });
       toast.error("Couldn't attach receipt file");
     }
   };
@@ -299,7 +300,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
       onReceiptUpdated?.();
       onClose();
     } catch (err) {
-      console.error('[ReceiptViewer] Delete error:', err);
+      void logError('APP', err, { where: 'ReceiptViewer.handleConfirmDelete' });
       toast.error("Couldn't remove receipt");
     } finally {
       setIsDeleting(false);

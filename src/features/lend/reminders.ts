@@ -8,6 +8,7 @@ import { formatIndianDate } from '../../core/format/date';
 import { toast } from '../../ui/useToast';
 import type { LendingWithDetails } from '../../db/types';
 import { isLendingSettled } from './types';
+import { logWarn } from '@/core/logging';
 
 interface ParsedPhoneNumber {
   /** Digits without +91 / trunk 0 for Indian numbers, or E.164 digits for international numbers. */
@@ -241,7 +242,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
       return true;
     }
   } catch (err) {
-    console.warn('[Reminders] Clipboard API failed, attempting execCommand fallback:', err);
+    void logWarn('APP', '[Reminders] Clipboard API failed, attempting execCommand fallback:', { where: 'reminders.copyToClipboard' });
   }
 
   if (typeof document === 'undefined' || !document.body) {

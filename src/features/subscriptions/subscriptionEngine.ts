@@ -27,6 +27,7 @@ import type {
   ConvertToRecurringOptions,
   SubscriptionItem,
 } from './types';
+import { logWarn } from '@/core/logging';
 
 export const SUBSCRIPTION_TABLE_SQL = `
 CREATE TABLE IF NOT EXISTS subscriptions (
@@ -211,7 +212,7 @@ export const subscriptionEngine = {
       const conn = db || (await getDb());
       await conn.execute(SUBSCRIPTION_TABLE_SQL);
     } catch (e) {
-      console.warn('[SubscriptionEngine] ensureTable error:', e);
+      void logWarn('APP', '[SubscriptionEngine] ensureTable error:', { where: 'subscriptionEngine.ensureTable' });
     }
   },
 
@@ -278,7 +279,7 @@ export const subscriptionEngine = {
         }
       }
     } catch (e) {
-      console.warn('[SubscriptionEngine] Error reading expenses:', e);
+      void logWarn('APP', '[SubscriptionEngine] Error reading expenses:', { where: 'subscriptionEngine.fetchRawTransactions' });
     }
 
     // 2. Fetch SMS inbox

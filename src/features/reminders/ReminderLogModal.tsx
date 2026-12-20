@@ -34,6 +34,7 @@ import {
   type ReminderLog,
 } from './reminderEngine';
 import type { ReminderLogModalProps } from './types';
+import { logWarn } from '@/core/logging';
 
 export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
   isOpen,
@@ -56,7 +57,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
       });
       setLogs(res);
     } catch (err) {
-      console.warn('[ReminderLogModal] load error:', err);
+      void logWarn('APP', '[ReminderLogModal] load error:', { where: 'ReminderLogModal.loadLogs' });
     }
   };
 

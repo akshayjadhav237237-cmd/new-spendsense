@@ -5,6 +5,7 @@
 
 import initSqlJs, { type SqlJsDatabase } from 'sql.js';
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
+import { logError, logWarn } from '@/core/logging';
 
 const STORAGE_KEY_PREFIX = 'spendsense_fallback_db_';
 
@@ -56,14 +57,14 @@ export class FallbackSQLiteDBConnection {
             savedData = bytes;
           }
         } catch (e) {
-          console.warn('[DB Fallback] Failed reading from localStorage:', e);
+          void logWarn('APP', '[DB Fallback] Failed reading from localStorage:', { where: 'fallback.open' });
         }
       }
 
       this.db = savedData ? new SQL.Database(savedData) : new SQL.Database();
       this.isOpen = true;
     } catch (err) {
-      console.error('[DB Fallback] Failed to initialize sql.js fallback:', err);
+      void logError('APP', err, { where: 'fallback.open' });
       throw err;
     }
   }
@@ -103,7 +104,7 @@ export class FallbackSQLiteDBConnection {
       }
       return { changes: { changes: 1 } };
     } catch (err) {
-      console.error('[DB Fallback] execute error:', err, 'SQL:', statements);
+      void logError('APP', err, { where: 'fallback.execute' });
       throw err;
     }
   }
@@ -123,7 +124,7 @@ export class FallbackSQLiteDBConnection {
       stmt.free();
       return { values: rows };
     } catch (err) {
-      console.error('[DB Fallback] query error:', err, 'SQL:', statement);
+      void logError('APP', err, { where: 'fallback.query' });
       throw err;
     }
   }
@@ -149,7 +150,7 @@ export class FallbackSQLiteDBConnection {
       }
       return { changes: { changes, lastId } };
     } catch (err) {
-      console.error('[DB Fallback] run error:', err, 'SQL:', statement);
+      void logError('APP', err, { where: 'fallback.run' });
       throw err;
     }
   }
@@ -193,7 +194,7 @@ export class FallbackSQLiteDBConnection {
       }
       window.localStorage.setItem(`${STORAGE_KEY_PREFIX}${this.dbName}`, btoa(binary));
     } catch (e) {
-      console.warn('[DB Fallback] Failed saving to localStorage:', e);
+      void logWarn('APP', '[DB Fallback] Failed saving to localStorage:', { where: 'fallback.saveToStorage' });
     }
   }
 }

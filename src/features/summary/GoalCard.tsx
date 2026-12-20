@@ -27,6 +27,7 @@ import { toast } from '../../ui/useToast';
 import { formatINR } from '../../core/format/currency';
 import type { Goal } from '../../db';
 import { GOAL_COLORS, type GoalColorKey } from './types';
+import { logError } from '@/core/logging';
 
 export interface GoalCardProps {
   goal: Goal;
@@ -126,7 +127,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
       setIsAddFundsOpen(false);
       setFundsAmount('');
     } catch (err) {
-      console.error('[GoalCard] Failed to add funds:', err);
+      void logError('APP', err, { where: 'GoalCard.handleAddFundsSubmit' });
       toast.error(err instanceof Error ? err.message : "Couldn't add funds");
     } finally {
       setIsAddingFunds(false);
@@ -140,7 +141,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
       toast.success(`Goal "${goal.name}" deleted.`);
       setIsDeleteOpen(false);
     } catch (err) {
-      console.error('[GoalCard] Failed to delete goal:', err);
+      void logError('APP', err, { where: 'GoalCard.handleDeleteConfirm' });
       toast.error("Couldn't delete goal");
     } finally {
       setIsDeleting(false);

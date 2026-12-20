@@ -33,6 +33,7 @@ import type {
 } from './types';
 import { useBorrowerStatement } from './useBorrowerStatement';
 import { formatCurrencyString } from './statementGenerator';
+import { logWarn } from '@/core/logging';
 
 export interface BorrowerStatementModalProps {
   isOpen: boolean;
@@ -99,7 +100,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           setFetchedPayments(combined);
         }
       } catch (err) {
-        console.warn('[BorrowerStatementModal] Error loading payments:', err);
+        void logWarn('APP', '[BorrowerStatementModal] Error loading payments:', { where: 'BorrowerStatementModal.fetchPayments' });
         // A statement without payments would show the wrong balance, so don't show one.
         if (isMounted) setPaymentsFailed(true);
       } finally {

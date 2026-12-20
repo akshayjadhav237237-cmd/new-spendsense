@@ -8,6 +8,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { drainQuickAddQueue } from './quickAddDrainer';
 import type { DrainResult, DrainOptions } from './types';
+import { logWarn } from '@/core/logging';
 
 export interface UseQuickAddDrainerOptions extends DrainOptions {
   autoDrainOnMount?: boolean;
@@ -176,8 +177,8 @@ export function useQuickAddDrainer(
     const shouldResumeDrain = optionsRef.current?.autoDrainOnResume !== false;
 
     if (shouldMountDrain) {
-      drain().catch((err) => {
-        console.warn('[useQuickAddDrainer] Initial mount drain error:', err);
+      drain().catch(() => {
+        void logWarn('PLUGIN_QUICKADD', '[useQuickAddDrainer] Initial mount drain error:', { where: 'useQuickAddDrainer.useQuickAddDrainer' });
       });
     }
 
@@ -186,8 +187,8 @@ export function useQuickAddDrainer(
     }
 
     return attachQuickAddResumeListeners(() => {
-      drain().catch((err) => {
-        console.warn('[useQuickAddDrainer] Resume drain error:', err);
+      drain().catch(() => {
+        void logWarn('PLUGIN_QUICKADD', '[useQuickAddDrainer] Resume drain error:', { where: 'useQuickAddDrainer.useQuickAddDrainer' });
       });
     });
   }, [drain]);

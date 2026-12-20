@@ -40,6 +40,7 @@ import type {
   BorrowerReconciliationTotal,
   ImportResult,
 } from './types';
+import { logWarn } from '@/core/logging';
 
 export interface ExportRuntime {
   isNativePlatform?: () => boolean;
@@ -138,7 +139,7 @@ async function resolveReceiptToDataUrl(filePath: string): Promise<string | null>
       return `data:${mime};base64,${base64}`;
     }
   } catch (err) {
-    console.warn(`[Export] Failed to resolve receipt image for "${filePath}":`, err);
+    void logWarn('APP', `[Export] Failed to resolve receipt image for "${filePath}":`, { where: 'exportImport.resolveReceiptToDataUrl' });
     return null;
   }
 }
@@ -393,7 +394,7 @@ export async function exportAllData(options?: {
           break;
         } catch (err) {
           lastErr = err;
-          console.warn(`[Export] Native JSON write failed for ${target.directory}/${target.path}:`, err);
+          void logWarn('APP', `[Export] Native JSON write failed for ${target.directory}/${target.path}:`, { where: 'exportImport.exportAllData' });
         }
       }
 
@@ -424,7 +425,7 @@ export async function exportAllData(options?: {
         } catch (shareErr: any) {
           const msg = String(shareErr?.message || '');
           if (!/cancel|abort|dismiss/i.test(msg)) {
-            console.warn('[Export] Native Share sheet failed after saving backup:', shareErr);
+            void logWarn('APP', '[Export] Native Share sheet failed after saving backup:', { where: 'exportImport.exportAllData' });
           }
         }
       }
@@ -953,7 +954,7 @@ export async function mergeImportData(
           receiptPathMap.set(ref.id, restored.filePath);
         }
       } catch (err) {
-        console.warn(`[Import] Failed to restore receipt "${ref.id}" from pool:`, err);
+        void logWarn('APP', `[Import] Failed to restore receipt "${ref.id}" from pool:`, { where: 'exportImport.mergeImportData' });
       }
     }
   }
@@ -966,7 +967,7 @@ export async function mergeImportData(
           const saved = await saveReceipt(att.data, att.expense_id, { preserveOriginal: true });
           receiptPathMap.set(att.id, saved.filePath);
         } catch (err) {
-          console.warn(`[Import] Failed to re-create receipt file "${att.id}":`, err);
+          void logWarn('APP', `[Import] Failed to re-create receipt file "${att.id}":`, { where: 'exportImport.mergeImportData' });
         }
       }
     }
