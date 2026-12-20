@@ -334,10 +334,10 @@ checks.push({
 checks.push({
   id: 'E-6',
   category: 'Touch Targets',
-  name: 'Toast dismiss button >= 44px touch target',
+  name: 'Toast tap targets >= 44px (whole toast dismisses on tap; action button)',
   target: 'src/ui/Toast.tsx',
   passed: toastDismiss44px,
-  details: 'Notification dismiss button enforces min-w-[44px] min-h-[44px]',
+  details: 'Toast pill and its action button enforce min-w-[44px] min-h-[44px]; tapping the toast dismisses it',
 });
 
 // ----------------------------------------------------------------------

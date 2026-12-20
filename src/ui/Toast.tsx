@@ -74,14 +74,14 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss, className, posit
       aria-live={variant === 'error' ? 'assertive' : 'polite'}
       aria-atomic="true"
       className={cn(
-        'inline-flex max-w-full items-center gap-2 rounded-full pl-3.5 min-h-[40px] glass-strong bg-[var(--bg-sheet)]',
+        'inline-flex max-w-full items-center gap-2 rounded-full pl-3.5 min-h-[44px] glass-strong bg-[var(--bg-sheet)]',
         'border border-[var(--border-hairline)] shadow-[var(--shadow-elevated)] select-none touch-pan-y cursor-default',
         action ? 'pr-1' : 'pr-4',
         className
       )}
     >
       {icon}
-      <p className="type-footnote font-medium text-[var(--text-primary)] leading-snug py-2 line-clamp-2 min-w-0">
+      <p className="type-footnote font-medium text-[var(--text-primary)] leading-snug py-2 line-clamp-2 break-words min-w-0">
         {title ? <span className="font-semibold">{title}: </span> : null}
         {message}
       </p>
@@ -93,7 +93,7 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss, className, posit
             action.onClick();
             onDismiss(id);
           }}
-          className="shrink-0 min-h-[36px] px-3 rounded-full type-footnote font-semibold text-[var(--accent)] bg-[var(--accent-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="shrink-0 min-h-[44px] min-w-[44px] px-3 rounded-full type-footnote font-semibold text-[var(--accent)] bg-[var(--accent-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           {action.label}
         </button>

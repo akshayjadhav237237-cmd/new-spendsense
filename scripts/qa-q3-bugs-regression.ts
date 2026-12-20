@@ -804,7 +804,8 @@ async function runQ3BugRegression() {
       (lendCardCode.includes('rounded-[20px]') ||
         lendCardCode.includes('rounded-[22px]') ||
         lendCardCode.includes('rounded-[24px]')) &&
-      lendCardCode.includes('p-4');
+      // Fixed padding (the compact card uses px-3 py-2.5; older cards used p-4)
+      (lendCardCode.includes('p-4') || (lendCardCode.includes('px-3') && lendCardCode.includes('py-2.5')));
     // 2. Zero horizontal drag handlers (replaced by RowActionMenu + touch-pan-y)
     const hasVerticalPanSafe = lendCardCode.includes('touch-pan-y') && !lendCardCode.includes('drag="x"');
     const hasActionMenu = lendCardCode.includes('RowActionMenu');
@@ -815,7 +816,7 @@ async function runQ3BugRegression() {
       'Zero layout jump / swipe interference on LendingCard',
       passed,
       passed
-        ? `LendingCard enforces stable geometry (rounded-[22px], p-4), touch-pan-y with zero horizontal drag="x", and accessible 3-dot RowActionMenu.`
+        ? `LendingCard enforces stable geometry (rounded-[22px], fixed padding), touch-pan-y with zero horizontal drag="x", and accessible 3-dot RowActionMenu.`
         : `Layout stability check failed.`
     );
   } catch (err: any) {
