@@ -23,7 +23,7 @@ export const RemindPeopleSheet: React.FC<RemindPeopleSheetProps> = ({ isOpen, on
     const map = new Map<string, { id: string; name: string; total: number; count: number; oldest: number }>();
     for (const l of openLentLoans(lendings)) {
       const id = l.borrower_id;
-      const cur = map.get(id) || { id, name: l.borrower_name || 'Borrower', total: 0, count: 0, oldest: l.created_at };
+      const cur = map.get(id) || { id, name: l.borrower_name || 'Someone', total: 0, count: 0, oldest: l.created_at };
       cur.total += remainingOf(l);
       cur.count += 1;
       cur.oldest = Math.min(cur.oldest, l.created_at);

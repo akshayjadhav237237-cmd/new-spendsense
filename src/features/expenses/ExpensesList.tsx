@@ -638,8 +638,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
         isOpen={isBulkDeleteOpen}
         onClose={() => setIsBulkDeleteOpen(false)}
         onConfirm={handleConfirmBulkDelete}
-        title={`Delete ${selectedIds.size} Expenses?`}
-        description={`This will permanently remove ${selectedIds.size} transactions.`}
+        title={`Delete ${selectedIds.size} expenses?`}
+        description={`This will permanently remove ${selectedIds.size} expenses.`}
         confirmText="Delete"
         cancelText="Cancel"
         isDestructive

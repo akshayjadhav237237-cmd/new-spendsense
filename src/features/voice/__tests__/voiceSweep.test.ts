@@ -52,7 +52,7 @@ describe('Voice Sweep Tests (Permission, Availability, Offline Packs, Fallback)'
       assert.strictEqual(mapped.isPermissionDenied, true);
       assert.strictEqual(mapped.isSpeechPackMissing, false);
       assert.strictEqual(mapped.isRecognizerUnavailable, false);
-      assert.match(mapped.message, /App Settings/i);
+      assert.match(mapped.message, /settings/i);
     });
 
     it('maps numeric errorCode 9 without errorName to isPermissionDenied=true', () => {

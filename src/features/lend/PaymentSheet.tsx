@@ -125,7 +125,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
       const isFull = parsedAmount >= remainingBalance;
       toast.success(
         isFull
-          ? `Settled: ${lending.borrower_name || 'Borrower'}`
+          ? `Settled: ${lending.borrower_name || 'Someone'}`
           : `Paid ${formatINR(parsedAmount)}`
       );
 
@@ -151,7 +151,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
         <div className="flex items-center gap-2">
           <span>Record payment</span>
           <span className="type-caption px-2 py-0.5 rounded-[12px] bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-hairline)] font-medium">
-            {lending.borrower_name || 'Borrower'}
+            {lending.borrower_name || 'Someone'}
           </span>
         </div>
       }
@@ -170,7 +170,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
           isLoading={isSubmitting}
           leftIcon={<CheckCircle size={18} weight="fill" />}
         >
-          {parsedAmount >= remainingBalance ? 'Confirm Settlement' : 'Record Payment'}
+          {parsedAmount >= remainingBalance ? 'Settle loan' : 'Save payment'}
         </Button>
       }
     >

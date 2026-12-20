@@ -122,7 +122,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
     if (!borrower || isReminding) return;
     const outstanding = stats?.outstandingBalance || 0;
     const formattedOutstanding = formatINR(outstanding);
-    const message = `Hi ${borrower.name.trim().split(/\s+/)[0]}, quick reminder that ${formattedOutstanding} is still pending between us. Send it whenever you can. Thanks!`;
+    const message = `Hi ${borrower.name.trim().split(/\s+/)[0]}, quick reminder that ${formattedOutstanding} is still pending between us. Send it whenever you can. Thanks`;
 
     try {
       setIsReminding(true);
@@ -535,7 +535,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-xs font-semibold text-muted-foreground">
-            Chronological Timeline ({timeline.length})
+            Timeline ({timeline.length})
           </h3>
           <span className="text-[12px] text-muted-foreground">Newest first</span>
         </div>
@@ -544,7 +544,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
           <div className="p-8 text-center border border-dashed border-border rounded-[24px] bg-card/40 flex flex-col items-center gap-2">
             <Calendar className="w-8 h-8 text-muted-foreground/60" />
             <span className="text-sm font-medium text-foreground">
-              No transactions recorded
+              No history yet
             </span>
             <span className="text-xs text-muted-foreground">
               Loans and repayments will show up here.
@@ -576,7 +576,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-semibold text-foreground">
-                            {isLoan ? 'Loan Given' : 'Payment Received'}
+                            {isLoan ? 'Lent' : 'Paid back'}
                           </span>
                           {isLoan && event.dueDate && (
                             <span className="text-[12px] text-muted-foreground">

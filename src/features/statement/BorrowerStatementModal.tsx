@@ -198,7 +198,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           <div>
             <h2 className="text-base font-semibold text-foreground">Lending statement</h2>
             <p className="text-xs text-muted-foreground font-normal">
-              {borrower.name} • {statementData.items.length} transactions
+              {borrower.name} • {statementData.items.length} entries
             </p>
           </div>
         </div>

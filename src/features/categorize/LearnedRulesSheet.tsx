@@ -310,7 +310,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
             description={
               searchQuery
                 ? `No merchant rules matched "${searchQuery}".`
-                : 'SpendSense automatically learns how you categorize transactions over time.'
+                : 'SpendSense learns how you categorize expenses over time.'
             }
             className="py-8"
           />

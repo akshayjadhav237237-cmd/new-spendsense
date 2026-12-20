@@ -106,7 +106,7 @@ export function buildPersonReminder(
   }[tone];
 
   const closer = {
-    gentle: 'Send it whenever you can. Thanks!',
+    gentle: 'Send it whenever you can. Thanks',
     polite: 'Could you let me know when you will be able to return it? Thank you.',
     firm: 'Please return it this week. I need it back.',
   }[tone];

@@ -258,7 +258,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
                         selected ? 'bg-[var(--accent)] text-[var(--accent-foreground)]' : 'text-[var(--text-secondary)]'
                       }`}
                     >
-                      {day.label.slice(0, 1)}
+                      {day.label.slice(0, 2)}
                     </button>
                   );
                 })}

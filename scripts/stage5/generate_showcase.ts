@@ -341,7 +341,7 @@ async function recordDemoWalkthrough(browser: Browser) {
       await chip1k.click();
       await delay(500);
     }
-    const confirmPay = page.locator('button:has-text("Confirm Settlement")').first();
+    const confirmPay = page.locator('button:has-text("Settle loan")').first();
     if (await confirmPay.isVisible().catch(() => false)) {
       await confirmPay.click();
       await delay(1200);

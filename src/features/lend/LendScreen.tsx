@@ -53,7 +53,7 @@ export const LendScreen: React.FC = () => {
     if (loans.length === 0) return null;
     return {
       borrowerId: remindBorrowerId,
-      name: loans[0].borrower_name || 'Borrower',
+      name: loans[0].borrower_name || 'Someone',
       phone: loans[0].borrower_phone,
       loans,
     };
@@ -102,7 +102,7 @@ export const LendScreen: React.FC = () => {
 
   const handleOpenStatement = useCallback((borrowerId: string) => {
     const borrowerLoans = lendings.filter((l) => l.borrower_id === borrowerId);
-    const bName = borrowerLoans[0]?.borrower_name || 'Borrower';
+    const bName = borrowerLoans[0]?.borrower_name || 'Someone';
     const bPhone = borrowerLoans[0]?.borrower_phone;
     setStatementBorrower({ id: borrowerId, name: bName, phone: bPhone });
     setStatementLendings(borrowerLoans);
@@ -126,7 +126,7 @@ export const LendScreen: React.FC = () => {
     async (item: LendingWithDetails) => {
       try {
         await markReturned(item.id, 'Full settlement');
-        toast.success(`Settled: ${item.borrower_name || 'Borrower'}`);
+        toast.success(`Settled: ${item.borrower_name || 'Someone'}`);
       } catch (err: any) {
         console.error('[LendScreen] Settle error:', err);
         toast.error(err.message || 'Loan settlement failed');
@@ -153,7 +153,7 @@ export const LendScreen: React.FC = () => {
     async (item: LendingWithDetails) => {
       try {
         await undoReturned(item.id);
-        toast.success(`Restored: ${item.borrower_name || 'Borrower'}`);
+        toast.success(`Restored: ${item.borrower_name || 'Someone'}`);
       } catch (err: any) {
         console.error('[LendScreen] Undo error:', err);
         toast.error(err.message || 'Undo settlement failed');
@@ -197,7 +197,7 @@ export const LendScreen: React.FC = () => {
         ) : error ? (
           <div className="p-6 text-center rounded-[24px] bg-[var(--semantic-expense-bg)] border border-[var(--semantic-expense-border)] text-[var(--semantic-expense)] space-y-3">
             <p className="type-headline font-semibold">Couldn't load loans</p>
-            <p className="type-footnote text-[var(--text-secondary)]">An unexpected error occurred while loading your peer loans: {error.message}</p>
+            <p className="type-footnote text-[var(--text-secondary)]">An unexpected error occurred while loading your loans: {error.message}</p>
             <Button
               size="sm"
               variant="outline"

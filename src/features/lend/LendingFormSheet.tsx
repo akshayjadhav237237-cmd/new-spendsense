@@ -343,8 +343,8 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
       <BottomSheet
         isOpen={isOpen}
         onClose={onClose}
-        title={isEditMode ? 'Edit Loan Record' : 'Record New Loan'}
-        description={isEditMode ? 'Update peer loan details and repayment terms' : 'Track money lent to or borrowed from contacts'}
+        title={isEditMode ? 'Edit loan' : 'Add loan'}
+        description={isEditMode ? 'Update loan details and repayment terms' : 'Track money lent to or borrowed from contacts'}
         footer={
           <div className="flex items-center gap-3">
             {isEditMode && (
@@ -368,7 +368,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
               isLoading={isSubmitting}
               leftIcon={<Check size={16} weight="bold" />}
             >
-              {isEditMode ? 'Save Loan Changes' : 'Create Loan'}
+              {isEditMode ? 'Save' : 'Add loan'}
             </Button>
           </div>
         }
@@ -433,7 +433,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="type-footnote font-medium text-[var(--text-secondary)]">
-                {type === 'lent' ? 'Borrower Name *' : 'Lender Name *'}
+                {type === 'lent' ? 'Name *' : 'Name *'}
               </label>
               {hasContactPicker && (
                 <button
@@ -443,7 +443,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                   className="min-h-[44px] type-caption font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1.5 px-2 py-1 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-50"
                 >
                   <AddressBook size={14} weight="regular" />
-                  <span>{isPickingContact ? 'Opening Contacts...' : 'Pick Contact'}</span>
+                  <span>{isPickingContact ? 'Opening contacts...' : 'Pick contact'}</span>
                 </button>
               )}
             </div>
@@ -618,7 +618,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                 className="type-footnote font-medium text-[var(--text-secondary)] flex items-center gap-1 mb-1.5"
               >
                 <Calendar size={12} weight="regular" />
-                <span>Due Date (Optional)</span>
+                <span>Due date (optional)</span>
               </label>
               <input
                 id="loan-due-date"

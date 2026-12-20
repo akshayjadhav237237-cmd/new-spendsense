@@ -199,11 +199,11 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
             className="group flex min-h-[48px] min-w-0 flex-1 items-center gap-3 rounded-[16px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <span aria-hidden="true" className="shrink-0">
-              <Avatar name={item.borrower_name || 'Borrower'} size="md" className="shrink-0" />
+              <Avatar name={item.borrower_name || 'Someone'} size="md" className="shrink-0" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate type-headline font-semibold text-[var(--text-primary)]">
-                {item.borrower_name || 'Borrower'}
+                {item.borrower_name || 'Someone'}
               </span>
               <span className="block truncate type-footnote text-[var(--text-tertiary)]">
                 {item.note || formatIndianDate(item.created_at, 'medium')}
@@ -250,7 +250,7 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
               type="button"
               onClick={() => setIsHistoryExpanded(!isHistoryExpanded)}
               aria-expanded={isHistoryExpanded}
-              aria-label={isHistoryExpanded ? 'Hide History' : 'Payment History'}
+              aria-label={isHistoryExpanded ? 'Hide history' : 'Payment history'}
               className="-mr-2 flex min-h-[44px] shrink-0 cursor-pointer select-none items-center gap-1 rounded-full px-2 type-caption font-medium text-[var(--text-secondary)] outline-none transition-colors hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <span>History</span>

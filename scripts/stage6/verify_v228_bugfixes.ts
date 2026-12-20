@@ -375,8 +375,8 @@ async function main() {
     await page2.locator('#nav-tab-summary').click();
     await delay(400);
     await page2.locator('button[title="Delete Emergency Fund"]').first().click();
-    await page2.locator('[role="alertdialog"] button:has-text("Delete Goal")').waitFor({ state: 'visible', timeout: 4000 });
-    await page2.locator('[role="alertdialog"] button:has-text("Delete Goal")').click();
+    await page2.locator('[role="alertdialog"] button:has-text("Delete goal")').waitFor({ state: 'visible', timeout: 4000 });
+    await page2.locator('[role="alertdialog"] button:has-text("Delete goal")').click();
     await delay(600);
     const goalsLeft = await page2.evaluate(async () => {
       const db = await (window as any).__SpendSense__.getDb();

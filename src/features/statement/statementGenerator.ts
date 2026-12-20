@@ -104,7 +104,7 @@ export function formatStatementDate(timestamp: number): string {
  */
 export function buildStatementShareText(data: StatementData): string {
   const currency = data.currency || '₹';
-  const name = (data.borrower?.name || 'Borrower').replace(/[\r\n]+/g, ' ').trim();
+  const name = (data.borrower?.name || 'Someone').replace(/[\r\n]+/g, ' ').trim();
   const outstanding = formatCurrencyString(data.summary.outstandingBalance, currency);
   const lent = formatCurrencyString(data.summary.totalLent, currency);
   const paid = formatCurrencyString(data.summary.totalPaid, currency);
@@ -116,7 +116,7 @@ export function buildStatementShareText(data: StatementData): string {
  */
 export function buildStatementHtml(data: StatementData): string {
   const currency = data.currency || '₹';
-  const name = escapeHtml(data.borrower?.name || 'Borrower');
+  const name = escapeHtml(data.borrower?.name || 'Someone');
   const phone = data.borrower?.phone ? escapeHtml(data.borrower.phone) : '';
   const email = data.borrower?.email ? escapeHtml(data.borrower.email) : '';
   const dateStr = escapeHtml(formatStatementDate(data.statementDate));
@@ -377,7 +377,7 @@ export async function generateStatementImage(
     ctx.textAlign = 'left';
     ctx.font = '700 16px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillStyle = palette.textPrimary;
-    ctx.fillText(fitCanvasText(ctx, `Statement · ${data.borrower?.name || 'Borrower'}`, contentWidth - 140), layout.padding, currentY + 30);
+    ctx.fillText(fitCanvasText(ctx, `Statement · ${data.borrower?.name || 'Someone'}`, contentWidth - 140), layout.padding, currentY + 30);
     ctx.font = '500 13px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillStyle = palette.textSecondary;
     ctx.textAlign = 'right';
@@ -430,7 +430,7 @@ export async function generateStatementImage(
   // Compute badge position first so long borrower names never collide with it
   const isSettled = data.summary.settlementStatus === 'settled';
   const isOverdue = data.summary.settlementStatus === 'overdue';
-  const statusBadgeText = isSettled ? 'SETTLED' : isOverdue ? 'OVERDUE' : 'PENDING';
+  const statusBadgeText = isSettled ? 'Settled' : isOverdue ? 'Overdue' : 'Pending';
   const statusBg = isSettled
     ? palette.badgePaidBg
     : palette.badgeLentBg;
@@ -447,12 +447,12 @@ export async function generateStatementImage(
 
   ctx.font = '600 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
-  ctx.fillText('STATEMENT PREPARED FOR', layout.padding + 20, currentY + 26);
+  ctx.fillText('Statement for', layout.padding + 20, currentY + 26);
 
   ctx.font = '700 18px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textPrimary;
   ctx.fillText(
-    fitCanvasText(ctx, data.borrower?.name || 'Borrower', maxNameWidth),
+    fitCanvasText(ctx, data.borrower?.name || 'Someone', maxNameWidth),
     layout.padding + 20,
     currentY + 50
   );
@@ -490,26 +490,26 @@ export async function generateStatementImage(
   drawRoundRect(ctx, layout.padding, currentY, cardW, cardH, 12, palette.cardBackground, palette.cardBorder);
   ctx.font = '600 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
-  ctx.fillText('TOTAL LENT', layout.padding + 16, currentY + 28);
+  ctx.fillText('Total lent', layout.padding + 16, currentY + 28);
   ctx.font = '700 20px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.lentColor;
   ctx.fillText(formatCurrencyString(data.summary.totalLent, currencySymbol), layout.padding + 16, currentY + 62);
   ctx.font = '400 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textSecondary;
-  ctx.fillText('Principal Disbursed', layout.padding + 16, currentY + 84);
+  ctx.fillText('Lent', layout.padding + 16, currentY + 84);
 
   // Card 2: Total Paid
   const card2X = layout.padding + cardW + cardGap;
   drawRoundRect(ctx, card2X, currentY, cardW, cardH, 12, palette.cardBackground, palette.cardBorder);
   ctx.font = '600 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
-  ctx.fillText('TOTAL PAID', card2X + 16, currentY + 28);
+  ctx.fillText('Total paid', card2X + 16, currentY + 28);
   ctx.font = '700 20px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.paidColor;
   ctx.fillText(formatCurrencyString(data.summary.totalPaid, currencySymbol), card2X + 16, currentY + 62);
   ctx.font = '400 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textSecondary;
-  ctx.fillText('Repayments Received', card2X + 16, currentY + 84);
+  ctx.fillText('Paid back', card2X + 16, currentY + 84);
 
   // Card 3: Outstanding Balance
   const card3X = layout.padding + (cardW + cardGap) * 2;
@@ -518,7 +518,7 @@ export async function generateStatementImage(
   drawRoundRect(ctx, card3X, currentY, cardW, cardH, 12, palette.cardBackground, balanceBorder, 1.5);
   ctx.font = '600 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
-  ctx.fillText('OUTSTANDING BALANCE', card3X + 16, currentY + 28);
+  ctx.fillText('Outstanding balance', card3X + 16, currentY + 28);
   ctx.font = '700 20px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle =
     data.summary.outstandingBalance > 0 ? palette.outstandingColor : palette.paidColor;
@@ -529,7 +529,7 @@ export async function generateStatementImage(
   );
   ctx.font = '400 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textSecondary;
-  ctx.fillText(isSettled ? 'Account Settled' : 'Net Due Amount', card3X + 16, currentY + 84);
+  ctx.fillText(isSettled ? 'Settled' : 'Still owed', card3X + 16, currentY + 84);
 
   currentY += cardH + layout.gap;
   }
@@ -556,14 +556,14 @@ export async function generateStatementImage(
   ctx.font = '700 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
   ctx.textAlign = 'left';
-  ctx.fillText('DATE', colDateX, currentY + 26);
-  ctx.fillText('DESCRIPTION', colDescX, currentY + 26);
-  ctx.fillText('TYPE', colTypeX, currentY + 26);
+  ctx.fillText('Date', colDateX, currentY + 26);
+  ctx.fillText('Description', colDescX, currentY + 26);
+  ctx.fillText('Type', colTypeX, currentY + 26);
 
   ctx.textAlign = 'right';
-  ctx.fillText('LENT (DR)', colLentX, currentY + 26);
-  ctx.fillText('PAID (CR)', colPaidX, currentY + 26);
-  ctx.fillText('BALANCE', colBalX, currentY + 26);
+  ctx.fillText('Lent', colLentX, currentY + 26);
+  ctx.fillText('Paid back', colPaidX, currentY + 26);
+  ctx.fillText('Balance', colBalX, currentY + 26);
 
   currentY += layout.tableHeaderHeight;
 
@@ -668,7 +668,7 @@ export async function generateStatementImage(
   ctx.textAlign = 'left';
   ctx.font = '700 11px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.noteText;
-  ctx.fillText('SETTLEMENT NOTE', layout.padding + 20, currentY + 24);
+  ctx.fillText('Settlement note', layout.padding + 20, currentY + 24);
 
   ctx.font = '400 12px "Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   drawWrappedText(

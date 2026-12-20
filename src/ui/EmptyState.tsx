@@ -58,7 +58,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             isLoading={action.isLoading}
             leftIcon={action.icon}
           >
-            {action.label || 'Add Entry'}
+            {action.label || 'Add'}
           </Button>
         </div>
       )}

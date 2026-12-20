@@ -472,13 +472,13 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
   );
 
   if (transactions.length === 0) {
-    lines.push(`No transactions recorded.`);
+    lines.push(`No history yet.`);
   } else {
     // Show in chronological order for text statement readability
     const chronological = [...transactions].reverse();
     for (const tx of chronological) {
       const txDate = formatIndianDate(tx.date, 'short');
-      const action = tx.type === 'loan' ? 'Loan Given' : 'Payment Received';
+      const action = tx.type === 'loan' ? 'Lent' : 'Paid back';
       const sign = tx.type === 'loan' ? '+' : '-';
       const noteStr = tx.note ? ` (${tx.note})` : '';
       lines.push(
@@ -491,7 +491,7 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
 
   lines.push(
     `----------------------------------------`,
-    `Generated via SpendSense v2`
+    `Made with SpendSense`
   );
 
   return lines.join('\n');

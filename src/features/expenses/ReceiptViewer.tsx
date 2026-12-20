@@ -205,7 +205,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
     try {
       setIsSaving(true);
       const where = await exportReceiptToDevice(receipt);
-      toast.success(where && where.includes('/') && !where.startsWith('blob:') && !where.includes('://') ? `Saved to ${where}` : 'Saved to Download/SpendSense');
+      toast.success(where && where.includes('/') && !where.startsWith('blob:') && !where.includes('://') ? `Saved to ${where}` : 'Saved to Downloads/SpendSense');
     } catch (err) {
       console.error('[ReceiptViewer] Export error:', err);
       toast.error("Couldn't save receipt");
@@ -246,7 +246,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
             `${source === 'camera' ? 'Camera' : 'Photo gallery'} permission was denied.`,
           rationale:
             captureResult.rationale ||
-            'Please enable permission in App Settings, or choose a file from your device.',
+            'Please enable permission in settings, or choose a file from your device.',
           canOpenSettings: Boolean(captureResult.canOpenSettings),
         });
         return;
@@ -362,7 +362,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
               <div className="flex flex-wrap gap-2">
                 {permissionPrompt.canOpenSettings && (
                   <Button size="sm" variant="outline" onClick={handleOpenSettings} className="type-caption min-h-[44px]">
-                    Open Settings
+                    Open settings
                   </Button>
                 )}
                 <Button size="sm" variant="outline" onClick={() => handleChangePhoto(permissionPrompt.source)} className="type-caption min-h-[44px]">

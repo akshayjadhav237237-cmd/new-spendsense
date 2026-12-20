@@ -112,7 +112,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
     }
 
     if (!accountId) {
-      setError('Please select an account or wallet.');
+      setError('Please select a wallet.');
       return;
     }
 
@@ -159,7 +159,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'Edit Recurring Expense' : 'Add Recurring Expense'}
+      title={isEditing ? 'Edit recurring expense' : 'Add recurring expense'}
       description="Added for you on the due date."
       maxHeight="92vh"
       footer={
@@ -180,7 +180,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
             isLoading={isSubmitting}
             onClick={handleSubmit}
           >
-            {isEditing ? 'Save Changes' : 'Create Recurring'}
+            {isEditing ? 'Save' : 'Add recurring expense'}
           </Button>
         </div>
       }

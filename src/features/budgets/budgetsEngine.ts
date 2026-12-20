@@ -709,7 +709,7 @@ export async function checkExpenseOverBudget(
     ) {
       try {
         new Notification(`${categoryName} is over budget`, {
-          body: `You have spent ${formattedSpent} against your ${period} limit of ${formattedLimit} (Exceeded by ${formattedExcess}).`,
+          body: `You have spent ${formattedSpent} against your ${period} limit of ${formattedLimit} (Over by ${formattedExcess}).`,
           icon: '/favicon.ico',
         });
       } catch {

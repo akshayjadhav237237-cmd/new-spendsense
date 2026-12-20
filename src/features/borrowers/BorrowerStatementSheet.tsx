@@ -106,7 +106,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
             className="flex-1 min-h-[44px]"
             leftIcon={copied ? <Check className="w-4 h-4 text-[var(--semantic-success-fg)]" /> : <Copy className="w-4 h-4" />}
           >
-            {copied ? 'Copied' : 'Copy Text'}
+            {copied ? 'Copied' : 'Copy text'}
           </Button>
           <Button
             variant="primary"
@@ -178,7 +178,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
             <h4 className="text-xs font-semibold text-muted-foreground">
-              Transaction Ledger ({transactions.length})
+              History ({transactions.length})
             </h4>
           </div>
 
@@ -207,7 +207,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                     </div>
                     <div className="flex flex-col min-w-0">
                       <div className="font-medium text-foreground truncate">
-                        {tx.type === 'loan' ? 'Loan Given' : 'Payment Received'}
+                        {tx.type === 'loan' ? 'Lent' : 'Paid back'}
                         {tx.note && <span className="font-normal text-muted-foreground"> • {tx.note}</span>}
                       </div>
                       <span className="text-[12px] text-muted-foreground">

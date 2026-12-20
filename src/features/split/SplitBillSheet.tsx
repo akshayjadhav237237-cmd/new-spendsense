@@ -343,7 +343,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             </div>
             <div>
               <h2 className="type-headline font-bold text-[var(--text-primary)] leading-tight">
-                {existingSplit ? 'Edit Split' : 'Split Bill'}
+                {existingSplit ? 'Edit split' : 'Split bill'}
               </h2>
               <p className="type-caption text-[var(--text-secondary)] truncate">
                 {expense.note?.trim() ? expense.note : expense.category_name || 'Expense'} •{' '}
@@ -403,7 +403,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                 className="min-h-[44px] rounded-[16px] font-semibold type-body"
               >
                 {existingSplit
-                  ? 'Update Split'
+                  ? 'Update split'
                   : friendsCount === 0
                   ? 'Select friends'
                   : `Confirm (${formatINR(expenseTotal)})`}
@@ -449,7 +449,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Input
-                    placeholder="Friend's Name *"
+                    placeholder="Friend's name *"
                     value={newFriendName}
                     onChange={(e) => setNewFriendName(e.target.value)}
                     required

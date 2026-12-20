@@ -223,7 +223,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                   const accessibleLabel = day.isCurrentMonth
                     ? `${day.isToday ? 'Today, ' : ''}${formatIndianDate(day.date, 'medium')}: ${
                         day.totalSpend > 0
-                          ? `${formatINR(day.totalSpend, { showDecimals: false })} across ${day.expenseCount} transactions`
+                          ? `${formatINR(day.totalSpend, { showDecimals: false })} across ${day.expenseCount} expenses`
                           : 'No expenses'
                       }`
                     : `Padding day ${day.dayOfMonth}`;

@@ -135,7 +135,7 @@ async function main() {
     assert.equal(outcome.status, 'permission_denied');
     if (outcome.status === 'permission_denied') {
       assert.equal(outcome.permanentlyDenied, true);
-      assert.match(outcome.message, /App Settings/i);
+      assert.match(outcome.message, /settings/i);
     }
   });
 

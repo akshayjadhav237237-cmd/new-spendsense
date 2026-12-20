@@ -66,7 +66,7 @@ export function getPermissionDeniedCopy(source: ReceiptCaptureSource): {
       title: 'Camera is off',
       message: 'Allow camera access to take receipt photos.',
       rationale:
-        'Allow Camera access in App Settings, pick a photo from your files, or enter the expense manually.',
+        'Allow Camera access in settings, pick a photo from your files, or enter the expense manually.',
     };
   }
 
@@ -74,7 +74,7 @@ export function getPermissionDeniedCopy(source: ReceiptCaptureSource): {
     title: 'Photos are off',
     message: 'Allow photo access to attach receipts.',
     rationale:
-      'Allow Photos access in App Settings, browse files directly, or enter the expense manually.',
+      'Allow Photos access in settings, browse files directly, or enter the expense manually.',
   };
 }
 

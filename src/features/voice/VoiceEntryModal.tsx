@@ -186,7 +186,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
     } else {
       setSettingsHint(
         canOpenNativeSettings
-          ? 'Microphone permission is blocked. Tap "App Settings" to enable it, or type below.'
+          ? 'Microphone permission is blocked. Tap "Open settings" to enable it, or type below.'
           : 'Allow microphone access in your browser address bar site settings, or type your expense below.'
       );
     }
@@ -348,7 +348,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
                   className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[16px] type-footnote font-semibold bg-[var(--bg-glass-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--bg-glass)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-all active:scale-95"
                 >
                   <GearSix size={14} weight="bold" />
-                  <span>App Settings</span>
+                  <span>Open settings</span>
                 </button>
               )}
 

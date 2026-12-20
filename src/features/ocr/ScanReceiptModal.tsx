@@ -395,7 +395,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
           `${source === 'camera' ? 'Camera' : 'Photo gallery'} permission was denied.`,
         rationale:
           captureResult.rationale ||
-          'Enable permission in App Settings, pick a file from your device, or enter the expense manually.',
+          'Enable permission in settings, pick a file from your device, or enter the expense manually.',
         canOpenSettings: Boolean(captureResult.canOpenSettings),
       });
       return;
@@ -585,7 +585,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     onClick={handlePickFile}
                     className="px-3 py-1.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption font-semibold text-[var(--accent)] hover:border-[var(--accent)] min-h-[44px]"
                   >
-                    Choose from Files
+                    Choose from files
                   </button>
                   <button
                     type="button"
@@ -762,7 +762,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 ) : (
                   <div className="w-full max-w-sm text-[var(--text-primary)]">
                     <div className="text-center font-bold text-sm tracking-wide">
-                      {merchant || 'MANUAL ENTRY'}
+                      {merchant || 'Manual entry'}
                     </div>
                     <div className="text-center type-caption text-[var(--text-secondary)] mt-0.5 font-tabular">
                       {dateStr}
@@ -844,7 +844,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                     <CurrencyInr size={14} weight="regular" className="text-[var(--accent)]" />
-                    <span>Total Amount (₹)</span>
+                    <span>Total amount (₹)</span>
                   </label>
                   {isLowConfidence(confidence.amount) ? (
                     <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[var(--semantic-warning-subtle)] text-[var(--semantic-warning)] border border-[color:color-mix(in_oklab,var(--semantic-warning)_30%,transparent)]">
@@ -957,7 +957,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 onClick={() => setShowRawText(!showRawText)}
                 className="type-caption text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline flex items-center gap-1 min-h-[44px]"
               >
-                <span>{showRawText ? 'Hide Raw Text' : 'View Raw Text'}</span>
+                <span>{showRawText ? 'Hide raw text' : 'View raw text'}</span>
               </button>
               {showRawText && (
                 <div className="mt-2 p-3 rounded-[16px] glass-flat text-[12px] font-mono whitespace-pre-wrap max-h-36 overflow-y-auto font-tabular">

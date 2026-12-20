@@ -125,7 +125,7 @@ export function renderRecapToCanvas(
   ctx.fillStyle = 'rgba(29, 29, 31, 0.62)';
   ctx.font = `600 20px ${FONT_FAMILY}`;
   ctx.textAlign = 'left';
-  ctx.fillText('WEEKLY SPEND RECAP', margin + 40, currentY);
+  ctx.fillText('Weekly spend recap', margin + 40, currentY);
 
   currentY += 80;
   // Hero Amount in INR (with tabular nums)
@@ -270,7 +270,7 @@ export function renderRecapToCanvas(
     ? formatINR(recap.topCategory.amount, { showDecimals: false })
     : '₹0';
   const topCatSub = recap.topCategory ? `${recap.topCategory.percentage}% of week` : 'No expenses';
-  drawStatBox(margin + 40, 'TOP CATEGORY', topCatName, `${topCatAmount} (${topCatSub})`, '#1D1D1F');
+  drawStatBox(margin + 40, 'Top category', topCatName, `${topCatAmount} (${topCatSub})`, '#1D1D1F');
 
   // 2. Best Day
   const bestDayName = recap.bestDay.dayName;
@@ -278,18 +278,18 @@ export function renderRecapToCanvas(
   const bestDaySub = recap.bestDay.isZeroSpend ? 'Spent nothing' : 'Lowest spend day';
   drawStatBox(
     margin + 40 + colW + 16,
-    'BEST DAY',
+    'Best day',
     bestDayName,
     `${bestDayAmount} • ${bestDaySub}`,
     '#1D1D1F'
   );
 
   // 3. Consecutive Streak
-  const streakDays = `${recap.streakCount} ${recap.streakCount === 1 ? 'Day' : 'Days'}`;
+  const streakDays = `${recap.streakCount} ${recap.streakCount === 1 ? 'day' : 'days'}`;
   const streakSub = recap.streakCount > 0 ? 'Consistent habit' : 'Start logging today';
   drawStatBox(
     margin + 40 + (colW + 16) * 2,
-    'LOGGING STREAK',
+    'Logging streak',
     streakDays,
     streakSub,
     '#4B5563'
@@ -417,7 +417,7 @@ export async function shareRecapImage(
 ): Promise<RecapShareResult> {
   const shareTitle = 'SpendSense Weekly Recap';
   const streakUnit = recap.streakCount === 1 ? 'day' : 'days';
-  const shareText = `My SpendSense Weekly Recap: Spent ${formatINR(recap.thisWeekTotal, { showDecimals: false })} (${recap.percentageChange >= 0 ? '+' : ''}${recap.percentageChange}% vs last week). Logging streak: ${recap.streakCount} ${streakUnit}!`;
+  const shareText = `My SpendSense Weekly Recap: Spent ${formatINR(recap.thisWeekTotal, { showDecimals: false })} (${recap.percentageChange >= 0 ? '+' : ''}${recap.percentageChange}% vs last week). Logging streak: ${recap.streakCount} ${streakUnit}.`;
 
   const safeEndDate = String(recap.endDate || 'recap')
     .trim()

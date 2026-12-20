@@ -430,8 +430,8 @@ describe('Stage 1 Suspect 5 Sweep - Camera, Gallery, 12MP, EXIF & Restart Persis
     // 6. Error classification & copy helpers
     assert.strictEqual(classifyCameraError(new Error('Permission denied'), 'camera'), 'permission_denied');
     assert.strictEqual(classifyCameraError(new Error('User cancelled'), 'photos'), 'cancelled');
-    assert.ok(getPermissionDeniedCopy('camera').rationale.includes('Settings'));
-    assert.ok(getPermissionDeniedCopy('photos').rationale.includes('Settings'));
+    assert.ok(getPermissionDeniedCopy('camera').rationale.includes('settings'));
+    assert.ok(getPermissionDeniedCopy('photos').rationale.includes('settings'));
 
     // 7. Backwards-compatible captureReceipt never rejects in Node without DOM
     const legacyFallback = await captureReceipt('camera');

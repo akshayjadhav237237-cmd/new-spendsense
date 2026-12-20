@@ -126,7 +126,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         `Saved ${exported.fileName} to Documents/${DEVICE_BACKUP_FOLDER}/ (${formatBytes(exported.size)})`
       );
     } catch (err: any) {
-      toast.error(`Export failed: ${err?.message || "Couldn't export snapshot file."}`);
+      toast.error(`Export failed: ${err?.message || "Couldn't export backup file."}`);
     } finally {
       setDownloadingId(null);
     }
@@ -190,7 +190,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                     size="sm"
                     className="text-[12px] tracking-wider font-semibold"
                   >
-                    {isAuto ? 'Auto Snapshot' : 'Manual'}
+                    {isAuto ? 'Auto backup' : 'Manual'}
                   </Pill>
                 </div>
 
@@ -275,13 +275,13 @@ export const BackupsList: React.FC<BackupsListProps> = ({
               </p>
               <div className="p-2.5 rounded-lg bg-muted/50 border border-border space-y-1">
                 <div className="flex justify-between">
-                  <span>Total Records:</span>
+                  <span>Total records:</span>
                   <span className="font-medium text-foreground">
                     {restoreTarget.record_count}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span>File Size:</span>
+                  <span>File size:</span>
                   <span className="font-medium text-foreground">
                     {formatBytes(restoreTarget.size)}
                   </span>
@@ -321,7 +321,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
         description={
           deleteTarget ? (
             <span>
-              This will permanently remove the backup snapshot created on{' '}
+              This will permanently remove the backup created on{' '}
               <strong className="text-foreground">
                 {formatDateTime(deleteTarget.created_at)}
               </strong>{' '}

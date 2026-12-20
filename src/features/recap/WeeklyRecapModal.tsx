@@ -204,7 +204,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                   By day
                 </span>
                 <span className="text-[12px] text-[var(--text-muted)]">
-                  Best Day: <strong className="text-[var(--text-primary)] font-semibold">{recap.bestDay.dayName}</strong>
+                  Best day: <strong className="text-[var(--text-primary)] font-semibold">{recap.bestDay.dayName}</strong>
                 </span>
               </div>
 

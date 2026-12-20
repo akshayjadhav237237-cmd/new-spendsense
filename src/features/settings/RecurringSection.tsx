@@ -213,7 +213,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
         <div className="space-y-2.5">
           {recurring.map((item) => {
             const cat = categoryMap.get(item.category_id);
-            const accountName = accountMap.get(item.account_id) || 'Default Wallet';
+            const accountName = accountMap.get(item.account_id) || 'Default wallet';
             const dueBadge = getDueBadge(item.next_due_date);
             const isPaused = item.is_active === 0;
 
@@ -242,7 +242,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-foreground truncate">
-                          {item.note || cat?.name || 'Recurring Expense'}
+                          {item.note || cat?.name || 'Recurring expense'}
                         </span>
                         {isPaused && (
                           <span className="text-[12px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0">
@@ -374,7 +374,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
             <span>
               Are you sure you want to delete{' '}
               <strong>{itemToDelete.note || 'this recurring rule'}</strong>? Previously
-              generated transactions will remain intact.
+              generated expenses will remain intact.
             </span>
           ) : undefined
         }

@@ -314,7 +314,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditMode ? 'Edit Expense Record' : 'Add New Expense'}
+      title={isEditMode ? 'Edit expense' : 'Add expense'}
       maxHeight="92vh"
       footer={
         <div className="w-full">
@@ -527,7 +527,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                 </div>
                 <div className="min-w-0">
                   <p className="type-footnote font-semibold text-[var(--text-primary)] truncate">
-                    {receiptPreviewName || 'Receipt Attached'}
+                    {receiptPreviewName || 'Receipt attached'}
                   </p>
                   <p className="type-caption text-[var(--accent)]">Saved</p>
                 </div>

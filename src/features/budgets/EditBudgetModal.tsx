@@ -185,7 +185,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
             <CategoryIcon category={activeCategory?.name || activeCategory?.id} size={18} />
           </div>
           <span className="type-headline text-[var(--text-primary)]">
-            {activeCategory?.hasBudget ? 'Edit Budget' : 'Set Budget'}
+            {activeCategory?.hasBudget ? 'Edit budget' : 'Set budget'}
           </span>
         </div>
       }
@@ -386,11 +386,10 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
               this {period}.{' '}
               {livePreview.isOverBudget ? (
                 <span className="text-[var(--semantic-expense)] font-semibold">
-                  Exceeded by{' '}
+                  Over by{' '}
                   <span className="font-tabular">
                     {formatINR(livePreview.excess, { showDecimals: false })}
                   </span>
-                  !
                 </span>
               ) : (
                 <span>

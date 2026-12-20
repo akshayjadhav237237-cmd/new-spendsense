@@ -43,7 +43,7 @@ export function groupLoansByPerson(loans: LendingWithDetails[]): BorrowerGroup[]
       g = {
         key,
         borrowerId: l.borrower_id,
-        name: l.borrower_name || 'Borrower',
+        name: l.borrower_name || 'Someone',
         phone: l.borrower_phone,
         type,
         loans: [],

@@ -111,9 +111,9 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
         source: 'lending',
         title:
           l.type === 'lent'
-            ? `Lent to ${l.borrower_name || 'Borrower'}`
-            : `Borrowed from ${l.borrower_name || 'Lender'}`,
-        categoryOrType: l.type === 'lent' ? 'Money Lent' : 'Money Borrowed',
+            ? `Lent to ${l.borrower_name || 'Someone'}`
+            : `Borrowed from ${l.borrower_name || 'Someone'}`,
+        categoryOrType: l.type === 'lent' ? 'Lent' : 'Borrowed',
         amount: l.amount,
         date: l.created_at,
         isExpense: l.type === 'lent',
@@ -131,7 +131,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
         <button
           type="button"
           onClick={() => onNavigateTab?.('expenses')}
-          aria-label="See all expenses and transactions"
+          aria-label="See all expenses"
           className="-mr-2 inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-0.5 rounded-full px-3 type-subhead font-medium text-[var(--accent)] outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <span>See all</span>

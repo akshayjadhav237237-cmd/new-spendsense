@@ -141,7 +141,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'Edit Goal' : 'New Goal'}
+      title={isEditing ? 'Edit goal' : 'New goal'}
       description="Save up for something."
       maxHeight="92vh"
     >
@@ -149,7 +149,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         {/* Goal Title */}
         <div>
           <label className="block type-caption font-medium text-muted-foreground mb-1.5">
-            Goal Title *
+            Goal title *
           </label>
           <Input
             placeholder="e.g. New phone, goa trip"
@@ -168,7 +168,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block type-caption font-medium text-muted-foreground mb-1.5">
-              Target Amount (₹) *
+              Target amount (₹) *
             </label>
             <Input
               type="number"
@@ -232,7 +232,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         {/* 6 Color Swatches */}
         <div>
           <label className="block type-caption font-medium text-muted-foreground mb-1.5">
-            Color
+            Colour
           </label>
           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-[16px] glass-flat">
             {GOAL_COLOR_KEYS.map((cKey) => {
@@ -249,7 +249,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
                       : 'opacity-85 hover:opacity-100'
                   }`}
                   title={swatch.name}
-                  aria-label={`Select ${swatch.name} color`}
+                  aria-label={`Select ${swatch.name} colour`}
                   aria-pressed={isSelected}
                 >
                   {isSelected && <Check size={16} weight="bold" className="text-primary-foreground" />}
@@ -264,7 +264,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
           <div className="flex items-center justify-between mb-1.5">
             <label className="type-caption font-medium text-muted-foreground flex items-center gap-1.5">
               <Calendar size={14} weight="regular" />
-              <span>Target Deadline (Optional)</span>
+              <span>Target deadline (optional)</span>
             </label>
             {deadlineStr && (
               <button
@@ -302,7 +302,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
             className="flex-1 min-h-[48px] rounded-[12px] type-footnote font-semibold"
             isLoading={isSubmitting}
           >
-            {isEditing ? 'Save Changes' : 'Create Goal'}
+            {isEditing ? 'Save' : 'Create goal'}
           </Button>
         </div>
       </form>

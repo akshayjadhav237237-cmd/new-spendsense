@@ -235,7 +235,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         toast.success('Wallet updated');
       } else {
         await addAccount({
-          name: input.name || 'Account',
+          name: input.name || 'Wallet',
           type: input.type,
           currency: input.currency,
           balance: input.balance,
@@ -555,7 +555,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   )}
                   <button
                     type="button"
-                    aria-label={`Edit ${acc.name} account`}
+                    aria-label={`Edit ${acc.name} wallet`}
                     onClick={() => handleOpenEditAccount(acc)}
                     className="min-w-[44px] min-h-[44px] rounded-[16px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center justify-center cursor-pointer"
                   >
@@ -564,7 +564,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   {acc.is_default !== 1 && (
                     <button
                       type="button"
-                      aria-label={`Delete ${acc.name} account`}
+                      aria-label={`Delete ${acc.name} wallet`}
                       onClick={() => {
                         triggerHaptic(12);
                         setAccountToDelete(acc);
@@ -712,7 +712,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         isOpen={Boolean(accountToDelete)}
         onClose={() => setAccountToDelete(null)}
         onConfirm={handleConfirmDeleteAccount}
-        title="Delete account?"
+        title="Delete wallet?"
         description={
           accountToDelete ? (
             <span>

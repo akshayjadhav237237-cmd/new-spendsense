@@ -292,7 +292,7 @@ export function generatePdfStatement(
   const totalItems = items.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
 
-  const safeBorrowerName = data.borrower?.name || 'Borrower';
+  const safeBorrowerName = data.borrower?.name || 'Someone';
   const safeStatementDate = Number.isFinite(data.statementDate) ? data.statementDate : Date.now();
 
   for (let pageIndex = 0; pageIndex < totalPages; pageIndex++) {
@@ -393,7 +393,7 @@ export function generatePdfStatement(
       fillRect(margin, currentY, contentWidth, borrowerBoxH, palette.cardBackground);
       strokeRect(margin, currentY, contentWidth, borrowerBoxH, palette.cardBorder);
 
-      drawText('STATEMENT FOR', margin + 14, currentY + 16, 8, true, palette.textMuted);
+      drawText('Statement for', margin + 14, currentY + 16, 8, true, palette.textMuted);
       const headerName =
         safeBorrowerName.length > 42 ? safeBorrowerName.slice(0, 39) + '...' : safeBorrowerName;
       drawText(headerName, margin + 14, currentY + 34, 14, true, palette.textPrimary);
@@ -414,10 +414,10 @@ export function generatePdfStatement(
       // Status Badge
       const statusLabel =
         data.summary.settlementStatus === 'settled'
-          ? 'FULLY SETTLED'
+          ? 'Settled'
           : data.summary.settlementStatus === 'overdue'
-          ? 'OVERDUE'
-          : 'PENDING';
+          ? 'Overdue'
+          : 'Pending';
       const statusColor =
         data.summary.settlementStatus === 'settled'
           ? palette.paidColor
@@ -445,7 +445,7 @@ export function generatePdfStatement(
       // 1. Total Lent Card
       fillRect(margin, currentY, cardW, cardH, palette.cardBackground);
       strokeRect(margin, currentY, cardW, cardH, palette.cardBorder);
-      drawText('TOTAL LENT', margin + 12, currentY + 16, 8, true, palette.textMuted);
+      drawText('Total lent', margin + 12, currentY + 16, 8, true, palette.textMuted);
       drawText(
         formatPdfCurrency(data.summary.totalLent, currencySymbol),
         margin + 12,
@@ -459,7 +459,7 @@ export function generatePdfStatement(
       const card2X = margin + cardW + cardGap;
       fillRect(card2X, currentY, cardW, cardH, palette.cardBackground);
       strokeRect(card2X, currentY, cardW, cardH, palette.cardBorder);
-      drawText('TOTAL PAID', card2X + 12, currentY + 16, 8, true, palette.textMuted);
+      drawText('Total paid', card2X + 12, currentY + 16, 8, true, palette.textMuted);
       drawText(
         formatPdfCurrency(data.summary.totalPaid, currencySymbol),
         card2X + 12,
@@ -473,7 +473,7 @@ export function generatePdfStatement(
       const card3X = margin + (cardW + cardGap) * 2;
       fillRect(card3X, currentY, cardW, cardH, palette.cardBackground);
       strokeRect(card3X, currentY, cardW, cardH, palette.cardBorder);
-      drawText('OUTSTANDING BALANCE', card3X + 12, currentY + 16, 8, true, palette.textMuted);
+      drawText('Outstanding balance', card3X + 12, currentY + 16, 8, true, palette.textMuted);
       drawText(
         formatPdfCurrency(data.summary.outstandingBalance, currencySymbol),
         card3X + 12,
@@ -615,7 +615,7 @@ export function generatePdfStatement(
       fillRect(margin, currentY, contentWidth, noteBoxH, palette.noteBg);
       strokeRect(margin, currentY, contentWidth, noteBoxH, palette.noteBorder);
 
-      drawText('SETTLEMENT NOTE', margin + 12, currentY + 15, 7, true, palette.noteText);
+      drawText('Settlement note', margin + 12, currentY + 15, 7, true, palette.noteText);
 
       noteLines.forEach((line, idx) => {
         drawText(line, margin + 12, currentY + 28 + idx * 12, 8, false, palette.noteText);

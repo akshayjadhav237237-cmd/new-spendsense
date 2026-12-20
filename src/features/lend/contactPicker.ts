@@ -109,7 +109,7 @@ export const PERMISSION_DENIED_MESSAGE =
   'Contacts permission was denied. Allow Contacts access when prompted to pick a contact.';
 
 export const PERMISSION_PERMANENTLY_DENIED_MESSAGE =
-  'Contacts permission is permanently denied. Enable Contacts access in App Settings to pick a contact.';
+  'Contacts permission is permanently denied. Enable Contacts access in settings to pick a contact.';
 
 export const ContactPicker = registerPlugin<ContactPickerPlugin>('ContactPicker');
 

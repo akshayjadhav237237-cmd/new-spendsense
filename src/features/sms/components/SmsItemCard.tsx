@@ -172,10 +172,10 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
 
             <div>
               <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
-                Account
+                Wallet
               </label>
               <SelectMenu
-                ariaLabel="Account"
+                ariaLabel="Wallet"
                 value={selectedAccountId}
                 onChange={setSelectedAccountId}
                 options={accounts.map((a) => ({ value: a.id, label: a.name, hint: a.type }))}

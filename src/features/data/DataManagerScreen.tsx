@@ -574,7 +574,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           <div className="p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between">
             <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
               <HardDrive className="w-3.5 h-3.5 text-primary stroke-[1.75]" />
-              Snapshots
+              Backups
             </span>
             <div className="mt-2 flex items-baseline gap-1">
               <span className="text-2xl font-bold tracking-tight text-foreground">
@@ -599,7 +599,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
           <div className="col-span-2 sm:col-span-1 p-3.5 rounded-[16px] bg-card border border-border flex flex-col justify-between gap-2">
             <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
               <Clock size={20} className="text-primary" />
-              Snapshot
+              Backup
             </span>
             <Button
               variant="primary"
@@ -834,7 +834,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                       {formatBytes(storageAudit.backupSnapshotsBytes + storageAudit.backupPoolBytes)}
                     </span>
                     <span className="text-[12px] text-muted-foreground">
-                      {storageAudit.backupSnapshotsCount} snaps
+                      {storageAudit.backupSnapshotsCount} backups
                     </span>
                   </div>
                 </div>
@@ -915,7 +915,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                   Export all data
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Export all expenses, accounts, categories, lendings, and receipt image attachments
+                  Export all expenses, wallets, categories, loans, and receipt image attachments
                   into a structured JSON backup.
                 </p>
               </div>
@@ -980,12 +980,11 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                   Daily backups
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  SpendSense takes an automated snapshot whenever you open the app. The system
-                  strictly retains the 5 most recent snapshots to keep your storage lightweight.
+                  SpendSense takes an automatic backup whenever you open the app and keeps the 5 most recent backups.
                 </p>
                 {latestBackup && (
                   <p className="text-[12px] text-muted-foreground pt-1">
-                    Latest snapshot: <span className="text-foreground font-medium">{formatDateTime(latestBackup.created_at)}</span> ({formatBytes(latestBackup.size)})
+                    Latest backup: <span className="text-foreground font-medium">{formatDateTime(latestBackup.created_at)}</span> ({formatBytes(latestBackup.size)})
                   </p>
                 )}
               </div>
@@ -1010,7 +1009,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         <section className="space-y-3">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-xs font-bold text-muted-foreground">
-              Stored Snapshots ({totalBackupsCount})
+              Stored backups ({totalBackupsCount})
             </h2>
           </div>
 
@@ -1198,7 +1197,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-muted-foreground">
                     <Layers className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Lendings
+                    Loans
                   </span>
                   <span className="font-semibold text-foreground">
                     {previewSummary.lendingsCount}
@@ -1248,7 +1247,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="p-2 rounded-lg bg-card border border-border flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-muted-foreground">
                     <Wallet className="w-3.5 h-3.5 stroke-[1.75]" />
-                    Accounts
+                    Wallets
                   </span>
                   <span className="font-semibold text-foreground">
                     {previewSummary.accountsCount}

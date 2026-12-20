@@ -112,7 +112,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
                 leftIcon={!isRestoring ? <ArrowCounterClockwise size={18} weight="bold" /> : undefined}
                 data-testid="restore-last-backup-btn"
               >
-                {isRestoring ? 'Restoring Database...' : 'Restore last backup'}
+                {isRestoring ? 'Restoring...' : 'Restore last backup'}
               </Button>
               <Button
                 variant="secondary"

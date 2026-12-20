@@ -74,7 +74,7 @@ export const DayTransactionsSheet: React.FC<DayTransactionsSheetProps> = ({
           <span className="font-semibold text-[var(--text-primary)] font-tabular">{formattedTotal}</span>
           <span>•</span>
           <span>
-            {expenseCount} {expenseCount === 1 ? 'transaction' : 'transactions'}
+            {expenseCount} {expenseCount === 1 ? 'expense' : 'expenses'}
           </span>
           {day.isToday && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full type-caption font-semibold bg-[var(--accent-subtle)] text-[var(--accent)]">
@@ -98,7 +98,7 @@ export const DayTransactionsSheet: React.FC<DayTransactionsSheetProps> = ({
         ) : (
           <div className="space-y-2">
             <div className="flex items-center justify-between type-caption text-[var(--text-secondary)] px-1">
-              <span>Transactions</span>
+              <span>Expenses</span>
               <span className="font-tabular font-medium">Total: {formattedTotal}</span>
             </div>
 

@@ -123,7 +123,7 @@ export function getPermissionFallback(
         crashed: false,
         deepLinkAvailable: isForever,
         userGuidance: isForever
-          ? 'Camera permanently disabled. Use manual expense form or open App Settings to allow camera.'
+          ? 'Camera permanently disabled. Use manual expense form or open settings to allow camera.'
           : 'Camera permission denied. Falling back to local device gallery photo picker / manual receipt attachment.',
       };
 
@@ -135,7 +135,7 @@ export function getPermissionFallback(
         crashed: false,
         deepLinkAvailable: isForever,
         userGuidance: isForever
-          ? 'Microphone permanently disabled. Use keyboard text entry or open App Settings.'
+          ? 'Microphone permanently disabled. Use keyboard text entry or open settings.'
           : 'Microphone permission denied. Voice button displays disabled state or primer dialog; no audio recording started.',
       };
 

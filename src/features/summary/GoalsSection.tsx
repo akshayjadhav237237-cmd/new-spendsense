@@ -205,14 +205,14 @@ export const GoalsSection: React.FC = () => {
             <EmptyState
               title={
                 filter === 'active'
-                  ? 'No Active Goals'
+                  ? 'No active goals'
                   : filter === 'achieved'
-                  ? 'No Achieved Goals Yet'
-                  : 'No Savings Goals'
+                  ? 'No completed goals yet'
+                  : 'No savings goals'
               }
               description={
                 filter === 'active'
-                  ? 'All goals completed! Create a new one to keep saving.'
+                  ? 'Every goal is done.'
                   : filter === 'achieved'
                   ? 'Add money to a goal when you save some'
                   : 'Set financial targets (Emergency fund, Laptop, Trip) to track your progress.'

@@ -190,7 +190,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
         <div className="w-10 h-10 mx-auto rounded-[12px] bg-muted/50 text-muted-foreground border border-border flex items-center justify-center">
           <ChartLine size={20} weight="regular" />
         </div>
-        <h4 className="type-headline text-foreground">0 Transactions in 90 Days</h4>
+        <h4 className="type-headline text-foreground">No expenses in 90 days</h4>
         <p className="type-caption text-muted-foreground max-w-xs mx-auto">
           Nothing in the last 90 days yet.
         </p>

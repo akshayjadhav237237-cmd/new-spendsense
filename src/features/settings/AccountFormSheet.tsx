@@ -62,7 +62,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setError('Please provide an account name.');
+      setError('Please provide a wallet name.');
       return;
     }
 
@@ -95,7 +95,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
       onClose();
     } catch (err) {
       console.error('[AccountFormSheet] Failed to save account:', err);
-      setError(err instanceof Error ? err.message : "Couldn't save account.");
+      setError(err instanceof Error ? err.message : "Couldn't save wallet.");
     } finally {
       setIsSubmitting(false);
     }
@@ -105,7 +105,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'Edit Account / Wallet' : 'Add Account / Wallet'}
+      title={isEditing ? 'Edit wallet' : 'Add wallet'}
       description="Cash, UPI, bank or card."
       maxHeight="90vh"
       footer={
@@ -126,7 +126,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
             isLoading={isSubmitting}
             onClick={handleSubmit}
           >
-            {isEditing ? 'Save Changes' : 'Create Account'}
+            {isEditing ? 'Save' : 'Add wallet'}
           </Button>
         </div>
       }

@@ -142,7 +142,7 @@ export function mapVoiceRecognitionError(
     return {
       code: 'not-allowed',
       message:
-        'The microphone is off. Turn it on in App Settings, or type it below.',
+        'The microphone is off. Turn it on in settings, or type it below.',
       isSpeechPackMissing: false,
       isPermissionDenied: true,
       isRecognizerUnavailable: false,

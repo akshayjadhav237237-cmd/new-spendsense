@@ -206,7 +206,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
       <div className="space-y-5 pb-4">
         <div className="text-center pt-1">
           <div className="type-footnote text-[var(--text-secondary)] truncate">
-            {lending.borrower_name || 'Unknown'} owes you
+            {lending.borrower_name || 'Someone'} owes you
           </div>
           <div className="type-large-title font-semibold text-[var(--text-primary)] font-tabular">
             {formatINR(remainingBalance, { showDecimals: false })}
@@ -373,7 +373,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
                           : 'text-[var(--text-secondary)]'
                       }`}
                     >
-                      {day.label.slice(0, 1)}
+                      {day.label.slice(0, 2)}
                     </button>
                   );
                 })}

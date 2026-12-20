@@ -33,7 +33,7 @@ export const DevSeedButton: React.FC = () => {
   const labels: Record<typeof status, string> = {
     idle:    'Seed DB',
     running: 'Seeding...',
-    done:    'Done!',
+    done:    'Done',
     error:   'Error',
   };
 

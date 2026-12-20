@@ -62,7 +62,7 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
       },
       {
         id: 'split',
-        label: hasSplit && expense.split_count ? 'Edit Split' : 'Split with friends',
+        label: hasSplit && expense.split_count ? 'Edit split' : 'Split with friends',
         icon: <Users size={16} weight="regular" />,
         disabled: !onSplit,
         onSelect: () => onSplit?.(expense),

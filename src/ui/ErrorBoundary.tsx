@@ -158,7 +158,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isRestoring: false,
         actionMessage: {
           type: 'success',
-          text: 'Backup restored successfully! Recovering app...',
+          text: 'Backup restored',
         },
       });
 
@@ -175,7 +175,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isRestoring: false,
         actionMessage: {
           type: 'error',
-          text: err?.message || "Couldn't restore backup snapshot.",
+          text: err?.message || "Couldn't restore backup.",
         },
       });
     }
@@ -354,7 +354,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         className="text-base font-bold text-[var(--text-primary,hsl(var(--foreground)))]"
                       >
                         {this.state.confirmFactoryReset
-                          ? 'Confirm Factory Reset'
+                          ? 'Confirm reset'
                           : 'App Recovery & Reset'}
                       </h3>
                       <p className="text-xs text-[var(--text-secondary,hsl(var(--muted-foreground)))]">
@@ -417,7 +417,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         disabled={this.state.isResetting}
                         data-testid="confirm-factory-reset-btn"
                       >
-                        {this.state.isResetting ? 'Wiping Database...' : 'Confirm Reset'}
+                        {this.state.isResetting ? 'Erasing...' : 'Confirm reset'}
                       </Button>
                     </div>
                   </div>
@@ -444,7 +444,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                           </h4>
 
                           <p className="mt-1 text-xs text-[var(--text-secondary,hsl(var(--muted-foreground)))] leading-relaxed">
-                            Restores snapshot ({this.state.backupsList[0].record_count} records,{' '}
+                            Restores backup ({this.state.backupsList[0].record_count} records,{' '}
                             {formatBytes(this.state.backupsList[0].size)}). Resets corrupted transient
                             state without losing your financial history.
                           </p>
@@ -518,7 +518,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             data-testid="emergency-export-btn"
                             leftIcon={<DownloadSimple className="w-3.5 h-3.5" />}
                           >
-                            {this.state.isExporting ? 'Exporting...' : 'Export Data Snapshot'}
+                            {this.state.isExporting ? 'Exporting...' : 'Export backup'}
                           </Button>
                         </div>
 

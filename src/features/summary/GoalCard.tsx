@@ -312,7 +312,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           setIsAddFundsOpen(false);
           setFundsAmount('');
         }}
-        title={`Add Funds to ${goal.name}`}
+        title={`Add funds to ${goal.name}`}
         description={`Current saved: ${formatINR(goal.current_amount, { showDecimals: false })} of ${formatINR(goal.target_amount, { showDecimals: false })}`}
       >
         <div className="p-4 space-y-4 pb-8">
@@ -370,7 +370,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
               onClick={() => handleAddFundsSubmit(Number(fundsAmount))}
               className="flex-1 min-h-[48px] rounded-[12px] type-footnote font-semibold"
             >
-              {isAddingFunds ? 'Adding...' : 'Confirm Deposit'}
+              {isAddingFunds ? 'Adding...' : 'Add money'}
             </Button>
           </div>
         </div>
@@ -381,9 +381,9 @@ export const GoalCard: React.FC<GoalCardProps> = ({
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         onConfirm={handleDeleteConfirm}
-        title={`Delete Goal "${goal.name}"?`}
+        title={`Delete goal "${goal.name}"?`}
         description="Your expenses won't be affected."
-        confirmText={isDeleting ? 'Deleting...' : 'Delete Goal'}
+        confirmText={isDeleting ? 'Deleting...' : 'Delete goal'}
         cancelText="Keep goal"
         isDestructive={true}
       />

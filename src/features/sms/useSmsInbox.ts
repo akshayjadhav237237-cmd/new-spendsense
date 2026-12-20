@@ -172,7 +172,7 @@ export function useSmsInbox(): UseSmsInboxResult {
             (merchant.includes(borrowerName) || raw.includes(borrowerName));
           const amountMatches = Math.abs(lending.amount - smsItem.amount) < 0.01;
 
-          const safeBorrowerName = lending.borrower_name || 'Borrower';
+          const safeBorrowerName = lending.borrower_name || 'Someone';
 
           if (nameMatches && amountMatches) {
             suggestions.push({

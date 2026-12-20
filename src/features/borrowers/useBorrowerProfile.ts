@@ -90,7 +90,7 @@ export function useBorrowerProfile(
       // If still not found, create dummy borrower representation so loans can still be viewed
       const effectiveBorrower: Borrower = resolvedBorrower || {
         id: currentId || 'bor-temp',
-        name: currentName || 'Borrower',
+        name: currentName || 'Someone',
         phone: null,
         email: null,
         notes: null,

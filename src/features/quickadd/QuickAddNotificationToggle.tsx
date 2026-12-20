@@ -145,7 +145,7 @@ export async function executeQuickAddNotificationToggle(
     if (perm.permanentlyDenied) {
       persist(false);
       const feedback = deriveQuickAddPermissionFeedback(perm);
-      toastApi.error('Notifications are blocked. Open Settings to enable.');
+      toastApi.error('Notifications are blocked. Open settings to enable.');
       return {
         enabled: false,
         permissionState: 'denied',
@@ -162,7 +162,7 @@ export async function executeQuickAddNotificationToggle(
         persist(false);
         const feedback = deriveQuickAddPermissionFeedback(perm);
         if (feedback.permanentlyDenied) {
-          toastApi.error('Notification permission blocked. Open Settings to enable.');
+          toastApi.error('Notification permission blocked. Open settings to enable.');
           return {
             enabled: false,
             permissionState: 'denied',
@@ -206,7 +206,7 @@ export async function executeQuickAddNotificationToggle(
     });
     const feedback = deriveQuickAddPermissionFeedback(normalized);
     if (feedback.permanentlyDenied) {
-      toastApi.error('Notifications are blocked. Open Settings to enable.');
+      toastApi.error('Notifications are blocked. Open settings to enable.');
       return {
         enabled: false,
         permissionState: 'denied',
@@ -383,7 +383,7 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
               className="min-h-[44px] type-caption font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] flex items-center gap-1 shrink-0 cursor-pointer"
             >
               <Gear size={12} weight="bold" />
-              Open Settings
+              Open settings
             </button>
           ) : (
             <button
