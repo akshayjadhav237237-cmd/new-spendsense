@@ -25,7 +25,7 @@ import { EXPENSE_CATEGORIES, type SortMode } from './types';
 import { logError } from '@/core/logging';
 
 const LazySplitBillSheet = lazy(() =>
-  import('@/features/split').then((m) => ({ default: m.SplitBillSheet }))
+  import('@/features/split/SplitBillSheet').then((m) => ({ default: m.SplitBillSheet }))
 );
 
 export interface ExpensesListProps {
@@ -52,10 +52,10 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortMode, setSortMode] = useState<SortMode>('latest');
-  const [visibleLimit, setVisibleLimit] = useState<number>(50);
+  const [visibleLimit, setVisibleLimit] = useState<number>(25);
 
   useEffect(() => {
-    setVisibleLimit(50);
+    setVisibleLimit(25);
   }, [currentYear, currentMonth, selectedCategory, searchQuery, sortMode]);
 
   // Bulk Select Mode State
@@ -209,7 +209,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
 
   // Grouped by Date (Sticky Headers)
   const groupedExpenses = useMemo(() => {
-    const groups: { [key: string]: { label: string; date: number; items: ExpenseWithDetails[] } } =
+    const groups: { [key: string]: { label: string; date: number; total: number; items: ExpenseWithDetails[] } } =
       {};
 
     visibleExpenses.forEach((exp) => {
@@ -229,10 +229,12 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
         groups[groupKey] = {
           label: groupLabel,
           date: exp.date,
+          total: 0,
           items: [],
         };
       }
       groups[groupKey].items.push(exp);
+      groups[groupKey].total += spentAmount(exp);
     });
 
     // Sort groups according to sort mode
@@ -284,6 +286,10 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
     hapticImpact('medium');
     setExpenseToDelete(expense);
     setIsSingleDeleteOpen(true);
+  }, []);
+
+  const handleSplitExpense = useCallback((expense: ExpenseWithDetails) => {
+    setSplittingExpense(expense);
   }, []);
 
   const handleConfirmSingleDelete = async () => {
@@ -556,10 +562,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 <div className="mb-1.5 flex items-center justify-between px-3">
                   <span className="type-footnote font-semibold text-[var(--text-secondary)]">{group.label}</span>
                   <span className="type-footnote font-tabular text-[var(--text-tertiary)]">
-                    <Money
-                      amount={group.items.reduce((sum, item) => sum + spentAmount(item), 0)}
-                      prefix="- "
-                    />
+                    <Money amount={group.total} prefix="- " />
                   </span>
                 </div>
 
@@ -575,7 +578,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                       onOpen={setDetailsExpense}
                       onDelete={handleInitiateSingleDelete}
                       onViewReceipt={onViewReceipt}
-                      onSplit={(exp) => setSplittingExpense(exp)}
+                      onSplit={handleSplitExpense}
                     />
                   ))}
                 </div>

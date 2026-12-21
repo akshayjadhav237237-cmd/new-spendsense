@@ -1,5 +1,5 @@
 import { spentAmount } from '@/core/format/spent';
-import React, { useMemo, useRef, useState, useLayoutEffect } from 'react';
+import React, { useMemo, useRef, useState, useCallback, useLayoutEffect } from 'react';
 import { HandCoins, ChevronRight, Receipt, Plus } from '../../ui/icons';
 import { useExpenses } from '../../core/data/useExpenses';
 import { useLendings } from '../../core/data/useLendings';
@@ -21,34 +21,35 @@ export interface FeedItemData {
 
 export interface FeedItemRowProps {
   item: FeedItemData;
-  onClick?: () => void;
+  onSelect?: (source: 'expense' | 'lending') => void;
 }
 
 /**
- * One row in the recent list. Top-level component so no hooks run inside map().
+ * One row in the recent list. Top-level memoized component so no hooks run inside map().
  */
-export const FeedItemRow: React.FC<FeedItemRowProps> = ({ item, onClick }) => {
+export const FeedItemRow: React.FC<FeedItemRowProps> = React.memo(({ item, onSelect }) => {
   const isLending = item.source === 'lending';
+  const handleClick = onSelect ? () => onSelect(item.source) : undefined;
 
   return (
     <div
-      onClick={onClick}
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
+      onClick={handleClick}
+      role={handleClick ? 'button' : undefined}
+      tabIndex={handleClick ? 0 : undefined}
       aria-label={`${item.title}, ${item.categoryOrType}, ${formatIndianDate(item.date, 'relative')}. Tap to view details.`}
       onKeyDown={
-        onClick
+        handleClick
           ? (e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                onClick();
+                handleClick();
               }
             }
           : undefined
       }
       className={cn(
         'flex min-h-[64px] items-center gap-3 px-4 py-2.5 select-none',
-        onClick && 'cursor-pointer active:bg-[var(--accent-subtle)] transition-colors outline-none focus-visible:bg-[var(--accent-subtle)]'
+        handleClick && 'cursor-pointer active:bg-[var(--accent-subtle)] transition-colors outline-none focus-visible:bg-[var(--accent-subtle)]'
       )}
     >
       <div
@@ -78,7 +79,8 @@ export const FeedItemRow: React.FC<FeedItemRowProps> = ({ item, onClick }) => {
       </div>
     </div>
   );
-};
+});
+FeedItemRow.displayName = 'FeedItemRow';
 
 export interface HomeFeedProps {
   onNavigateTab?: (tab: 'home' | 'expenses' | 'lend' | 'summary' | 'chat') => void;
@@ -174,6 +176,13 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
     };
   }, [recentItems.length]);
 
+  const handleSelectFeedItem = useCallback(
+    (source: 'expense' | 'lending') => {
+      onNavigateTab?.(source === 'expense' ? 'expenses' : 'lend');
+    },
+    [onNavigateTab]
+  );
+
   return (
     <section className={cn('relative z-10', className)}>
       <div className="flex shrink-0 items-center justify-between px-1">
@@ -219,7 +228,7 @@ export const HomeFeed: React.FC<HomeFeedProps> = ({ onNavigateTab, className }) 
                 <FeedItemRow
                   key={item.id}
                   item={item}
-                  onClick={() => onNavigateTab?.(item.source === 'expense' ? 'expenses' : 'lend')}
+                  onSelect={handleSelectFeedItem}
                 />
               ))}
             </div>

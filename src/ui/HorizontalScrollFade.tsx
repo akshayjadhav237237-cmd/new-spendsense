@@ -31,6 +31,7 @@ export const HorizontalScrollFade: React.FC<HorizontalScrollFadeProps> = ({
     setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
   }, []);
 
+  const childCount = React.Children.count(children);
   useEffect(() => {
     updateEdges();
     const el = scrollerRef.current;
@@ -42,7 +43,7 @@ export const HorizontalScrollFade: React.FC<HorizontalScrollFadeProps> = ({
       ro?.disconnect();
       window.removeEventListener('resize', updateEdges);
     };
-  }, [updateEdges, children]);
+  }, [updateEdges, childCount]);
 
   const leftStop = edges.left ? `transparent, black ${fadePx}px` : 'black 0px';
   const rightStop = edges.right

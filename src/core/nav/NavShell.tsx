@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useRef, useEffect, useCallback, Suspense, lazy } from 'react';
 import { TabId, TAB_ORDER } from './types';
 import { BottomNav } from './BottomNav';
 import { PageTransition } from './PageTransition';
@@ -46,19 +46,22 @@ export const NavShell: React.FC<NavShellProps> = ({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [direction, setDirection] = useState<number>(0);
 
-  const handleTabChange = (nextTab: TabId) => {
-    if (nextTab !== currentTab) {
-      const prevIdx = TAB_ORDER[currentTab] ?? 0;
-      const nextIdx = TAB_ORDER[nextTab] ?? 0;
-      const dir = nextIdx > prevIdx ? 1 : nextIdx < prevIdx ? -1 : 0;
-      setDirection(dir);
-      prevTabRef.current = nextTab;
-    }
-    if (controlledTab === undefined) {
-      setInternalTab(nextTab);
-    }
-    onTabChange?.(nextTab);
-  };
+  const handleTabChange = useCallback(
+    (nextTab: TabId) => {
+      if (nextTab !== prevTabRef.current) {
+        const prevIdx = TAB_ORDER[prevTabRef.current] ?? 0;
+        const nextIdx = TAB_ORDER[nextTab] ?? 0;
+        const dir = nextIdx > prevIdx ? 1 : nextIdx < prevIdx ? -1 : 0;
+        setDirection(dir);
+        prevTabRef.current = nextTab;
+      }
+      if (controlledTab === undefined) {
+        setInternalTab(nextTab);
+      }
+      onTabChange?.(nextTab);
+    },
+    [controlledTab, onTabChange]
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
