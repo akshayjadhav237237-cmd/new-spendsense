@@ -1,16 +1,15 @@
 /**
- * Summary insights for the selected period (this month, last month, the year):
- *  - Top category, with a donut showing how spending splits across categories
- *  - How the top category compares with the period before
+ * Summary breakdown for the selected period (this month, last month, the year):
+ *  - Centered interactive donut with a clean legend below (top 5 + Other)
+ *  - One-line comparison of the top category with the period before
  */
 
 import { spentAmount } from '@/core/format/spent';
 import React, { useMemo, useState } from 'react';
-import { ChartPieSlice, TrendDown, TrendUp, Minus } from '@/ui/icons';
+import { motion, useReducedMotion } from 'framer-motion';
+import { TrendDown, TrendUp, Minus, ChartPieSlice } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
-import { MONTH_NAMES } from '../../core/format/date';
-import { getCategoryIconComponent } from '../../ui/icons';
 import { getPeriodDateRange } from './dateUtils';
 import type { SummaryPeriod } from './types';
 
@@ -28,69 +27,109 @@ interface Slice {
 // One hue, stepped down: the chart stays calm and still reads in order.
 const SLICE_OPACITY = [1, 0.72, 0.5, 0.34, 0.22];
 const MAX_SLICES = 5;
+const SLICE_SPRING = { type: 'spring' as const, stiffness: 420, damping: 32 };
 
 const sliceColor = (s: Slice) => (s.id === '__other' ? 'var(--text-secondary)' : 'var(--accent)');
 const sliceOpacity = (s: Slice, i: number) => (s.id === '__other' ? 0.25 : SLICE_OPACITY[i] ?? 0.2);
 
-function periodNoun(period: SummaryPeriod, start: number): string {
-  const d = new Date(start);
-  return period === 'this-year' ? String(d.getFullYear()) : MONTH_NAMES[d.getMonth()];
-}
-
-const Donut: React.FC<{ slices: Slice[]; total: number; active: string | null; onPick: (id: string | null) => void }> = ({
-  slices,
-  total,
-  active,
-  onPick,
-}) => {
-  const size = 136;
-  const stroke = 16;
-  const grow = 6; // the picked slice gets this much thicker
-  // Leave room for the thicker picked slice so its edge isn't cut off.
-  const r = (size - stroke - grow) / 2;
+const Donut: React.FC<{
+  slices: Slice[];
+  total: number;
+  active: string | null;
+  onPick: (id: string | null) => void;
+}> = ({ slices, total, active, onPick }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const size = 180;
+  const stroke = 20;
+  const grow = 8;
+  // Leave padding inside the viewBox so the expanded active slice is never clipped.
+  const r = (size - stroke - grow - 8) / 2;
   const c = 2 * Math.PI * r;
   let offset = 0;
   const activeSlice = slices.find((s) => s.id === active) || null;
+  const displayAmount = activeSlice ? activeSlice.amount : total;
 
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label="Spending by category" overflow="visible">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--accent-subtle)" strokeWidth={stroke} />
+    <div className="relative mx-auto shrink-0" style={{ width: size, height: size }}>
+      <svg
+        viewBox={`0 0 ${size} ${size}`}
+        width={size}
+        height={size}
+        role="img"
+        aria-label="Spending by category"
+        overflow="visible"
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="var(--accent-subtle)"
+          strokeWidth={stroke}
+        />
         {slices.map((s, i) => {
-          const len = (s.amount / total) * c;
+          const len = total > 0 ? (s.amount / total) * c : 0;
           const gap = slices.length > 1 ? Math.min(2, len / 3) : 0;
+          const isActive = active === s.id;
+          const targetOpacity = sliceOpacity(s, i) * (active && !isActive ? 0.3 : 1);
+          const targetWidth = isActive ? stroke + grow : stroke;
           const el = (
-            <circle
+            <motion.circle
               key={s.id}
               cx={size / 2}
               cy={size / 2}
               r={r}
               fill="none"
               stroke={sliceColor(s)}
-              strokeOpacity={(sliceOpacity(s, i)) * (active && active !== s.id ? 0.35 : 1)}
-              strokeWidth={active === s.id ? stroke + grow : stroke}
               strokeDasharray={`${Math.max(0, len - gap)} ${c}`}
               strokeDashoffset={-offset}
               transform={`rotate(-90 ${size / 2} ${size / 2})`}
-              onClick={() => onPick(active === s.id ? null : s.id)}
-              className="cursor-pointer transition-[stroke-width,stroke-opacity] duration-150"
+              initial={false}
+              animate={{
+                strokeWidth: targetWidth,
+                strokeOpacity: targetOpacity,
+              }}
+              transition={prefersReducedMotion ? { duration: 0 } : SLICE_SPRING}
+              onClick={() => onPick(isActive ? null : s.id)}
+              className="cursor-pointer"
             />
           );
           offset += len;
           return el;
         })}
       </svg>
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-        <span className="type-caption text-[var(--text-secondary)] truncate max-w-full">
-          {activeSlice ? activeSlice.name : 'Total'}
-        </span>
-        <span className="type-subhead font-semibold font-tabular text-[var(--text-primary)]">
-          {formatINR(activeSlice ? activeSlice.amount : total, {
-            compact: (activeSlice ? activeSlice.amount : total) >= 1_000_000,
-            showDecimals: false,
-          })}
-        </span>
-      </div>
+
+      {activeSlice ? (
+        <button
+          type="button"
+          onClick={() => onPick(null)}
+          aria-label={`Showing ${activeSlice.name}, ${formatINR(activeSlice.amount, { showDecimals: false })}, ${activeSlice.pct}%. Tap to show total.`}
+          className="absolute inset-[28px] flex flex-col items-center justify-center rounded-full px-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        >
+          <span className="type-caption text-[var(--text-secondary)] leading-tight break-words max-w-full">
+            {activeSlice.name}
+          </span>
+          <span className="type-headline font-bold font-tabular text-[var(--text-primary)] leading-tight mt-0.5">
+            {formatINR(displayAmount, {
+              compact: displayAmount >= 1_000_000,
+              showDecimals: false,
+            })}
+          </span>
+          <span className="type-caption font-tabular text-[var(--text-secondary)] mt-0.5">
+            {activeSlice.pct}%
+          </span>
+        </button>
+      ) : (
+        <div className="pointer-events-none absolute inset-[28px] flex flex-col items-center justify-center px-2 text-center">
+          <span className="type-caption text-[var(--text-secondary)] leading-tight">Total</span>
+          <span className="type-headline font-bold font-tabular text-[var(--text-primary)] leading-tight mt-0.5">
+            {formatINR(displayAmount, {
+              compact: displayAmount >= 1_000_000,
+              showDecimals: false,
+            })}
+          </span>
+        </div>
+      )}
     </div>
   );
 };
@@ -115,9 +154,14 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
     const topCat = sorted[0] || null;
 
     const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
-    const slices: Slice[] = sorted.slice(0, MAX_SLICES).map((c) => ({ ...c, pct: pct(c.amount) }));
+    const rawSlices: Slice[] = sorted
+      .slice(0, MAX_SLICES)
+      .map((c) => ({ ...c, pct: pct(c.amount) }));
     const rest = sorted.slice(MAX_SLICES).reduce((s, c) => s + c.amount, 0);
-    if (rest > 0) slices.push({ id: '__other', name: 'Everything else', amount: rest, pct: pct(rest) });
+    if (rest > 0) {
+      rawSlices.push({ id: '__other', name: 'Other', amount: rest, pct: pct(rest) });
+    }
+    const slices = rawSlices.filter((s) => s.pct > 0);
 
     // Compare the top category with the period before
     const prevName = range.prevLabel;
@@ -125,7 +169,12 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
     let comparisonType: 'decrease' | 'increase' | 'flat' | 'new' = 'new';
     if (topCat && total > 0) {
       const prevCatSpent = expenses
-        .filter((e) => (e.category_id || 'other') === topCat.id && e.date >= range.prevStartDate && e.date <= range.prevEndDate)
+        .filter(
+          (e) =>
+            (e.category_id || 'other') === topCat.id &&
+            e.date >= range.prevStartDate &&
+            e.date <= range.prevEndDate
+        )
         .reduce((sum, e) => sum + spentAmount(e), 0);
       const nowStr = formatINR(topCat.amount, { showDecimals: false });
       const prevStr = formatINR(prevCatSpent, { showDecimals: false });
@@ -136,7 +185,8 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
         if (diff === 0) comparisonText = `Same as ${prevName} on ${topCat.name}.`;
         else if (p > 150 || prevCatSpent < 500)
           comparisonText = `${nowStr} on ${topCat.name}, ${diff > 0 ? 'up' : 'down'} from ${prevStr} in ${prevName}.`;
-        else comparisonText = `You spent ${p}% ${diff < 0 ? 'less' : 'more'} on ${topCat.name} than in ${prevName}.`;
+        else
+          comparisonText = `You spent ${p}% ${diff < 0 ? 'less' : 'more'} on ${topCat.name} than in ${prevName}.`;
       } else {
         comparisonText = `${nowStr} on ${topCat.name}. Nothing there in ${prevName}.`;
       }
@@ -146,13 +196,15 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
   }, [expenses, range]);
 
   if (loading) {
-    return <div className="glass-flat rounded-[24px] h-[120px] animate-pulse" aria-hidden="true" />;
+    return <div className="glass-flat rounded-[24px] h-[220px] animate-pulse" aria-hidden="true" />;
   }
 
-  const noun = periodNoun(period, range.startDate);
-  const TopCatIcon = insights.topCat ? getCategoryIconComponent(insights.topCat.name) : ChartPieSlice;
   const ShiftIcon =
-    insights.comparisonType === 'decrease' ? TrendDown : insights.comparisonType === 'increase' ? TrendUp : Minus;
+    insights.comparisonType === 'decrease'
+      ? TrendDown
+      : insights.comparisonType === 'increase'
+        ? TrendUp
+        : Minus;
   const shiftTone =
     insights.comparisonType === 'decrease'
       ? 'text-[var(--semantic-success-fg)]'
@@ -160,71 +212,80 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
         ? 'text-[var(--semantic-expense-fg)]'
         : 'text-[var(--text-secondary)]';
 
-  return (
-    <div className="glass-flat rounded-[24px] divide-y divide-[var(--border-subtle)]">
-      <div className="flex items-center gap-3 px-4 py-3.5 min-h-[56px]">
-        <div className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
-          <TopCatIcon size={20} weight="regular" />
+  if (insights.slices.length === 0) {
+    return (
+      <div className="glass-flat rounded-[24px] px-4 py-6 flex flex-col items-center gap-2 text-center">
+        <div className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-[var(--text-secondary)] flex items-center justify-center">
+          <ChartPieSlice size={20} weight="regular" />
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="type-caption text-[var(--text-secondary)]">Top category in {noun}</p>
-          <p className="type-subhead text-[var(--text-primary)] font-semibold truncate">
-            {insights.topCat ? insights.topCat.name : `Nothing spent in ${noun}`}
-          </p>
-        </div>
-        {insights.topCat && (
-          <div className="text-right shrink-0">
-            <p className="type-subhead font-semibold font-tabular text-[var(--text-primary)]">
-              {formatINR(insights.topCat.amount, { showDecimals: false })}
-            </p>
-            <p className="type-caption text-[var(--text-secondary)] font-tabular">{insights.slices[0]?.pct ?? 0}%</p>
-          </div>
-        )}
+        <p className="type-subhead font-semibold text-[var(--text-primary)]">
+          Nothing spent in {range.label}
+        </p>
       </div>
+    );
+  }
 
-      {insights.slices.length > 0 && (
-        <div className="flex items-center gap-4 px-4 py-4">
-          <Donut slices={insights.slices} total={insights.total} active={activeSlice} onPick={setActiveSlice} />
-          <ul className="flex-1 min-w-0">
-            {insights.slices.map((s, i) => {
-              const dimmed = activeSlice !== null && activeSlice !== s.id;
-              return (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSlice(activeSlice === s.id ? null : s.id)}
-                    aria-pressed={activeSlice === s.id}
-                    className={`w-full min-h-[44px] flex items-center gap-2.5 text-left transition-opacity ${
-                      dimmed ? 'opacity-40' : ''
+  return (
+    <div className="glass-flat rounded-[24px] overflow-hidden divide-y divide-[var(--border-subtle)]">
+      <div className="px-4 py-5 space-y-5">
+        <Donut
+          slices={insights.slices}
+          total={insights.total}
+          active={activeSlice}
+          onPick={setActiveSlice}
+        />
+
+        <ul className="w-full space-y-1">
+          {insights.slices.map((s, i) => {
+            const isActive = activeSlice === s.id;
+            const dimmed = activeSlice !== null && !isActive;
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => setActiveSlice(isActive ? null : s.id)}
+                  aria-pressed={isActive}
+                  className={`w-full min-h-[44px] px-3 py-2 rounded-[14px] flex items-center gap-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                    isActive
+                      ? 'bg-[var(--accent-subtle)]'
+                      : 'hover:bg-[color-mix(in_oklab,var(--text-primary)_4%,transparent)]'
+                  } ${dimmed ? 'opacity-50' : ''}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ background: sliceColor(s), opacity: sliceOpacity(s, i) }}
+                  />
+                  <span
+                    className={`flex-1 min-w-0 break-words type-footnote text-[var(--text-primary)] ${
+                      isActive ? 'font-semibold' : ''
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ background: sliceColor(s), opacity: sliceOpacity(s, i) }}
-                    />
-                    <span
-                      className={`flex-1 min-w-0 truncate type-footnote text-[var(--text-primary)] ${
-                        activeSlice === s.id ? 'font-semibold' : ''
-                      }`}
-                    >
-                      {s.name}
-                    </span>
-                    <span className="shrink-0 type-footnote font-tabular text-[var(--text-secondary)]">{s.pct}%</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+                    {s.name}
+                  </span>
+                  <span className="shrink-0 type-footnote font-semibold font-tabular text-[var(--text-primary)]">
+                    {formatINR(s.amount, { showDecimals: false })}
+                  </span>
+                  <span className="shrink-0 w-10 text-right type-caption font-tabular text-[var(--text-secondary)]">
+                    {s.pct}%
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
       {insights.comparisonText && (
         <div className="flex items-center gap-3 px-4 py-3.5 min-h-[56px]">
-          <div className={`w-10 h-10 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center shrink-0 ${shiftTone}`}>
+          <div
+            className={`w-10 h-10 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center shrink-0 ${shiftTone}`}
+          >
             <ShiftIcon size={20} weight="bold" />
           </div>
-          <p className="type-footnote text-[var(--text-primary)] flex-1 min-w-0 break-words">{insights.comparisonText}</p>
+          <p className="type-footnote text-[var(--text-primary)] flex-1 min-w-0 break-words">
+            {insights.comparisonText}
+          </p>
         </div>
       )}
     </div>
