@@ -12,6 +12,7 @@ import {
   Plus,
 } from '@/ui/icons';
 import { Button, IconButton, Input, EmptyState, ConfirmDialog, toast, CategoryIcon, SelectMenu } from '@/ui';
+import { HorizontalScrollFade } from '@/ui/HorizontalScrollFade';
 import { formatINR, formatMonthYear, formatIndianDate, isToday, isYesterday } from '@/core/format';
 import { hapticImpact, hapticNotification, hapticSelection } from '@/core/haptics';
 import { useExpenses } from '@/core/data';
@@ -337,7 +338,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   return (
     <div className="flex flex-col min-h-full">
       {/* Sticky glass header: month, actions, search, category filters */}
-      <div className="glass-strong sticky top-0 z-20 -mt-px space-y-2 rounded-b-[28px] border-t-0 px-4 pb-2 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]">
+      <div className="glass-strong sticky top-0 z-20 -mt-px space-y-2 overflow-hidden rounded-b-[28px] border-t-0 px-4 pb-2 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
             <IconButton
@@ -432,10 +433,11 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
           aria-label="Search expenses"
         />
 
-        <div
+        <HorizontalScrollFade
+          className="-mx-4"
+          scrollerClassName="gap-1 px-4 scroll-px-4"
           role="tablist"
           aria-label="Category filters"
-          className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto px-4"
         >
           <button
             type="button"
@@ -473,7 +475,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               </button>
             );
           })}
-        </div>
+        </HorizontalScrollFade>
       </div>
 
       <div className="space-y-4 px-4 pt-4">

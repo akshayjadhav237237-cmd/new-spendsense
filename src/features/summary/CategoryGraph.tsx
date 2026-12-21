@@ -11,6 +11,7 @@ import { SHORT_MONTH_NAMES, MONTH_NAMES } from '../../core/format/date';
 import { getPeriodDateRange } from './dateUtils';
 import type { SummaryPeriod } from './types';
 import { CategoryIcon } from '../../ui/CategoryIcon';
+import { HorizontalScrollFade } from '../../ui/HorizontalScrollFade';
 import { SpendBarChart } from './SpendBarChart';
 
 export interface CategoryPoint {
@@ -180,7 +181,11 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
 
   return (
     <div className="relative w-full space-y-3">
-      <div role="radiogroup" aria-label="Category" className="flex gap-1.5 overflow-x-auto no-scrollbar">
+      <HorizontalScrollFade
+        role="radiogroup"
+        aria-label="Category"
+        scrollerClassName="gap-1.5 scroll-px-1"
+      >
         {seriesList.map((s) => {
           const on = s.id === series.id;
           return (
@@ -199,7 +204,7 @@ export const CategoryGraph: React.FC<CategoryGraphProps> = ({
             </button>
           );
         })}
-      </div>
+      </HorizontalScrollFade>
 
       <SpendBarChart
         items={barItems}

@@ -8,6 +8,7 @@
 import React from 'react';
 import { Check } from '@/ui/icons';
 import { CategoryIcon } from '@/ui';
+import { HorizontalScrollFade } from '@/ui/HorizontalScrollFade';
 import { cn } from '@/ui/utils';
 import type { CategorySuggestion } from './types';
 
@@ -49,7 +50,7 @@ const SuggestionChipItem: React.FC<SuggestionChipItemProps> = ({
       onClick={() => onSelect(suggestion.categoryId)}
       className={cn(
         // Min 44px touch target height for mobile ergonomics and WCAG compliance
-        'inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-full type-caption !font-medium transition-all select-none border',
+        'inline-flex shrink-0 items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-full type-caption !font-medium transition-all select-none border',
         'cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)]',
         isSelected
           ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)]'
@@ -106,8 +107,8 @@ export const CategorySuggestionChips: React.FC<CategorySuggestionChipsProps> = (
         )}
       </div>
 
-      <div
-        className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 no-scrollbar touch-pan-x"
+      <HorizontalScrollFade
+        scrollerClassName="gap-2 pb-1 pt-0.5 scroll-px-1"
         role="group"
         aria-label="Category suggestions"
       >
@@ -120,7 +121,7 @@ export const CategorySuggestionChips: React.FC<CategorySuggestionChipsProps> = (
             onSelect={onSelectCategory}
           />
         ))}
-      </div>
+      </HorizontalScrollFade>
 
       {showReason && suggestions[0]?.reason && (
         <p className="type-caption text-[var(--text-secondary)] italic truncate">
