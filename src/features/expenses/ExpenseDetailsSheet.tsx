@@ -7,7 +7,8 @@ import React from 'react';
 import { PencilSimple, Trash, Camera, Users } from '@/ui/icons';
 import { BottomSheet } from '@/ui/BottomSheet';
 import { CategoryIcon } from '@/ui/CategoryIcon';
-import { formatINR, formatIndianTime, spentAmount } from '@/core/format';
+import { Money } from '@/ui/Money';
+import { formatIndianTime, spentAmount } from '@/core/format';
 import { formatIndianDate } from '@/core/format/date';
 import type { ExpenseWithDetails } from '@/db';
 import { PAYMENT_MODE_LABELS } from './types';
@@ -81,11 +82,11 @@ export const ExpenseDetailsSheet: React.FC<ExpenseDetailsSheetProps> = ({
             </div>
             <p className="type-subhead text-[var(--text-secondary)] max-w-full truncate px-4">{title}</p>
             <p className="type-large-title font-bold font-tabular text-[var(--text-primary)]">
-              -{formatINR(mine, { showDecimals: !Number.isInteger(mine) })}
+              <Money amount={mine} showDecimals={!Number.isInteger(mine)} prefix="-" />
             </p>
             {isShared && (
               <p className="type-caption text-[var(--text-tertiary)] font-tabular">
-                Your share of {formatINR(total, { showDecimals: !Number.isInteger(total) })}
+                Your share of <Money amount={total} showDecimals={!Number.isInteger(total)} />
               </p>
             )}
           </div>

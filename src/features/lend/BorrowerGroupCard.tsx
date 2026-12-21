@@ -7,7 +7,7 @@ import React, { useMemo, useState } from 'react';
 import { Bell, CaretDown, Check, FileText, Plus, User } from '@/ui/icons';
 import { Avatar } from '../../ui/Avatar';
 import { RowActionMenu } from '../../ui/RowActionMenu';
-import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { cn } from '../../ui/utils';
 import type { LendingWithDetails } from '../../db/types';
 import { LendingCard, type LendingCardProps } from './LendingCard';
@@ -157,7 +157,7 @@ export const BorrowerGroupCard: React.FC<BorrowerGroupCardProps> = React.memo(
             </button>
             <div className="shrink-0 pl-1 text-right">
               <div className="type-subhead font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
-                {formatINR(shown, { showDecimals: !Number.isInteger(shown) })}
+                <Money amount={shown} showDecimals={!Number.isInteger(shown)} />
               </div>
               <div
                 className={cn(
@@ -198,8 +198,8 @@ export const BorrowerGroupCard: React.FC<BorrowerGroupCardProps> = React.memo(
                 />
               </div>
               <div className="truncate type-caption text-[var(--text-tertiary)] font-tabular">
-                {formatINR(group.lent - group.remaining, { showDecimals: false })} of{' '}
-                {formatINR(group.lent, { showDecimals: false })} back
+                <Money amount={group.lent - group.remaining} /> of{' '}
+                <Money amount={group.lent} /> back
               </div>
             </div>
 

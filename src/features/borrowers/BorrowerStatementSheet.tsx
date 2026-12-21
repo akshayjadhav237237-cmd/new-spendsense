@@ -17,7 +17,7 @@ import { BottomSheet } from '../../ui/BottomSheet';
 import { Button } from '../../ui/button';
 import { toast } from '../../ui/useToast';
 import { formatIndianDate } from '../../core/format/date';
-import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { copyToClipboard, sendWhatsAppMessage } from '../lend/reminders';
 import type { BorrowerStatement } from './types';
 import { formatStatementAsText } from './borrowerAnalytics';
@@ -139,13 +139,13 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
             <span className="type-caption !font-medium text-[var(--text-secondary)]">Total lent</span>
             <span className="type-footnote !font-semibold text-[var(--accent)]">
-              {formatINR(totalLent)}
+              <Money amount={totalLent} showDecimals />
             </span>
           </div>
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
             <span className="type-caption !font-medium text-[var(--text-secondary)]">Returned</span>
             <span className="type-footnote !font-semibold text-[var(--semantic-success-fg)]">
-              {formatINR(totalReturned)}
+              <Money amount={totalReturned} showDecimals />
             </span>
           </div>
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
@@ -157,7 +157,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                   : 'text-[var(--semantic-success-fg)]'
               }`}
             >
-              {formatINR(outstandingBalance)}
+              <Money amount={outstandingBalance} showDecimals />
             </span>
           </div>
         </div>
@@ -228,11 +228,10 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                           : 'text-[var(--semantic-success-fg)]'
                       }`}
                     >
-                      {tx.type === 'loan' ? '+' : '-'}
-                      {formatINR(tx.amount)}
+                      <Money amount={tx.amount} showDecimals prefix={tx.type === 'loan' ? '+' : '-'} />
                     </span>
                     <span className="type-caption text-[var(--text-secondary)]">
-                      Bal: {formatINR(tx.remainingBalance)}
+                      Bal: <Money amount={tx.remainingBalance} showDecimals />
                     </span>
                   </div>
                 </div>

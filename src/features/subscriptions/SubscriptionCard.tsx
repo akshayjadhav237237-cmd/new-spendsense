@@ -20,7 +20,7 @@ import {
   X,
   Clock,
 } from '@/ui/icons';
-import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { formatDueCountdown } from './intervalMatcher';
 import { Pill } from '../../ui/Pill';
 import { cn } from '../../ui/utils';
@@ -126,7 +126,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
         {/* Amount display */}
         <div className="text-right shrink-0">
           <div className="type-title font-bold text-[var(--text-primary)] font-tabular">
-            {formatINR(item.amount, { showDecimals: false })}
+            <Money amount={item.amount} />
           </div>
           <div className="type-caption text-[var(--text-secondary)]">
             /{intervalLabel.toLowerCase()}

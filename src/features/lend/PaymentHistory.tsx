@@ -11,6 +11,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Receipt, Trash, Calendar, WarningCircle, ChatCircleDots } from '@/ui/icons';
 import { usePayments } from '../../core/data/usePayments';
 import { formatIndianDate } from '../../core/format/date';
+import { Money } from '../../ui/Money';
 import { formatINR } from '../../core/format/currency';
 import { IconButton } from '../../ui/IconButton';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
@@ -86,7 +87,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
       <div className="flex items-center justify-between px-1 type-caption font-semibold text-[var(--text-tertiary)] select-none">
         <span>Payments ({payments.length})</span>
         <span className="text-[var(--text-secondary)]">
-          Total: <strong className="font-semibold font-tabular text-[var(--semantic-success)]">{formatINR(totalPaid)}</strong>
+          Total: <strong className="font-semibold font-tabular text-[var(--semantic-success)]"><Money amount={totalPaid} showDecimals /></strong>
         </span>
       </div>
 
@@ -139,7 +140,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
 
               <div className="flex items-center gap-2 shrink-0">
                 <span className="type-footnote font-bold font-tabular text-[var(--semantic-success)]">
-                  +{formatINR(p.amount)}
+                  <Money amount={p.amount} showDecimals prefix="+" />
                 </span>
                 <IconButton
                   aria-label={`Delete payment ${formatINR(p.amount)}`}

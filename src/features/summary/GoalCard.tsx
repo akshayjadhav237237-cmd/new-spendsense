@@ -12,6 +12,7 @@ import { Input } from '../../ui/Input';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { CategoryIcon } from '../../ui/CategoryIcon';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { Money } from '../../ui/Money';
 import { toast } from '../../ui/useToast';
 import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
 import type { Goal } from '../../db';
@@ -172,7 +173,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
         <div className="min-w-0 flex-1">
           <h4 className="type-subhead font-semibold text-[var(--text-primary)] truncate">{goal.name}</h4>
           <p className="type-caption text-[var(--text-tertiary)] truncate font-tabular">
-            {inr(goal.current_amount)} of {inr(goal.target_amount)}
+            <Money amount={goal.current_amount} /> of <Money amount={goal.target_amount} />
           </p>
         </div>
         <span className="type-subhead font-bold font-tabular text-[var(--text-primary)] shrink-0">{percentage}%</span>
@@ -195,7 +196,25 @@ export const GoalCard: React.FC<GoalCardProps> = ({
               className="h-full rounded-full transition-[width] duration-300 ease-out"
             />
           </div>
-          <p className={`type-caption font-medium truncate font-tabular ${nextStep.tone}`}>{nextStep.text}</p>
+          <p className={`type-caption font-medium truncate font-tabular ${nextStep.tone}`}>
+            {isAchieved
+              ? 'Goal reached'
+              : deadlineInfo.isOverdue ? (
+                <>
+                  Overdue by {Math.abs(deadlineInfo.days ?? 0)} {Math.abs(deadlineInfo.days ?? 0) === 1 ? 'day' : 'days'} · <Money amount={remaining} /> to go
+                </>
+              ) : savePace ? (
+                <>
+                  Save <Money amount={Math.ceil(deadlineInfo.days === 0 || deadlineInfo.days === 1 ? remaining : savePace.perDay)} />
+                  {deadlineInfo.days === 0 ? ' today' : deadlineInfo.days === 1 ? ' by tomorrow' : '/day'}
+                  {(deadlineInfo.days ?? 0) > 1 ? ` · ${deadlineInfo.text}` : ''}
+                </>
+              ) : (
+                <>
+                  <Money amount={remaining} /> to go
+                </>
+              )}
+          </p>
         </div>
         {!isAchieved && (
           <button

@@ -40,6 +40,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { toast } from '../../ui/useToast';
 import { formatIndianDate } from '../../core/format/date';
 import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import {
   normalizeStoredPhone,
   sendWhatsAppMessage,
@@ -508,15 +509,15 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       {/* 3. Financial summary */}
       <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--border-subtle)]">
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">{formatINR(stats?.totalLent || 0, { showDecimals: false })}</div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.totalLent || 0} /></div>
           <div className="type-caption text-[var(--text-secondary)] mt-0.5">Lent</div>
         </div>
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">{formatINR(stats?.totalReturned || 0, { showDecimals: false })}</div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.totalReturned || 0} /></div>
           <div className="type-caption text-[var(--text-secondary)] mt-0.5">Returned</div>
         </div>
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">{formatINR(stats?.outstandingBalance || 0, { showDecimals: false })}</div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.outstandingBalance || 0} /></div>
           <div className="type-caption text-[var(--text-secondary)] mt-0.5">Owed</div>
         </div>
       </div>
@@ -606,11 +607,10 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
                             : 'text-[var(--semantic-success-fg)]'
                         }`}
                       >
-                        {isLoan ? '+' : '-'}
-                        {formatINR(event.amount)}
+                        <Money amount={event.amount} showDecimals prefix={isLoan ? '+' : '-'} />
                       </span>
                       <span className="type-caption text-[var(--text-secondary)] mt-0.5">
-                        Bal: {formatINR(event.remainingBalance)}
+                        Bal: <Money amount={event.remainingBalance} showDecimals />
                       </span>
                     </div>
                   </div>

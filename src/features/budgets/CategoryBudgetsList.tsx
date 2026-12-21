@@ -12,9 +12,9 @@
 
 import React, { useMemo, useState } from 'react';
 import { Plus, ChartPieSlice, CaretDown } from '@/ui/icons';
-import { formatINR } from '../../core/format/currency';
 import { hapticSelection } from '../../core/haptics/haptics';
 import { CategoryIcon, SegmentedControl } from '../../ui';
+import { Money } from '../../ui/Money';
 import { useBudgets } from './useBudgets';
 import { EditBudgetModal } from './EditBudgetModal';
 import type {
@@ -159,16 +159,20 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
           <div className="flex items-end justify-between gap-3">
             <div className="min-w-0">
               <div className="type-title font-bold text-[var(--text-primary)] font-tabular">
-                {formatINR(overallSummary.totalSpent, { showDecimals: false })}
+                <Money amount={overallSummary.totalSpent} />
               </div>
               <div className="type-caption text-[var(--text-secondary)] font-tabular">
-                of {formatINR(overallSummary.totalLimit, { showDecimals: false })} {period}
+                of <Money amount={overallSummary.totalLimit} /> {period}
               </div>
             </div>
             <span className={`type-subhead font-semibold font-tabular ${statusTone(overallSummary.isOverBudget ? 'over_budget' : overallSummary.status)}`}>
-              {overallSummary.isOverBudget
-                ? `+${formatINR(overallSummary.excess, { showDecimals: false })}`
-                : `${formatINR(overallSummary.remaining, { showDecimals: false })} left`}
+              {overallSummary.isOverBudget ? (
+                <Money amount={overallSummary.excess} prefix="+" />
+              ) : (
+                <>
+                  <Money amount={overallSummary.remaining} /> left
+                </>
+              )}
             </span>
           </div>
           <div className="w-full bg-[var(--accent-subtle)] rounded-full h-1.5 overflow-hidden">
@@ -281,13 +285,19 @@ const CategoryBudgetItemRow: React.FC<CategoryBudgetItemRowProps> = React.memo((
         </h4>
         <div className="text-right shrink-0 font-tabular">
           <div className="type-subhead font-semibold text-[var(--text-primary)]">
-            {formatINR(item.spent, { showDecimals: false })}
+            <Money amount={item.spent} />
           </div>
           {item.hasBudget && (
             <div className={`type-caption ${statusTone}`}>
-              {item.isOverBudget
-                ? `Over ${formatINR(item.excess, { showDecimals: false })}`
-                : `of ${formatINR(item.limit, { showDecimals: false })}`}
+              {item.isOverBudget ? (
+                <>
+                  Over <Money amount={item.excess} />
+                </>
+              ) : (
+                <>
+                  of <Money amount={item.limit} />
+                </>
+              )}
             </div>
           )}
         </div>

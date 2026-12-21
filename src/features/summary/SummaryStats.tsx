@@ -19,6 +19,7 @@ import { formatINR } from '../../core/format/currency';
 import { getPeriodDateRange } from './dateUtils';
 import { MONTH_NAMES } from '../../core/format/date';
 import { SegmentedControl } from '../../ui/SegmentedControl';
+import { Money } from '../../ui/Money';
 import type { SummaryPeriod } from './types';
 
 export interface SummaryStatsProps {
@@ -54,6 +55,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
       direction: 'up' | 'down' | 'flat' | 'new';
       pct: number;
       label: string;
+      prevAmount?: number;
     };
 
     if (prev > 0) {
@@ -64,6 +66,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
         trendObj = {
           direction: diff > 0 ? 'up' : 'down',
           pct,
+          prevAmount: prev,
           label: `${diff > 0 ? 'Up' : 'Down'} from ${formatINR(prev, { showDecimals: false })} in ${dateRange.prevLabel}`,
         };
       } else if (diff > 0) {
@@ -163,7 +166,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
           Spent in {heroLabel}
         </p>
         <div className="type-large-title font-tabular font-bold text-[var(--hero-foreground)] mt-1 break-words">
-          {isLoading ? skeleton : formatINR(totalSpent, { showDecimals: false })}
+          {isLoading ? skeleton : <Money amount={totalSpent} />}
         </div>
         <div className={`mt-2 inline-flex items-center gap-1.5 type-footnote font-medium text-[var(--hero-foreground-soft)]`}>
           {trend.direction === 'up' && (
@@ -173,7 +176,15 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
             <TrendDown size={16} weight="bold" className="shrink-0" aria-label={`Spending decreased: ${trend.label}`} />
           )}
           {trend.direction === 'flat' && <Minus size={16} weight="bold" className="shrink-0" />}
-          <span className="break-words">{trend.label}</span>
+          <span className="break-words">
+            {trend.prevAmount !== undefined ? (
+              <>
+                {trend.direction === 'up' ? 'Up' : 'Down'} from <Money amount={trend.prevAmount} /> in {dateRange.prevLabel}
+              </>
+            ) : (
+              trend.label
+            )}
+          </span>
         </div>
       </div>
 
@@ -186,7 +197,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
         ].map((m) => (
           <div key={m.label} className="px-3 py-4 min-w-0 text-center">
             <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">
-              {isLoading ? skeleton : formatINR(m.value, { showDecimals: false })}
+              {isLoading ? skeleton : <Money amount={m.value} />}
             </div>
             <div className="type-caption text-[var(--text-secondary)] mt-0.5">{m.label}</div>
           </div>

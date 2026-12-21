@@ -7,7 +7,7 @@
 import React, { useState } from 'react';
 import { X, HandCoins } from '@/ui/icons';
 import { Button } from '../../../ui/button';
-import { formatINR } from '../../../core/format/currency';
+import { Money } from '../../../ui/Money';
 import type { RepaymentSuggestion } from '../useSmsInbox';
 import { logError } from '@/core/logging';
 
@@ -47,7 +47,7 @@ export const RepaymentSuggestionCard: React.FC<RepaymentSuggestionCardProps> = (
           <div className="flex-1 min-w-0">
             <p className="type-caption text-[var(--text-secondary)]">Looks like a repayment</p>
             <h4 className="type-subhead font-semibold text-[var(--text-primary)] mt-0.5 leading-snug">
-              <span className="font-tabular">{formatINR(smsItem.amount, { showDecimals: false })}</span> from{' '}
+              <Money amount={smsItem.amount} /> from{' '}
               <span>{borrowerName}</span>
             </h4>
           </div>

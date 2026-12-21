@@ -9,7 +9,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { Plus, CaretDown } from '@/ui/icons';
-import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { useGoals } from '../../core/data';
 import { EmptyState } from '../../ui/EmptyState';
 import { toast } from '../../ui/useToast';
@@ -101,7 +101,6 @@ export const GoalsSection: React.FC = () => {
     return await addFunds(id, amount);
   };
 
-  const inr = (n: number) => formatINR(n, { showDecimals: false });
   const savedTotal = activeGoals.reduce((sum, g) => sum + g.current_amount, 0);
   const targetTotal = activeGoals.reduce((sum, g) => sum + g.target_amount, 0);
   const perDayTotal = activeGoals.reduce((sum, g) => sum + perDayNeeded(g), 0);
@@ -115,11 +114,13 @@ export const GoalsSection: React.FC = () => {
           <h3 className="type-headline text-[var(--text-primary)]">Savings goals</h3>
           {activeGoals.length > 0 ? (
             <p className="type-caption text-[var(--text-secondary)] font-tabular truncate">
-              {inr(savedTotal)} of {inr(targetTotal)} saved
+              <Money amount={savedTotal} /> of <Money amount={targetTotal} /> saved
               {perDayTotal > 0 && (
                 <>
                   {' · '}
-                  <span className="font-semibold text-[var(--text-primary)]">save {inr(perDayTotal)}/day</span>
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    save <Money amount={perDayTotal} />/day
+                  </span>
                 </>
               )}
             </p>

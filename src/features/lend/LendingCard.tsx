@@ -14,7 +14,7 @@ import { Avatar } from '../../ui/Avatar';
 import { RowActionMenu } from '../../ui/RowActionMenu';
 import { PaymentHistory } from './PaymentHistory';
 import { formatIndianDate } from '../../core/format/date';
-import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { cn } from '../../ui/utils';
 import type { LendingWithDetails } from '../../db/types';
 import {
@@ -224,9 +224,10 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
 
           <div className="shrink-0 pl-1 text-right">
             <div className="type-subhead font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
-              {formatINR(isSettled ? originalAmount : remainingAmount, {
-                showDecimals: !Number.isInteger(isSettled ? originalAmount : remainingAmount),
-              })}
+              <Money
+                amount={isSettled ? originalAmount : remainingAmount}
+                showDecimals={!Number.isInteger(isSettled ? originalAmount : remainingAmount)}
+              />
             </div>
             <div className={cn('type-caption font-medium', due?.tone === 'danger' ? DUE_TONE_CLASS.danger : statusTextClass)}>
               {statusLabel}
@@ -250,9 +251,15 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
               <div style={{ width: `${percentagePaid}%` }} className={cn('h-full rounded-full transition-[width]', progressFill)} />
             </div>
             <div className="truncate type-caption text-[var(--text-tertiary)] font-tabular">
-              {totalPaid > 0
-                ? `${formatINR(totalPaid, { showDecimals: false })} of ${formatINR(originalAmount, { showDecimals: false })} back`
-                : `${formatINR(originalAmount, { showDecimals: false })} ${item.type === 'borrowed' ? 'borrowed' : 'lent'}`}
+              {totalPaid > 0 ? (
+                <>
+                  <Money amount={totalPaid} /> of <Money amount={originalAmount} /> back
+                </>
+              ) : (
+                <>
+                  <Money amount={originalAmount} /> {item.type === 'borrowed' ? 'borrowed' : 'lent'}
+                </>
+              )}
             </div>
           </div>
 

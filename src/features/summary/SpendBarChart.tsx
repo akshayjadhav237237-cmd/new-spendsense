@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { formatINR } from '../../core/format/currency';
 import { useReducedMotion } from '../../core/motion';
+import { usePrivacy } from '../../core/privacy';
+import { Money } from '../../ui/Money';
 
 export interface SpendBarItem {
   key: string;
@@ -33,6 +35,8 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
   formatValue,
 }) => {
   const isReducedMotion = useReducedMotion();
+  const { isAmountsHidden } = usePrivacy();
+  const filterId = useId();
   const [isRendered, setIsRendered] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const isPointerDownRef = useRef(false);
@@ -162,7 +166,7 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
           {activeItem ? activeItem.dateStr : headerLabel}
         </span>
         <span className="type-headline font-bold font-tabular text-[var(--text-primary)]">
-          {fmt(activeItem ? activeItem.amount : totalAmount)}
+          <Money formatted={fmt(activeItem ? activeItem.amount : totalAmount)} />
         </span>
       </div>
 
@@ -188,6 +192,13 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
       >
+        {isAmountsHidden && (
+          <defs>
+            <filter id={filterId} x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.5" />
+            </filter>
+          </defs>
+        )}
         {[0, maxAmount / 2, maxAmount].map((val, idx) => {
           const yPos = getY(val);
           return (
@@ -201,14 +212,28 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
                 strokeWidth="1"
                 strokeDasharray={idx === 0 ? undefined : '3 3'}
               />
-              <text
-                x={paddingLeft - 6}
-                y={yPos + 3.5}
-                textAnchor="end"
-                className="type-caption fill-[var(--text-chart-tick)] font-tabular select-none"
-              >
-                {fmt(val, true)}
-              </text>
+              {isAmountsHidden ? (
+                <rect
+                  x={4}
+                  y={yPos - 6}
+                  width={paddingLeft - 10}
+                  height={12}
+                  rx={6}
+                  fill="var(--text-chart-tick)"
+                  opacity={0.18}
+                  filter={`url(#${filterId})`}
+                  aria-hidden="true"
+                />
+              ) : (
+                <text
+                  x={paddingLeft - 6}
+                  y={yPos + 3.5}
+                  textAnchor="end"
+                  className="type-caption fill-[var(--text-chart-tick)] font-tabular select-none"
+                >
+                  {fmt(val, true)}
+                </text>
+              )}
             </g>
           );
         })}

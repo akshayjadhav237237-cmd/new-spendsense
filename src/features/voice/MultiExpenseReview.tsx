@@ -4,8 +4,8 @@ import { Check, ArrowCounterClockwise } from '@/ui/icons';
 import { CategoryIcon } from '../../ui/CategoryIcon';
 import { SelectMenu } from '../../ui/SelectMenu';
 import { SegmentedControl } from '../../ui/SegmentedControl';
+import { Money } from '../../ui/Money';
 import { EXPENSE_CATEGORIES } from '../expenses/types';
-import { formatINR } from '../../core/format';
 import { hapticImpact, hapticNotification } from '../../core/haptics';
 import type { ParsedVoiceExpense, VoiceConfirmationData } from './types';
 
@@ -85,7 +85,7 @@ export const MultiExpenseReview: React.FC<MultiExpenseReviewProps> = ({ items, o
           Heard {rows.length} expenses
         </p>
         <span className="type-footnote font-semibold font-tabular text-[var(--text-secondary)]">
-          {formatINR(total, { showDecimals: !Number.isInteger(total) })}
+          <Money amount={total} showDecimals={!Number.isInteger(total)} />
         </span>
       </div>
 

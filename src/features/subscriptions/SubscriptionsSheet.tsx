@@ -26,7 +26,7 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { toast } from '../../ui/useToast';
 import { SubscriptionCard } from './SubscriptionCard';
 import { useSubscriptions } from './useSubscriptions';
-import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { cn } from '../../ui/utils';
 
 export interface SubscriptionsSheetProps {
@@ -121,7 +121,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
               Monthly cost
             </div>
             <div className="type-title font-bold text-[var(--text-primary)] mt-0.5 font-tabular">
-              {formatINR(monthlyCost, { showDecimals: false })}
+              <Money amount={monthlyCost} />
               <span className="type-caption font-normal text-[var(--text-secondary)] ml-1.5">
                 / month
               </span>

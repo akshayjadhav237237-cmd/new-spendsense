@@ -20,7 +20,8 @@ import {
   CircleNotch,
 } from '@/ui/icons';
 import type { WeeklyRecapResult, SafeToSpendResult } from './types';
-import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
+import { getActiveCurrencySymbol } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { renderRecapToCanvas, shareRecapImage } from './canvasShare';
 import { cn } from '../../ui/utils';
 import { logError } from '@/core/logging';
@@ -156,7 +157,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
 
               <div className="flex items-baseline justify-between gap-2">
                 <span className="type-large-title font-tabular text-[var(--text-primary)]">
-                  {formatINR(recap.thisWeekTotal, { showDecimals: false })}
+                  <Money amount={recap.thisWeekTotal} />
                 </span>
 
                 {/* % Change Pill */}
@@ -186,14 +187,14 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
               <div className="type-caption text-[var(--text-muted)]">
                 Last week total was{' '}
                 <span className="font-tabular text-[var(--text-secondary)] tabular-nums">
-                  {formatINR(recap.lastWeekTotal, { showDecimals: false })}
+                  <Money amount={recap.lastWeekTotal} />
                 </span>
                 {recap.changeAmount !== 0 && (
                   <span>
                     {' '}
                     ({isDown ? 'saved ' : 'spent '}
                     <span className="tabular-nums">
-                      {formatINR(Math.abs(recap.changeAmount), { showDecimals: false })}
+                      <Money amount={Math.abs(recap.changeAmount)} />
                     </span>{' '}
                     {isDown ? 'more' : 'extra'})
                   </span>
@@ -225,9 +226,11 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                       {/* Bar Value Tooltip / Label */}
                       <span className="shrink-0 type-caption leading-tight font-tabular text-[var(--text-muted)] max-w-full tabular-nums">
                         {item.amount > 0 ? (
-                          formatINR(item.amount, { compact: true, showDecimals: false })
+                          <Money amount={item.amount} compact />
                         ) : (
-                          <span className="text-[var(--text-primary)] font-semibold tabular-nums">{getActiveCurrencySymbol()}0</span>
+                          <span className="text-[var(--text-primary)] font-semibold tabular-nums">
+                            <Money formatted={`${getActiveCurrencySymbol()}0`} />
+                          </span>
                         )}
                       </span>
 
@@ -282,7 +285,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                     {recap.topCategory?.name || 'None'}
                   </div>
                   <div className="type-caption font-tabular !font-medium text-[var(--text-secondary)] tabular-nums">
-                    {formatINR(recap.topCategory?.amount || 0, { showDecimals: false })}
+                    <Money amount={recap.topCategory?.amount || 0} />
                   </div>
                 </div>
                 <div className="type-caption text-[var(--text-muted)]">
@@ -301,7 +304,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                     {recap.bestDay.dayName}
                   </div>
                   <div className="type-caption font-tabular !font-medium text-[var(--text-secondary)] tabular-nums">
-                    {formatINR(recap.bestDay.amount, { showDecimals: false })}
+                    <Money amount={recap.bestDay.amount} />
                   </div>
                 </div>
                 <div className="type-caption text-[var(--text-muted)] !font-medium">
@@ -339,7 +342,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                   </span>
                 </div>
                 <span className="font-tabular font-bold text-[var(--text-primary)] tabular-nums">
-                  {formatINR(safeToSpend.safeToSpendToday, { showDecimals: false })}
+                  <Money amount={safeToSpend.safeToSpendToday} />
                   <span className="type-caption text-[var(--text-muted)] font-normal tabular-nums">
                     {' '}({safeToSpend.daysRemainingInMonth}d left)
                   </span>

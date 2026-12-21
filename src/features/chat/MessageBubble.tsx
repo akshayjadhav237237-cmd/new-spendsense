@@ -11,6 +11,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from '@/ui/icons';
 import { cn } from '../../ui/utils';
 import { getActiveCurrencySymbol } from '@/core/format/currency';
+import { Money } from '@/ui/Money';
 
 export interface MessageBubbleProps {
   id: string;
@@ -36,8 +37,9 @@ function escapeRegExp(s: string): string {
  */
 function wrapTabularNumbers(text: string): React.ReactNode {
   const sym = escapeRegExp(getActiveCurrencySymbol());
-  const symPattern = sym === '₹' ? '₹' : `(?:${sym}|₹)`;
-  // Matches active currency / ₹ amounts, percentages, and formatted numbers
+  const symPattern = sym === '₹' ? '[₹$€£¥]' : `(?:${sym}|[₹$€£¥])`;
+  const currencyRegex = new RegExp(`^${symPattern}[\\d,]+(?:\\.\\d+)?$`);
+  // Matches active currency / common currency symbols, percentages, and formatted numbers
   const numberRegex = new RegExp(
     `(${symPattern}[\\d,]+(?:\\.\\d+)?|\\b\\d+(?:\\.\\d+)?%|\\b\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\b\\d+\\/\\w+)`,
     'g'
@@ -45,8 +47,10 @@ function wrapTabularNumbers(text: string): React.ReactNode {
   const tokens = text.split(numberRegex);
 
   return tokens.map((token, idx) => {
-    // split() with a capturing group puts each matched number at an odd index
     if (idx % 2 === 1 && token) {
+      if (currencyRegex.test(token)) {
+        return <Money key={idx} formatted={token} />;
+      }
       return (
         <span key={idx} className="font-tabular">
           {token}

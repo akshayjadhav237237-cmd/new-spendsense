@@ -15,6 +15,7 @@ import { Button } from '../../../ui/button';
 import { Input } from '../../../ui/Input';
 import { SelectMenu } from '../../../ui/SelectMenu';
 import { formatINR, getActiveCurrencySymbol } from '../../../core/format/currency';
+import { Money } from '../../../ui/Money';
 import { formatDateTime } from '../../../core/format/date';
 import type { SmsInboxItem, Account, Category, LendingWithDetails } from '../../../db';
 import type { ApproveItemOverrides } from '../useSmsInbox';
@@ -138,8 +139,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
                 isDebit ? 'text-[var(--text-primary)]' : 'text-[var(--semantic-success)]'
               }`}
             >
-              {isDebit ? '-' : '+'}
-              {formatINR(item.amount)}
+              <Money amount={item.amount} showDecimals prefix={isDebit ? '-' : '+'} />
             </span>
 
           </div>

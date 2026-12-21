@@ -44,6 +44,7 @@ import { usePrivacy } from '../../core/privacy';
 import { useSettings } from '../../core/data/useSettings';
 import { useAccounts } from '../../core/data/useAccounts';
 import { useTheme } from '../../theme';
+import { Money } from '../../ui/Money';
 import { RecurringSection } from './RecurringSection';
 import { AccountFormSheet } from './AccountFormSheet';
 import { DataManagerScreen } from '../data/DataManagerScreen';
@@ -647,7 +648,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                             {acc.name}
                           </div>
                           <div className="type-footnote text-[var(--text-secondary)] font-tabular">
-                            {acc.currency}{acc.balance.toLocaleString('en-IN')}
+                            <Money formatted={`${acc.currency}${acc.balance.toLocaleString(acc.currency === '₹' ? 'en-IN' : 'en-US')}`} />
                             {acc.is_default === 1 ? ' · Default' : ''}
                           </div>
                         </div>

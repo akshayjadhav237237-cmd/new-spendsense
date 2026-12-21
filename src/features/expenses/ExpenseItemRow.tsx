@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { PencilSimple, Trash, Camera, Check, Users } from '@/ui/icons';
 import { CategoryIcon } from '@/ui/CategoryIcon';
 import { RowActionMenu } from '@/ui/RowActionMenu';
+import { Money } from '@/ui/Money';
 import { formatINR, formatIndianTime, spentAmount } from '@/core/format';
 import { hapticImpact } from '@/core/haptics';
 import type { ExpenseWithDetails } from '@/db';
@@ -135,10 +136,12 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
             className="type-subhead font-semibold font-tabular text-[var(--text-primary)]"
             aria-label={isShared ? `Your share ${formattedAmount} of ${formattedFull}` : undefined}
           >
-            -{formattedAmount}
+            <Money formatted={formattedAmount} prefix="-" />
           </span>
           {isShared && (
-            <span className="type-caption font-tabular text-[var(--text-tertiary)]">of {formattedFull}</span>
+            <span className="type-caption font-tabular text-[var(--text-tertiary)]">
+              of <Money formatted={formattedFull} />
+            </span>
           )}
         </span>
 

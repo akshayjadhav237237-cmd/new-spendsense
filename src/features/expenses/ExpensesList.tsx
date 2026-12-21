@@ -13,6 +13,7 @@ import {
 } from '@/ui/icons';
 import { Button, IconButton, Input, EmptyState, ConfirmDialog, toast, CategoryIcon, SelectMenu } from '@/ui';
 import { HorizontalScrollFade } from '@/ui/HorizontalScrollFade';
+import { Money } from '@/ui/Money';
 import { formatINR, formatMonthYear, formatIndianDate, isToday, isYesterday } from '@/core/format';
 import { hapticImpact, hapticNotification, hapticSelection } from '@/core/haptics';
 import { useExpenses } from '@/core/data';
@@ -496,7 +497,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                   : hasActiveFilters
                   ? filteredTotal
                   : monthStats.total;
-                return formatINR(headerTotal, { showDecimals: !Number.isInteger(headerTotal) });
+                return <Money amount={headerTotal} showDecimals={!Number.isInteger(headerTotal)} />;
               })()}
             </p>
           </div>
@@ -555,7 +556,10 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 <div className="mb-1.5 flex items-center justify-between px-3">
                   <span className="type-footnote font-semibold text-[var(--text-secondary)]">{group.label}</span>
                   <span className="type-footnote font-tabular text-[var(--text-tertiary)]">
-                    - {formatINR(group.items.reduce((sum, item) => sum + spentAmount(item), 0), { showDecimals: false })}
+                    <Money
+                      amount={group.items.reduce((sum, item) => sum + spentAmount(item), 0)}
+                      prefix="- "
+                    />
                   </span>
                 </div>
 
@@ -609,7 +613,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                   {selectedStats.count} selected
                 </div>
                 <div className="type-caption font-medium text-[var(--semantic-expense)] font-tabular truncate">
-                  Total: - {formatINR(selectedStats.total)}
+                  Total: <Money amount={selectedStats.total} showDecimals prefix="- " />
                 </div>
               </div>
             </div>

@@ -18,7 +18,7 @@ import { LendingCard } from './LendingCard';
 import { BorrowerGroupCard, groupLoansByPerson, type BorrowerGroup } from './BorrowerGroupCard';
 import { EmptyState } from '../../ui/EmptyState';
 import { SegmentedControl } from '../../ui/SegmentedControl';
-import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import type { LendingWithDetails } from '../../db/types';
 import { isLendingSettled, type LendTab, type LendTypeFilter } from './types';
 
@@ -159,14 +159,20 @@ export const LendList: React.FC<LendListProps> = ({
         <div className="min-w-0">
           <p className="type-footnote text-[var(--text-tertiary)]">To collect</p>
           <p className="truncate type-large-title font-bold font-tabular text-[var(--text-primary)]">
-            {formatINR(bannerMetrics.pendingToCollect, { showDecimals: !Number.isInteger(bannerMetrics.pendingToCollect) })}
+            <Money
+              amount={bannerMetrics.pendingToCollect}
+              showDecimals={!Number.isInteger(bannerMetrics.pendingToCollect)}
+            />
           </p>
           <p className="type-footnote text-[var(--text-tertiary)]">
             {bannerMetrics.activeBorrowersCount} {bannerMetrics.activeBorrowersCount === 1 ? 'person' : 'people'}
             {bannerMetrics.youOwe > 0 && (
               <span className="text-[var(--semantic-warning-fg)] font-medium">
                 {' · you owe '}
-                <span className="font-tabular">{formatINR(bannerMetrics.youOwe, { showDecimals: !Number.isInteger(bannerMetrics.youOwe) })}</span>
+                <Money
+                  amount={bannerMetrics.youOwe}
+                  showDecimals={!Number.isInteger(bannerMetrics.youOwe)}
+                />
               </span>
             )}
           </p>
@@ -275,7 +281,11 @@ export const LendList: React.FC<LendListProps> = ({
                 <h2 className="type-footnote font-semibold text-[var(--text-secondary)]">You borrowed</h2>
                 {bannerMetrics.youOwe > 0 && activeTab !== 'returned' && (
                   <span className="type-caption font-tabular text-[var(--text-tertiary)]">
-                    {formatINR(bannerMetrics.youOwe, { showDecimals: !Number.isInteger(bannerMetrics.youOwe) })} to pay back
+                    <Money
+                      amount={bannerMetrics.youOwe}
+                      showDecimals={!Number.isInteger(bannerMetrics.youOwe)}
+                    />{' '}
+                    to pay back
                   </span>
                 )}
               </div>

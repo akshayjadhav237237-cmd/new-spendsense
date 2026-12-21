@@ -7,7 +7,7 @@
 import React, { useState } from 'react';
 import { Calendar, X } from '@/ui/icons';
 import { useSubscriptions } from './useSubscriptions';
-import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { formatDueCountdown } from './intervalMatcher';
 import { cn } from '../../ui/utils';
 
@@ -50,7 +50,7 @@ export const SubscriptionDueAlert: React.FC<SubscriptionDueAlertProps> = ({
         <span className="min-w-0 flex-1">
           <span className="block truncate type-subhead font-medium text-[var(--text-primary)]">{title}</span>
           <span className="block truncate type-caption text-[var(--text-tertiary)]">
-            {countdownText} · <span className="font-tabular">{formatINR(totalAmount, { showDecimals: false })}</span>
+            {countdownText} · <Money amount={totalAmount} />
           </span>
         </span>
       </button>

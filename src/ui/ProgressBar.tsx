@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { cn } from './utils';
 import { formatINR, getActiveCurrencySymbol } from '@/core/format/currency';
+import { Money } from './Money';
 
 export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
   value: number;
@@ -66,7 +67,11 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       {(label || showValue) && (
         <div className="flex items-center justify-between type-caption !font-medium text-[var(--text-secondary)] select-none">
           {label && <span className="truncate">{label}</span>}
-          {showValue && <span className="font-semibold text-[var(--text-primary)] ml-auto">{formatText()}</span>}
+          {showValue && (
+            <span className="font-semibold text-[var(--text-primary)] ml-auto">
+              {valueFormat === 'currency' ? <Money formatted={formatText()} /> : formatText()}
+            </span>
+          )}
         </div>
       )}
 

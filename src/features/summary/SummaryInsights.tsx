@@ -10,6 +10,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { TrendDown, TrendUp, Minus, ChartPieSlice } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import { getPeriodDateRange } from './dateUtils';
 import type { SummaryPeriod } from './types';
 
@@ -110,10 +111,10 @@ const Donut: React.FC<{
             {activeSlice.name}
           </span>
           <span className="type-headline font-bold font-tabular text-[var(--text-primary)] leading-tight mt-0.5">
-            {formatINR(displayAmount, {
-              compact: displayAmount >= 1_000_000,
-              showDecimals: false,
-            })}
+            <Money
+              amount={displayAmount}
+              compact={displayAmount >= 1_000_000}
+            />
           </span>
           <span className="type-caption font-tabular text-[var(--text-secondary)] mt-0.5">
             {activeSlice.pct}%
@@ -123,10 +124,10 @@ const Donut: React.FC<{
         <div className="pointer-events-none absolute inset-[28px] flex flex-col items-center justify-center px-2 text-center">
           <span className="type-caption text-[var(--text-secondary)] leading-tight">Total</span>
           <span className="type-headline font-bold font-tabular text-[var(--text-primary)] leading-tight mt-0.5">
-            {formatINR(displayAmount, {
-              compact: displayAmount >= 1_000_000,
-              showDecimals: false,
-            })}
+            <Money
+              amount={displayAmount}
+              compact={displayAmount >= 1_000_000}
+            />
           </span>
         </div>
       )}
@@ -165,7 +166,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
 
     // Compare the top category with the period before
     const prevName = range.prevLabel;
-    let comparisonText = '';
+    let comparisonNode: React.ReactNode = null;
     let comparisonType: 'decrease' | 'increase' | 'flat' | 'new' = 'new';
     if (topCat && total > 0) {
       const prevCatSpent = expenses
@@ -176,23 +177,34 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
             e.date <= range.prevEndDate
         )
         .reduce((sum, e) => sum + spentAmount(e), 0);
-      const nowStr = formatINR(topCat.amount, { showDecimals: false });
-      const prevStr = formatINR(prevCatSpent, { showDecimals: false });
       if (prevCatSpent > 0) {
         const diff = topCat.amount - prevCatSpent;
         const p = Math.round((Math.abs(diff) / prevCatSpent) * 100);
         comparisonType = diff < 0 ? 'decrease' : diff > 0 ? 'increase' : 'flat';
-        if (diff === 0) comparisonText = `Same as ${prevName} on ${topCat.name}.`;
+        if (diff === 0) comparisonNode = <>Same as {prevName} on {topCat.name}.</>;
         else if (p > 150 || prevCatSpent < 500)
-          comparisonText = `${nowStr} on ${topCat.name}, ${diff > 0 ? 'up' : 'down'} from ${prevStr} in ${prevName}.`;
+          comparisonNode = (
+            <>
+              <Money amount={topCat.amount} /> on {topCat.name}, {diff > 0 ? 'up' : 'down'} from{' '}
+              <Money amount={prevCatSpent} /> in {prevName}.
+            </>
+          );
         else
-          comparisonText = `You spent ${p}% ${diff < 0 ? 'less' : 'more'} on ${topCat.name} than in ${prevName}.`;
+          comparisonNode = (
+            <>
+              You spent {p}% {diff < 0 ? 'less' : 'more'} on {topCat.name} than in {prevName}.
+            </>
+          );
       } else {
-        comparisonText = `${nowStr} on ${topCat.name}. Nothing there in ${prevName}.`;
+        comparisonNode = (
+          <>
+            <Money amount={topCat.amount} /> on {topCat.name}. Nothing there in {prevName}.
+          </>
+        );
       }
     }
 
-    return { total, topCat, slices, comparisonText, comparisonType };
+    return { total, topCat, slices, comparisonNode, comparisonType };
   }, [expenses, range]);
 
   if (loading) {
@@ -264,7 +276,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
                     {s.name}
                   </span>
                   <span className="shrink-0 type-footnote font-semibold font-tabular text-[var(--text-primary)]">
-                    {formatINR(s.amount, { showDecimals: false })}
+                    <Money amount={s.amount} />
                   </span>
                   <span className="shrink-0 w-10 text-right type-caption font-tabular text-[var(--text-secondary)]">
                     {s.pct}%
@@ -276,7 +288,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
         </ul>
       </div>
 
-      {insights.comparisonText && (
+      {insights.comparisonNode && (
         <div className="flex items-center gap-3 px-4 py-3.5 min-h-[56px]">
           <div
             className={`w-10 h-10 rounded-full bg-[var(--accent-subtle)] flex items-center justify-center shrink-0 ${shiftTone}`}
@@ -284,7 +296,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
             <ShiftIcon size={20} weight="bold" />
           </div>
           <p className="type-footnote text-[var(--text-primary)] flex-1 min-w-0 break-words">
-            {insights.comparisonText}
+            {insights.comparisonNode}
           </p>
         </div>
       )}

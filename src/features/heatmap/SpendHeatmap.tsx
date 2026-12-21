@@ -11,6 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { CaretLeft, CaretRight } from '@/ui/icons';
 import { CategoryIcon } from '../../ui';
 import { formatINR, formatIndianDate, formatIndianTime } from '../../core/format';
+import { Money } from '../../ui/Money';
 import type { ExpenseWithDetails } from '../../db/types';
 import { WEEKDAY_LABELS, type HeatmapDay } from './heatmapEngine';
 import { useHeatmap } from './useHeatmap';
@@ -80,7 +81,13 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             {monthName} {year}
           </h3>
           <p className="type-footnote text-[var(--text-secondary)] font-tabular">
-            {summary.totalMonthSpend > 0 ? `${money(summary.totalMonthSpend)} spent` : 'Nothing spent yet'}
+            {summary.totalMonthSpend > 0 ? (
+              <>
+                <Money amount={summary.totalMonthSpend} /> spent
+              </>
+            ) : (
+              'Nothing spent yet'
+            )}
           </p>
         </div>
         <button
@@ -171,7 +178,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
               {selected.isToday ? 'Today' : formatIndianDate(selected.date, 'medium')}
             </p>
             <p className="type-footnote text-[var(--text-secondary)] font-tabular">
-              {selected.totalSpend > 0 ? money(selected.totalSpend) : 'Nothing spent'}
+              {selected.totalSpend > 0 ? <Money amount={selected.totalSpend} /> : 'Nothing spent'}
             </p>
           </div>
           {selected.expenses.length > 0 && (
@@ -198,7 +205,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
                         </span>
                       </span>
                       <span className="type-footnote font-semibold text-[var(--text-primary)] font-tabular shrink-0">
-                        {money(e.amount)}
+                        <Money amount={e.amount} />
                       </span>
                     </button>
                   </li>
