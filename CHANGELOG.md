@@ -2,6 +2,24 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] — December 2026
+
+### Changed
+- Selectors slide: the highlighted pill glides between options everywhere (Summary, Lend, budgets, Settings, the bottom bar).
+- Summary: the spending breakdown is redesigned. Tap a slice or a row to see that category in the centre; tap again for the total. Last 90 days uses the same bar chart as By category, and you can drag across it to see each day.
+- Settings: purple is gone (black is the only colour), Light/Dark is a small Dark mode switch, and rows are evenly spaced.
+- Hide amounts now hides every amount in the app, with soft rounded blur.
+- Faster start: less code loads before Home appears and background work waits until Home is on screen.
+
+### Fixed
+- The new app icon now shows on phones (old icon files were overriding it), and widget buttons are bigger.
+- Card borders and dividers are visible in light mode.
+- Turning haptics or Hide amounts on or off takes effect right away.
+- Voice: tries online recognition first, so Hindi works without the offline pack; network problems no longer say the speech pack is missing.
+- Statements no longer mix money you borrowed into what you lent, and use the right number format for non-rupee currencies.
+- Budgets: "this month" instead of "this monthly", and + lets you pick the category.
+- Expenses category chips stay inside the header card when scrolled.
+
 ## [2.12.0] — December 2026
 
 ### Changed
