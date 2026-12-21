@@ -176,21 +176,39 @@ export function useQuickAddDrainer(
     const shouldMountDrain = optionsRef.current?.autoDrainOnMount !== false;
     const shouldResumeDrain = optionsRef.current?.autoDrainOnResume !== false;
 
+    let idleId: number | null = null;
+    let fallbackTimer: number | null = null;
+    const win = typeof window !== 'undefined' ? (window as any) : null;
     if (shouldMountDrain) {
-      drain().catch(() => {
-        void logWarn('PLUGIN_QUICKADD', '[useQuickAddDrainer] Initial mount drain error:', { where: 'useQuickAddDrainer.useQuickAddDrainer' });
-      });
+      const startDrain = () => {
+        drain().catch(() => {
+          void logWarn('PLUGIN_QUICKADD', '[useQuickAddDrainer] Initial mount drain error:', { where: 'useQuickAddDrainer.useQuickAddDrainer' });
+        });
+      };
+      if (win && typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(startDrain, { timeout: 1200 });
+      } else if (typeof window !== 'undefined') {
+        fallbackTimer = window.setTimeout(startDrain, 800);
+      }
     }
 
-    if (!shouldResumeDrain) {
-      return;
-    }
+    const detachResume = shouldResumeDrain
+      ? attachQuickAddResumeListeners(() => {
+          drain().catch(() => {
+            void logWarn('PLUGIN_QUICKADD', '[useQuickAddDrainer] Resume drain error:', { where: 'useQuickAddDrainer.useQuickAddDrainer' });
+          });
+        })
+      : undefined;
 
-    return attachQuickAddResumeListeners(() => {
-      drain().catch(() => {
-        void logWarn('PLUGIN_QUICKADD', '[useQuickAddDrainer] Resume drain error:', { where: 'useQuickAddDrainer.useQuickAddDrainer' });
-      });
-    });
+    return () => {
+      if (idleId !== null && win && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== null && typeof window !== 'undefined') {
+        window.clearTimeout(fallbackTimer);
+      }
+      detachResume?.();
+    };
   }, [drain]);
 
   return {

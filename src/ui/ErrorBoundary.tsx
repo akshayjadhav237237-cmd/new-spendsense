@@ -23,17 +23,16 @@ import {
   CircleNotch,
 } from './icons';
 import { Button } from './button';
-import {
-  listBackups,
-  restoreBackup,
-  factoryResetDatabase,
-} from '@/features/data/backupsEngine';
-import {
-  generateManifestPayload,
-  formatBytes,
-} from '@/features/data/exportImport';
 import { logError, logWarn } from '@/core/logging';
 import type { BackupRecord } from '@/features/data/types';
+
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const val = bytes / 1024 ** i;
+  return `${val >= 10 || i === 0 ? val.toFixed(0) : val.toFixed(1)} ${units[i]}`;
+}
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
@@ -122,6 +121,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     });
 
     try {
+      const { listBackups } = await import('@/features/data/backupsEngine');
       const backups = await listBackups();
       this.setState({
         backupsList: backups || [],
@@ -152,6 +152,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.setState({ isRestoring: true, actionMessage: null });
 
     try {
+      const { restoreBackup } = await import('@/features/data/backupsEngine');
       await restoreBackup(latest.id);
       this.setState({
         isRestoring: false,
@@ -184,6 +185,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.setState({ isResetting: true, actionMessage: null });
 
     try {
+      const { factoryResetDatabase } = await import('@/features/data/backupsEngine');
       await factoryResetDatabase();
       this.setState({
         isResetting: false,
@@ -216,6 +218,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.setState({ isExporting: true, actionMessage: null });
 
     try {
+      const { generateManifestPayload } = await import('@/features/data/exportImport');
       const payload = await generateManifestPayload();
       const jsonStr = JSON.stringify(payload, null, 2);
       const blob = new Blob([jsonStr], { type: 'application/json' });

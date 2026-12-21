@@ -18,129 +18,21 @@ const LazyOnboardingModal = lazy(() =>
 const LazyDatabaseIntegrityModal = lazy(() =>
   import('./ui/DatabaseIntegrityModal').then((m) => ({ default: m.DatabaseIntegrityModal }))
 );
-import {
-  runAutoBackup,
-  createManualBackup,
-  restoreBackup,
-  restoreFromLatestBackup,
-  pruneOldAutoBackups,
-  exportBackupToDeviceFolder,
-  readBackupFromDeviceFolder,
-  checkFreeStorage,
-  cleanupOrphanReceipts,
-  garbageCollectBackupPool,
-  getStorageAudit,
-  runFullStorageCleanup,
-  saveReceiptToPool,
-  listReceiptPoolFiles,
-  getReceiptPoolStorageSize,
-} from './features/data';
-import {
-  compressReceiptImage,
-  saveReceipt,
-  saveFileToWebStore,
-  getAllFilesFromWebStore,
-} from './core/files';
-import { toast } from './ui/useToast';
 import { useQuickAddDrainer } from './features/quickadd';
 import { useSmsBackgroundSync } from './features/sms/useSmsBackgroundSync';
 import { useDueReminderNudge } from './features/reminders/useDueReminderNudge';
-import {
-  initDatabase,
-  getDb,
-  expensesRepo,
-  lendingsRepo,
-  paymentsRepo,
-  receiptsRepo,
-  borrowersRepo,
-  backupsRepo,
-  checkDatabaseIntegrity,
-  simulateCorruption,
-  clearSimulatedCorruption,
-} from './db';
-import {
-  logError,
-  logWarn,
-  logInfo,
-  logPluginError,
-  clearAllLogs,
-  compileExportLogs,
-  getLogsSummary,
-  exportLogs,
-} from './core/logging';
-import { generateBackupPayload, generateManifestPayload, importDataFromString } from './features/data/exportImport';
-import { dataEvents, subscribeDataChange } from './core/data/dataEvents';
+import { initDatabase, checkDatabaseIntegrity } from './db';
+import { logError, logWarn } from './core/logging';
+import { subscribeDataChange } from './core/data/dataEvents';
 import { setActiveCurrencySymbol } from './core/format/currency';
 import { settingsRepo } from './db/repositories/settings';
-import { injectError, clearInjectedError } from './core/test/errorInjection';
 import { Capacitor } from '@capacitor/core';
 
-// Test harness bridge for browser end-to-end tests. Never exposed inside the Android app.
+// Test harness bridge for browser end-to-end tests. Never loaded inside the Android app.
 if (typeof window !== 'undefined' && !Capacitor.isNativePlatform()) {
-  (window as any).__SpendSense__ = {
-    getDb,
-    expensesRepo,
-    lendingsRepo,
-    paymentsRepo,
-    receiptsRepo,
-    borrowersRepo,
-    backupsRepo,
-    generateBackupPayload,
-    generateManifestPayload,
-    importDataFromString,
-    dataEvents,
-    injectError,
-    clearInjectedError,
-    runAutoBackup,
-    createManualBackup,
-    restoreBackup,
-    restoreFromLatestBackup,
-    pruneOldAutoBackups,
-    exportBackupToDeviceFolder,
-    readBackupFromDeviceFolder,
-    checkFreeStorage,
-    cleanupOrphanReceipts,
-    garbageCollectBackupPool,
-    getStorageAudit,
-    runFullStorageCleanup,
-    saveReceiptToPool,
-    listReceiptPoolFiles,
-    getReceiptPoolStorageSize,
-    compressReceiptImage,
-    saveReceipt,
-    saveFileToWebStore,
-    getAllFilesFromWebStore,
-    checkDatabaseIntegrity,
-    simulateCorruption,
-    clearSimulatedCorruption,
-    triggerIntegrityAlert: (errMsg?: string) => {
-      if ((window as any).__SpendSenseTriggerIntegrityAlert) {
-        (window as any).__SpendSenseTriggerIntegrityAlert(errMsg);
-      }
-    },
-    closeIntegrityAlert: () => {
-      if ((window as any).__SpendSenseCloseIntegrityAlert) {
-        (window as any).__SpendSenseCloseIntegrityAlert();
-      }
-    },
-    isIntegrityAlertOpen: () => {
-      return (window as any).__SpendSenseIsIntegrityAlertOpen
-        ? (window as any).__SpendSenseIsIntegrityAlertOpen()
-        : false;
-    },
-    toast,
-    logs: {
-      logError,
-      logWarn,
-      logInfo,
-      logPluginError,
-      clearAllLogs,
-      compileExportLogs,
-      getLogsSummary,
-      exportLogs,
-    },
-  };
-  (window as any).__SpendSenseLogs__ = (window as any).__SpendSense__.logs;
+  void import('./core/test/attachTestBridge').then(({ attachTestBridge }) => {
+    attachTestBridge();
+  });
 }
 
 const AppContent: React.FC = () => {
@@ -192,38 +84,58 @@ const AppContent: React.FC = () => {
 
   useEffect(() => {
     let mounted = true;
+    const cancelers: Array<() => void> = [];
+    const scheduleIdle = (fn: () => void, timeoutMs: number) => {
+      const win = window as any;
+      if (typeof win.requestIdleCallback === 'function') {
+        const id = win.requestIdleCallback(fn, { timeout: timeoutMs });
+        cancelers.push(() => {
+          if (typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(id);
+        });
+      } else {
+        const id = window.setTimeout(fn, Math.min(timeoutMs, 1000));
+        cancelers.push(() => window.clearTimeout(id));
+      }
+    };
+
     initDatabase()
       .then(async () => {
         if (!mounted) return;
         setDbStatus('ready');
 
-        // Requirement 1: Fast Asynchronous Integrity Check on App Start (< 5ms)
-        try {
-          const integrity = await checkDatabaseIntegrity();
-          if (!integrity.ok && mounted) {
-            setIntegrityError(integrity.error || 'Integrity anomaly detected');
-            setIsIntegrityAlertOpen(true);
-          }
-        } catch (integrityErr: any) {
-          void logError('APP', integrityErr, { where: 'App.AppContent' });
-        }
-
-        // Check & process due recurring expenses on app open
-        try {
-          const { checkAndProcessRecurring } = await import('./features/settings/recurringEngine');
-          await checkAndProcessRecurring();
-        } catch (recurringErr) {
-          void logWarn('APP', '[SpendSense] Recurring check error:', { where: 'App.AppContent' });
-        }
-
-        // Run automated backup snapshot asynchronously in background without blocking UI thread (keeps last 5)
-        setTimeout(() => {
+        // Defer non-critical startup checks past first Home paint
+        scheduleIdle(() => {
           if (!mounted) return;
-          runAutoBackup()
+          checkDatabaseIntegrity()
+            .then((integrity) => {
+              if (!integrity.ok && mounted) {
+                setIntegrityError(integrity.error || 'Integrity anomaly detected');
+                setIsIntegrityAlertOpen(true);
+              }
+            })
+            .catch((integrityErr: any) => {
+              void logError('APP', integrityErr, { where: 'App.AppContent' });
+            });
+        }, 800);
+
+        scheduleIdle(() => {
+          if (!mounted) return;
+          import('./features/settings/recurringEngine')
+            .then(({ checkAndProcessRecurring }) => checkAndProcessRecurring())
+            .catch(() => {
+              void logWarn('APP', '[SpendSense] Recurring check error:', { where: 'App.AppContent' });
+            });
+        }, 1500);
+
+        const backupTimer = window.setTimeout(() => {
+          if (!mounted) return;
+          import('./features/data/backupsEngine')
+            .then(({ runAutoBackup }) => runAutoBackup())
             .catch(() => {
               void logWarn('APP', '[SpendSense] Auto backup error:', { where: 'App.AppContent' });
             });
-        }, 1000);
+        }, 2500);
+        cancelers.push(() => window.clearTimeout(backupTimer));
       })
       .catch((err) => {
         void logError('APP', err, { where: 'App.AppContent' });
@@ -236,6 +148,7 @@ const AppContent: React.FC = () => {
 
     return () => {
       mounted = false;
+      cancelers.forEach((cancel) => cancel());
     };
   }, []);
 

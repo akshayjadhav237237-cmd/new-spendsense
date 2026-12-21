@@ -19,7 +19,7 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Clock, ChartBar, CaretRight } from '@/ui/icons';
 import { SummaryStats } from './SummaryStats';
 import { SummaryInsights } from './SummaryInsights';
-import { useRecap } from '../recap';
+import { useRecap } from '../recap/useRecap';
 import { useErrorInjection } from '../../core/test/errorInjection';
 import type { SummaryPeriod } from './types';
 
@@ -30,10 +30,10 @@ const LazyGoalsSection = lazy(() =>
   import('./GoalsSection').then((m) => ({ default: m.GoalsSection }))
 );
 const LazySpendHeatmap = lazy(() =>
-  import('../heatmap').then((m) => ({ default: m.SpendHeatmap }))
+  import('../heatmap/SpendHeatmap').then((m) => ({ default: m.SpendHeatmap }))
 );
 const LazyCategoryBudgetsList = lazy(() =>
-  import('../budgets').then((m) => ({ default: m.CategoryBudgetsList }))
+  import('../budgets/CategoryBudgetsList').then((m) => ({ default: m.CategoryBudgetsList }))
 );
 const LazyWeeklyRecapModal = lazy(() =>
   import('../recap/WeeklyRecapModal').then((m) => ({ default: m.WeeklyRecapModal }))

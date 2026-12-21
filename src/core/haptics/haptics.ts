@@ -333,16 +333,24 @@ export const haptics = {
   isSupported: isHapticsSupported,
 };
 
-// Auto-sync setting with SQLite database
+// Auto-sync setting with SQLite database (deferred past first paint so import doesn't start DB early)
 if (typeof window !== 'undefined') {
-  settingsRepo
-    .get(SETTING_KEY_HAPTICS)
-    .then((val) => {
-      if (val !== null) {
-        setHapticsEnabled(val === '1');
-      }
-    })
-    .catch(() => {});
+  const syncHapticsSetting = () => {
+    settingsRepo
+      .get(SETTING_KEY_HAPTICS)
+      .then((val) => {
+        if (val !== null) {
+          setHapticsEnabled(val === '1');
+        }
+      })
+      .catch(() => {});
+  };
+  const win = window as any;
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(syncHapticsSetting, { timeout: 1500 });
+  } else {
+    window.setTimeout(syncHapticsSetting, 1000);
+  }
 
   subscribeDataChange('settings:changed', (payload) => {
     const data = payload?.data;

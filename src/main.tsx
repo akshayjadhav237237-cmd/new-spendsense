@@ -4,6 +4,10 @@ import App from './App';
 import './index.css';
 import { initCrashLogging } from './core/logging';
 
+if (typeof performance !== 'undefined' && typeof performance.mark === 'function') {
+  performance.mark('ss:main-start');
+}
+
 // Initialize global on-device crash and unhandled error logging
 initCrashLogging();
 

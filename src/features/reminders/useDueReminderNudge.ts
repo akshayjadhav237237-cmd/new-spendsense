@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { toast } from '../../ui/useToast';
-import { evaluateDueReminders } from './reminderEngine';
 import { logWarn } from '@/core/logging';
 
 const LAST_CHECK_KEY = 'spendsense:reminder-nudge-day';
@@ -23,6 +22,7 @@ export function useDueReminderNudge(enabled: boolean): void {
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       try {
+        const { evaluateDueReminders } = await import('./reminderEngine');
         const results = await evaluateDueReminders();
         if (cancelled) return;
         const due = results.filter((r) => r.actionTaken === 'due');

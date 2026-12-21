@@ -7,11 +7,11 @@ import { resolveWidgetDeepLinkRoute } from '../data/dataEvents';
 import { HomeScreen } from '../../features/home';
 import { cn } from '../../ui/utils';
 
-// Lazy route chunks for non-Home tabs to optimize cold-start performance
-const ExpensesScreen = lazy(() => import('../../features/expenses').then(m => ({ default: m.ExpensesScreen })));
-const LendScreen = lazy(() => import('../../features/lend').then(m => ({ default: m.LendScreen })));
-const SummaryScreen = lazy(() => import('../../features/summary').then(m => ({ default: m.SummaryScreen })));
-const ChatScreen = lazy(() => import('../../features/chat').then(m => ({ default: m.ChatScreen })));
+// Lazy route chunks for non-Home tabs (direct files so barrels don't pull sheets into tab chunks)
+const ExpensesScreen = lazy(() => import('../../features/expenses/ExpensesScreen').then(m => ({ default: m.ExpensesScreen })));
+const LendScreen = lazy(() => import('../../features/lend/LendScreen').then(m => ({ default: m.LendScreen })));
+const SummaryScreen = lazy(() => import('../../features/summary/SummaryScreen').then(m => ({ default: m.SummaryScreen })));
+const ChatScreen = lazy(() => import('../../features/chat/ChatScreen').then(m => ({ default: m.ChatScreen })));
 
 // Glass Skeleton Loader during chunk resolution
 const TabChunkFallback: React.FC = () => (

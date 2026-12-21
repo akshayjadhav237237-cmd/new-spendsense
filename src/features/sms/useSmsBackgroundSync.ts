@@ -9,8 +9,9 @@
 import { useEffect } from 'react';
 import { logPluginError } from '@/core/logging';
 import { toast } from '@/ui/useToast';
-import { syncNativeSmsAfterResume, SMS_AUTO_ADDED_EVENT, type SmsAutoAddedDetail } from './smsQueueSync';
-import { DEFAULT_SYNC_DEPS } from './useSmsInbox';
+import type { SmsAutoAddedDetail } from './smsQueueSync';
+
+const SMS_AUTO_ADDED_EVENT = 'spendsense:sms-auto-added';
 
 function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
@@ -54,12 +55,24 @@ export function useSmsBackgroundSync(enabled: boolean): void {
     const run = () => {
       if (!active) return;
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      syncNativeSmsAfterResume(DEFAULT_SYNC_DEPS).catch((err) => {
-        logPluginError('SMS', err, { context: 'backgroundSync' });
-      });
+      Promise.all([import('./smsQueueSync'), import('./useSmsInbox')])
+        .then(([{ syncNativeSmsAfterResume }, { DEFAULT_SYNC_DEPS }]) => {
+          if (!active) return;
+          return syncNativeSmsAfterResume(DEFAULT_SYNC_DEPS);
+        })
+        .catch((err) => {
+          logPluginError('SMS', err, { context: 'backgroundSync' });
+        });
     };
 
-    run();
+    let idleId: number | null = null;
+    let fallbackTimer: number | null = null;
+    const win = typeof window !== 'undefined' ? (window as any) : null;
+    if (win && typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(() => run(), { timeout: 1500 });
+    } else if (typeof window !== 'undefined') {
+      fallbackTimer = window.setTimeout(run, 1200);
+    }
 
     document.addEventListener('visibilitychange', run);
     document.addEventListener('resume', run);
@@ -81,6 +94,12 @@ export function useSmsBackgroundSync(enabled: boolean): void {
 
     return () => {
       active = false;
+      if (idleId !== null && win && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== null && typeof window !== 'undefined') {
+        window.clearTimeout(fallbackTimer);
+      }
       document.removeEventListener('visibilitychange', run);
       document.removeEventListener('resume', run);
       if (handle?.remove) void handle.remove();

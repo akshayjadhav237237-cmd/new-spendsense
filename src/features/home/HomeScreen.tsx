@@ -1,9 +1,9 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { HomeHeader } from './HomeHeader';
 import { HomeStats } from './HomeStats';
 import { HomeFeed } from './HomeFeed';
-import { useRecap } from '../recap';
-import { SubscriptionDueAlert } from '../subscriptions';
+import { useRecap } from '../recap/useRecap';
+import { SubscriptionDueAlert } from '../subscriptions/SubscriptionDueAlert';
 import { useErrorInjection } from '../../core/test/errorInjection';
 
 const LazyWeeklyRecapModal = lazy(() =>
@@ -25,6 +25,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   useErrorInjection('home');
   const { safeToSpend, weeklyRecap, isRecapModalOpen, openRecapModal, closeRecapModal } = useRecap();
   const [isSubscriptionsOpen, setIsSubscriptionsOpen] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof performance !== 'undefined' &&
+      typeof performance.mark === 'function' &&
+      performance.getEntriesByName('ss:home-rendered').length === 0
+    ) {
+      performance.mark('ss:home-rendered');
+    }
+  }, []);
 
   return (
     // The page itself stays put; only the Recent list scrolls. On very short
