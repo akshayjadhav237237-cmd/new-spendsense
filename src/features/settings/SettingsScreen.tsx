@@ -43,7 +43,7 @@ import {
 import { usePrivacy } from '../../core/privacy';
 import { useSettings } from '../../core/data/useSettings';
 import { useAccounts } from '../../core/data/useAccounts';
-import { useTheme, applyThemeTokens, loadAccentPalette, saveAccentPalette, type AccentPalette } from '../../theme';
+import { useTheme } from '../../theme';
 import { RecurringSection } from './RecurringSection';
 import { AccountFormSheet } from './AccountFormSheet';
 import { DataManagerScreen } from '../data/DataManagerScreen';
@@ -87,13 +87,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     setDefaultAccount,
   } = useAccounts();
   const { theme, setMode } = useTheme();
-  const [accentPalette, setAccentPalette] = useState<AccentPalette>(() => loadAccentPalette());
   const categoryStyle = useCategoryStyle();
-  const changeAccent = (next: AccentPalette) => {
-    saveAccentPalette(next);
-    setAccentPalette(next);
-    applyThemeTokens(theme);
-  };
   const {
     isScreenshotSafe,
     toggleScreenshotSafe,
@@ -448,41 +442,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   setMode(val as 'light' | 'dark');
                 }}
               />
-            </div>
-            <div className="flex items-center justify-between gap-3 px-4 pb-3">
-              <span className="type-subhead text-[var(--text-primary)]">Colour</span>
-              <div role="radiogroup" aria-label="Colour" className="flex gap-2">
-                {([
-                  { id: 'indigo', label: 'Purple', swatch: 'oklch(0.48 0.13 277)' },
-                  { id: 'black', label: 'Black', swatch: 'oklch(0.21 0.006 285)' },
-                ] as const).map((opt) => {
-                  const on = accentPalette === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => {
-                        triggerHaptic(10);
-                        changeAccent(opt.id);
-                      }}
-                      className={`flex min-h-[44px] items-center gap-2 rounded-full border px-3 type-footnote font-medium transition-colors ${
-                        on
-                          ? 'border-[var(--accent)] text-[var(--text-primary)] font-semibold'
-                          : 'border-[var(--border-hairline)] text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="h-5 w-5 rounded-full ring-2 ring-[var(--bg-surface)]"
-                        style={{ background: opt.swatch }}
-                      />
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             <div className="flex items-center justify-between gap-3 px-4 pb-3">

@@ -18,11 +18,8 @@ export {
   computeThemeTokens,
   resolveMode,
   CATEGORY_DOTS,
-  loadAccentPalette,
-  saveAccentPalette,
-  accentOverrides,
 } from './engine';
-export type { CSSVariableDictionary, AccentPalette } from './engine';
+export type { CSSVariableDictionary } from './engine';
 
 export {
   benchmarkFramePerformance,

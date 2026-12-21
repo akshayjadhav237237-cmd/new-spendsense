@@ -2,7 +2,7 @@
  * SpendSense v2.2.0 — OKLCH Chroma Guard Script (Adapted to 2 Modes)
  *
  * Verifies that all tokens across Light & Dark modes strictly obey:
- * 1. Accent token: OKLCH chroma <= 0.22 (one indigo accent)
+ * 1. Accent token: OKLCH chroma <= 0.22 (when OKLCH)
  * 2. Semantic states (expense / success / warning): OKLCH chroma <= 0.22
  * 3. Category indicator dots: OKLCH chroma <= 0.16
  */

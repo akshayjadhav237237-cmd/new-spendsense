@@ -16,7 +16,7 @@ const RES = join(ROOT, 'android/app/src/main/res');
 
 // ---- The design (108 x 108 adaptive-icon grid, safe zone is the middle 66) ----
 const BG = { from: '#FFFFFF', to: '#E3E4EC' }; // light frosted base
-const TINT = { color: '#6E71E8', alpha: 0.18, cx: 0.78, cy: 0.86, r: 0.62 }; // cool glow, bottom right
+const TINT = { color: '#1C1C22', alpha: 0.08, cx: 0.78, cy: 0.86, r: 0.62 }; // subtle neutral tint, bottom right
 const SHEEN = { alpha: 0.9, cx: 0.18, cy: 0.12, r: 0.55 }; // white sheen, top left
 const SHADOW = { color: '#1B1B2F', alpha: 0.14 };
 
@@ -34,7 +34,7 @@ interface Bar {
 const H = 11;
 const BARS: Bar[] = [
   { x: 33, y: 34, w: 42, from: '#3A3A46', to: '#141419', highlight: 0.38 },
-  { x: 33, y: 49.5, w: 27, from: '#9497F2', to: '#5B5FD6', highlight: 0.55 },
+  { x: 33, y: 49.5, w: 27, from: '#6E6E7A', to: '#4A4A55', highlight: 0.45 },
   { x: 33, y: 65, w: 14, from: '#17171C', to: '#17171C', fromAlpha: 0.16, toAlpha: 0.07, stroke: { color: '#17171C', alpha: 0.2 }, highlight: 0.75 },
 ];
 
@@ -187,7 +187,7 @@ async function main() {
   ];
   for (const [dir, w, h] of splashes) {
     const s = Math.round(Math.min(w, h) * 0.28);
-    const html = `<div style="width:${w}px;height:${h}px;background:#F5F5F7;display:flex;align-items:center;justify-content:center">
+    const html = `<div style="width:${w}px;height:${h}px;background:#F2F2F6;display:flex;align-items:center;justify-content:center">
       <div style="width:${s}px;height:${s}px;border-radius:${s * 0.222}px;box-shadow:0 ${s * 0.04}px ${s * 0.12}px rgba(27,27,47,0.14),0 0 0 1px rgba(27,27,47,0.05)">${svg({ clip: 'rounded', background: true, size: s })}</div></div>`;
     await render(html, w, h, join(RES, `${dir}/splash.png`), false);
   }

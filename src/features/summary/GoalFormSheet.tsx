@@ -56,7 +56,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
   const [targetAmount, setTargetAmount] = useState('');
   const [currentAmount, setCurrentAmount] = useState('');
   const [icon, setIcon] = useState<GoalEmoji>('Coins');
-  const [color, setColor] = useState<GoalColorKey>('indigo');
+  const [color, setColor] = useState<GoalColorKey>('neutral');
   const [deadlineStr, setDeadlineStr] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; targetAmount?: string }>({});
@@ -69,7 +69,8 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         setTargetAmount(String(initialGoal.target_amount));
         setCurrentAmount(String(initialGoal.current_amount));
         setIcon((initialGoal.icon as GoalEmoji) || 'Coins');
-        setColor((initialGoal.color as GoalColorKey) || 'indigo');
+        const normalized = initialGoal.color === 'indigo' ? 'neutral' : (initialGoal.color as GoalColorKey);
+        setColor(normalized && normalized in GOAL_COLORS ? normalized : 'neutral');
         if (initialGoal.deadline) {
           const d = new Date(initialGoal.deadline);
           const yyyy = d.getFullYear();
@@ -84,7 +85,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         setTargetAmount('');
         setCurrentAmount('0');
         setIcon('Coins');
-        setColor('indigo');
+        setColor('neutral');
         setDeadlineStr('');
       }
       setErrors({});

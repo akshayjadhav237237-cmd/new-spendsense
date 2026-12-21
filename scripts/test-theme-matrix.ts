@@ -4,7 +4,7 @@
  * Verifies token generation, WCAG AA 4.5:1 contrast, and single neutral hue.
  */
 
-import { computeThemeTokens, accentOverrides, resolveMode, CATEGORY_DOTS } from '../src/theme/engine';
+import { computeThemeTokens, resolveMode, CATEGORY_DOTS } from '../src/theme/engine';
 import { ModeType, ResolvedModeType } from '../src/theme/types';
 
 interface MatrixResult {
@@ -86,7 +86,7 @@ for (const mode of MODES) {
 
 // Check default Black accent contrast in light and dark
 for (const resolved of ['light', 'dark'] as ResolvedModeType[]) {
-  const tokens = { ...computeThemeTokens(resolved), ...accentOverrides('black', resolved) };
+  const tokens = computeThemeTokens(resolved);
   const accentHex = tokens['--accent'];
   const fgHex = tokens['--accent-foreground'];
   const [aR, aG, aB] = hexToRgb(accentHex);

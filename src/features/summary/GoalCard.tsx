@@ -37,8 +37,9 @@ export const GoalCard: React.FC<GoalCardProps> = ({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const colorKey = (goal.color as GoalColorKey) || 'indigo';
-  const colorConfig = GOAL_COLORS[colorKey] || GOAL_COLORS.indigo;
+  const rawColor = goal.color === 'indigo' ? 'neutral' : (goal.color as GoalColorKey);
+  const colorKey: GoalColorKey = rawColor && rawColor in GOAL_COLORS ? rawColor : 'neutral';
+  const colorConfig = GOAL_COLORS[colorKey];
 
   // Percentage & remaining
   const percentage = Math.min(

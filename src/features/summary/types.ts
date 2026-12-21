@@ -38,7 +38,7 @@ export const GOAL_EMOJIS = GOAL_ICONS;
 export type GoalEmoji = (typeof GOAL_ICONS)[number];
 
 export const GOAL_COLOR_KEYS = [
-  'indigo',
+  'neutral',
   'emerald',
   'cyan',
   'amber',
@@ -59,7 +59,7 @@ export interface GoalColorConfig {
 }
 
 export const GOAL_COLORS: Record<GoalColorKey, GoalColorConfig> = {
-  indigo: {
+  neutral: {
     name: 'Primary Accent',
     hex: 'var(--accent)',
     bgClass: 'bg-[var(--accent)]',

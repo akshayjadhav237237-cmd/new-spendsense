@@ -4,7 +4,7 @@
  * Implements an iOS-style "Liquid Glass" token architecture (v2.4):
  * - Two modes only: Light and Dark.
  * - Translucent glass surfaces over a static ambient colour wash.
- * - One indigo accent (OKLCH hue 277) plus clear success / expense / warning semantics.
+ * - One monochrome accent (near-black in light mode, near-white in dark mode) plus clear success / expense / warning semantics.
  * - 12 category dots (chroma <= 0.16).
  */
 
@@ -80,11 +80,11 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
       '--text-muted': 'rgba(255, 255, 255, 0.66)',
       '--text-chart-tick': '#F0F0F5',
 
-      '--accent': 'oklch(0.80 0.07 277)',
-      '--accent-hover': 'oklch(0.84 0.07 277)',
-      '--accent-subtle': 'oklch(0.80 0.07 277 / 0.14)',
-      '--accent-foreground': '#0B0B14',
-      '--accent-glow': 'oklch(0.80 0.07 277 / 0.35)',
+      '--accent': '#EDEDF0',
+      '--accent-hover': '#FFFFFF',
+      '--accent-subtle': 'rgba(255, 255, 255, 0.10)',
+      '--accent-foreground': '#0B0B0D',
+      '--accent-glow': 'rgba(0, 0, 0, 0.60)',
       '--semantic-expense-foreground': '#0B0B14',
       '--semantic-success-foreground': '#0B0B14',
       '--semantic-warning-foreground': '#0B0B14',
@@ -111,11 +111,11 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
       '--semantic-warning-border': 'oklch(0.82 0.14 80 / 0.16)',
       '--semantic-warning-subtle': 'oklch(0.82 0.14 80 / 0.09)',
 
-      '--semantic-info': 'oklch(0.80 0.07 277)',
-      '--semantic-info-fg': 'oklch(0.80 0.07 277)',
-      '--semantic-info-bg': 'oklch(0.80 0.07 277 / 0.09)',
-      '--semantic-info-border': 'oklch(0.80 0.07 277 / 0.16)',
-      '--semantic-info-subtle': 'oklch(0.80 0.07 277 / 0.09)',
+      '--semantic-info': '#EDEDF0',
+      '--semantic-info-fg': '#EDEDF0',
+      '--semantic-info-bg': 'rgba(255, 255, 255, 0.08)',
+      '--semantic-info-border': 'rgba(255, 255, 255, 0.16)',
+      '--semantic-info-subtle': 'rgba(255, 255, 255, 0.08)',
 
       // Category dots
       '--cat-food': CATEGORY_DOTS.Food,
@@ -165,11 +165,11 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
     '--text-muted': 'rgba(20, 20, 31, 0.66)',
     '--text-chart-tick': '#1F1F2E',
 
-    '--accent': 'oklch(0.48 0.13 277)',
-    '--accent-hover': 'oklch(0.43 0.13 277)',
-    '--accent-subtle': 'oklch(0.48 0.13 277 / 0.09)',
+    '--accent': '#1C1C22',
+    '--accent-hover': '#000000',
+    '--accent-subtle': 'rgba(28, 28, 34, 0.07)',
     '--accent-foreground': '#FFFFFF',
-    '--accent-glow': 'oklch(0.48 0.13 277 / 0.35)',
+    '--accent-glow': 'rgba(0, 0, 0, 0.28)',
     '--semantic-expense-foreground': '#FFFFFF',
     '--semantic-success-foreground': '#FFFFFF',
     '--semantic-warning-foreground': '#FFFFFF',
@@ -196,11 +196,11 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
     '--semantic-warning-border': 'oklch(0.50 0.12 65 / 0.16)',
     '--semantic-warning-subtle': 'oklch(0.78 0.15 80 / 0.09)',
 
-    '--semantic-info': 'oklch(0.48 0.13 277)',
-    '--semantic-info-fg': 'oklch(0.48 0.13 277)',
-    '--semantic-info-bg': 'oklch(0.48 0.13 277 / 0.09)',
-    '--semantic-info-border': 'oklch(0.48 0.13 277 / 0.16)',
-    '--semantic-info-subtle': 'oklch(0.48 0.13 277 / 0.09)',
+    '--semantic-info': '#1C1C22',
+    '--semantic-info-fg': '#1C1C22',
+    '--semantic-info-bg': 'rgba(28, 28, 34, 0.06)',
+    '--semantic-info-border': 'rgba(28, 28, 34, 0.14)',
+    '--semantic-info-subtle': 'rgba(28, 28, 34, 0.06)',
 
     // Category dots
     '--cat-food': CATEGORY_DOTS.Food,
@@ -218,68 +218,11 @@ export function computeThemeTokens(themeOrMode: ThemeState | ResolvedModeType): 
 
     '--blur-amount': '24px',
     '--shadow-glass': '0 6px 24px rgba(0, 0, 0, 0.06)',
-    '--shadow-elevated': '0 12px 32px rgba(40, 44, 120, 0.16)',
-  };
-}
-
-export type AccentPalette = 'indigo' | 'black';
-export const ACCENT_STORAGE_KEY = 'spendsense_accent';
-
-/** Black is the default; Purple only when the user picked it. */
-export function loadAccentPalette(): AccentPalette {
-  try {
-    return typeof localStorage !== 'undefined' && localStorage.getItem(ACCENT_STORAGE_KEY) === 'indigo'
-      ? 'indigo'
-      : 'black';
-  } catch {
-    return 'black';
-  }
-}
-
-export function saveAccentPalette(palette: AccentPalette): void {
-  try {
-    localStorage.setItem(ACCENT_STORAGE_KEY, palette);
-  } catch {
-    // storage unavailable
-  }
-}
-
-/**
- * The Black palette keeps every surface the same and swaps the indigo accent
- * for near-black (light mode) or near-white (dark mode).
- */
-export function accentOverrides(palette: AccentPalette, mode: ResolvedModeType): CSSVariableDictionary {
-  if (palette !== 'black') return {};
-  if (mode === 'dark') {
-    return {
-      '--accent': '#EDEDF0',
-      '--accent-hover': '#FFFFFF',
-      '--accent-subtle': 'rgba(255, 255, 255, 0.10)',
-      '--accent-foreground': '#0B0B0D',
-      // a light accent must not cast a white halo, so Black dark uses a plain dark shadow
-      '--accent-glow': 'rgba(0, 0, 0, 0.60)',
-      '--semantic-info': '#EDEDF0',
-      '--semantic-info-fg': '#EDEDF0',
-      '--semantic-info-bg': 'rgba(255, 255, 255, 0.08)',
-      '--semantic-info-border': 'rgba(255, 255, 255, 0.16)',
-      '--semantic-info-subtle': 'rgba(255, 255, 255, 0.08)',
-    };
-  }
-  return {
-    '--accent': '#1C1C22',
-    '--accent-hover': '#000000',
-    '--accent-subtle': 'rgba(28, 28, 34, 0.07)',
-    '--accent-foreground': '#FFFFFF',
-    '--accent-glow': 'rgba(0, 0, 0, 0.28)',
-    '--semantic-info': '#1C1C22',
-    '--semantic-info-fg': '#1C1C22',
-    '--semantic-info-bg': 'rgba(28, 28, 34, 0.06)',
-    '--semantic-info-border': 'rgba(28, 28, 34, 0.14)',
-    '--semantic-info-subtle': 'rgba(28, 28, 34, 0.06)',
-    // the default light shadow carries an indigo tint
     '--shadow-elevated': '0 12px 32px rgba(0, 0, 0, 0.12)',
   };
 }
+
+const LEGACY_ACCENT_STORAGE_KEY = 'spendsense_accent';
 
 /**
  * Applies all CSS variables, data attributes, meta tags, and color-scheme to document root.
@@ -293,9 +236,16 @@ export function applyThemeTokens(
   const root = targetElement || document.documentElement;
   if (!root) return;
 
-  const palette = loadAccentPalette();
-  const tokens = { ...computeThemeTokens(theme), ...accentOverrides(palette, theme.resolvedMode) };
-  root.setAttribute('data-accent', palette);
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem(LEGACY_ACCENT_STORAGE_KEY) !== null) {
+      localStorage.removeItem(LEGACY_ACCENT_STORAGE_KEY);
+    }
+  } catch {
+    // storage unavailable
+  }
+
+  const tokens = computeThemeTokens(theme);
+  root.setAttribute('data-accent', 'black');
 
   // Apply all CSS variables
   for (const [prop, val] of Object.entries(tokens)) {
