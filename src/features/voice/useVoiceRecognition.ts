@@ -647,6 +647,11 @@ export function useVoiceRecognition(
   }, []);
 
   const setLanguage = useCallback((lang: SpeechLanguage) => {
+    if (languageRef.current !== lang) {
+      // An error from the previous language (e.g. its speech pack) no longer applies.
+      setError(null);
+      setIsSpeechPackMissing(false);
+    }
     languageRef.current = lang;
     setLanguageState(lang);
   }, []);

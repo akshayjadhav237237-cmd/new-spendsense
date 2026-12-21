@@ -51,7 +51,12 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
 
   const maxAmount = useMemo(() => {
     const m = Math.max(0, ...items.map((p) => p.amount));
-    return m > 0 ? m * 1.1 : 100;
+    if (m <= 0) return 100;
+    // Round the half-way gridline up to 1, 2, 2.5 or 5 x 10^n so all three labels read cleanly.
+    const half = (m * 1.05) / 2;
+    const pow = Math.pow(10, Math.floor(Math.log10(half)));
+    const step = [1, 2, 2.5, 5, 10].find((s) => s * pow >= half) ?? 10;
+    return step * pow * 2;
   }, [items]);
 
   const svgWidth = 380;
@@ -77,7 +82,9 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
   }, [items.length]);
 
   const fmt = (val: number, compact = false) =>
-    formatValue ? formatValue(val, { compact }) : formatINR(val, { compact, showDecimals: false });
+    formatValue
+      ? formatValue(val, { compact })
+      : formatINR(val, compact ? { compact } : { showDecimals: false });
 
   const activeItem =
     selectedIndex !== null && selectedIndex >= 0 && selectedIndex < items.length

@@ -7,7 +7,7 @@ import { spentAmount } from '@/core/format/spent';
 import React, { useState, useMemo } from 'react';
 import { ChartLine } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
-import { formatIndianDate } from '../../core/format/date';
+import { formatIndianDate, SHORT_MONTH_NAMES } from '../../core/format/date';
 import { SpendBarChart } from './SpendBarChart';
 
 export interface DailyPoint {
@@ -126,8 +126,11 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
   const barItems = dailyPoints.map((pt, idx) => ({
     key: `day-${idx}-${pt.timestamp}`,
     amount: pt.total,
-    dateStr: pt.dateStr,
-    tick: pt.dateStr,
+    dateStr: formatIndianDate(pt.timestamp, 'medium'),
+    tick: (() => {
+      const day = new Date(pt.timestamp);
+      return `${day.getDate()} ${SHORT_MONTH_NAMES[day.getMonth()]}`;
+    })(),
   }));
 
   return (
