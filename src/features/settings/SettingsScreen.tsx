@@ -430,24 +430,60 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
           {/* 2. Appearance */}
           <GroupedList title="Appearance">
-            <div className="p-3">
-              <SegmentedControl
-                options={[
-                  { value: 'light', label: '', icon: <Sun className="w-5 h-5" />, ariaLabel: 'Light' },
-                  { value: 'dark', label: '', icon: <Moon className="w-5 h-5" />, ariaLabel: 'Dark' },
-                ]}
-                value={theme.resolvedMode}
-                onChange={(val) => {
+            <div className="min-h-[56px] px-4 py-2 flex items-center justify-between gap-3">
+              <span className="type-subhead font-medium text-[var(--text-primary)]">Dark mode</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={theme.resolvedMode === 'dark'}
+                aria-label="Dark mode"
+                onClick={() => {
                   triggerHaptic(10);
-                  setMode(val as 'light' | 'dark');
+                  setMode(theme.resolvedMode === 'dark' ? 'light' : 'dark');
                 }}
-              />
+                className="relative inline-flex min-h-[44px] min-w-[64px] shrink-0 items-center justify-center rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <span className="relative flex h-8 w-16 items-center justify-between rounded-full bg-[var(--accent-subtle)] px-1.5">
+                  <motion.span
+                    aria-hidden="true"
+                    initial={false}
+                    animate={{ x: theme.resolvedMode === 'dark' ? 32 : 0 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 500, damping: 40 }
+                    }
+                    className="pointer-events-none absolute left-1 top-1 h-6 w-6 rounded-full bg-[var(--accent)] shadow-sm"
+                  />
+                  <Sun
+                    size={14}
+                    weight="bold"
+                    aria-hidden="true"
+                    className={`relative z-10 ml-0.5 transition-colors duration-150 ${
+                      theme.resolvedMode === 'light'
+                        ? 'text-[var(--accent-foreground)]'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  />
+                  <Moon
+                    size={14}
+                    weight="bold"
+                    aria-hidden="true"
+                    className={`relative z-10 mr-0.5 transition-colors duration-150 ${
+                      theme.resolvedMode === 'dark'
+                        ? 'text-[var(--accent-foreground)]'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  />
+                </span>
+              </button>
             </div>
 
-            <div className="flex items-center justify-between gap-3 px-4 pb-3">
-              <span className="type-subhead text-[var(--text-primary)]">Category buttons</span>
-              <div className="w-[176px] shrink-0">
+            <div className="min-h-[56px] px-4 py-2 flex items-center justify-between gap-3">
+              <span className="type-subhead font-medium text-[var(--text-primary)]">Category buttons</span>
+              <div className="w-[196px] shrink-0">
                 <SegmentedControl
+                  ariaLabel="Category buttons"
                   options={[
                     { value: 'compact', label: 'With names' },
                     { value: 'icons', label: 'Icons' },
@@ -491,9 +527,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
           {/* 4. Automation */}
           <GroupedList title="Automation">
-            <div className="p-2">
-              <QuickAddNotificationToggle />
-            </div>
+            <QuickAddNotificationToggle embedded />
 
             <GroupedRow
               icon={<ChatCircleDots className="w-5 h-5" />}
@@ -533,7 +567,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 triggerHaptic(8);
                 setIsAdvancedOpen((open) => !open);
               }}
-              className="w-full px-4 min-h-[52px] flex items-center justify-between gap-3 transition-colors select-none hover:bg-[color-mix(in_oklab,var(--text-primary)_3%,transparent)] active:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
+              className="w-full px-4 min-h-[56px] flex items-center justify-between gap-3 transition-colors select-none hover:bg-[color-mix(in_oklab,var(--text-primary)_3%,transparent)] active:bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none"
             >
               <span className="flex items-center gap-3 flex-1 min-w-0 py-2">
                 <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[var(--accent-subtle)] text-[var(--accent)]">

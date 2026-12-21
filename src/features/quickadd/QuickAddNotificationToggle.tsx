@@ -31,6 +31,7 @@ export interface QuickAddNotificationToggleProps {
   initialEnabled?: boolean;
   onToggleChange?: (enabled: boolean) => void;
   plugin?: QuickAddPluginInterface;
+  embedded?: boolean;
 }
 
 export interface QuickAddToggleFeedback {
@@ -242,6 +243,7 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
   initialEnabled,
   onToggleChange,
   plugin = QuickAddPlugin,
+  embedded = false,
 }) => {
   const [enabled, setEnabled] = useState<boolean>(() => {
     if (typeof initialEnabled === 'boolean') {
@@ -342,11 +344,21 @@ export const QuickAddNotificationToggle: React.FC<QuickAddNotificationToggleProp
 
   return (
     <div
-      className={`p-3.5 rounded-[24px] glass-flat flex flex-col gap-3 transition-colors ${className}`}
+      className={
+        embedded
+          ? `px-4 py-2 min-h-[56px] flex flex-col justify-center gap-3 transition-colors ${className}`
+          : `p-3.5 rounded-[24px] glass-flat flex flex-col gap-3 transition-colors ${className}`
+      }
     >
-      <div className="flex items-center justify-between gap-2 min-w-0">
+      <div className="flex items-center justify-between gap-3 min-w-0">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <div className="w-9 h-9 rounded-[16px] bg-[var(--accent-subtle)] border border-[var(--border-hairline)] text-[var(--accent)] flex items-center justify-center shrink-0">
+          <div
+            className={
+              embedded
+                ? 'w-9 h-9 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0'
+                : 'w-9 h-9 rounded-[16px] bg-[var(--accent-subtle)] border border-[var(--border-hairline)] text-[var(--accent)] flex items-center justify-center shrink-0'
+            }
+          >
             <Bell size={20} weight={enabled ? 'fill' : 'regular'} />
           </div>
           <div className="min-w-0 flex-1">

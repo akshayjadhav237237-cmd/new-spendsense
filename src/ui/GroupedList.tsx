@@ -76,7 +76,7 @@ export const GroupedRow: React.FC<GroupedRowProps> = ({
             }
           : undefined
       }
-      className={`px-4 min-h-[52px] flex items-center justify-between gap-3 transition-colors select-none ${
+      className={`px-4 min-h-[56px] flex items-center justify-between gap-3 transition-colors select-none ${
         isInteractive
           ? 'hover:bg-[rgba(0,0,0,0.02)] dark:hover:bg-[rgba(255,255,255,0.03)] active:bg-[rgba(0,0,0,0.04)] dark:active:bg-[rgba(255,255,255,0.06)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none'
           : ''
