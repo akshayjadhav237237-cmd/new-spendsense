@@ -155,13 +155,14 @@ export function mapVoiceRecognitionError(
     explicitUnavailable ||
     code === 'recognition_unavailable' ||
     code === 'recognition-unavailable' ||
+    code === 'service-not-allowed' ||
     code === 'not-supported' ||
     code === 'unavailable' ||
     msgLower.includes('recognition service unavailable') ||
     msgLower.includes('not supported')
   ) {
     return {
-      code: 'recognition-unavailable',
+      code: code === 'service-not-allowed' ? 'service-not-allowed' : 'recognition-unavailable',
       message:
         "Voice doesn't work on this phone. Type or paste it below instead.",
       isSpeechPackMissing: false,
@@ -171,20 +172,32 @@ export function mapVoiceRecognitionError(
     };
   }
 
-  // 3. Offline speech pack missing or unreachable
+  // 3. Network errors (distinct from missing speech packs)
+  if (code === 'network' || code === 'network-timeout') {
+    return {
+      code,
+      message: 'No internet. Connect or type it below.',
+      isSpeechPackMissing: false,
+      isPermissionDenied: false,
+      isRecognizerUnavailable: false,
+      isRecoverable: true,
+    };
+  }
+
+  // 4. Offline speech pack missing or language unavailable
   if (
     explicitPackMissing ||
     code === 'language-not-supported' ||
     code === 'language-unavailable' ||
-    code === 'network' ||
-    code === 'network-timeout' ||
-    code === 'service-not-allowed' ||
-    msgLower.includes('offline') ||
     msgLower.includes('speech pack')
   ) {
+    const message =
+      language === 'hi-IN'
+        ? "Hindi voice isn't downloaded on this phone. Open Speech settings to download it, or type below."
+        : `${langLabel} voice isn't downloaded on this phone. Open Speech settings to download it, or type below.`;
     return {
       code,
-      message: `Speech pack for ${langLabel} (${language}) is missing or unavailable. Download it in Speech settings or type your expense below.`,
+      message,
       isSpeechPackMissing: true,
       isPermissionDenied: false,
       isRecognizerUnavailable: false,
@@ -277,6 +290,34 @@ export function getNativeVoiceInputPlugin(): VoiceInputPluginInterface | null {
   }
 
   return null;
+}
+
+/**
+ * Choose preferOffline based on connectivity: prefer online recognition when
+ * connected so languages without a downloaded pack still work.
+ */
+export function resolveInitialPreferOffline(isOnline?: boolean): boolean {
+  const online =
+    typeof isOnline === 'boolean'
+      ? isOnline
+      : typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean'
+      ? navigator.onLine
+      : true;
+  return !online;
+}
+
+/**
+ * Returns true when an online recognition attempt failed with a language error
+ * and should be retried once in offline mode before showing the pack banner.
+ */
+export function shouldRetryOfflineForVoiceError(
+  rawError: unknown,
+  alreadyTriedOffline: boolean,
+  language: SpeechLanguage = 'en-IN'
+): boolean {
+  if (alreadyTriedOffline) return false;
+  const mapped = mapVoiceRecognitionError(rawError, language);
+  return mapped.isSpeechPackMissing;
 }
 
 /**

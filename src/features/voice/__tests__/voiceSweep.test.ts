@@ -18,6 +18,8 @@ import {
   hasWebSpeechRecognitionSupport,
   mapVoiceRecognitionError,
   normalizeRmsToAudioLevel,
+  resolveInitialPreferOffline,
+  shouldRetryOfflineForVoiceError,
 } from '../voiceRecognitionHelpers';
 
 const REF_TIMESTAMP = new Date('2026-11-18T12:00:00Z').getTime();
@@ -151,29 +153,53 @@ describe('Voice Sweep Tests (Permission, Availability, Offline Packs, Fallback)'
       assert.strictEqual(androidErrorCodeToName(13), 'language-unavailable');
     });
 
-    it('flags isSpeechPackMissing for en-IN across ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE, and network codes', () => {
-      const enInOfflineCodes = [1, 2, 12, 13, 'language-not-supported', 'language-unavailable', 'network', 'network-timeout', 'service-not-allowed'];
-      for (const code of enInOfflineCodes) {
+    it('flags isSpeechPackMissing for en-IN only on language errors', () => {
+      const enInPackCodes = [12, 13, 'language-not-supported', 'language-unavailable'];
+      for (const code of enInPackCodes) {
         const mapped = mapVoiceRecognitionError(code, 'en-IN');
         assert.strictEqual(mapped.isSpeechPackMissing, true, `Expected pack missing for ${String(code)}`);
         assert.strictEqual(mapped.isPermissionDenied, false);
         assert.strictEqual(mapped.isRecognizerUnavailable, false);
-        assert.match(mapped.message, /English \(India\) \(en-IN\)/);
+        assert.match(mapped.message, /English \(India\) voice isn't downloaded/);
       }
     });
 
-    it('flags isSpeechPackMissing for hi-IN with Hindi guidance', () => {
+    it('maps network errors to connectivity guidance and service-not-allowed to unavailable', () => {
+      for (const code of [1, 2, 'network', 'network-timeout']) {
+        const mapped = mapVoiceRecognitionError(code, 'hi-IN');
+        assert.strictEqual(mapped.isSpeechPackMissing, false, `Unexpected pack flag for ${String(code)}`);
+        assert.strictEqual(mapped.isRecognizerUnavailable, false);
+        assert.strictEqual(mapped.message, 'No internet. Connect or type it below.');
+      }
+      const serviceDenied = mapVoiceRecognitionError('service-not-allowed', 'hi-IN');
+      assert.strictEqual(serviceDenied.isSpeechPackMissing, false);
+      assert.strictEqual(serviceDenied.isRecognizerUnavailable, true);
+    });
+
+    it('flags isSpeechPackMissing for hi-IN with the exact Hindi guidance', () => {
       const hiInCodes = [
         { errorCode: 12, errorName: 'language-not-supported', isSpeechPackMissing: true },
         { errorCode: 13, errorName: 'language-unavailable', isSpeechPackMissing: true },
         { errorCode: 4, errorName: 'server', isSpeechPackMissing: true },
-        { errorCode: 2, errorName: 'network', isSpeechPackMissing: true },
       ];
       for (const ev of hiInCodes) {
         const mapped = mapVoiceRecognitionError(ev, 'hi-IN');
         assert.strictEqual(mapped.isSpeechPackMissing, true);
-        assert.match(mapped.message, /Hindi \(hi-IN\)/);
+        assert.strictEqual(
+          mapped.message,
+          "Hindi voice isn't downloaded on this phone. Open Speech settings to download it, or type below."
+        );
       }
+    });
+
+    it('prefers online when connected and retries once offline on language error', () => {
+      assert.strictEqual(resolveInitialPreferOffline(true), false);
+      assert.strictEqual(resolveInitialPreferOffline(false), true);
+      assert.strictEqual(shouldRetryOfflineForVoiceError('language-unavailable', false, 'hi-IN'), true);
+      assert.strictEqual(shouldRetryOfflineForVoiceError('language-not-supported', false, 'hi-IN'), true);
+      assert.strictEqual(shouldRetryOfflineForVoiceError('language-unavailable', true, 'hi-IN'), false);
+      assert.strictEqual(shouldRetryOfflineForVoiceError('network', false, 'hi-IN'), false);
+      assert.strictEqual(shouldRetryOfflineForVoiceError('service-not-allowed', false, 'hi-IN'), false);
     });
 
     it('does NOT misclassify no-speech, no-match, audio-capture, or recognizer-busy as missing speech pack', () => {

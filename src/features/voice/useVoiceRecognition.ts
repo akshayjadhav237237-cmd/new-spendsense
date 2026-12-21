@@ -12,6 +12,8 @@ import {
   hasWebSpeechRecognitionSupport,
   mapVoiceRecognitionError,
   normalizeRmsToAudioLevel,
+  resolveInitialPreferOffline,
+  shouldRetryOfflineForVoiceError,
 } from './voiceRecognitionHelpers';
 import { hapticImpact, hapticNotification } from '../../core/haptics';
 import { logPluginError } from '../../core/logging';
@@ -76,7 +78,11 @@ export function useVoiceRecognition(
   const transcriptRef = useRef<string>('');
   const languageRef = useRef<SpeechLanguage>(initialLanguage);
   const autoRetryRef = useRef<number>(0);
-  const startRef = useRef<((lang?: SpeechLanguage, opts?: { isRetry?: boolean }) => Promise<void>) | null>(null);
+  const usedOfflineRef = useRef<boolean>(false);
+  const offlineRetryRef = useRef<number>(0);
+  const startRef = useRef<
+    ((lang?: SpeechLanguage, opts?: { isRetry?: boolean; forceOffline?: boolean }) => Promise<void>) | null
+  >(null);
 
   // Sync external language option changes
   useEffect(() => {
@@ -330,6 +336,24 @@ export function useVoiceRecognition(
 
   const applyMappedError = useCallback(
     (rawError: unknown, targetLang: SpeechLanguage) => {
+      // If the online attempt failed with a language error, retry once offline before
+      // surfacing the missing speech-pack guidance.
+      if (
+        nativePlugin &&
+        offlineRetryRef.current < 1 &&
+        startRef.current &&
+        shouldRetryOfflineForVoiceError(rawError, usedOfflineRef.current, targetLang)
+      ) {
+        offlineRetryRef.current += 1;
+        setIsListening(false);
+        stopAudioMetering();
+        const retry = startRef.current;
+        setTimeout(() => {
+          if (isComponentMounted.current) retry(targetLang, { isRetry: true, forceOffline: true });
+        }, 150);
+        return;
+      }
+
       let mapped = mapVoiceRecognitionError(rawError, targetLang);
 
       // The recognizer often reports a hiccup when a new try starts right after
@@ -377,13 +401,16 @@ export function useVoiceRecognition(
         onError(mapped.code);
       }
     },
-    [onError, stopAudioMetering]
+    [nativePlugin, onError, stopAudioMetering]
   );
 
   const startListening = useCallback(
-    async (langOverride?: SpeechLanguage, opts?: { isRetry?: boolean }) => {
+    async (langOverride?: SpeechLanguage, opts?: { isRetry?: boolean; forceOffline?: boolean }) => {
       if (typeof window === 'undefined') return;
-      if (!opts?.isRetry) autoRetryRef.current = 0;
+      if (!opts?.isRetry) {
+        autoRetryRef.current = 0;
+        offlineRetryRef.current = 0;
+      }
 
       const targetLang = langOverride || languageRef.current;
       setError(null);
@@ -498,9 +525,11 @@ export function useVoiceRecognition(
             clearNativeListeners();
           });
 
+          const preferOffline = opts?.forceOffline ? true : resolveInitialPreferOffline();
+          usedOfflineRef.current = preferOffline;
           await nativePlugin.startListening({
             language: targetLang,
-            preferOffline: true,
+            preferOffline,
             maxResults: 3,
           });
           if (!isComponentMounted.current) return;
