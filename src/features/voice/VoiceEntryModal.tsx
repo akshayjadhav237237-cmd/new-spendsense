@@ -19,6 +19,7 @@ import {
   PaperPlaneRight,
 } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { VoiceMicButton } from './VoiceMicButton';
 import { WaveformIndicator } from './WaveformIndicator';
 import { OfflineSpeechPackBanner } from './OfflineSpeechPackBanner';
@@ -264,30 +265,18 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
             <span>Language:</span>
           </div>
 
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => handleLanguageChange('en-IN')}
-              className={`min-h-[44px] px-3 rounded-[16px] type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                selectedLang === 'en-IN'
-                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent'
-                  : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
-              }`}
-            >
-              Hinglish / EN
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleLanguageChange('hi-IN')}
-              className={`min-h-[44px] px-3 rounded-[16px] type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                selectedLang === 'hi-IN'
-                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent'
-                  : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
-              }`}
-            >
-              हिंदी (Hindi)
-            </button>
+          <div className="w-[216px] shrink-0">
+            <SegmentedControl
+              ariaLabel="Voice language"
+              size="sm"
+              variant="glass"
+              value={selectedLang}
+              onChange={handleLanguageChange}
+              options={[
+                { value: 'en-IN', label: 'Hinglish / EN' },
+                { value: 'hi-IN', label: 'हिंदी (Hindi)' },
+              ]}
+            />
           </div>
         </div>
 

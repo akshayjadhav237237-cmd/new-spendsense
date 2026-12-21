@@ -22,6 +22,7 @@ import {
 } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Pill } from '../../ui/Pill';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { toast } from '../../ui/useToast';
 import { SubscriptionCard } from './SubscriptionCard';
 import { useSubscriptions } from './useSubscriptions';
@@ -149,70 +150,41 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center gap-1 p-1 rounded-[20px] glass-flat" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'active'}
-            onClick={() => setActiveTab('active')}
-            className={cn(
-              'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
-              'min-h-[44px] cursor-pointer',
-              activeTab === 'active'
-                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm font-semibold'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            )}
-          >
-            <span>Active</span>
-            {activeCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
-                {activeCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'detected'}
-            onClick={() => setActiveTab('detected')}
-            className={cn(
-              'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
-              'min-h-[44px] cursor-pointer',
-              activeTab === 'detected'
-                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm font-semibold'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            )}
-          >
-            <span>Detected</span>
-            {detectedCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
-                {detectedCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'paused'}
-            onClick={() => setActiveTab('paused')}
-            className={cn(
-              'flex-1 min-w-0 flex items-center justify-center gap-1 px-2 rounded-[16px] type-footnote font-medium transition-all whitespace-nowrap',
-              'min-h-[44px] cursor-pointer',
-              activeTab === 'paused'
-                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm font-semibold'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            )}
-          >
-            <span>Paused</span>
-            {pausedCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
-                {pausedCount}
-              </span>
-            )}
-          </button>
-        </div>
+        <SegmentedControl<'active' | 'detected' | 'paused'>
+          ariaLabel="Subscription filter"
+          variant="glass"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            {
+              value: 'active',
+              label: 'Active',
+              badge: activeCount > 0 ? (
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
+                  {activeCount}
+                </span>
+              ) : undefined,
+            },
+            {
+              value: 'detected',
+              label: 'Detected',
+              badge: detectedCount > 0 ? (
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
+                  {detectedCount}
+                </span>
+              ) : undefined,
+            },
+            {
+              value: 'paused',
+              label: 'Paused',
+              badge: pausedCount > 0 ? (
+                <span className="ml-0.5 px-1.5 py-0.5 rounded-full type-caption font-tabular font-bold bg-[color-mix(in_oklab,currentColor_16%,transparent)] text-inherit">
+                  {pausedCount}
+                </span>
+              ) : undefined,
+            },
+          ]}
+        />
 
         {/* Tab Content */}
         <div className="space-y-3 pt-1">

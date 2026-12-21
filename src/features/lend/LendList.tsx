@@ -17,6 +17,7 @@ import {
 import { LendingCard } from './LendingCard';
 import { BorrowerGroupCard, groupLoansByPerson, type BorrowerGroup } from './BorrowerGroupCard';
 import { EmptyState } from '../../ui/EmptyState';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { formatINR } from '../../core/format/currency';
 import type { LendingWithDetails } from '../../db/types';
 import { isLendingSettled, type LendTab, type LendTypeFilter } from './types';
@@ -196,31 +197,17 @@ export const LendList: React.FC<LendListProps> = ({
 
       {/* Tabs */}
       <div className="flex items-center gap-2">
-        <div role="tablist" aria-label="Lending filters" className="flex min-w-0 flex-1 select-none items-center rounded-[18px] bg-[var(--accent-subtle)] p-1">
-          {(
-            [
-              { id: 'pending', label: 'Pending' },
-              { id: 'returned', label: 'Returned' },
-              { id: 'all', label: 'All' },
-            ] as Array<{ id: LendTab; label: string }>
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-[14px] px-2 type-footnote transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                activeTab === tab.id
-                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold shadow-sm'
-                  : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
+        <SegmentedControl<LendTab>
+          ariaLabel="Lending filters"
+          value={activeTab}
+          onChange={setActiveTab}
+          className="min-w-0 flex-1"
+          options={[
+            { value: 'pending', label: 'Pending' },
+            { value: 'returned', label: 'Returned' },
+            { value: 'all', label: 'All' },
+          ]}
+        />
       </div>
 
       {/* 3. Empty States per Tab */}

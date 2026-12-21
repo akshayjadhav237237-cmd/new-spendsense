@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   House,
   Receipt,
@@ -45,8 +46,7 @@ const NavItem: React.FC<NavItemProps> = ({ tab, isActive, onSelect }) => {
       tabIndex={isActive ? 0 : -1}
       onClick={() => onSelect(tab.id)}
       className={cn(
-        'relative flex-1 min-h-[52px] min-w-[44px] h-[52px] py-1 px-1 flex flex-col items-center justify-center rounded-[22px] transition-colors duration-150 group outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer select-none',
-        isActive && 'bg-[var(--accent-subtle)]'
+        'relative z-10 flex-1 min-h-[52px] min-w-[44px] h-[52px] py-1 px-1 flex flex-col items-center justify-center rounded-[22px] transition-colors duration-150 group outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer select-none'
       )}
     >
 
@@ -84,6 +84,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onTabChange,
   className,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const activeIndex = Math.max(0, NAV_TABS.findIndex((t) => t.id === activeTab));
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     const currentIndex = NAV_TABS.findIndex((t) => t.id === activeTab);
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -114,15 +117,25 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       />
       <div className="relative pointer-events-none max-w-[400px] mx-auto">
         <HomeQuickAdd active={activeTab === 'home'} />
-        <div className="glass-strong relative pointer-events-auto flex items-center justify-around rounded-[28px] p-1.5">
-          {NAV_TABS.map((tab) => (
-            <NavItem
-              key={tab.id}
-              tab={tab}
-              isActive={activeTab === tab.id}
-              onSelect={onTabChange}
+        <div className="glass-strong relative pointer-events-auto rounded-[28px] p-1.5">
+          <div className="relative flex w-full items-center">
+            <motion.span
+              aria-hidden="true"
+              initial={false}
+              animate={{ x: `${activeIndex * 100}%` }}
+              transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
+              style={{ width: `${100 / NAV_TABS.length}%` }}
+              className="pointer-events-none absolute inset-y-0 left-0 rounded-[22px] bg-[var(--accent-subtle)]"
             />
-          ))}
+            {NAV_TABS.map((tab) => (
+              <NavItem
+                key={tab.id}
+                tab={tab}
+                isActive={activeTab === tab.id}
+                onSelect={onTabChange}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </nav>

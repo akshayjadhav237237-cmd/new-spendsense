@@ -18,6 +18,7 @@ import { useExpenses, useLendings, usePayments, isLendingSettled } from '../../c
 import { formatINR } from '../../core/format/currency';
 import { getPeriodDateRange } from './dateUtils';
 import { MONTH_NAMES } from '../../core/format/date';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import type { SummaryPeriod } from './types';
 
 export interface SummaryStatsProps {
@@ -148,30 +149,13 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Period selector: glass segmented control */}
-      <div
-        role="tablist"
-        aria-label="Summary time periods"
-        className="flex p-1 rounded-[20px] bg-[var(--accent-subtle)]"
-      >
-        {periods.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            role="tab"
-            id={p.tabId}
-            aria-selected={period === p.id}
-            onClick={() => onPeriodChange(p.id)}
-            className={`flex-1 min-h-[44px] px-2 flex items-center justify-center type-footnote font-semibold rounded-[16px] transition-all duration-200 select-none whitespace-nowrap ${
-              period === p.id
-                ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      {/* Period selector: sliding segmented control */}
+      <SegmentedControl<SummaryPeriod>
+        ariaLabel="Summary time periods"
+        value={period}
+        onChange={onPeriodChange}
+        options={periods.map((p) => ({ value: p.id, label: p.label, id: p.tabId }))}
+      />
 
       {/* Hero: total spent */}
       <div className="glass-hero rounded-[28px] p-5 min-w-0">

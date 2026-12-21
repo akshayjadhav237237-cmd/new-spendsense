@@ -23,6 +23,7 @@ import { BottomSheet } from '../../ui/BottomSheet';
 import { Button } from '../../ui/button';
 import { IconButton } from '../../ui/IconButton';
 import { Skeleton } from '../../ui/Skeleton';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { cn } from '../../ui/utils';
 import { useTheme } from '../../theme/useTheme';
 import { paymentsRepo } from '../../db/repositories/payments';
@@ -228,42 +229,26 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
         {/* Format Selector & Zoom Controls Bar */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           {/* Segmented Format Toggle */}
-          <div
-            role="tablist"
-            aria-label="Statement format"
-            className="inline-flex p-1 bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] rounded-[16px] border border-[var(--border-subtle)]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeFormat === 'png'}
-              onClick={() => setActiveFormat('png')}
-              className={cn(
-                'inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] type-caption !font-semibold rounded-lg transition-all',
-                activeFormat === 'png'
-                  ? 'bg-[var(--bg-base)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              )}
-            >
-              <ImageIcon className="w-4 h-4 stroke-[2]" />
-              Image (PNG)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeFormat === 'pdf'}
-              onClick={() => setActiveFormat('pdf')}
-              className={cn(
-                'inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] type-caption !font-semibold rounded-lg transition-all',
-                activeFormat === 'pdf'
-                  ? 'bg-[var(--bg-base)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              )}
-            >
-              <FileText className="w-4 h-4 stroke-[2]" />
-              PDF document
-            </button>
-          </div>
+          <SegmentedControl<'png' | 'pdf'>
+            ariaLabel="Statement format"
+            size="sm"
+            variant="glass"
+            value={activeFormat}
+            onChange={setActiveFormat}
+            className="flex-1 min-w-[220px]"
+            options={[
+              {
+                value: 'png',
+                label: 'Image (PNG)',
+                icon: <ImageIcon className="w-4 h-4 stroke-[2]" />,
+              },
+              {
+                value: 'pdf',
+                label: 'PDF document',
+                icon: <FileText className="w-4 h-4 stroke-[2]" />,
+              },
+            ]}
+          />
 
           {/* Zoom Controls */}
           <div className="flex items-center gap-0.5 bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] p-1 rounded-[16px] border border-[var(--border-subtle)]">

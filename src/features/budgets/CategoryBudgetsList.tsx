@@ -14,7 +14,7 @@ import React, { useMemo, useState } from 'react';
 import { Plus, ChartPieSlice, CaretDown } from '@/ui/icons';
 import { formatINR } from '../../core/format/currency';
 import { hapticSelection } from '../../core/haptics/haptics';
-import { CategoryIcon } from '../../ui';
+import { CategoryIcon, SegmentedControl } from '../../ui';
 import { useBudgets } from './useBudgets';
 import { EditBudgetModal } from './EditBudgetModal';
 import type {
@@ -106,11 +106,6 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
     sort_order: 0,
   }));
 
-  const segCls = (on: boolean) =>
-    `flex-1 min-h-[44px] px-3 type-footnote font-semibold rounded-[16px] transition-all select-none whitespace-nowrap ${
-      on ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm' : 'text-[var(--text-secondary)]'
-    }`;
-
   const statusTone = (st: string) =>
     st === 'over_budget' || st === 'critical'
       ? 'text-[var(--semantic-expense-fg)]'
@@ -146,27 +141,16 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
       </div>
 
       {showPeriodSwitcher && (
-        <div
-          role="tablist"
-          aria-label="Budget period"
-          className="flex p-1 rounded-[20px] glass-flat"
-        >
-          {(['monthly', 'weekly'] as const).map((p) => (
-            <button
-              key={p}
-              type="button"
-              role="tab"
-              aria-selected={period === p}
-              onClick={() => {
-                hapticSelection();
-                setPeriod(p);
-              }}
-              className={segCls(period === p)}
-            >
-              {p === 'monthly' ? 'Monthly' : 'Weekly'}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl<BudgetPeriod>
+          ariaLabel="Budget period"
+          variant="glass"
+          value={period}
+          onChange={setPeriod}
+          options={[
+            { value: 'monthly', label: 'Monthly' },
+            { value: 'weekly', label: 'Weekly' },
+          ]}
+        />
       )}
 
       {/* Overall summary */}

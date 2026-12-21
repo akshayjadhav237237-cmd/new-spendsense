@@ -9,7 +9,7 @@ import {
   Microphone,
   Scan,
 } from '@/ui/icons';
-import { BottomSheet, Button, Input, toast, CategoryIcon } from '@/ui';
+import { BottomSheet, Button, Input, toast, CategoryIcon, SegmentedControl } from '@/ui';
 import { formatINR, toLocalDateInputValue } from '@/core/format';
 import { hapticImpact, hapticNotification, hapticSelection } from '@/core/haptics';
 import { useExpenses, useAccounts } from '@/core/data';
@@ -493,33 +493,17 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
           <label className="type-footnote font-medium text-[var(--text-secondary)] select-none block">
             Paid with
           </label>
-          <div className="flex p-1 rounded-[20px] glass-flat" role="radiogroup" aria-label="Payment mode">
-            {PAYMENT_MODES.map((mode) => {
-              const isSelected = paymentMode === mode.id;
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  aria-label={mode.label}
-                  onClick={() => {
-                    hapticSelection();
-                    setPaymentMode(mode.id);
-                    const nextAccount = accountForMode(mode.id);
-                    if (nextAccount) setAccountId(nextAccount);
-                  }}
-                  className={`flex-1 min-h-[44px] rounded-[16px] type-footnote font-semibold flex items-center justify-center transition-all ${
-                    isSelected
-                      ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                      : 'text-[var(--text-secondary)]'
-                  }`}
-                >
-                  {mode.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            ariaLabel="Payment mode"
+            variant="glass"
+            value={paymentMode}
+            onChange={(nextMode) => {
+              setPaymentMode(nextMode);
+              const nextAccount = accountForMode(nextMode);
+              if (nextAccount) setAccountId(nextAccount);
+            }}
+            options={PAYMENT_MODES.map((m) => ({ value: m.id, label: m.label }))}
+          />
         </div>
 
 

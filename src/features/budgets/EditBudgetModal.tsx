@@ -18,7 +18,7 @@ import {
   Calendar,
   TrendUp,
 } from '@/ui/icons';
-import { BottomSheet, Button, Input, Chip, CategoryIcon } from '../../ui';
+import { BottomSheet, Button, Input, Chip, CategoryIcon, SegmentedControl } from '../../ui';
 import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
 import { hapticSelection, hapticNotification } from '../../core/haptics/haptics';
 import { toast } from '../../ui/useToast';
@@ -280,38 +280,16 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
             <Calendar className="w-3.5 h-3.5" />
             <span>Period</span>
           </label>
-          <div
-            role="tablist"
-            aria-label="Budget period"
-            className="grid grid-cols-2 gap-2 p-1 bg-[var(--bg-glass)] rounded-[16px] border border-[var(--border-hairline)]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={period === 'monthly'}
-              onClick={() => handlePeriodChange('monthly')}
-              className={`flex items-center justify-center py-2 px-3 type-subhead font-semibold rounded-lg min-h-[44px] transition-all select-none ${
-                period === 'monthly'
-                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={period === 'weekly'}
-              onClick={() => handlePeriodChange('weekly')}
-              className={`flex items-center justify-center py-2 px-3 type-subhead font-semibold rounded-lg min-h-[44px] transition-all select-none ${
-                period === 'weekly'
-                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              Weekly
-            </button>
-          </div>
+          <SegmentedControl<BudgetPeriod>
+            ariaLabel="Budget period"
+            variant="glass"
+            value={period}
+            onChange={handlePeriodChange}
+            options={[
+              { value: 'monthly', label: 'Monthly' },
+              { value: 'weekly', label: 'Weekly' },
+            ]}
+          />
         </div>
 
         {/* Budget Limit Input */}

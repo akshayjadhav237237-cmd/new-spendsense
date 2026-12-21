@@ -25,6 +25,7 @@ import { BottomSheet } from '../../ui/BottomSheet';
 import { Input } from '../../ui/Input';
 import { Button } from '../../ui/button';
 import { Chip } from '../../ui/Chip';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/useToast';
 import { cleanPhoneNumber } from './reminders';
@@ -380,32 +381,27 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
             <label className="type-footnote font-medium text-[var(--text-secondary)] block mb-1.5">
               Who paid?
             </label>
-            <div className="flex flex-wrap gap-2 p-1 rounded-[16px] glass-flat select-none">
-              <button
-                type="button"
-                onClick={() => setType('lent')}
-                className={`flex-1 min-h-[44px] py-2 type-caption font-semibold rounded-[12px] flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  type === 'lent'
-                    ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <ArrowUpRight size={14} weight="bold" />
-                <span>Lent (I gave)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setType('borrowed')}
-                className={`flex-1 min-h-[44px] py-2 type-caption font-semibold rounded-[12px] flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                  type === 'borrowed'
-                    ? 'bg-[var(--semantic-warning)] text-[var(--semantic-warning-foreground)] shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <ArrowDownLeft size={14} weight="bold" />
-                <span>Borrowed (I received)</span>
-              </button>
-            </div>
+            <SegmentedControl<'lent' | 'borrowed'>
+              ariaLabel="Who paid?"
+              variant="glass"
+              size="sm"
+              value={type}
+              onChange={setType}
+              options={[
+                {
+                  value: 'lent',
+                  label: 'Lent (I gave)',
+                  icon: <ArrowUpRight size={14} weight="bold" />,
+                },
+                {
+                  value: 'borrowed',
+                  label: 'Borrowed (I received)',
+                  icon: <ArrowDownLeft size={14} weight="bold" />,
+                  activeBgClassName: 'bg-[var(--semantic-warning)]',
+                  activeTextClassName: 'text-[var(--semantic-warning-foreground)]',
+                },
+              ]}
+            />
           </div>
 
           {/* Quick-Select Chips from Past Borrowers with 44px min touch targets */}

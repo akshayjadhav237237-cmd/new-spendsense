@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ArrowCounterClockwise } from '@/ui/icons';
 import { CategoryIcon } from '../../ui/CategoryIcon';
 import { SelectMenu } from '../../ui/SelectMenu';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { EXPENSE_CATEGORIES } from '../expenses/types';
 import { formatINR } from '../../core/format';
 import { hapticImpact, hapticNotification } from '../../core/haptics';
@@ -146,24 +147,16 @@ export const MultiExpenseReview: React.FC<MultiExpenseReviewProps> = ({ items, o
         ))}
       </ul>
 
-      <div role="radiogroup" aria-label="Date for all" className="grid grid-cols-2 gap-2">
-        {(['today', 'yesterday'] as const).map((d) => (
-          <button
-            key={d}
-            type="button"
-            role="radio"
-            aria-checked={day === d}
-            onClick={() => setDay(d)}
-            className={`min-h-[44px] rounded-[16px] border type-footnote font-semibold transition-colors ${
-              day === d
-                ? 'border-transparent bg-[var(--accent)] text-[var(--accent-foreground)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] text-[var(--text-primary)]'
-            }`}
-          >
-            {d === 'today' ? 'All for today' : 'All for yesterday'}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl<'today' | 'yesterday'>
+        ariaLabel="Date for all"
+        variant="glass"
+        value={day}
+        onChange={setDay}
+        options={[
+          { value: 'today', label: 'All for today' },
+          { value: 'yesterday', label: 'All for yesterday' },
+        ]}
+      />
 
       <div className="flex items-center gap-2.5">
         <button

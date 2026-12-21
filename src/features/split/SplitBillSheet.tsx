@@ -28,6 +28,7 @@ import {
   ArrowCounterClockwise,
 } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
+import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Input } from '../../ui/Input';
 import { Button } from '../../ui/button';
 import { Pill } from '../../ui/Pill';
@@ -532,27 +533,20 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             <label className="type-caption font-semibold text-[var(--text-secondary)]">
               Split mode
             </label>
-            <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[var(--bg-glass)] rounded-[24px] border border-[var(--border-hairline)]">
-              {MODES.map((m) => {
+            <SegmentedControl
+              ariaLabel="Split mode"
+              variant="glass"
+              value={mode}
+              onChange={setMode}
+              options={MODES.map((m) => {
                 const IconComponent = m.icon;
-                const isActive = mode === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setMode(m.id)}
-                    className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-[16px] type-footnote font-semibold transition-all select-none ${
-                      isActive
-                        ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border border-transparent font-bold'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <IconComponent size={14} weight={isActive ? 'fill' : 'regular'} />
-                    <span>{m.label}</span>
-                  </button>
-                );
+                return {
+                  value: m.id,
+                  label: m.label,
+                  icon: <IconComponent size={14} weight={mode === m.id ? 'fill' : 'regular'} />,
+                };
               })}
-            </div>
+            />
           </div>
 
           {/* Section 3: Live Share Breakdown Table */}
