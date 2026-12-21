@@ -27,7 +27,7 @@ export const GroupedList: React.FC<GroupedListProps> = ({
         {action}
       </div>
     )}
-    <div className="glass-flat rounded-[24px] overflow-hidden divide-y divide-[var(--glass-border)]">
+    <div className="glass-flat rounded-[24px] overflow-hidden divide-y divide-[var(--border-subtle)]">
       {children}
     </div>
     {footer && (

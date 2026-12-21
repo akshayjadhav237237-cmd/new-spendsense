@@ -194,7 +194,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
       </div>
 
       {/* Lending trio: one glass panel, three columns */}
-      <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--glass-border)]">
+      <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--border-subtle)]">
         {[
           { label: 'Lent', value: totalLent },
           { label: 'Recovered', value: recovered },

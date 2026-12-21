@@ -244,7 +244,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                               : item.isBestDay
                               ? 'bg-[var(--text-primary)]'
                               : item.amount === 0
-                              ? 'bg-[var(--glass-border)]'
+                              ? 'bg-[var(--border-subtle)]'
                               : 'bg-[color-mix(in_srgb,var(--text-muted)_35%,transparent)]'
                           )}
                         />

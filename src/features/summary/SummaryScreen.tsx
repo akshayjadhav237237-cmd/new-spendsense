@@ -92,7 +92,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
         )}
 
         {/* Quick links: one glass list */}
-        <div className="glass-flat rounded-[24px] divide-y divide-[var(--glass-border)] overflow-hidden">
+        <div className="glass-flat rounded-[24px] divide-y divide-[var(--border-subtle)] overflow-hidden">
           <button
             type="button"
             onClick={() => setIsSubscriptionsOpen(true)}

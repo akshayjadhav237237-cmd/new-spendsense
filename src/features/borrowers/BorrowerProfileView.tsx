@@ -506,7 +506,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       </div>
 
       {/* 3. Financial summary */}
-      <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--glass-border)]">
+      <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--border-subtle)]">
         <div className="px-3 py-4 min-w-0 text-center">
           <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">{formatINR(stats?.totalLent || 0, { showDecimals: false })}</div>
           <div className="type-caption text-[var(--text-secondary)] mt-0.5">Lent</div>

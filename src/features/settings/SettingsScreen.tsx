@@ -602,7 +602,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: prefersReducedMotion ? 0.12 : 0.18 }}
-                  className="divide-y divide-[var(--glass-border)]"
+                  className="divide-y divide-[var(--border-subtle)]"
                 >
                   <GroupedRow
                     icon={<SlidersHorizontal className="w-5 h-5" />}

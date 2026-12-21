@@ -214,7 +214,7 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
           <p className="type-footnote text-[var(--text-secondary)]">No categories to show.</p>
         </div>
       ) : (
-        <div className="glass-flat rounded-[24px] divide-y divide-[var(--glass-border)] overflow-hidden" role="list" aria-label="Category budgets">
+        <div className="glass-flat rounded-[24px] divide-y divide-[var(--border-subtle)] overflow-hidden" role="list" aria-label="Category budgets">
           {filteredList.map((item) => (
             <div key={item.categoryId} role="listitem" className="ss-list-row">
               <CategoryBudgetItemRow item={item} onEdit={() => handleOpenEdit(item)} statusTone={statusTone(item.status)} />

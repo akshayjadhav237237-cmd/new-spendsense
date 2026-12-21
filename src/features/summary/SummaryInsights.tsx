@@ -161,7 +161,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
         : 'text-[var(--text-secondary)]';
 
   return (
-    <div className="glass-flat rounded-[24px] divide-y divide-[var(--glass-border)]">
+    <div className="glass-flat rounded-[24px] divide-y divide-[var(--border-subtle)]">
       <div className="flex items-center gap-3 px-4 py-3.5 min-h-[56px]">
         <div className="w-10 h-10 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center shrink-0">
           <TopCatIcon size={20} weight="regular" />
