@@ -62,13 +62,15 @@ export function usePrivacy(): PrivacyContextValue {
 
     syncDb();
 
-    const unsubscribe = subscribeDataChange('settings:changed', (data: any) => {
+    const unsubscribe = subscribeDataChange('settings:changed', (payload) => {
+      const data = payload?.data;
       if (data && typeof data === 'object') {
-        if (SETTING_KEY_HIDE_AMOUNTS in data) {
-          setStandaloneHideAmounts(data[SETTING_KEY_HIDE_AMOUNTS] === '1');
+        const map = data as Record<string, unknown>;
+        if (SETTING_KEY_HIDE_AMOUNTS in map) {
+          setStandaloneHideAmounts(map[SETTING_KEY_HIDE_AMOUNTS] === '1');
         }
-        if (SETTING_KEY_SCREENSHOT_SAFE in data) {
-          setStandaloneScreenshotSafe(data[SETTING_KEY_SCREENSHOT_SAFE] === '1');
+        if (SETTING_KEY_SCREENSHOT_SAFE in map) {
+          setStandaloneScreenshotSafe(map[SETTING_KEY_SCREENSHOT_SAFE] === '1');
         }
       }
     });

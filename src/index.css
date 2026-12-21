@@ -135,6 +135,14 @@
   backdrop-filter: none;
 }
 
+.app-privacy-blurred #root {
+  filter: blur(16px);
+}
+[data-reduced-transparency="true"] .app-privacy-blurred #root {
+  filter: none;
+  opacity: 0.04;
+}
+
 /* Tab switch slide (PageTransition). Only the start frame is defined, so the
    resting state is the element's normal style: nothing can stay hidden. */
 @keyframes ss-tab-in-right {

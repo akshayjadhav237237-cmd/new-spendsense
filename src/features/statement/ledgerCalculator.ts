@@ -60,14 +60,12 @@ export function buildStatementData({
     amount: number;
   }> = [];
 
-  // 1. Process all loans
-  for (const loan of lendings) {
-    const isLent = loan.type === 'lent';
-    const desc = loan.note
-      ? loan.note
-      : isLent
-      ? 'Loan Disbursed'
-      : 'Funds Borrowed';
+  // 1. Process lent loans only so borrowed entries never skew totalLent / runningBalance
+  const lentLoans = lendings.filter((loan) => loan.type !== 'borrowed');
+  const lentLoanIds = new Set<string>();
+  for (const loan of lentLoans) {
+    lentLoanIds.add(loan.id);
+    const desc = loan.note ? loan.note : 'Loan Disbursed';
 
     rawEntries.push({
       id: loan.id,
@@ -79,13 +77,14 @@ export function buildStatementData({
     });
   }
 
-  // 2. Process all payments. Say which loan a payment was for, and hide the
+  // 2. Process payments for the included lent loans only. Say which loan a payment was for, and hide the
   // old import labels ("Full settlement from v1") that meant nothing to people.
   const loanNoteById = new Map<string, string>();
-  for (const loan of lendings) {
+  for (const loan of lentLoans) {
     if (loan.note) loanNoteById.set(loan.id, loan.note);
   }
   for (const pmt of payments) {
+    if (!lentLoanIds.has(pmt.lending_id)) continue;
     const own = cleanPaymentNote(pmt.note);
     const forWhat = loanNoteById.get(pmt.lending_id);
     const desc = own || (forWhat ? `Paid back for ${forWhat}` : 'Paid back');
@@ -147,7 +146,7 @@ export function buildStatementData({
   // 5. Determine settlement status
   let hasOverdue = false;
   const now = Date.now();
-  for (const loan of lendings) {
+  for (const loan of lentLoans) {
     if (loan.status === 'overdue') {
       hasOverdue = true;
       break;

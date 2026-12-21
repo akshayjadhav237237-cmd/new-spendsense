@@ -1123,7 +1123,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
               </div>
             ) : (
               <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                New items will be added to what's already here, along with your receipt photos. Nothing gets duplicated.
+                New items and receipt photos are added. Items already in the app with the same ID, along with settings, are replaced by the backup's version.
               </p>
             )}
 

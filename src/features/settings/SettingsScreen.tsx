@@ -442,7 +442,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   { value: 'light', label: '', icon: <Sun className="w-5 h-5" />, ariaLabel: 'Light' },
                   { value: 'dark', label: '', icon: <Moon className="w-5 h-5" />, ariaLabel: 'Dark' },
                 ]}
-                value={theme.mode}
+                value={theme.resolvedMode}
                 onChange={(val) => {
                   triggerHaptic(10);
                   setMode(val as 'light' | 'dark');
@@ -613,11 +613,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     }}
                   />
 
-                  {/* Cash / wallets */}
-                  <div className="p-3.5 space-y-2">
-                    <div className="type-caption font-semibold text-[var(--text-tertiary)] select-none px-0.5">
-                      Cash / wallets
-                    </div>
+                  <div className="p-3.5">
                     <Input
                       label={`Monthly budget (${currency})`}
                       type="number"
@@ -635,6 +631,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                       }}
                     />
+                  </div>
+
+                  {/* Cash / wallets */}
+                  <div className="px-4 pt-3 pb-1">
+                    <div className="type-caption font-semibold text-[var(--text-tertiary)] select-none">
+                      Cash / wallets
+                    </div>
                   </div>
 
                   {accounts.map((acc) => (

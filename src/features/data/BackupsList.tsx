@@ -247,7 +247,7 @@ export const BackupsList: React.FC<BackupsListProps> = ({
                 </div>
               ) : (
                 <p className="text-[var(--text-secondary)]">
-                  New items will be added to what's already here.
+                  New items are added. Items already in the app with the same ID, along with settings, are replaced by the backup's version.
                 </p>
               )}
             </div>

@@ -344,9 +344,10 @@ if (typeof window !== 'undefined') {
     })
     .catch(() => {});
 
-  subscribeDataChange('settings:changed', (data: any) => {
+  subscribeDataChange('settings:changed', (payload) => {
+    const data = payload?.data;
     if (data && typeof data === 'object' && SETTING_KEY_HAPTICS in data) {
-      setHapticsEnabled(data[SETTING_KEY_HAPTICS] === '1');
+      setHapticsEnabled((data as Record<string, unknown>)[SETTING_KEY_HAPTICS] === '1');
     }
   });
 }

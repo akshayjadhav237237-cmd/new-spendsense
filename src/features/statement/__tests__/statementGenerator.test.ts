@@ -216,6 +216,62 @@ export async function runStatementTestSuite() {
     assert.strictEqual(data.settlementNote, custom);
   });
 
+  await test('excludes borrowed entries and their payments from totalLent and runningBalance', () => {
+    const mixedLendings: Lending[] = [
+      {
+        id: 'len_mix_lent',
+        borrower_id: 'b_mix',
+        type: 'lent',
+        amount: 5000,
+        due_date: null,
+        status: 'pending',
+        note: 'Dinner split',
+        created_at: 1700000000000,
+        updated_at: 1700000000000,
+      },
+      {
+        id: 'len_mix_borrowed',
+        borrower_id: 'b_mix',
+        type: 'borrowed',
+        amount: 3000,
+        due_date: null,
+        status: 'pending',
+        note: 'Cab advance',
+        created_at: 1700086400000,
+        updated_at: 1700086400000,
+      },
+    ];
+    const mixedPayments: Payment[] = [
+      {
+        id: 'pmt_mix_lent',
+        lending_id: 'len_mix_lent',
+        amount: 1500,
+        payment_date: 1700172800000,
+        note: 'Partial repayment',
+        created_at: 1700172800000,
+      },
+      {
+        id: 'pmt_mix_borrowed',
+        lending_id: 'len_mix_borrowed',
+        amount: 1000,
+        payment_date: 1700259200000,
+        note: 'Borrowed repayment',
+        created_at: 1700259200000,
+      },
+    ];
+    const data = buildStatementData({
+      borrower: { name: 'Mixed Friend' },
+      lendings: mixedLendings,
+      payments: mixedPayments,
+    });
+
+    assert.strictEqual(data.items.length, 2, 'Only lent loan and its payment should appear');
+    assert.strictEqual(data.summary.totalLent, 5000);
+    assert.strictEqual(data.summary.totalPaid, 1500);
+    assert.strictEqual(data.summary.outstandingBalance, 3500);
+    assert.strictEqual(data.items[data.items.length - 1].runningBalance, 3500);
+  });
+
   // --- 2. Layout & Formatting Calculations ---
   console.log('\n[Group 2: Layout & Geometry Calculations]');
 

@@ -128,15 +128,17 @@ export const PrivacyProvider: React.FC<PrivacyProviderProps> = ({ children }) =>
     loadSettings();
 
     // Subscribe to external settings changes
-    const unsubscribe = subscribeDataChange('settings:changed', (data: any) => {
+    const unsubscribe = subscribeDataChange('settings:changed', (payload) => {
+      const data = payload?.data;
       if (data && typeof data === 'object') {
-        if (SETTING_KEY_HIDE_AMOUNTS in data) {
-          const val = data[SETTING_KEY_HIDE_AMOUNTS] === '1';
+        const map = data as Record<string, unknown>;
+        if (SETTING_KEY_HIDE_AMOUNTS in map) {
+          const val = map[SETTING_KEY_HIDE_AMOUNTS] === '1';
           setIsAmountsHiddenState(val);
           setLocalState(STORAGE_KEY_HIDE_AMOUNTS, val);
         }
-        if (SETTING_KEY_SCREENSHOT_SAFE in data) {
-          const val = data[SETTING_KEY_SCREENSHOT_SAFE] === '1';
+        if (SETTING_KEY_SCREENSHOT_SAFE in map) {
+          const val = map[SETTING_KEY_SCREENSHOT_SAFE] === '1';
           setIsScreenshotSafeState(val);
           setLocalState(STORAGE_KEY_SCREENSHOT_SAFE, val);
         }

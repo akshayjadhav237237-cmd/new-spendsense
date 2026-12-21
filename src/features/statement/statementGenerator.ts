@@ -78,7 +78,8 @@ export function escapeHtml(text: string): string {
  */
 export function formatCurrencyString(amount: number, symbol = '₹'): string {
   const safeAmount = Number.isFinite(amount) ? (Object.is(amount, -0) ? 0 : amount) : 0;
-  const formatted = new Intl.NumberFormat('en-IN', {
+  const locale = symbol === '₹' ? 'en-IN' : 'en-US';
+  const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(safeAmount);

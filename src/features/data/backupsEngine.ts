@@ -1177,8 +1177,8 @@ export async function readBackupFromDeviceFolder(filePathOrName: string): Promis
         return await readBackupSnapshot(safeName);
       } catch {
         const msg = isScopedStorageAccessError(docErr)
-          ? `Android won't let the app open "${relativePath}" directly. Tap Choose backup file and pick it yourself.`
-          : `Couldn't open "${relativePath}". If you made it before reinstalling, tap Choose backup file and pick it yourself.`;
+          ? `Android won't let the app open "${relativePath}" directly. Tap Restore from a file and pick it yourself.`
+          : `Couldn't open "${relativePath}". If you made it before reinstalling, tap Restore from a file and pick it yourself.`;
         throw new Error(msg);
       }
     }

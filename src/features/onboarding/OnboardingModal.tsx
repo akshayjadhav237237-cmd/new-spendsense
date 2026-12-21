@@ -66,7 +66,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       }
       await setSetting('has_completed_onboarding', 'true');
       await setSetting('user_name', profileName.trim());
-      await setSetting('currency', currency || '₹');
       await setSetting('currency_symbol', currency || '₹');
       await setSetting('appearance', theme.mode);
       onComplete?.();

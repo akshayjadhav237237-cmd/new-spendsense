@@ -92,8 +92,7 @@ export const CategoryBudgetsList: React.FC<CategoryBudgetsListProps> = ({
 
   const handleOpenNewBudget = () => {
     hapticSelection();
-    const unbudgeted = progressList.find((p) => !p.hasBudget);
-    setEditingCategory(unbudgeted || progressList[0] || null);
+    setEditingCategory(null);
     setIsModalOpen(true);
   };
 

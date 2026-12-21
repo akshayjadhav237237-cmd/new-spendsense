@@ -384,7 +384,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
               <strong className="text-[var(--text-primary)] font-tabular">
                 {formatINR(activeCategory.spent, { showDecimals: false })}
               </strong>{' '}
-              this {period}.{' '}
+              this {period === 'monthly' ? 'month' : 'week'}.{' '}
               {livePreview.isOverBudget ? (
                 <span className="text-[var(--semantic-expense)] font-semibold">
                   Over by{' '}
