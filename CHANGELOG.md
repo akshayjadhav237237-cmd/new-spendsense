@@ -2,6 +2,17 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.12.0] — December 2026
+
+### Changed
+- Home: the Add pill is gone. A + button docked on the bottom bar (Home only) opens a quick menu: add expense, I lent, I borrowed, add by voice.
+- Home: Recent shows only whole rows, so the last one is never cut in half.
+- Settings is simpler: currency shown as symbols, Light/Dark shown as a sun and a moon, the Name field has a border, and budgets, wallets, backups, category rules, reminder history, the error log and Erase all data now sit under a collapsed Advanced section.
+- Data & backups is simpler: Back up now, Restore from a file, Export JSON or CSV, your backups list, and everything else under More options.
+
+### Fixed
+- SMS auto-add no longer adds old messages. Only messages received after you turn it on are added automatically; older ones wait in the inbox for review.
+
 ## [2.11.1] — December 2026
 
 ### Fixed
