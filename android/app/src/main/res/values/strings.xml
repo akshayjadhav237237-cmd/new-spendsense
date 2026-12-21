@@ -19,4 +19,11 @@
     <string name="widget_month">Month: %1$s</string>
     <string name="widget_add_compact">+ Add</string>
     <string name="widget_add_expense">+ Expense</string>
+    <string name="widget_spent_today_default">Spent today: ₹0</string>
+    <string name="widget_action_expense">Expense</string>
+    <string name="widget_action_expense_desc">Add expense</string>
+    <string name="widget_action_voice">Voice</string>
+    <string name="widget_action_voice_desc">Add expense by voice</string>
+    <string name="widget_action_scan">Scan</string>
+    <string name="widget_action_scan_desc">Scan receipt</string>
 </resources>

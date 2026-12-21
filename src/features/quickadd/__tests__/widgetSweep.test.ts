@@ -122,7 +122,9 @@ describe('Stage 1 Suspect 8: Android Widget Sweep', () => {
       const providerKt = readText(WIDGET_PROVIDER_PATH);
 
       // Initial layout display
-      assert.ok(layoutXml.includes('android:text="Spent Today: ₹0"'), 'Initial text must be Spent Today: ₹0');
+      const stringsXml = readText(path.join(ANDROID_RES_DIR, 'values', 'strings.xml'));
+      assert.ok(layoutXml.includes('android:text="@string/widget_spent_today_default"'), 'Initial text must reference @string/widget_spent_today_default');
+      assert.ok(stringsXml.includes('<string name="widget_spent_today_default">Spent today: ₹0</string>'), 'Default widget text must be Spent today: ₹0');
       assert.ok(layoutXml.includes('android:id="@+id/widget_spent_month"'), 'Month spend view must exist');
       assert.ok(layoutXml.includes('android:visibility="gone"'), 'Month view stays hidden until synced');
 
