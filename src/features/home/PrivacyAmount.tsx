@@ -109,7 +109,7 @@ export const PrivacyAmount: React.FC<PrivacyAmountProps> = ({
       className={cn(
         'inline-flex items-center transition-all duration-200 font-tabular',
         isBlurred &&
-          'select-none blur-[7px] hover:blur-[4px] cursor-pointer active:scale-98 relative rounded',
+          'select-none blur-[7px] hover:blur-[4px] cursor-pointer active:scale-[0.98] relative rounded',
         className
       )}
       style={style}

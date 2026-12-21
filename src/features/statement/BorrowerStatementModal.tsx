@@ -192,19 +192,8 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
       onClose={onClose}
       maxHeight="94vh"
       className={className}
-      title={
-        <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)]">
-            <FileText className="w-4 h-4 stroke-[2.2]" />
-          </div>
-          <div>
-            <h2 className="type-body !font-semibold text-[var(--text-primary)]">Lending statement</h2>
-            <p className="type-caption text-[var(--text-secondary)] font-normal">
-              {borrower.name} • {statementData.items.length} entries
-            </p>
-          </div>
-        </div>
-      }
+      title="Lending statement"
+      description={`${borrower.name} • ${statementData.items.length} entries`}
       footer={
         <div className="w-full flex items-center gap-3 pt-2 pb-safe">
           {/* Save to Downloads Action */}
@@ -224,7 +213,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
           <Button
             type="button"
             variant="primary"
-            className="flex-1 min-h-[44px] h-11 type-footnote !font-medium shadow-md shadow-primary/20"
+            className="flex-1 min-h-[44px] h-11 type-footnote !font-medium shadow-md"
             onClick={handleShare}
             disabled={isGenerating || isFetchingPayments || paymentsFailed || !activeOutput || isSharing}
             isLoading={isSharing}

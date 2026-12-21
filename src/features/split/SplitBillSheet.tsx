@@ -439,7 +439,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             {isAddingFriend && (
               <form
                 onSubmit={handleCreateFriend}
-                className="p-3 glass-flat rounded-[24px] space-y-2.5 animate-in fade-in slide-in-from-top-1"
+                className="p-3 glass-flat rounded-[24px] space-y-2.5"
               >
                 <div className="flex items-center justify-between">
                   <span className="type-footnote font-semibold text-[var(--text-primary)]">Add friend</span>
@@ -543,7 +543,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                     onClick={() => setMode(m.id)}
                     className={`flex items-center justify-center gap-1.5 min-h-[44px] rounded-[16px] type-footnote font-semibold transition-all select-none ${
                       isActive
-                        ? 'bg-[var(--accent)] text-[var(--accent-foreground)] shadow-xs border border-transparent font-bold'
+                        ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border border-transparent font-bold'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -568,7 +568,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
               ) : null}
             </div>
 
-            <div className="border border-[var(--border-hairline)] rounded-[24px] overflow-hidden bg-[var(--bg-glass)] divide-y divide-[var(--border-hairline)] shadow-xs">
+            <div className="border border-[var(--border-hairline)] rounded-[24px] overflow-hidden bg-[var(--bg-glass)] divide-y divide-[var(--border-hairline)]">
               {calculation.shares.map((share) => {
                 const isPayer = share.isPayer;
                 return (

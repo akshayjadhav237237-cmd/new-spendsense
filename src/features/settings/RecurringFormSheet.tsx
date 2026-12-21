@@ -227,7 +227,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   }`}
                 >
                   <div className="type-caption !font-semibold">{f.label}</div>
-                  <div className="type-caption opacity-75 mt-0.5">{f.sub}</div>
+                  <div className="type-caption mt-0.5">{f.sub}</div>
                 </button>
               );
             })}
@@ -305,7 +305,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                 >
                   <div className="min-w-0 pr-1">
                     <div className="type-caption !font-semibold truncate">{acc.name}</div>
-                    <div className="type-caption opacity-75 capitalize">
+                    <div className="type-caption capitalize">
                       {acc.type} • {acc.currency}
                       {acc.balance.toLocaleString('en-IN')}
                     </div>

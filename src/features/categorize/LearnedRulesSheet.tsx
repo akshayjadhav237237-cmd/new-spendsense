@@ -90,7 +90,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 p-3.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-card-foreground transition-all',
+        'flex flex-col gap-2 p-3.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-all',
         isEditing && 'ring-2 ring-[color:color-mix(in_oklab,var(--accent)_40%,transparent)] border-[var(--accent)]'
       )}
     >
@@ -146,7 +146,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
               type="button"
               aria-label="Save updated category"
               onClick={handleSave}
-              className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm shadow-primary/20"
+              className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)] hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-sm"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -177,7 +177,7 @@ const RuleItemRow: React.FC<RuleItemRowProps> = ({
                 className={cn(
                   'flex items-center gap-1 px-2 py-1.5 min-h-[44px] rounded-lg type-caption !font-medium border text-left transition-all cursor-pointer',
                   selectedCat === cat.id
-                    ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)] shadow-sm shadow-primary/25 font-semibold'
+                    ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-[var(--accent)] shadow-sm font-semibold'
                     : 'bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] hover:bg-[color-mix(in_oklab,var(--text-primary)_10%,transparent)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border-subtle)]'
                 )}
               >

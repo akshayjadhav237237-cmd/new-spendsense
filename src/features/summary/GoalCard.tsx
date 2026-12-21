@@ -231,7 +231,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
                   key={preset}
                   type="button"
                   onClick={() => setFundsAmount(String(preset))}
-                  className="min-h-[44px] px-2 rounded-[12px] glass-flat type-footnote font-semibold font-tabular text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all shadow-xs"
+                  className="min-h-[44px] px-2 rounded-[12px] glass-flat type-footnote font-semibold font-tabular text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
                 >
                   +{formatINR(preset, { compact: true, showDecimals: false })}
                 </button>

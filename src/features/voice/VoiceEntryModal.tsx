@@ -270,7 +270,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               onClick={() => handleLanguageChange('en-IN')}
               className={`min-h-[44px] px-3 rounded-[16px] type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedLang === 'en-IN'
-                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-xs'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent'
                   : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
               }`}
             >
@@ -282,7 +282,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
               onClick={() => handleLanguageChange('hi-IN')}
               className={`min-h-[44px] px-3 rounded-[16px] type-footnote font-semibold transition-all select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 selectedLang === 'hi-IN'
-                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent shadow-xs'
+                  ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent'
                   : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
               }`}
             >
@@ -411,7 +411,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
             <div
               role="region"
               aria-live="polite"
-              className="min-h-[80px] rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-4 text-[var(--text-primary)] flex flex-col justify-center text-center shadow-xs"
+              className="min-h-[80px] rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-4 text-[var(--text-primary)] flex flex-col justify-center text-center"
             >
               {hasSpokenContent ? (
                 <p className="type-body font-medium leading-relaxed">

@@ -560,7 +560,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               return (
                 <div key={event.id} className="flex flex-col gap-1 group">
                   {/* Event Content Card */}
-                  <div className="p-3.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs flex items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${

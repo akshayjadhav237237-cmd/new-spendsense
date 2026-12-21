@@ -31,7 +31,7 @@ const LEVEL_CLASS: Record<number, string> = {
   0: 'text-[var(--text-secondary)]',
   1: 'bg-[color-mix(in_oklab,var(--accent)_14%,transparent)] text-[var(--text-primary)]',
   2: 'bg-[color-mix(in_oklab,var(--accent)_30%,transparent)] text-[var(--text-primary)]',
-  3: 'bg-[color-mix(in_oklab,var(--accent)_55%,transparent)] text-[var(--text-primary)]',
+  3: 'bg-[color-mix(in_oklab,var(--accent)_55%,transparent)] text-[var(--accent-foreground)]',
   4: 'bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold',
 };
 
@@ -70,7 +70,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
 
   return (
     <section
-      className={`w-full glass-card rounded-3xl p-4 shadow-xs ${className}`}
+      className={`w-full glass-card rounded-3xl p-4 ${className}`}
       aria-label={`Spending calendar for ${monthName} ${year}`}
     >
       {/* Month + total, with arrows */}

@@ -359,7 +359,7 @@ export const SpendHistoryGraph: React.FC<SpendHistoryGraphProps> = ({
 
       {/* Selected Point Status Bar */}
       {activePoint && (
-        <div className="flex items-center justify-between px-3.5 py-2 rounded-[16px] glass-flat type-caption shadow-xs">
+        <div className="flex items-center justify-between px-3.5 py-2 rounded-[16px] glass-flat type-caption">
           <div className="flex items-center gap-2">
             <ChartLine size={20} className="text-[var(--accent)]" />
             <span className="text-[var(--text-secondary)]">

@@ -55,7 +55,7 @@ export const DevSeedButton: React.FC = () => {
         right: '16px',
         zIndex: 9999,
         background: colors[status],
-        color: 'white',
+        color: 'var(--accent-foreground)',
         border: 'none',
         borderRadius: '24px',
         padding: '10px 18px',

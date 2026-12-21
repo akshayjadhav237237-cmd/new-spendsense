@@ -76,7 +76,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
     <div
       className={cn(
         'group relative rounded-[24px] border p-4 transition-all duration-200',
-        'bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-hairline)] shadow-xs',
+        'bg-[var(--bg-glass)] text-[var(--text-primary)] border-[var(--border-hairline)]',
         isCandidate && 'border-[var(--accent)] bg-[var(--accent-subtle)]',
         status === 'paused' && 'opacity-70 bg-[color-mix(in_oklab,var(--bg-glass)_40%,transparent)]',
         className
@@ -178,7 +178,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
               disabled={isProcessing}
               className={cn(
                 'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 type-caption font-medium rounded-[16px]',
-                'min-h-[44px] cursor-pointer transition-all shadow-xs',
+                'min-h-[44px] cursor-pointer transition-all',
                 'bg-[var(--accent)] text-[var(--accent-foreground)] hover:bg-[color-mix(in_oklab,var(--accent)_90%,transparent)]'
               )}
               aria-label={`Convert ${item.merchant}`}
