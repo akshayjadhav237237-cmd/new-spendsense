@@ -199,7 +199,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
     const opened = await openAppSettings();
     if (!opened) {
       setSettingsHint(
-        'Open your device or browser Settings and grant Microphone permission to SpendSense, or type your expense below.'
+        'Open your device or browser Settings and grant Microphone permission to Sovane, or type your expense below.'
       );
     }
   };

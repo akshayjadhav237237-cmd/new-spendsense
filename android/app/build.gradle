@@ -11,7 +11,7 @@ android {
     namespace "com.spendsense.app"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.spendsense.app"
+        applicationId "com.sovane.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 34

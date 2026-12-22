@@ -1,4 +1,4 @@
-# Publishing SpendSense on Google Play
+# Publishing Sovane on Google Play
 
 Everything needed for the Play Console, in the order you'll need it.
 
@@ -50,7 +50,7 @@ When Console offers **Play App Signing**, accept it. Your keystore becomes the *
 ## 2. Create the app
 
 Play Console → Create app:
-- App name: `SpendSense: Expense Tracker`
+- App name: `Sovane: Expense Tracker`
 - Default language: English (India) – en-IN
 - App or game: App
 - Free or paid: Free
@@ -68,7 +68,7 @@ Play Console → Create app:
 | News app | No |
 | Data safety | See [data-safety.md](data-safety.md). Answer: no data collected or shared |
 | Government app | No |
-| Financial features | SpendSense doesn't provide loans, banking, payments or credit reports. It records money you lent to friends, but it doesn't lend money. Pick the option that matches personal budgeting or expense tracking, or "my app doesn't provide any of these financial features" if nothing fits. Do **not** pick personal loans. |
+| Financial features | Sovane doesn't provide loans, banking, payments or credit reports. It records money you lent to friends, but it doesn't lend money. Pick the option that matches personal budgeting or expense tracking, or "my app doesn't provide any of these financial features" if nothing fits. Do **not** pick personal loans. |
 | Health apps | Not a health app |
 | Advertising ID | No (the app doesn't use it) |
 | Sensitive permissions (SMS) | See [sms-permission-declaration.md](sms-permission-declaration.md) |

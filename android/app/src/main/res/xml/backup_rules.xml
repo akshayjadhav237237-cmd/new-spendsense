@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  SpendSense v2 - Backup Rules for Android < 12 (API 21-30)
+  Sovane v2 - Backup Rules for Android < 12 (API 21-30)
   Ensures unencrypted SQLite databases, private receipts, credentials, and shared preferences cannot be extracted via adb backup.
 -->
 <full-backup-content>

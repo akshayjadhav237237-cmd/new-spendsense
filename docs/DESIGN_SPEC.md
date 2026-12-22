@@ -1,4 +1,4 @@
-# SpendSense v2.2.0 — Design Specification (Apple iOS 26 Liquid Glass + Minimalism)
+# Sovane v2.2.0 — Design Specification (Apple iOS 26 Liquid Glass + Minimalism)
 
 > **v2.5 update:** the palette is now deliberately quiet. Backgrounds are neutral (`#F2F2F6` light, `#0A0A0D` dark) with a faint top highlight instead of coloured washes, the accent is a single muted indigo (`oklch(0.48 0.13 277)` light, `oklch(0.80 0.07 277)` dark), and hero cards are graphite. Cards use `.glass-flat`, bars and sheets use `.glass-strong`. The values below are kept for history; `src/theme/engine.ts` is the source of truth.
 
@@ -11,7 +11,7 @@
 
 ## 1. System Vision & Non-Negotiable Rules
 
-SpendSense v2.2.0 replaces all legacy surfaces, presets, and color palettes with a strictly unified, two-mode **Liquid Glass** architecture.
+Sovane v2.2.0 replaces all legacy surfaces, presets, and color palettes with a strictly unified, two-mode **Liquid Glass** architecture.
 
 ### Non-Negotiable Rules
 1. **Two Modes Only**: **Light** and **Dark**. No AMOLED mode, no presets, no multiple palettes.

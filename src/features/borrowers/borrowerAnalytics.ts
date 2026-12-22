@@ -454,7 +454,7 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
       : 'Often late';
 
   const lines: string[] = [
-    `*SPENDSENSE ACCOUNT STATEMENT*`,
+    `*SOVANE ACCOUNT STATEMENT*`,
     `Generated: ${dateStr}`,
     `----------------------------------------`,
     `*Borrower Details:*`,
@@ -502,7 +502,7 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
 
   lines.push(
     `----------------------------------------`,
-    `Made with SpendSense`
+    `Made with Sovane`
   );
 
   return lines.join('\n');

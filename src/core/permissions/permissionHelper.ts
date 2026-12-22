@@ -174,8 +174,8 @@ export function getPermissionFallback(
         crashed: false,
         deepLinkAvailable: isForever,
         userGuidance: isForever
-          ? 'System notifications disabled. SpendSense operating in quiet mode; budget alerts surfaced via in-app banners without WorkManager crash.'
-          : 'Notifications denied. SpendSense enabled quiet mode with in-app banner alerts; WorkManager safe.',
+          ? 'System notifications disabled. Sovane operating in quiet mode; budget alerts surfaced via in-app banners without WorkManager crash.'
+          : 'Notifications denied. Sovane enabled quiet mode with in-app banner alerts; WorkManager safe.',
       };
   }
 }
@@ -192,21 +192,21 @@ export const PERMISSION_RATIONALES: Record<AppPermissionName, PermissionRational
   sms: {
     title: 'Read bank SMS',
     description:
-      'SpendSense reads the SMS your bank and UPI apps send when money leaves your account, and turns them into expenses.',
+      'Sovane reads the SMS your bank and UPI apps send when money leaves your account, and turns them into expenses.',
     benefits: [
       'Card, UPI and ATM spends show up without typing',
       'Repayments from friends get matched to their loans',
       'Personal chats and OTPs are skipped',
     ],
     privacy:
-      'Messages are read on this phone only. SpendSense has no internet access, so nothing is uploaded or shared.',
+      'Messages are read on this phone only. Sovane has no internet access, so nothing is uploaded or shared.',
   },
   sms_send: {
     title: 'Send reminders',
     description:
       'Reminders open your SMS app or WhatsApp with the message typed in. You press send.',
     benefits: ['You see every message before it goes', 'Edit the wording any time'],
-    privacy: 'SpendSense never sends a text on its own.',
+    privacy: 'Sovane never sends a text on its own.',
   },
   camera: {
     title: 'Camera',

@@ -860,7 +860,7 @@ export function migrateV1ToV2Detailed(v1: V1LocalStorageExport): DetailedV1Migra
     exportedAt: exportTimestamp,
     metadata: {
       version: 2,
-      appName: 'SpendSense v2 (Migrated from v1)',
+      appName: 'Sovane v2 (Migrated from v1)',
       exportTimestamp,
       totalRecords,
       recordCounts: {

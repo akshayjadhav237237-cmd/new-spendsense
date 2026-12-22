@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SpendSense v2.2.0 Light Palette -->
+    <!-- Sovane v2.2.0 Light Palette -->
     <color name="colorPrimary">#1D1D1F</color>
     <color name="colorPrimaryDark">#ECECF0</color>
     <color name="colorAccent">#1C1C22</color>

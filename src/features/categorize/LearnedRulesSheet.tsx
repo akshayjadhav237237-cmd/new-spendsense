@@ -311,7 +311,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
             description={
               searchQuery
                 ? `No merchant rules matched "${searchQuery}".`
-                : 'SpendSense learns how you categorize expenses over time.'
+                : 'Sovane learns how you categorize expenses over time.'
             }
             className="py-8"
           />
@@ -336,7 +336,7 @@ export const LearnedRulesSheet: React.FC<LearnedRulesSheetProps> = ({
         onClose={() => setIsConfirmClearOpen(false)}
         onConfirm={handleClearAll}
         title="Reset all learned rules?"
-        description="SpendSense will forget which merchants go in which category."
+        description="Sovane will forget which merchants go in which category."
         confirmText="Reset"
         isDestructive
       />

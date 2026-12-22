@@ -222,7 +222,7 @@ export async function generateBackupPayload(options?: {
     exportedAt: exportTimestamp,
     metadata: {
       version: 2,
-      appName: 'SpendSense v2',
+      appName: 'Sovane v2',
       exportTimestamp,
       totalRecords,
       recordCounts: {
@@ -272,16 +272,16 @@ export async function generateManifestPayload(): Promise<SpendSenseExportPayload
 
 function sanitizeExportFilename(filename?: string): string {
   const dateStr = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const raw = (filename || `spendsense_backup_${dateStr}.json`)
+  const raw = (filename || `sovane_backup_${dateStr}.json`)
     .split(/[\\/]/)
-    .pop() || `spendsense_backup_${dateStr}.json`;
+    .pop() || `sovane_backup_${dateStr}.json`;
   const dotIdx = raw.lastIndexOf('.');
   const rawStem = dotIdx > 0 ? raw.slice(0, dotIdx) : raw;
   const safeStem =
     rawStem
       .trim()
       .replace(/[^a-zA-Z0-9_-]+/g, '_')
-      .replace(/^_+|_+$/g, '') || `spendsense_backup_${dateStr}`;
+      .replace(/^_+|_+$/g, '') || `sovane_backup_${dateStr}`;
   return `${safeStem}.json`;
 }
 
@@ -416,10 +416,10 @@ export async function exportAllData(options?: {
                     : writeUtf8FileSafe(filesystem, `backups/${filename}`, Directory.Data, jsonString)
               );
           await sharePlugin.share({
-            title: 'SpendSense data backup',
-            text: `SpendSense JSON backup (${formatBytes(sizeInBytes)})`,
+            title: 'Sovane data backup',
+            text: `Sovane JSON backup (${formatBytes(sizeInBytes)})`,
             files: [shareUri],
-            dialogTitle: 'Export SpendSense Backup',
+            dialogTitle: 'Export Sovane Backup',
           });
           shared = true;
         } catch (shareErr: any) {
@@ -464,8 +464,8 @@ export async function exportAllData(options?: {
       if (navShare.canShare({ files: [file] })) {
         try {
           await navShare.share({
-            title: 'SpendSense data backup',
-            text: `SpendSense JSON backup (${formatBytes(sizeInBytes)})`,
+            title: 'Sovane data backup',
+            text: `Sovane JSON backup (${formatBytes(sizeInBytes)})`,
             files: [file],
           });
           toast.success(`Exported ${filename} (${formatBytes(sizeInBytes)})`);
@@ -675,7 +675,7 @@ export function validateBackupPayload(
   }
 
   if (Array.isArray(raw)) {
-    return { isValid: false, error: 'Backup file is an array, expected a SpendSense backup object.' };
+    return { isValid: false, error: 'Backup file is an array, expected a Sovane backup object.' };
   }
 
   const rawRecord = raw as Record<string, unknown>;
@@ -697,14 +697,14 @@ export function validateBackupPayload(
   if (typeof rawVersion === 'number' && rawVersion !== 1 && rawVersion !== 2) {
     return {
       isValid: false,
-      error: `Unsupported backup format version "${rawVersion}" (top-level keys: ${topKeys.join(', ') || 'none'}). Update SpendSense or share this header with app diagnostics.`,
+      error: `Unsupported backup format version "${rawVersion}" (top-level keys: ${topKeys.join(', ') || 'none'}). Update Sovane or share this header with app diagnostics.`,
     };
   }
 
   if (!payload.data || typeof payload.data !== 'object' || Array.isArray(payload.data)) {
     return {
       isValid: false,
-      error: `Unrecognized backup format (keys found: ${topKeys.join(', ') || 'none'}). Expected SpendSense v2 "data" tables or v1 keys ("ss_expenses", "ss_lendings", "ss_settings"). Send the version and top-level key names if troubleshooting an older export.`,
+      error: `Unrecognized backup format (keys found: ${topKeys.join(', ') || 'none'}). Expected Sovane v2 "data" tables or v1 keys ("ss_expenses", "ss_lendings", "ss_settings"). Send the version and top-level key names if troubleshooting an older export.`,
     };
   }
 
@@ -733,7 +733,7 @@ export function validateBackupPayload(
   if (!hasRecognizedSignature && !hasAnyKnownTable) {
     return {
       isValid: false,
-      error: `Unrecognized backup structure (keys: ${topKeys.join(', ') || 'none'}). This file does not appear to be a valid SpendSense backup.`,
+      error: `Unrecognized backup structure (keys: ${topKeys.join(', ') || 'none'}). This file does not appear to be a valid Sovane backup.`,
     };
   }
 
@@ -1487,7 +1487,7 @@ export async function exportExpensesCsv(): Promise<{ filename: string; count: nu
   const csvContent = [header, ...lines].join('\r\n');
   const size = getUtf8ByteLength(csvContent);
   const stamp = new Date().toISOString().slice(0, 10);
-  const filename = `spendsense_expenses_${stamp}.csv`;
+  const filename = `sovane_expenses_${stamp}.csv`;
 
   if (Capacitor.isNativePlatform()) {
     const sharePlugin = (Capacitor as any).Plugins?.Share ?? Share;
@@ -1500,8 +1500,8 @@ export async function exportExpensesCsv(): Promise<{ filename: string; count: nu
     if (sharePlugin && typeof sharePlugin.share === 'function') {
       try {
         await sharePlugin.share({
-          title: 'SpendSense expenses CSV',
-          text: `SpendSense expenses spreadsheet (${rows.length} expenses)`,
+          title: 'Sovane expenses CSV',
+          text: `Sovane expenses spreadsheet (${rows.length} expenses)`,
           files: [savedUri],
           dialogTitle: 'Export expenses CSV',
         });

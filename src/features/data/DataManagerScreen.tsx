@@ -202,13 +202,13 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     try {
       parsed = JSON.parse(text);
     } catch {
-      toast.error("That file isn't a SpendSense backup.");
+      toast.error("That file isn't a Sovane backup.");
       return;
     }
 
     const baseValidation = validateBackupPayload(parsed);
     if (!baseValidation.isValid || !baseValidation.payload || !baseValidation.summary) {
-      toast.error("That file isn't a valid SpendSense backup.");
+      toast.error("That file isn't a valid Sovane backup.");
       return;
     }
 
@@ -384,7 +384,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     });
     try {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      const filename = `spendsense_backup_${stamp}.json`;
+      const filename = `sovane_backup_${stamp}.json`;
       const savedPath = await exportBackupToDeviceFolder(filename, undefined, {
         pretty: true,
         allowShareFallback: true,
@@ -417,7 +417,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
         message: 'Opening share sheet...',
       });
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      const filename = `spendsense_backup_${stamp}.json`;
+      const filename = `sovane_backup_${stamp}.json`;
       await shareBackupToDevice(filename, JSON.stringify(payload, null, 2));
       setOperationProgress({
         stage: 'complete',

@@ -1,6 +1,6 @@
-# Contributing to SpendSense
+# Contributing to Sovane
 
-Thank you for helping improve SpendSense! All contributions must uphold our two core invariants: **100% offline privacy** and the **Liquid Glass neutral design system**.
+Thank you for helping improve Sovane! All contributions must uphold our two core invariants: **100% offline privacy** and the **Liquid Glass neutral design system**.
 
 ## Development Setup
 

@@ -3,7 +3,7 @@
     android:height="16dp"
     android:viewportWidth="16"
     android:viewportHeight="16">
-    <!-- SpendSense Neutral Rupee Line Glyph -->
+    <!-- Sovane Neutral Rupee Line Glyph -->
     <path
         android:strokeWidth="1.5"
         android:strokeColor="@color/widget_text_title"

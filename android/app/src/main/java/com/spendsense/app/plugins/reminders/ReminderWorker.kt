@@ -14,7 +14,7 @@ class ReminderWorker(
 ) : Worker(context, workerParams) {
 
     override fun doWork(): Result {
-        // Backups are made by the app itself (JSON files in Documents/SpendSenseBackups, which the
+        // Backups are made by the app itself (JSON files in Documents/SovaneBackups, which the
         // Backups screen can list and restore). This worker used to also copy the raw database file
         // into public storage: that copy was unreadable by the app, failed under scoped storage,
         // and left an unprotected copy of the data where other apps could see it, so it was removed.

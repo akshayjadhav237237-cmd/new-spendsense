@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /**
- * SpendSense v2 — Version Bump Script
+ * Sovane v2 — Version Bump Script
  * Usage:
  *   npx tsx scripts/bump-version.ts [patch|minor|major]
  *
@@ -63,12 +63,12 @@ fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf-8');
 // Update src/core/version.ts if present
 const versionTsPath = path.resolve(process.cwd(), 'src/core/version.ts');
 if (fs.existsSync(versionTsPath)) {
-  const versionTs = `/**\n * SpendSense v2 - Canonical App Version Metadata (synced by scripts/bump-version.ts)\n */\nexport const APP_VERSION = '${newVersionName}';\nexport const APP_VERSION_CODE = ${newVersionCode};\n`;
+  const versionTs = `/**\n * Sovane v2 - Canonical App Version Metadata (synced by scripts/bump-version.ts)\n */\nexport const APP_VERSION = '${newVersionName}';\nexport const APP_VERSION_CODE = ${newVersionCode};\n`;
   fs.writeFileSync(versionTsPath, versionTs, 'utf-8');
 }
 
 console.log('======================================================');
-console.log(`SpendSense Version Successfully Bumped!`);
+console.log(`Sovane Version Successfully Bumped!`);
 console.log(`Version Name : ${currentVersionName} -> ${newVersionName}`);
 console.log(`Version Code : ${currentVersionCode} -> ${newVersionCode}`);
 console.log('======================================================');

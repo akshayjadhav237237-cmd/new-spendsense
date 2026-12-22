@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > **DO NOT LOSE OR DELETE THE RELEASE KEYSTORE (`spendsense-release.jks`).**  
-> In the Android ecosystem, applications are uniquely identified by the combination of their Application ID (`com.spendsense.app`) and their **signing key fingerprint**.  
+> In the Android ecosystem, applications are uniquely identified by the combination of their Application ID (`com.sovane.app`) and their **signing key fingerprint**.  
 > If this keystore or its passwords are lost, **YOU CAN NEVER UPDATE SPENDSENSE OVER AN EXISTING INSTALL**. Users would be forced to uninstall the existing app—permanently destroying their local SQLite database, settings, and receipts—before they can install a newly signed APK.
 
 ---
@@ -12,7 +12,7 @@
 - **File**: `spendsense-release.jks` *(stored outside the Git repository; path configured in `android/keystore.properties`)*
 - **Key Algorithm**: RSA 4096-bit
 - **Certificate Validity**: 10,000 days (expires ~April 2054)
-- **Certificate Subject**: `CN=SpendSense Release, OU=Engineering, O=SpendSense, L=Bengaluru, ST=Karnataka, C=IN`
+- **Certificate Subject**: `CN=Sovane Release, OU=Engineering, O=Sovane, L=Bengaluru, ST=Karnataka, C=IN`
 - **Key Alias**: `spendsense`
 - **Configuration File**: `android/keystore.properties` *(Excluded from version control via `.gitignore`)*
 
@@ -24,7 +24,7 @@ As required for production release governance, this keystore **MUST** be backed 
 
 1. **Encrypted Cold Storage Backup (Primary)**:
    - Copy `spendsense-release.jks` and `keystore.properties` to an encrypted, write-protected USB drive or hardware vault.
-   - Label: `SpendSense Release Signing Key 2026 (DO NOT OVERWRITE)`.
+   - Label: `Sovane Release Signing Key 2026 (DO NOT OVERWRITE)`.
 
 2. **Secure Key Vault / Password Manager (Secondary)**:
    - Base64 encode the `.jks` file or attach it as a secure file attachment inside an encrypted password vault (e.g., 1Password, Bitwarden, or KeePassXC).

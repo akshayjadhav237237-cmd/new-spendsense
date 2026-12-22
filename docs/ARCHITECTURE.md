@@ -1,4 +1,4 @@
-# SpendSense v2 — System Architecture & Technical Specifications
+# Sovane v2 — System Architecture & Technical Specifications
 
 > **Version**: 2.0.0  
 > **Platform**: Native Android (Capacitor 7 + API 34 Native SQLite) & Web/PWA  
@@ -21,7 +21,7 @@
 
 ## 1. Architectural Overview & Principles
 
-SpendSense v2 is engineered as a **local-first, zero-cloud personal financial management system**. The system is designed around five core technical invariants:
+Sovane v2 is engineered as a **local-first, zero-cloud personal financial management system**. The system is designed around five core technical invariants:
 
 1. **Deterministic Data Durability (ACID)**: Financial transactions must never corrupt or vanish. All mutations execute inside atomic transactions backed by SQLite Write-Ahead Logging (`WAL`).
 2. **Hard Offline Boundary**: The application manifest explicitly eliminates the `android.permission.INTERNET` permission, guaranteeing that neither core code nor native plugins can physically establish network connections.
@@ -33,7 +33,7 @@ SpendSense v2 is engineered as a **local-first, zero-cloud personal financial ma
 
 ## 2. Layered System Architecture
 
-SpendSense is organized into four distinct operational layers:
+Sovane is organized into four distinct operational layers:
 
 ```mermaid
 flowchart TD
@@ -94,7 +94,7 @@ flowchart TD
 
 ## 3. Relational Database Schema (Mermaid ERD)
 
-The SpendSense SQLite database consists of 11 core tables modeling financial records, accounts, loans, receipts, recurring schedules, and offline chat sessions:
+The Sovane SQLite database consists of 11 core tables modeling financial records, accounts, loans, receipts, recurring schedules, and offline chat sessions:
 
 ```mermaid
 erDiagram
@@ -237,7 +237,7 @@ erDiagram
 
 ## 4. Data Layer, Event Bus & Mutation Flow
 
-SpendSense eliminates stale state and race conditions through an integrated mutation pipeline:
+Sovane eliminates stale state and race conditions through an integrated mutation pipeline:
 
 ```mermaid
 sequenceDiagram
@@ -266,7 +266,7 @@ sequenceDiagram
 
 ### The Canonical Lending Status Boundary
 
-A key architectural pattern in SpendSense is the clean separation of **Database Status** and **UI Display Status**:
+A key architectural pattern in Sovane is the clean separation of **Database Status** and **UI Display Status**:
 
 | Conceptual State | Database Status (`lendings.status`) | UI Display Status | Visual Badge |
 |---|---|---|---|
@@ -281,7 +281,7 @@ This separation ensures that SQLite queries remain index-accelerated and simple 
 
 ## 5. Quick-Add Native Staging Queue & Drain Protocol
 
-To allow zero-latency expense logging from the **Android Home Screen AppWidget** and the **Notification Shade RemoteInput**, SpendSense uses an out-of-process staging architecture.
+To allow zero-latency expense logging from the **Android Home Screen AppWidget** and the **Notification Shade RemoteInput**, Sovane uses an out-of-process staging architecture.
 
 Because Android background receivers run outside the WebView process, they cannot directly invoke the JavaScript SQLite bridge. Instead, they utilize an atomic `SharedPreferences` staging queue:
 
@@ -321,7 +321,7 @@ sequenceDiagram
 
 ## 6. Dynamic Theme Engine & Token Pipeline
 
-SpendSense v2 implements a token-only visual hierarchy driven by CSS variables injected directly into `:root`:
+Sovane v2 implements a token-only visual hierarchy driven by CSS variables injected directly into `:root`:
 
 ```
 Theme Matrix: Surface (3) × Palette (7) × Mode (4) = 84 Total Permutations
@@ -398,7 +398,7 @@ By decoupling receipt binaries into a content-addressable pool:
 
 ## 8. Cross-Boundary Security & Privacy Invariants
 
-SpendSense implements strict defense-in-depth security invariants across all native and web boundaries:
+Sovane implements strict defense-in-depth security invariants across all native and web boundaries:
 
 1. **Linux Kernel Sandbox**: The Android OS enforces network isolation via UID rules. With `android.permission.INTERNET` removed from the manifest, socket creation is physically prohibited.
 2. **Ephemeral SMS Processing**: Raw SMS strings are received in-memory by `SmsReceiver.kt`, processed by regex tokenizers, and discarded. Only structured financial tokens are written to persistent storage.

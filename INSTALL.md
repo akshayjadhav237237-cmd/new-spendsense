@@ -1,12 +1,12 @@
-# SpendSense v2 — Installation & Setup Guide
+# Sovane v2 — Installation & Setup Guide
 
-This guide covers installing, sideloading, and configuring **SpendSense v2** on Android devices.
+This guide covers installing, sideloading, and configuring **Sovane v2** on Android devices.
 
 ---
 
 ## Table of Contents
 
-1. [Why SpendSense is Sideloaded (The SMS & Offline Policy)](#1-why-spendsense-is-sideloaded-the-sms--offline-policy)
+1. [Why Sovane is Sideloaded (The SMS & Offline Policy)](#1-why-sovane-is-sideloaded-the-sms--offline-policy)
 2. [Prerequisites & System Requirements](#2-prerequisites--system-requirements)
 3. [Method 1: Direct APK Sideloading (Recommended for Users)](#3-method-1-direct-apk-sideloading-recommended-for-users)
 4. [Method 2: Command-Line Installation via ADB (Developers & Power Users)](#4-method-2-command-line-installation-via-adb-developers--power-users)
@@ -16,17 +16,17 @@ This guide covers installing, sideloading, and configuring **SpendSense v2** on 
 
 ---
 
-## 1. Why SpendSense is Sideloaded (The SMS & Offline Policy)
+## 1. Why Sovane is Sideloaded (The SMS & Offline Policy)
 
 Google Play Store policies strictly regulate the `READ_SMS` and `RECEIVE_SMS` permission group:
 - Google Play restricts access to SMS permissions **exclusively to applications registered as the user's default SMS handler** (such as Google Messages or Samsung Messages).
-- SpendSense is an offline-first **personal finance tracker**, not a general SMS messaging client. Under Play Store rules, personal finance apps cannot request `READ_SMS`, forcing them to abandon automatic bank SMS parsing or rely on cloud aggregators that compromise privacy.
+- Sovane is an offline-first **personal finance tracker**, not a general SMS messaging client. Under Play Store rules, personal finance apps cannot request `READ_SMS`, forcing them to abandon automatic bank SMS parsing or rely on cloud aggregators that compromise privacy.
 
-To preserve **local bank SMS parsing across 14 Indian banks** without ever accessing the internet, SpendSense v2 is distributed directly via **APK sideloading and GitHub Releases**.
+To preserve **local bank SMS parsing across 14 Indian banks** without ever accessing the internet, Sovane v2 is distributed directly via **APK sideloading and GitHub Releases**.
 
 > [!IMPORTANT]
 > **Complete Network Isolation Guarantee**:  
-> SpendSense removes the `android.permission.INTERNET` permission in its manifest (`tools:node="remove"`). Even with SMS access granted, the Android OS kernel physically blocks SpendSense from connecting to the internet. Your SMS messages, OTPs, and financial data cannot leave your phone.
+> Sovane removes the `android.permission.INTERNET` permission in its manifest (`tools:node="remove"`). Even with SMS access granted, the Android OS kernel physically blocks Sovane from connecting to the internet. Your SMS messages, OTPs, and financial data cannot leave your phone.
 
 ---
 
@@ -44,14 +44,14 @@ To preserve **local bank SMS parsing across 14 Indian banks** without ever acces
 
 ## 3. Method 1: Direct APK Sideloading (Recommended for Users)
 
-Follow these steps to download and install SpendSense directly onto your Android device.
+Follow these steps to download and install Sovane directly onto your Android device.
 
 ### Step 1: Download the Release APK
-1. Visit the [SpendSense GitHub Releases](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases) page on your Android phone's browser (e.g., Chrome or Firefox).
+1. Visit the [Sovane GitHub Releases](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases) page on your Android phone's browser (e.g., Chrome or Firefox).
 2. Download the latest release asset:
-   - For most modern phones: `spendsense-2.4.0-arm64-v8a.apk`
-   - For legacy 32-bit ARM phones: `spendsense-2.4.0-armeabi-v7a.apk`
-   - If unsure of your device architecture: `spendsense-2.4.0-universal.apk`
+   - For most modern phones: `sovane-2.4.0-arm64-v8a.apk`
+   - For legacy 32-bit ARM phones: `sovane-2.4.0-armeabi-v7a.apk`
+   - If unsure of your device architecture: `sovane-2.4.0-universal.apk`
 
 ### Step 2: Allow Installation of Unknown Apps
 Android requires you to grant permission to the app downloading the APK (e.g., Chrome or your File Manager):
@@ -71,7 +71,7 @@ Android requires you to grant permission to the app downloading the APK (e.g., C
 2. If Google Play Protect shows a dialog stating *"Unrecognized app"* or *"Blocked by Play Protect"*:
    - Tap **More details**.
    - Tap **Install anyway**.
-   - *Explanation*: This prompt appears for all self-signed APKs that are distributed outside the Google Play Store. SpendSense's source code is 100% open, and the APK has no internet access capability.
+   - *Explanation*: This prompt appears for all self-signed APKs that are distributed outside the Google Play Store. Sovane's source code is 100% open, and the APK has no internet access capability.
 3. Once installation completes, tap **Open**.
 
 ---
@@ -108,24 +108,24 @@ Navigate to the directory containing the built or downloaded APK:
 
 ```powershell
 # For the universal APK:
-adb install -r release/spendsense-2.4.0-universal.apk
+adb install -r release/sovane-2.4.0-universal.apk
 
 # Or for the optimized ARM64 APK:
-adb install -r release/spendsense-2.4.0-arm64-v8a.apk
+adb install -r release/sovane-2.4.0-arm64-v8a.apk
 ```
 
 The `-r` flag reinstalls the application while preserving existing local user data and SQLite databases.
 
 ### Step 4: Launch the App via ADB
 ```bash
-adb shell am start -n com.spendsense.app/.MainActivity
+adb shell am start -n com.sovane.app/com.spendsense.app.MainActivity
 ```
 
 ---
 
 ## 5. First-Run Walkthrough & Permission Setup
 
-SpendSense follows an **explain-first permission philosophy**. When you launch the app for the first time, no system permission dialogs will interrupt you. Instead, you can explore the dashboard immediately.
+Sovane follows an **explain-first permission philosophy**. When you launch the app for the first time, no system permission dialogs will interrupt you. Instead, you can explore the dashboard immediately.
 
 Permissions are requested **contextually** only when you trigger a native feature.
 
@@ -133,7 +133,7 @@ Permissions are requested **contextually** only when you trigger a native featur
 flowchart TD
     A[User Triggers Native Feature<br/>e.g., Scan SMS or Snap Receipt] --> B{Permission Already Granted?}
     B -->|Yes| C[Execute Native Feature]
-    B -->|No| D[Show SpendSense Rationale Modal<br/>Explains Why, Benefits & Offline Guarantee]
+    B -->|No| D[Show Sovane Rationale Modal<br/>Explains Why, Benefits & Offline Guarantee]
     D --> E{User Decision}
     E -->|Not Now| F[Graceful Degradation Fallback<br/>Manual Input / Gallery / In-App Alert]
     E -->|Allow| G[Show Android System Dialog]
@@ -145,7 +145,7 @@ flowchart TD
 
 ### 1. SMS Auto-Read Permission (`READ_SMS` & `RECEIVE_SMS`)
 - **When requested**: Tapping **Scan SMS Inbox** in the SMS Inbox tab, or enabling **Auto-detect SMS** in Settings.
-- **Rationale Modal**: Informs you that SpendSense only analyzes financial transaction alerts from 14 recognized Indian banks.
+- **Rationale Modal**: Informs you that Sovane only analyzes financial transaction alerts from 14 recognized Indian banks.
 - **Safety**: Emphasizes that OTPs are ignored, personal texts are disregarded, and zero data leaves the device.
 
 ### 2. Camera Permission (`CAMERA`)
@@ -165,15 +165,15 @@ flowchart TD
 
 ## 6. Zero-Permission Operation (Graceful Degradation)
 
-SpendSense v2 is engineered so that **every core capability remains 100% operational even if you deny all Android permissions**.
+Sovane v2 is engineered so that **every core capability remains 100% operational even if you deny all Android permissions**.
 
-| Feature | If Permission Denied | SpendSense Fallback Flow |
+| Feature | If Permission Denied | Sovane Fallback Flow |
 |---|---|---|
 | **Expense Logging** | Deny `READ_SMS` | Use the quick manual expense form (`+` FAB button) or the Home Screen AppWidget. |
 | **Receipt Tracking** | Deny `CAMERA` | Tap **Pick from Gallery** to choose an existing image, or record expenses without an attached photo. |
 | **Voice Logging** | Deny `RECORD_AUDIO` | Use the standard keyboard input or the local Chat query view. |
-| **Loan Reminders** | No permission needed | Tap **Remind**: SpendSense opens your SMS app or WhatsApp with the message written, or copies it. You press send. |
-| **Due Date Alerts** | Deny `POST_NOTIFICATIONS` | SpendSense switches to **Quiet Mode**: overdue reminders and budget warnings appear as subtle in-app banners when you open the app. |
+| **Loan Reminders** | No permission needed | Tap **Remind**: Sovane opens your SMS app or WhatsApp with the message written, or copies it. You press send. |
+| **Due Date Alerts** | Deny `POST_NOTIFICATIONS` | Sovane switches to **Quiet Mode**: overdue reminders and budget warnings appear as subtle in-app banners when you open the app. |
 
 ---
 
@@ -181,18 +181,18 @@ SpendSense v2 is engineered so that **every core capability remains 100% operati
 
 ### Q: Why does Android say "App not installed" when installing the APK?
 - **Cause 1**: An older development build with an incompatible signing key is already installed. Uninstall the previous version before installing the new release (ensure you have exported your data first if upgrading from v1).
-- **Cause 2**: Architecture mismatch. If you downloaded an `arm64-v8a` APK on a 32-bit device, download `spendsense-2.4.0-universal.apk` instead.
+- **Cause 2**: Architecture mismatch. If you downloaded an `arm64-v8a` APK on a 32-bit device, download `sovane-2.4.0-universal.apk` instead.
 - **Cause 3**: Insufficient storage. Ensure at least 150 MB of free internal storage is available.
 
 ### Q: How do I re-enable a permission if I selected "Don't ask again"?
-1. Open Android **Settings** &rarr; **Apps** &rarr; **SpendSense**.
+1. Open Android **Settings** &rarr; **Apps** &rarr; **Sovane**.
 2. Tap **Permissions**.
 3. Select the desired permission (e.g., **SMS**, **Camera**, or **Microphone**) and set it to **Allow**.
-4. In SpendSense, the app immediately detects the permission update and enables the feature.
+4. In Sovane, the app immediately detects the permission update and enables the feature.
 
 ### Q: Will updating the app erase my financial records?
-- **No.** Android retains private app databases and file storage during updates as long as the application package name (`com.spendsense.app`) and signing key match.
+- **No.** Android retains private app databases and file storage during updates as long as the application package name (`com.sovane.app`) and signing key match.
 - As a best practice, create a backup snapshot before upgrading: navigate to **Settings** &rarr; **Data Management** &rarr; **Export Backup JSON**.
 
-### Q: Does SpendSense contain any tracking or ads?
-- **Zero.** SpendSense has no advertising frameworks, no tracking SDKs, and no telemetry. You can verify this by inspecting the source code or checking that the `android.permission.INTERNET` permission is absent from the APK.
+### Q: Does Sovane contain any tracking or ads?
+- **Zero.** Sovane has no advertising frameworks, no tracking SDKs, and no telemetry. You can verify this by inspecting the source code or checking that the `android.permission.INTERNET` permission is absent from the APK.

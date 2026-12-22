@@ -45,7 +45,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenThemeSettings, cla
       <div className="min-w-0 flex-1">
         <p className="truncate type-caption text-[var(--text-tertiary)]">{today}</p>
         <h1 className="truncate type-headline font-semibold leading-tight text-[var(--text-primary)]">
-          {firstName ? `Hi, ${firstName}` : 'SpendSense'}
+          {firstName ? `Hi, ${firstName}` : 'Sovane'}
         </h1>
       </div>
 

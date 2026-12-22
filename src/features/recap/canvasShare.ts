@@ -134,7 +134,7 @@ export function renderRecapToCanvas(
   ctx.fillStyle = palette.text;
   ctx.font = `700 16px ${FONT_FAMILY}`;
   ctx.textAlign = 'center';
-  ctx.fillText('SPENDSENSE', margin + 40 + 75, margin + 48 + 25);
+  ctx.fillText('SOVANE', margin + 40 + 75, margin + 48 + 25);
 
   // Date range pill right aligned
   const dateStr = recap.dateRangeFormatted;
@@ -368,7 +368,7 @@ export function renderRecapToCanvas(
   ctx.globalAlpha = 0.45;
   ctx.font = `400 16px ${FONT_FAMILY}`;
   ctx.textAlign = 'center';
-  ctx.fillText('Made with SpendSense', width / 2, footerY);
+  ctx.fillText('Made with Sovane', width / 2, footerY);
   ctx.restore();
 
   return canvas;
@@ -448,15 +448,15 @@ export async function shareRecapImage(
   runtime?: RecapShareRuntime,
   _appearance: 'light' | 'dark' = 'light'
 ): Promise<RecapShareResult> {
-  const shareTitle = 'SpendSense weekly recap';
+  const shareTitle = 'Sovane weekly recap';
   const streakUnit = recap.streakCount === 1 ? 'day' : 'days';
-  const shareText = `My SpendSense weekly recap: Spent ${formatINR(recap.thisWeekTotal, { showDecimals: false })} (${recap.percentageChange >= 0 ? '+' : ''}${recap.percentageChange}% vs last week). Logging streak: ${recap.streakCount} ${streakUnit}.`;
+  const shareText = `My Sovane weekly recap: Spent ${formatINR(recap.thisWeekTotal, { showDecimals: false })} (${recap.percentageChange >= 0 ? '+' : ''}${recap.percentageChange}% vs last week). Logging streak: ${recap.streakCount} ${streakUnit}.`;
 
   const safeEndDate = String(recap.endDate || 'recap')
     .trim()
     .replace(/[^a-zA-Z0-9_-]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'recap';
-  const fileName = `spendsense-weekly-recap-${safeEndDate}.png`;
+  const fileName = `sovane-weekly-recap-${safeEndDate}.png`;
 
   const isNative = runtime?.isNativePlatform
     ? runtime.isNativePlatform()

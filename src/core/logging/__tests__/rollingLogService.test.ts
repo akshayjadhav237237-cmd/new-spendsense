@@ -66,7 +66,7 @@ async function runTests() {
 
   // Test 3: Compile export logs
   const compiled = await compileExportLogs();
-  assert(compiled.includes('SpendSense Diagnostic & Crash Logs'), 'Compiled export has standard header');
+  assert(compiled.includes('Sovane Diagnostic & Crash Logs'), 'Compiled export has standard header');
   assert(compiled.includes('ERROR_BOUNDARY'), 'Compiled export contains ERROR_BOUNDARY log');
   assert(compiled.includes('PLUGIN_OCR'), 'Compiled export contains PLUGIN_OCR log');
   assert(compiled.includes('[AMOUNT REDACTED]'), 'Compiled export redacts PII');

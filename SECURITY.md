@@ -2,7 +2,7 @@
 
 ## Architectural Privacy & Offline Guarantee
 
-SpendSense is engineered to operate with **zero network access**:
+Sovane is engineered to operate with **zero network access**:
 
 - `android.permission.INTERNET` is explicitly removed in `android/app/src/main/AndroidManifest.xml` using `tools:node="remove"`, verified with `aapt dump badging` on every release APK.
 - All SMS parsing, ML Kit receipt OCR, speech processing, and SQLite storage execute exclusively on the user's device.

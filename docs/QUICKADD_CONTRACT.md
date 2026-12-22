@@ -1,4 +1,4 @@
-# SpendSense v2 — Quick-Add Queue Contract
+# Sovane v2 — Quick-Add Queue Contract
 
 ## 1. Overview
 The Quick-Add Queue allows zero-latency expense logging from outside the main React WebView — specifically from the Android Home Screen AppWidget and the persistent Quick-Add notification with RemoteInput.

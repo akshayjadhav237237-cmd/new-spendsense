@@ -1,7 +1,7 @@
-# SpendSense v2 — Motion & Animation Specification (Wave 3)
+# Sovane v2 — Motion & Animation Specification (Wave 3)
 
 ## 1. Core Motion Philosophy
-SpendSense v2 adheres to a refined, tactile physics model inspired by iOS Liquid Glass and physical spring dynamics:
+Sovane v2 adheres to a refined, tactile physics model inspired by iOS Liquid Glass and physical spring dynamics:
 - **Instant intent, fluid follow-through**: Micro-interactions start instantly (<10ms input lag), while spring dynamics handle deceleration naturally.
 - **Physical plausibility**: Interactive elements have mass, damping, and stiffness; they never teleport abruptly nor oscillate unnaturally.
 - **Respect for accessibility**: All animations query `prefers-reduced-motion`. When enabled, spatial translations and scale bounces are immediately converted to subtle cross-fades (`opacity` only, 150ms) or rendered statically.

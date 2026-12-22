@@ -77,7 +77,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
                   Something's wrong with your data
                 </span>
                 <h2 id="integrity-modal-title" className="type-title !font-bold text-[var(--text-primary)] mt-1 leading-tight">
-                  SpendSense couldn't read part of your data
+                  Sovane couldn't read part of your data
                 </h2>
               </div>
             </div>

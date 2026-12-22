@@ -206,7 +206,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
     try {
       setIsSaving(true);
       const where = await exportReceiptToDevice(receipt);
-      toast.success(where && where.includes('/') && !where.startsWith('blob:') && !where.includes('://') ? `Saved to ${where}` : 'Saved to Downloads/SpendSense');
+      toast.success(where && where.includes('/') && !where.startsWith('blob:') && !where.includes('://') ? `Saved to ${where}` : 'Saved to Downloads/Sovane');
     } catch (err) {
       void logError('APP', err, { where: 'ReceiptViewer.handleSaveToDevice' });
       toast.error("Couldn't save receipt");
@@ -285,7 +285,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
   const handleOpenSettings = async () => {
     const opened = await openReceiptPermissionSettings();
     if (!opened) {
-      toast.info('Turn it on in Android Settings > Apps > SpendSense > permissions.');
+      toast.info('Turn it on in Android Settings > Apps > Sovane > permissions.');
     }
   };
 

@@ -71,7 +71,7 @@ async function buildSeededReceiptJpeg(merchant: string, amount: number, receiptN
         ctx.fillText(`INR ${amount}`, 320, 320);
         ctx.fillStyle = '#71717A';
         ctx.font = '15px sans-serif';
-        ctx.fillText('SpendSense Receipt Copy', 40, 560);
+        ctx.fillText('Sovane Receipt Copy', 40, 560);
         const blob = await new Promise<Blob>((resolve, reject) => {
           canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob null'))), 'image/jpeg', 0.8);
         });

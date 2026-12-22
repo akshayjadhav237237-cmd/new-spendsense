@@ -1,4 +1,4 @@
-# SpendSense
+# Sovane
 
 [![CI](https://github.com/akshayjadhav237237-cmd/new-spendsense/actions/workflows/ci.yml/badge.svg)](https://github.com/akshayjadhav237237-cmd/new-spendsense/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -23,12 +23,12 @@
   <summary>View Full 10-Screen Showcase (Light &amp; Dark Synthetic Mockups) + Browser Recording Walkthrough GIF</summary>
 
   <p align="center">
-    <img src="docs/showcase/mockup-light-row.png" alt="SpendSense Light Mode Showcase (synthetic mockup)" width="100%" />
-    <img src="docs/showcase/mockup-dark-row.png" alt="SpendSense Dark Mode Showcase (synthetic mockup)" width="100%" />
+    <img src="docs/showcase/mockup-light-row.png" alt="Sovane Light Mode Showcase (synthetic mockup)" width="100%" />
+    <img src="docs/showcase/mockup-dark-row.png" alt="Sovane Dark Mode Showcase (synthetic mockup)" width="100%" />
   </p>
 
   <p align="center">
-    <img src="docs/showcase/spendsense-demo.gif" alt="SpendSense Walkthrough Demo (browser recording)" width="280" />
+    <img src="docs/showcase/spendsense-demo.gif" alt="Sovane Walkthrough Demo (browser recording)" width="280" />
   </p>
 
 </details>
@@ -78,12 +78,12 @@
 ## Install on Android (Sideloading)
 
 1. Download the latest APK from the [Releases page](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases):
-   - **`spendsense-2.13.1-arm64-v8a.apk`** — Modern 64-bit Android phones *(Recommended)*
-   - **`spendsense-2.13.1-armeabi-v7a.apk`** — Legacy 32-bit ARM devices
-   - **`spendsense-2.13.1-universal.apk`** — Universal build (all ABIs & x86_64)
+   - **`sovane-2.13.1-arm64-v8a.apk`** — Modern 64-bit Android phones *(Recommended)*
+   - **`sovane-2.13.1-armeabi-v7a.apk`** — Legacy 32-bit ARM devices
+   - **`sovane-2.13.1-universal.apk`** — Universal build (all ABIs & x86_64)
 2. Verify its SHA-256 hash against [release/SHA256SUMS.txt](release/SHA256SUMS.txt):
    ```powershell
-   Get-FileHash release\spendsense-2.13.1-arm64-v8a.apk -Algorithm SHA256
+   Get-FileHash release\sovane-2.13.1-arm64-v8a.apk -Algorithm SHA256
    ```
 3. Open the `.apk` on your phone, allow installs from your browser/file manager if prompted, and tap **Install**.
 
@@ -109,7 +109,7 @@ npm run lint
 npm run build
 npx cap sync android
 
-# 4. Assemble APK (debug build uses com.spendsense.app.dev and requires no release keystore)
+# 4. Assemble APK (debug build uses com.sovane.app.dev and requires no release keystore)
 cd android
 .\gradlew.bat assembleDebug
 # Output: android\app\build\outputs\apk\debug\

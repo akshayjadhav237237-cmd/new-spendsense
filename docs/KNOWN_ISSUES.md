@@ -1,4 +1,4 @@
-# SpendSense v2 — Known Issues, Operational Notes & Future Roadmap
+# Sovane v2 — Known Issues, Operational Notes & Future Roadmap
 
 **Version**: 2.6.0 (`versionCode 19`)  
 **Date**: December 2026  
@@ -36,7 +36,7 @@ Because no USB phone or emulator was attached during final `v2.3.0` packaging, t
 - Uneven bill splits assign the integer remainder paise deterministically to `USER_BORROWER_ID` so $\sum \text{participant\_shares} = \text{expense\_total}$ holds with zero float drift.
 
 ### 2.5 Voice Recognition Language Pack Requirement
-- Android's native `SpeechRecognizer` requires an offline language pack under Android **Settings → System → Languages → On-device speech recognition**; otherwise SpendSense falls back to manual text entry inside the Voice sheet.
+- Android's native `SpeechRecognizer` requires an offline language pack under Android **Settings → System → Languages → On-device speech recognition**; otherwise Sovane falls back to manual text entry inside the Voice sheet.
 
 ### 2.6 Legacy Backup XP Fields
 - Importing v2.0.x–v2.2.x backups containing XP, level, or reward tables preserves all financial data (expenses, lendings, payments, borrowers, accounts, goals, recurring, budgets, receipts) and omits removed XP fields cleanly with an informational notice in the import preview modal.

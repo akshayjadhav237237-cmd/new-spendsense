@@ -1375,7 +1375,7 @@ export function runSmsParserTests(): {
 }
 
 // Direct execution
-console.log('Running SpendSense v2 SMS Parser Test Suite...');
+console.log('Running Sovane v2 SMS Parser Test Suite...');
 const res = runSmsParserTests();
 console.log(`----------------------------------------`);
 console.log(`Total Samples:  ${res.total}`);

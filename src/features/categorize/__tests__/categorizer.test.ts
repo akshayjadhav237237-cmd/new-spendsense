@@ -47,7 +47,7 @@ function assert(condition: boolean, name: string, details?: string) {
 
 async function runTests() {
   console.log('====================================================');
-  console.log('SPENDSENSE v2 - CATEGORIZER ENGINE UNIT TESTS');
+  console.log('SOVANE v2 - CATEGORIZER ENGINE UNIT TESTS');
   console.log('====================================================\n');
 
   // Clear previous test state

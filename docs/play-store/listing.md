@@ -5,7 +5,7 @@ Paste these into Play Console → Grow users → Store presence → Main store l
 ## App name (30 characters max)
 
 ```
-SpendSense: Expense Tracker
+Sovane: Expense Tracker
 ```
 
 ## Short description (80 characters max)
@@ -17,7 +17,7 @@ Track spending and money you lend. Works offline, no account needed.
 ## Full description (4000 characters max)
 
 ```
-SpendSense is a simple way to keep track of where your money goes and who owes you.
+Sovane is a simple way to keep track of where your money goes and who owes you.
 
 There's no sign-up and no internet connection. Everything you enter stays on your phone.
 
@@ -37,7 +37,7 @@ See where it went
 Keep track of money you lend
 - Note who you lent to, how much and what for
 - Record part payments as they come in
-- When it's time to remind someone, SpendSense writes a friendly message and opens WhatsApp or your SMS app. You decide whether to send it.
+- When it's time to remind someone, Sovane writes a friendly message and opens WhatsApp or your SMS app. You decide whether to send it.
 - Make a clean statement to share when someone asks "how much do I owe you again?"
 
 Your data stays yours
@@ -46,7 +46,7 @@ Your data stays yours
 - Back up to a file whenever you want and restore it on a new phone
 - Erase everything from Settings at any time
 
-SpendSense is made for India: rupee formatting, Indian bank and UPI SMS formats, and voice entry in English, Hindi and Hinglish.
+Sovane is made for India: rupee formatting, Indian bank and UPI SMS formats, and voice entry in English, Hindi and Hinglish.
 
 Questions or ideas? Write to akshayjadhav237237@gmail.com.
 ```
@@ -76,5 +76,5 @@ Play rejects or demotes listings for these, so keep them out of any edits:
 - Words like "best", "#1", "top", "free" or prices in the title or icon
 - Emojis, ALL CAPS or repeated symbols
 - Keyword lists ("budget, expense, money, finance, tracker...")
-- Mentions of other apps or banks as if they endorse SpendSense
+- Mentions of other apps or banks as if they endorse Sovane
 - The word "credit" when describing the borrower score. It's a private "pays back on time" score, not a credit report. Calling it credit can pull the app into the stricter credit reporting rules.

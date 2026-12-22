@@ -166,7 +166,7 @@ export function useBorrowerStatement({
         activeFormat === 'png'
           ? await generateStatementImagePages(statementData, options)
           : [activeOutput];
-      // Download/SpendSense/Statements/<person>/<date>/
+      // Download/Sovane/Statements/<person>/<date>/
       const saveFolder = statementFolderFor(statementData.borrower.name);
       let where = '';
       for (const f of files) {

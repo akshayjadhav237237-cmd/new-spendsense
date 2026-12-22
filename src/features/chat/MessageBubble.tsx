@@ -130,7 +130,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         'flex items-start gap-2.5 w-full my-1',
         isAi ? 'justify-start' : 'justify-end'
       )}
-      aria-label={`Message from ${isAi ? 'SpendSense' : 'You'}`}
+      aria-label={`Message from ${isAi ? 'Sovane' : 'You'}`}
     >
       {/* Message Bubble */}
       <div

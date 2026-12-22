@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  SpendSense v2 - Data Extraction Rules for Android 12+ (API 31+)
+  Sovane v2 - Data Extraction Rules for Android 12+ (API 31+)
   Guarantees SQLite database files (spendsense_v2*), private receipts, logs,
   and shared preferences cannot be extracted unencrypted via adb backup, cloud backup, or device transfer.
 -->

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a crash, layout glitch, or parser bug in SpendSense
+about: Report a crash, layout glitch, or parser bug in Sovane
 title: "[Bug]: "
 labels: bug
 assignees: ''
@@ -15,7 +15,7 @@ A clear description of what happened vs. what you expected.
 3. Observe error or unexpected behavior.
 
 ## Environment
-- **SpendSense Version:** (e.g. `2.2.3`)
+- **Sovane Version:** (e.g. `2.2.3`)
 - **APK Variant:** (e.g. `arm64-v8a`, `armeabi-v7a`, or `universal`)
 - **Android Version / Device:** (e.g. Android 14 / Pixel 7)
 - **Appearance Mode:** Light / Dark

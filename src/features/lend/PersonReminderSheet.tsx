@@ -80,7 +80,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
       const res = await saveNudge({ borrowerId: target.borrowerId, name: target.name, weekday: day, time: hhmm });
       if (res === 'no-permission') {
         setNudgeOn(false);
-        toast.error('Allow notifications for SpendSense in your phone settings to get nudges');
+        toast.error('Allow notifications for Sovane in your phone settings to get nudges');
         return;
       }
       const dayName = WEEKDAYS.find((d) => d.value === day)?.full || 'Monday';

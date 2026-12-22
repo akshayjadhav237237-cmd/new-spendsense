@@ -225,7 +225,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `spendsense_emergency_backup_${Date.now()}.json`;
+      a.download = `sovane_emergency_backup_${Date.now()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -362,7 +362,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                       <p className="type-caption text-[var(--text-secondary)]">
                         {this.state.confirmFactoryReset
                           ? 'This action cannot be undone'
-                          : 'Safely recover your SpendSense data'}
+                          : 'Safely recover your Sovane data'}
                       </p>
                     </div>
                   </div>

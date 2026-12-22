@@ -60,7 +60,7 @@ function test(name: string, fn: () => void | Promise<void>) {
 
 async function runTestSuite() {
   console.log('====================================================');
-  console.log('SPENDSENSE v2 - REMINDERS ENGINE TEST SUITE');
+  console.log('SOVANE v2 - REMINDERS ENGINE TEST SUITE');
   console.log('====================================================\n');
 
   // ==========================================================================

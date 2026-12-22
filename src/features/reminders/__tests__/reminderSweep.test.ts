@@ -338,7 +338,7 @@ class MockReminderSQLiteConnection {
 
 async function runSuite() {
   console.log('====================================================');
-  console.log('SPENDSENSE v2 - STAGE 1 SUSPECT 2 REMINDER SWEEP TESTS');
+  console.log('SOVANE v2 - STAGE 1 SUSPECT 2 REMINDER SWEEP TESTS');
   console.log('====================================================\n');
 
   const rootDir = path.resolve(__dirname, '../../../..');

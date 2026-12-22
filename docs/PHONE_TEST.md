@@ -1,7 +1,7 @@
-# SpendSense v2.3.0 — Physical Phone Verification Sheet
+# Sovane v2.3.0 — Physical Phone Verification Sheet
 
 **Device**: 1 USB-connected physical Android phone (e.g., `realme P1 Speed 5G`, no emulator)  
-**APK**: `release/spendsense-2.3.0-arm64-v8a.apk` (`versionCode 16`) — verify hash in `release/SHA256SUMS.txt` first. (Use `.dev` APK for isolated dev testing over USB without touching personal data.)  
+**APK**: `release/sovane-2.3.0-arm64-v8a.apk` (`versionCode 16`) — verify hash in `release/SHA256SUMS.txt` first. (Use `.dev` APK for isolated dev testing over USB without touching personal data.)  
 **Pre-Test Clean Log**: `adb logcat -c`  
 **Failure Capture Command**: `adb logcat -d *:E | findstr spendsense`  
 **One-Line Bug-Report Template**: `<test-id> | <steps> | <expected> | <actual> | <logcat lines>`
@@ -9,7 +9,7 @@
 ---
 
 ### (0) Write-Path Smoke (Force-Stop Persistence) *(UNVERIFIED ON DEVICE — Risk: Critical)*
-Run each write, execute `adb shell am force-stop com.spendsense.app`, reopen SpendSense, and verify persistence (`[ ] PASS` / `[ ] FAIL`):
+Run each write, execute `adb shell am force-stop com.sovane.app`, reopen Sovane, and verify persistence (`[ ] PASS` / `[ ] FAIL`):
 1. **Add Expense**: Add `₹250` Food expense -> force-stop & reopen -> expense + updated wallet balance persist. `[ ] PASS` `[ ] FAIL`
 2. **Add Lending**: Record `₹500` loan lent to a friend -> force-stop & reopen -> loan present on **Lend** tab. `[ ] PASS` `[ ] FAIL`
 3. **Record Payment**: Record `₹200` partial payment on that loan -> force-stop & reopen -> `₹300` remaining & payment row present. `[ ] PASS` `[ ] FAIL`
@@ -19,7 +19,7 @@ Run each write, execute `adb shell am force-stop com.spendsense.app`, reopen Spe
 ---
 
 ### (a) Upgrade Over v2.2.3 / v2.2.4 / v2.2.10 Data *(UNVERIFIED ON DEVICE — Risk: Critical)*
-- **Steps**: Ensure prior v2.x version has >= 5 expenses, 2 peer loans (1 partial payment), and >= 1 receipt image. Run `adb install -r release/spendsense-2.3.0-arm64-v8a.apk`, open SpendSense, inspect **Expenses**, **Lend**, Home **Streak**, and an existing receipt photo.
+- **Steps**: Ensure prior v2.x version has >= 5 expenses, 2 peer loans (1 partial payment), and >= 1 receipt image. Run `adb install -r release/sovane-2.3.0-arm64-v8a.apk`, open Sovane, inspect **Expenses**, **Lend**, Home **Streak**, and an existing receipt photo.
 - **Expected**: In-place upgrade preserves every transaction, partial payment balance, and receipt photo intact without wipe or crash.
 - **Result**: `[ ] PASS`  `[ ] FAIL`
 
@@ -29,7 +29,7 @@ Run each write, execute `adb shell am force-stop com.spendsense.app`, reopen Spe
 - **Result**: `[ ] PASS`  `[ ] FAIL`
 
 ### (c) Backup, Uninstall, Reinstall, Restore *(UNVERIFIED ON DEVICE — Risk: Critical)*
-- **Steps**: Open **Settings → Backup & Restore**, create & export a JSON backup bundle, record Expenses/Lendings/Payments/Receipts counts. Uninstall SpendSense (`adb uninstall com.spendsense.app`), reinstall `release/spendsense-2.3.0-arm64-v8a.apk`, finish single-step setup, and restore the exported JSON.
+- **Steps**: Open **Settings → Backup & Restore**, create & export a JSON backup bundle, record Expenses/Lendings/Payments/Receipts counts. Uninstall Sovane (`adb uninstall com.sovane.app`), reinstall `release/sovane-2.3.0-arm64-v8a.apk`, finish single-step setup, and restore the exported JSON.
 - **Expected**: Restored row counts, loan statuses, and receipts match pre-uninstall counts with `0` errors.
 - **Result**: `[ ] PASS`  `[ ] FAIL`
 
@@ -39,7 +39,7 @@ Run each write, execute `adb shell am force-stop com.spendsense.app`, reopen Spe
 - **Result**: `[ ] PASS`  `[ ] FAIL`
 
 ### (e) Status Bar, Punch-Hole Cutout & Rotation Layout *(UNVERIFIED ON DEVICE — Risk: High)*
-- **Steps**: Open SpendSense in **Light** and **Dark** appearance in **Portrait** and **Landscape** (`adb exec-out screencap -p`), plus toggle Android system Dark theme while open. Also open **Settings** and scroll rapidly up/down (`Settings` -> scroll to bottom -> scroll up).
+- **Steps**: Open Sovane in **Light** and **Dark** appearance in **Portrait** and **Landscape** (`adb exec-out screencap -p`), plus toggle Android system Dark theme while open. Also open **Settings** and scroll rapidly up/down (`Settings` -> scroll to bottom -> scroll up).
 - **Expected**: Clock, battery icon, and punch-hole area remain unobstructed on top bar; status/nav icons contrast cleanly in both modes; **Settings** scrolls inside one vertical container without sliding down out of view; `dumpsys gfxinfo` shows smooth frame pacing (`<= 5%` slow frames).
 - **Result**: `[ ] PASS`  `[ ] FAIL`
 
@@ -54,7 +54,7 @@ Run each write, execute `adb shell am force-stop com.spendsense.app`, reopen Spe
 - **Result**: `[ ] PASS`  `[ ] FAIL`
 
 ### (h) Reminder Notification Across Reboot & Force-Stop *(UNVERIFIED ON DEVICE — Risk: High)*
-- **Steps**: Grant notifications permission; schedule a loan reminder (test outside 21:00–09:00 quiet hours). Run `adb shell am force-stop com.spendsense.app`, reboot phone, unlock screen, inspect `adb shell dumpsys jobscheduler | findstr spendsense`, and confirm notification fires.
+- **Steps**: Grant notifications permission; schedule a loan reminder (test outside 21:00–09:00 quiet hours). Run `adb shell am force-stop com.sovane.app`, reboot phone, unlock screen, inspect `adb shell dumpsys jobscheduler | findstr spendsense`, and confirm notification fires.
 - **Expected**: Scheduled WorkManager task survives force-stop + reboot and delivers notification cleanly.
 - **Result**: `[ ] PASS`  `[ ] FAIL`
 
@@ -65,5 +65,5 @@ Run each write, execute `adb shell am force-stop com.spendsense.app`, reopen Spe
 
 ### (j) Camera Receipt Scan, Voice Entry & Share/Export Smoke *(UNVERIFIED ON DEVICE — Risk: High)*
 - **Steps**: Capture a receipt photo in **Add Expense → Camera** -> force-stop -> view receipt photo; test **Voice Entry** (*"150 coffee UPI"*); test all `FileProvider` shares (**Export Data JSON**, **Save Backup → Share Backup**, **Lend Statement PDF/PNG Share**, **Weekly Recap PNG Share**, **Export Diagnostic Logs .txt**, **WhatsApp Remind**). Confirm `adb logcat -d *:E` has zero `SecurityException` or `IllegalArgumentException`.
-- **Expected**: Upright photo + OCR + voice parse persist; every shared file opens non-empty in the target app with zero `FileUriExposedException` or FATAL errors (plus run `adb shell monkey -p com.spendsense.app.dev --throttle 300 -v 20000` on `.dev` build).
+- **Expected**: Upright photo + OCR + voice parse persist; every shared file opens non-empty in the target app with zero `FileUriExposedException` or FATAL errors (plus run `adb shell monkey -p com.sovane.app.dev --throttle 300 -v 20000` on `.dev` build).
 - **Result**: `[ ] PASS`  `[ ] FAIL`

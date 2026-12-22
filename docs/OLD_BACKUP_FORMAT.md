@@ -1,10 +1,10 @@
-# SpendSense Old Backup Format & Import Architecture
+# Sovane Old Backup Format & Import Architecture
 
 ## Real User Fixture Status (`BLOCKED`)
 - Status: **BLOCKED** — no real old-app `.json` backup was available on the build host, so import was verified only against anonymized fixtures.
 - When you copy your real backup files to a phone or inspect them later:
   1. Never paste raw personal names/amounts in public logs.
-  2. In `Data & Backups` -> `Share / Pick Backup File (.json)`, if your export is a legacy `v1` export (`ss_expenses`, `ss_lendings`, etc.) or `v2` backup (`v2.0.x–v2.2.10`), SpendSense auto-detects it and opens the Preview dialog with record counts, date range, duplicates count, warnings/unmappable fields, and per-month / per-borrower reconciliation totals before merging.
+  2. In `Data & Backups` -> `Share / Pick Backup File (.json)`, if your export is a legacy `v1` export (`ss_expenses`, `ss_lendings`, etc.) or `v2` backup (`v2.0.x–v2.2.10`), Sovane auto-detects it and opens the Preview dialog with record counts, date range, duplicates count, warnings/unmappable fields, and per-month / per-borrower reconciliation totals before merging.
   3. If an unrecognized format appears, the error message displays the detected `version` and top-level key names so the exact schema mapping can be extended cleanly.
 
 ## Supported Formats & Mappings
@@ -18,7 +18,7 @@ Detected automatically by `isV1Payload()` when any of `ss_expenses`, `ss_lending
 - **Legacy XP/Rewards:** Keys such as `ss_xp`, `ss_rewards`, `ss_badges`, `ss_achievements`, `xp`, `badges`, `user_level`, `level`, `confetti` are ignored cleanly with a clear preview notice.
 - **Unmappable Fields:** Any unexpected top-level or table keys are recorded in `unmappableFields` and displayed in the preview notice instead of being silently dropped.
 
-### 2. SpendSense v2 Backup (`v2_backup`, v2.0.x – v2.2.10)
+### 2. Sovane v2 Backup (`v2_backup`, v2.0.x – v2.2.10)
 - `version: 2`, `app: 'SpendSense'`, `signature: 'SPENDSENSE_V2_BACKUP'`, `data` object tables (`settings`, `accounts`, `categories`, `expenses`, `receipts`, `borrowers`, `lendings`, `payments`, `recurring`, `goals`, `chat`, and optional `budgets`).
 - Deprecated XP settings/tables from pre-v2.3 backups are skipped cleanly without errors.
 - Missing category/account FKs referenced by imported child rows are auto-created cleanly inside the import transaction before inserting `expenses` / `recurring` / `category_budgets`.

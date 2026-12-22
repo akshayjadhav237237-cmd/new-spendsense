@@ -1029,7 +1029,7 @@ async function main() {
   const passed = results.filter((r) => r.passed).length;
   const failed = results.length - passed;
 
-  console.log('Running SpendSense v2 SMS Queue Sweep Test Suite...');
+  console.log('Running Sovane v2 SMS Queue Sweep Test Suite...');
   console.log('----------------------------------------');
   for (const r of results) {
     if (r.passed) {

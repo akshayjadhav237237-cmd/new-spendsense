@@ -96,7 +96,7 @@ async function test(name: string, fn: () => void | Promise<void>) {
 
 export async function runStatementTestSuite() {
   console.log('\n======================================================');
-  console.log('SpendSense v2: Statement Feature Engine Test Suite');
+  console.log('Sovane v2: Statement Feature Engine Test Suite');
   console.log('======================================================\n');
 
   // --- 1. Ledger Calculation Tests ---
@@ -328,7 +328,7 @@ export async function runStatementTestSuite() {
     assert.ok(decodedPdf.includes('/Type /Catalog'), 'PDF must include Catalog object');
     assert.ok(decodedPdf.includes('/Type /Pages'), 'PDF must include Pages object');
     assert.ok(decodedPdf.includes('/Type /Page'), 'PDF must include Page object');
-    assert.ok(decodedPdf.includes('SpendSense Statement'), 'PDF must include header title');
+    assert.ok(decodedPdf.includes('Sovane Statement'), 'PDF must include header title');
     assert.ok(decodedPdf.includes('Aarav Sharma'), 'PDF must include borrower name');
     assert.ok(decodedPdf.includes('xref'), 'PDF must include xref table');
     assert.ok(decodedPdf.includes('trailer'), 'PDF must include trailer');
@@ -441,7 +441,7 @@ export async function runStatementTestSuite() {
 
   await test('exportStatementToDevice handles web and native fallback safely', async () => {
     const result = await exportStatementToDevice(
-      'SpendSense_Test.png',
+      'Sovane_Test.png',
       new Blob(['dummy-content'], { type: 'image/png' })
     );
 

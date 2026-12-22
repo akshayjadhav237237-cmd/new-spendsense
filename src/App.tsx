@@ -123,7 +123,7 @@ const AppContent: React.FC = () => {
           import('./features/settings/recurringEngine')
             .then(({ checkAndProcessRecurring }) => checkAndProcessRecurring())
             .catch(() => {
-              void logWarn('APP', '[SpendSense] Recurring check error:', { where: 'App.AppContent' });
+              void logWarn('APP', '[Sovane] Recurring check error:', { where: 'App.AppContent' });
             });
         }, 1500);
 
@@ -132,7 +132,7 @@ const AppContent: React.FC = () => {
           import('./features/data/backupsEngine')
             .then(({ runAutoBackup }) => runAutoBackup())
             .catch(() => {
-              void logWarn('APP', '[SpendSense] Auto backup error:', { where: 'App.AppContent' });
+              void logWarn('APP', '[Sovane] Auto backup error:', { where: 'App.AppContent' });
             });
         }, 2500);
         cancelers.push(() => window.clearTimeout(backupTimer));

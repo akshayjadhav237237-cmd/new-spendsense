@@ -1007,14 +1007,14 @@ interface DownloadsPluginApi {
 }
 const DownloadsPlugin = registerPlugin<DownloadsPluginApi>('Downloads');
 
-/** Native-only: writes base64 data to Download/SpendSense[/folder]. Throws on failure. */
+/** Native-only: writes base64 data to Download/Sovane[/folder]. Throws on failure. */
 export function saveToDownloadsNative(opts: { filename: string; data: string; mimeType: string; folder?: string }) {
   return DownloadsPlugin.save(opts);
 }
 
 /**
- * Saves a file to the phone's public Download/SpendSense folder, where the
- * Files app can see it. Returns the folder path ("Download/SpendSense").
+ * Saves a file to the phone's public Download/Sovane folder, where the
+ * Files app can see it. Returns the folder path ("Download/Sovane").
  */
 export async function exportToDevice(
   filename: string,
@@ -1028,7 +1028,7 @@ export async function exportToDevice(
       const blob = typeof content === 'string' ? new Blob([content], { type: mimeType }) : content;
       const data = await blobToBase64(blob);
       const res = await DownloadsPlugin.save({ filename, data, mimeType });
-      return res.path || 'Download/SpendSense';
+      return res.path || 'Download/Sovane';
     } catch (err) {
       void logWarn('APP', '[Filesystem Native] Downloads plugin failed, trying Documents:', { where: 'fileService.exportToDevice' });
     }

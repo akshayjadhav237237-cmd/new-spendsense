@@ -344,7 +344,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
             <span className="min-w-0">
               <span className="block type-subhead text-[var(--text-primary)]">Nudge me weekly</span>
               <span className="block type-caption text-[var(--text-secondary)]">
-                SpendSense tells you when it's time
+                Sovane tells you when it's time
               </span>
             </span>
             <Switch

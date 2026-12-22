@@ -463,7 +463,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
   const handleOpenSettings = async () => {
     const opened = await openReceiptPermissionSettings();
     if (!opened) {
-      setCaptureError('Open device Settings > Apps > SpendSense > Permissions to grant access.');
+      setCaptureError('Open device Settings > Apps > Sovane > Permissions to grant access.');
     }
   };
 

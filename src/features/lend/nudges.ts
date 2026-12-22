@@ -94,7 +94,7 @@ async function schedule(n: PersonNudge): Promise<void> {
       {
         id,
         title: `Time to remind ${n.name}`,
-        body: 'Open SpendSense to send them a reminder.',
+        body: 'Open Sovane to send them a reminder.',
         schedule: {
           on: { weekday: toPluginWeekday(n.weekday), hour, minute },
           allowWhileIdle: true,

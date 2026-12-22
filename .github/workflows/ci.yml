@@ -44,7 +44,7 @@ jobs:
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
         with:
-          name: spendsense-web-dist
+          name: sovane-web-dist
           path: dist/
 
   android-debug:
@@ -101,5 +101,5 @@ jobs:
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: spendsense-debug-apk
+          name: sovane-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk

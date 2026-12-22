@@ -16,7 +16,7 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import java.io.File
 
 /**
- * Saves a file into the phone's public Downloads folder (Download/SpendSense),
+ * Saves a file into the phone's public Downloads folder (Download/Sovane),
  * where the Files app and file pickers can see it. An optional `folder` puts it
  * in a sub-folder, e.g. "Statements/Rahul Sharma/2026-12-20"; saving again
  * reuses the same folders.
@@ -34,13 +34,13 @@ class DownloadsPlugin : Plugin() {
             ?: return call.reject("filename is required")
         val base64 = call.getString("data") ?: return call.reject("data is required")
         val mime = call.getString("mimeType") ?: "application/octet-stream"
-        // Each part of the sub-folder is cleaned so it can't climb out of Download/SpendSense.
+        // Each part of the sub-folder is cleaned so it can't climb out of Download/Sovane.
         val folder = (call.getString("folder") ?: "")
             .split('/')
             .map { part -> part.replace(Regex("[\\\\:*?\"<>|\\p{Cntrl}]"), "").trim().trim('.') }
             .filter { it.isNotEmpty() }
             .joinToString("/")
-        val relative = if (folder.isEmpty()) "SpendSense" else "SpendSense/$folder"
+        val relative = if (folder.isEmpty()) "Sovane" else "Sovane/$folder"
 
         val bytes = try {
             Base64.decode(base64.substringAfter("base64,", base64), Base64.DEFAULT)

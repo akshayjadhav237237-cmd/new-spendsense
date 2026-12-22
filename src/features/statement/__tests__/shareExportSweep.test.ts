@@ -98,7 +98,7 @@ function makeSamplePayload(expenseCount = 5): SpendSenseExportPayload {
     exportedAt: now,
     metadata: {
       version: 2,
-      appName: 'SpendSense v2',
+      appName: 'Sovane v2',
       exportTimestamp: now,
       totalRecords,
       recordCounts,
@@ -249,7 +249,7 @@ function makeMockCanvas(dataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgA
 
 export async function runShareExportSweepTests() {
   console.log('\n======================================================');
-  console.log('SpendSense v2: Stage 1 S11 Share / Export Sweep Tests');
+  console.log('Sovane v2: Stage 1 S11 Share / Export Sweep Tests');
   console.log('======================================================\n');
 
   // --- 1. FileProvider file_paths.xml Least-Privilege Coverage ---
@@ -472,7 +472,7 @@ export async function runShareExportSweepTests() {
       statementDate: 1700000000000,
     });
     const img = await generateStatementImage(data);
-    assert.strictEqual(img.filename, 'SpendSense_Statement_Borrower_2023-11-14.png');
+    assert.strictEqual(img.filename, 'Sovane_Statement_Borrower_2023-11-14.png');
   });
 
   // --- 3. JSON Export Schema Completeness & Large Dataset Export ---
@@ -692,7 +692,7 @@ export async function runShareExportSweepTests() {
 
     const ok = await shareStatement(
       'Lending Statement',
-      'SpendSense_Statement_Aarav.pdf',
+      'Sovane_Statement_Aarav.pdf',
       new Blob(['%PDF-1.4\n'], { type: 'application/pdf' }),
       'Summary text',
       { mimeType: 'application/pdf', runtime }
@@ -701,10 +701,10 @@ export async function runShareExportSweepTests() {
     assert.strictEqual(ok, true);
     assert.strictEqual(writes.length, 1);
     assert.strictEqual(writes[0].directory, Directory.Cache);
-    assert.strictEqual(writes[0].path, 'share_cache/SpendSense_Statement_Aarav.pdf');
+    assert.strictEqual(writes[0].path, 'share_cache/Sovane_Statement_Aarav.pdf');
     assert.strictEqual(shares.length, 1);
     assert.strictEqual(shares[0].url, undefined, 'Must pass files[] rather than url for @capacitor/share v7');
-    assert.deepStrictEqual(shares[0].files, ['file:///data/user/0/app/cache/share_cache/SpendSense_Statement_Aarav.pdf']);
+    assert.deepStrictEqual(shares[0].files, ['file:///data/user/0/app/cache/share_cache/Sovane_Statement_Aarav.pdf']);
   });
 
   await test('shareStatement returns false on Native Share cancel and avoids Web fallback', async () => {
@@ -808,7 +808,7 @@ export async function runShareExportSweepTests() {
     assert.ok(!String(writes[0].data).startsWith('data:'), 'Filesystem.writeFile must receive raw base64, not data URL prefix');
     assert.strictEqual(shares.length, 1);
     assert.strictEqual(shares[0].url, undefined, 'Must NEVER pass data:image/png URL to @capacitor/share v7');
-    assert.deepStrictEqual(shares[0].files, ['file:///data/user/0/app/cache/share_cache/spendsense-weekly-recap-2026-11-22.png']);
+    assert.deepStrictEqual(shares[0].files, ['file:///data/user/0/app/cache/share_cache/sovane-weekly-recap-2026-11-22.png']);
 
     // Cancelled native share test
     const cancelRes = await shareRecapImage(canvas, recap, {

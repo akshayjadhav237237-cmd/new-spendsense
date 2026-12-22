@@ -511,7 +511,7 @@ describe('Borrower Analytics & Reliability Engine', () => {
     assert.strictEqual(statement.transactions.length, 2);
 
     const text = formatStatementAsText(statement);
-    assert.ok(text.includes('SPENDSENSE ACCOUNT STATEMENT'));
+    assert.ok(text.includes('SOVANE ACCOUNT STATEMENT'));
     assert.ok(text.includes('Rahul Sharma'));
     assert.ok(text.includes('Outstanding Balance: ₹10,000'));
     assert.ok(text.includes('Equipment purchase'));

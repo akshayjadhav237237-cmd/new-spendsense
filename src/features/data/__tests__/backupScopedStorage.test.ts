@@ -86,8 +86,13 @@ async function runTests() {
       'sanitizeBackupFilename strips parent traversal segments'
     );
     assert(
-      sanitizeBackupFilename('SpendSenseBackups/my:backup?.json') === 'my_backup.json',
+      sanitizeBackupFilename('SovaneBackups/my:backup?.json') === 'my_backup.json',
       'sanitizeBackupFilename strips folder prefix and unsafe characters'
+    );
+    // Folder used before the app was renamed
+    assert(
+      sanitizeBackupFilename('Documents/SpendSenseBackups/old.json') === 'old.json',
+      'sanitizeBackupFilename strips the pre-rename folder prefix'
     );
     assert(
       sanitizeBackupFilename('CON.json') === 'backup_CON.json',
@@ -246,7 +251,7 @@ async function runTests() {
     delete (globalThis as any).__forceStorageWarningToast;
 
     // -------------------------------------------------------------------------
-    // 5. Export to device folder (`SpendSenseBackups/`), discovery & restore
+    // 5. Export to device folder (`SovaneBackups/`), discovery & restore
     // -------------------------------------------------------------------------
     const exportProgressEvents: BackupProgress[] = [];
     const exportedUri = await exportBackupToDeviceFolder('test_scoped_bkp.json', undefined, {

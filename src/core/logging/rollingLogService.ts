@@ -422,7 +422,7 @@ export async function compileExportLogs(): Promise<string> {
     const timestamp = new Date().toISOString();
 
     let compiled = `================================================================\n`;
-    compiled += `SpendSense Diagnostic & Crash Logs\n`;
+    compiled += `Sovane Diagnostic & Crash Logs\n`;
     compiled += `Exported At: ${timestamp}\n`;
     compiled += `Platform: ${platform} (${isNative ? 'Native' : 'Web'})\n`;
     compiled += `App Version: ${APP_VERSION} (Build ${APP_VERSION_CODE})\n`;
@@ -519,7 +519,7 @@ export async function clearAllLogs(): Promise<{ success: boolean; deletedCount: 
 export async function exportLogs(): Promise<ExportLogsResult> {
   const compiled = await compileExportLogs();
   const totalBytes = new Blob([compiled]).size;
-  const fileName = `spendsense_logs_${Date.now()}.txt`;
+  const fileName = `sovane_logs_${Date.now()}.txt`;
 
   // 1. Try native Share Sheet if available
   if (Capacitor.isNativePlatform()) {
@@ -541,10 +541,10 @@ export async function exportLogs(): Promise<ExportLogsResult> {
       const canShareRes = await Share.canShare();
       if (canShareRes.value) {
         await Share.share({
-          title: 'SpendSense error log',
+          title: 'Sovane error log',
           text: compiled.slice(0, 4000), // snippet in body
           url: uriResult.uri,
-          dialogTitle: 'Share SpendSense Logs',
+          dialogTitle: 'Share Sovane Logs',
         });
         return {
           success: true,
@@ -583,7 +583,7 @@ export async function exportLogs(): Promise<ExportLogsResult> {
   if (typeof navigator !== 'undefined' && navigator.share) {
     try {
       await navigator.share({
-        title: 'SpendSense error log',
+        title: 'Sovane error log',
         text: compiled,
       });
       return {
@@ -665,5 +665,5 @@ export function initCrashLogging(): void {
     }
   });
 
-  console.log('[SpendSense CrashLogging] Global JS error listeners attached.');
+  console.log('[Sovane CrashLogging] Global JS error listeners attached.');
 }

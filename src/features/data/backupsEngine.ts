@@ -68,7 +68,7 @@ export {
 };
 
 export const MAX_AUTO_BACKUPS = 5;
-export const DEVICE_BACKUP_FOLDER = 'SpendSenseBackups';
+export const DEVICE_BACKUP_FOLDER = 'SovaneBackups';
 export const AUTO_BACKUP_FREQUENCY_SETTING_KEY = 'auto_backup_frequency';
 export type AutoBackupFrequency = 'off' | 'daily' | 'weekly';
 const DEVICE_FOLDER_WEBSTORE_PREFIX = 'bkp_devfolder_';
@@ -149,15 +149,15 @@ export function hasPathTraversal(rawPath: string): boolean {
  * Sanitizes a backup filename for safe cross-platform filesystem storage (Android FAT32/exFAT/ext4 & Web).
  * Strips path traversal, replaces unsafe characters, avoids Windows reserved names, and enforces `.json`.
  */
-export function sanitizeBackupFilename(rawName: string, defaultName: string = 'spendsense_backup.json'): string {
+export function sanitizeBackupFilename(rawName: string, defaultName: string = 'sovane_backup.json'): string {
   const input = String(rawName || '').trim();
   if (!input) return defaultName;
 
-  // Strip known public Documents/SpendSenseBackups prefixes if supplied
+  // Strip known public Documents/SovaneBackups prefixes if supplied
   const strippedPrefix = input
     .replace(/\\/g, '/')
     .replace(/^\/+/, '')
-    .replace(/^(?:documents\/)?spendsensebackups\//i, '');
+    .replace(/^(?:documents\/)?(?:sovane|spendsense)backups\//i, '');
 
   // Remove traversal segments (`.`, `..`, empty) and flatten subpaths safely
   const safeSegments = strippedPrefix
@@ -836,10 +836,10 @@ export async function shareBackupToDevice(fileName: string, jsonString: string):
     }
 
     await Share.share({
-      title: `SpendSense Backup (${safeName})`,
-      text: 'SpendSense JSON backup file',
+      title: `Sovane Backup (${safeName})`,
+      text: 'Sovane JSON backup file',
       files: [writeRes.uri],
-      dialogTitle: 'Save or Share SpendSense Backup',
+      dialogTitle: 'Save or Share Sovane Backup',
     });
     return true;
   }
@@ -850,7 +850,7 @@ export async function shareBackupToDevice(fileName: string, jsonString: string):
 }
 
 /**
- * Exports a backup snapshot directly to the accessible device folder (`Documents/SpendSenseBackups/`).
+ * Exports a backup snapshot directly to the accessible device folder (`Documents/SovaneBackups/`).
  * On Android 11–15 (API 30–35), writes directly via `Directory.Documents` (which automatically
  * triggers MediaScanner indexing so the file appears in the Android Files app) without needing
  * `WRITE_EXTERNAL_STORAGE`. Generates a self-contained checksummed bundle when `payloadString` is omitted.
@@ -977,12 +977,12 @@ export async function exportBackupToDeviceFolder(
 
 /**
  * Exports a recorded SQLite backup snapshot as a self-contained, checksummed JSON file
- * into `Documents/SpendSenseBackups/`.
+ * into `Documents/SovaneBackups/`.
  */
 export async function shareBackupRecord(backup: BackupRecord): Promise<boolean> {
   const rawJson = await readBackupSnapshot(backup.file_path);
   const portableJson = await preparePortableBackupJson(rawJson, { pretty: true });
-  const fileName = sanitizeBackupFilename(`spendsense_${backup.id}.json`);
+  const fileName = sanitizeBackupFilename(`sovane_${backup.id}.json`);
   return await shareBackupToDevice(fileName, portableJson);
 }
 
@@ -1000,7 +1000,7 @@ export async function exportBackupRecordToDeviceFolder(
 
   const rawJson = await readBackupSnapshot(backup.file_path);
   const portableJson = await preparePortableBackupJson(rawJson, { pretty: true });
-  const fileName = sanitizeBackupFilename(`spendsense_${backup.id}.json`);
+  const fileName = sanitizeBackupFilename(`sovane_${backup.id}.json`);
   const size = new Blob([portableJson]).size;
 
   const uri = await exportBackupToDeviceFolder(fileName, portableJson, {
@@ -1012,7 +1012,7 @@ export async function exportBackupRecordToDeviceFolder(
 }
 
 /**
- * Lists backup `.json` files discoverable in `Documents/SpendSenseBackups/` (for the current app UID
+ * Lists backup `.json` files discoverable in `Documents/SovaneBackups/` (for the current app UID
  * on Android 11–15 scoped storage, or webStore on non-native platforms).
  *
  * Note: On Android 11+ (API 30–35), after an uninstall & reinstall, files created by a previous
@@ -1075,7 +1075,7 @@ export async function listDeviceFolderBackups(): Promise<DeviceFolderBackupsList
         accessible: false,
         scopedStorageRestricted: false,
         files: [],
-        error: msg || "Couldn't inspect Documents/SpendSenseBackups folder.",
+        error: msg || "Couldn't inspect Documents/SovaneBackups folder.",
       };
     }
   }
@@ -1105,7 +1105,7 @@ export async function listDeviceFolderBackups(): Promise<DeviceFolderBackupsList
 }
 
 /**
- * Reads a backup JSON string from accessible device storage (`Documents/SpendSenseBackups/`),
+ * Reads a backup JSON string from accessible device storage (`Documents/SovaneBackups/`),
  * a SAF `content://` URI, or web fallback store.
  */
 export async function readBackupFromDeviceFolder(filePathOrName: string): Promise<string> {
@@ -1146,7 +1146,7 @@ export async function readBackupFromDeviceFolder(filePathOrName: string): Promis
       throw new Error('Empty content returned from SAF backup URI.');
     }
 
-    // 2. Public Documents/SpendSenseBackups/<file>
+    // 2. Public Documents/SovaneBackups/<file>
     try {
       const res = await Filesystem.readFile({
         path: relativePath,
@@ -1156,7 +1156,7 @@ export async function readBackupFromDeviceFolder(filePathOrName: string): Promis
       if (typeof res.data === 'string') return res.data;
       if (res.data instanceof Blob) return await res.data.text();
     } catch (docErr: any) {
-      // 3. If caller supplied a full file:// URI outside SpendSenseBackups, try reading directly
+      // 3. If caller supplied a full file:// URI outside SovaneBackups, try reading directly
       if (raw.startsWith('file://')) {
         try {
           const directRes = await Filesystem.readFile({
@@ -1294,7 +1294,7 @@ export async function restoreBackupFromPickedFile(
 }
 
 /**
- * Restores a backup directly from a file path or filename in `Documents/SpendSenseBackups/`.
+ * Restores a backup directly from a file path or filename in `Documents/SovaneBackups/`.
  */
 export async function restoreBackupFromDeviceFolder(
   filePathOrName: string,
@@ -1517,7 +1517,7 @@ export async function findLatestBackupSnapshot(): Promise<LatestBackupSnapshotIn
     }
   }
 
-  // 4. Fallback: search accessible files in Documents/SpendSenseBackups/ (same-install UID)
+  // 4. Fallback: search accessible files in Documents/SovaneBackups/ (same-install UID)
   try {
     const deviceBackups = await listDeviceFolderBackups();
     for (const entry of deviceBackups.files) {

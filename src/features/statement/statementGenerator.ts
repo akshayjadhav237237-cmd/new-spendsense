@@ -56,7 +56,7 @@ export function sanitizeStatementFilename(filename: string, fallbackExt = 'png')
   const rawStem = dotIdx > 0 ? baseName.slice(0, dotIdx) : baseName;
   const rawExt = dotIdx > 0 ? baseName.slice(dotIdx + 1) : fallbackExt;
 
-  const safeStem = sanitizeStatementFilenamePart(rawStem || 'SpendSense_Statement');
+  const safeStem = sanitizeStatementFilenamePart(rawStem || 'Sovane_Statement');
   const safeExt = rawExt.toLowerCase().replace(/[^a-z0-9]/g, '') || fallbackExt;
   return `${safeStem}.${safeExt}`;
 }
@@ -392,10 +392,10 @@ export async function generateStatementImage(
   currentY += 16;
 
   // 3. Statement Header
-  drawRoundRect(ctx, layout.padding, currentY, 110, 26, 6, palette.badgeLentBg);
+  drawRoundRect(ctx, layout.padding, currentY, 80, 26, 6, palette.badgeLentBg);
   ctx.font = '600 12px "InterVariable", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.badgeLentText;
-  ctx.fillText('SPENDSENSE', layout.padding + 14, currentY + 17);
+  ctx.fillText('SOVANE', layout.padding + 14, currentY + 17);
 
   // Statement Date (Right aligned)
   const dateStr = `Statement Date: ${formatStatementDate(safeStatementDate)}`;
@@ -691,7 +691,7 @@ export async function generateStatementImage(
   ctx.font = '400 11px "InterVariable", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
   ctx.fillText(
-    page && page.count > 1 ? `SpendSense Statement · Page ${page.index + 1} of ${page.count}` : 'SpendSense Statement',
+    page && page.count > 1 ? `Sovane Statement · Page ${page.index + 1} of ${page.count}` : 'Sovane Statement',
     layout.padding,
     currentY + 20
   );
@@ -709,7 +709,7 @@ export async function generateStatementImage(
   const safeBorrower = sanitizeStatementFilenamePart(data.borrower?.name);
   const dateStrFile = new Date(safeStatementDate).toISOString().slice(0, 10);
   const pageSuffix = page && page.count > 1 ? `_page${page.index + 1}of${page.count}` : '';
-  const filename = `SpendSense_Statement_${safeBorrower}_${dateStrFile}${pageSuffix}.png`;
+  const filename = `Sovane_Statement_${safeBorrower}_${dateStrFile}${pageSuffix}.png`;
 
   const blob: Blob = await new Promise((resolve, reject) => {
     if (typeof canvas.toBlob === 'function') {
@@ -1163,7 +1163,7 @@ export function statementFolderFor(personName: string, at = Date.now()): string 
 }
 
 /**
- * Saves into the phone's Downloads folder (Download/SpendSense[/folder]) so it
+ * Saves into the phone's Downloads folder (Download/Sovane[/folder]) so it
  * shows up in the Files app. If that fails, saves to the app's Documents folder
  * instead. Returns the saved file's path to show the user.
  */
@@ -1181,7 +1181,7 @@ export async function saveToPublicDownloads(
       return res.path;
     } catch (err) {
       void logError('APP', err, { where: 'statementGenerator.saveToPublicDownloads', mimeType });
-      const path = `SpendSense/${folder ? `${folder}/` : ''}${safeFilename}`;
+      const path = `Sovane/${folder ? `${folder}/` : ''}${safeFilename}`;
       await Filesystem.writeFile({ path, data, directory: Directory.Documents, recursive: true });
       return `Documents/${path}`;
     }

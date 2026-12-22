@@ -90,7 +90,7 @@ export function deriveQuickAddPermissionFeedback(
       permissionState: 'denied',
       permanentlyDenied: true,
       statusMessage:
-        'Notifications are blocked for SpendSense. Open Android Settings to allow notifications for Quick Add.',
+        'Notifications are blocked for Sovane. Open Android Settings to allow notifications for Quick Add.',
       showOpenSettings: true,
     };
   }

@@ -368,7 +368,7 @@ export function generatePdfStatement(
       currentY += 12;
 
       // Header Title & Badge
-      drawText('SpendSense', margin, currentY + 12, 10, true, palette.textPrimary);
+      drawText('Sovane', margin, currentY + 12, 10, true, palette.textPrimary);
       drawText(
         'Statement',
         margin,
@@ -489,7 +489,7 @@ export function generatePdfStatement(
       const contName =
         safeBorrowerName.length > 44 ? safeBorrowerName.slice(0, 41) + '...' : safeBorrowerName;
       drawText(
-        `SpendSense Statement — ${contName} (Continuation)`,
+        `Sovane Statement — ${contName} (Continuation)`,
         margin,
         currentY + 16,
         11,
@@ -625,7 +625,7 @@ export function generatePdfStatement(
     // --- Page Footer ---
     const footerY = pageHeight - margin + 14;
     drawText(
-      'SpendSense Statement',
+      'Sovane Statement',
       margin,
       footerY,
       7,
@@ -681,7 +681,7 @@ export function generatePdfStatement(
 
   const safeBorrower = sanitizePdfFilenamePart(data.borrower?.name);
   const dateStr = new Date(safeStatementDate).toISOString().slice(0, 10);
-  const filename = `SpendSense_Statement_${safeBorrower}_${dateStr}.pdf`;
+  const filename = `Sovane_Statement_${safeBorrower}_${dateStr}.pdf`;
 
   const blob = new Blob([pdfString], { type: 'application/pdf' });
   const dataUrl = `data:application/pdf;base64,${encodeAsciiPdfToBase64(pdfString)}`;

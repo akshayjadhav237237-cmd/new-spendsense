@@ -1,12 +1,12 @@
-# SpendSense v2 — Migration Guide: Upgrading from v1.2 PWA
+# Sovane v2 — Migration Guide: Upgrading from v1.2 PWA
 
-This document provides a comprehensive, step-by-step guide for migrating user data from the legacy **SpendSense v1.2 PWA (Progressive Web App)** to **SpendSense v2 (Android APK)**.
+This document provides a comprehensive, step-by-step guide for migrating user data from the legacy **Sovane v1.2 PWA (Progressive Web App)** to **Sovane v2 (Android APK)**.
 
 ---
 
 ## 1. Executive Summary & Zero Data Loss Guarantee
 
-SpendSense v2 introduces an enterprise-grade, offline-first SQLite relational database engine, multi-wallet accounts, receipt image preservation, and a normalized debt ledger. 
+Sovane v2 introduces an enterprise-grade, offline-first SQLite relational database engine, multi-wallet accounts, receipt image preservation, and a normalized debt ledger. 
 
 To ensure a seamless transition for existing users:
 - **100% Offline & Local**: Migration is performed entirely on-device without any cloud transmission or external telemetry.
@@ -18,7 +18,7 @@ To ensure a seamless transition for existing users:
 
 ## 2. Architectural Comparison: v1 PWA vs. v2 Android
 
-| Dimension | SpendSense v1.2 PWA | SpendSense v2 Android APK |
+| Dimension | Sovane v1.2 PWA | Sovane v2 Android APK |
 |---|---|---|
 | **Storage Engine** | Browser `localStorage` (Key-Value, 5MB limit) | Native SQLite Database (`@capacitor-community/sqlite`, relational) |
 | **Data Integrity** | Unindexed JSON blobs, prone to quota clearing | ACID-compliant transactions, foreign keys, index-backed queries |
@@ -35,7 +35,7 @@ To ensure a seamless transition for existing users:
 ```
 ┌─────────────────────────┐       ┌─────────────────────────┐       ┌─────────────────────────┐
 │       STEP 1            │       │       STEP 2            │       │       STEP 3            │
-│  Export v1 Backup JSON  │ ────> │  Install SpendSense v2  │ ────> │ Open Data & Backups     │
+│  Export v1 Backup JSON  │ ────> │  Install Sovane v2  │ ────> │ Open Data & Backups     │
 │  (from PWA in Browser)  │       │  (APK on Android)       │       │ (Settings -> Backups)   │
 └─────────────────────────┘       └─────────────────────────┘       └─────────────────────────┘
                                                                                  │
@@ -47,8 +47,8 @@ To ensure a seamless transition for existing users:
 └─────────────────────────┘       └─────────────────────────┘       └─────────────────────────┘
 ```
 
-### Step 1: Export Data from SpendSense v1 PWA
-1. Open your existing SpendSense v1.2 application in your browser (e.g., Chrome, Safari, Samsung Internet, Edge).
+### Step 1: Export Data from Sovane v1 PWA
+1. Open your existing Sovane v1.2 application in your browser (e.g., Chrome, Safari, Samsung Internet, Edge).
 2. Navigate to **Settings** (gear icon) in the bottom navigation.
 3. Scroll down to the **Data & Storage** section.
 4. Tap **Export Backup** (or **Download JSON Backup**).
@@ -61,10 +61,10 @@ To ensure a seamless transition for existing users:
 
 ---
 
-### Step 2: Install SpendSense v2 Android APK
+### Step 2: Install Sovane v2 Android APK
 1. Download or copy the production universal APK package:
    ```
-   spendsense-2.0.0-universal.apk
+   sovane-2.0.0-universal.apk
    ```
 2. On your Android device, tap the APK in your file manager or browser downloads.
 3. If prompted, allow **Install unknown apps** for your file manager.
@@ -73,26 +73,26 @@ To ensure a seamless transition for existing users:
 > **Developer / Power User Alternative (ADB)**:
 > If connected via USB debugging with ADB:
 > ```bash
-> adb install -r android/app/build/outputs/apk/release/spendsense-2.0.0-universal.apk
+> adb install -r android/app/build/outputs/apk/release/sovane-2.0.0-universal.apk
 > ```
 
 ---
 
-### Step 3: Navigate to "Data & Backups" in SpendSense v2
-1. Launch **SpendSense v2** on your Android device.
+### Step 3: Navigate to "Data & Backups" in Sovane v2
+1. Launch **Sovane v2** on your Android device.
 2. Complete the initial quick onboarding or default cash wallet confirmation.
 3. Tap **Settings** (the gear icon on the right side of the bottom navigation bar).
 4. Tap the **Data & Backups** row (under the Preferences & Data section).
 5. The unified Data Manager opens. Under the **Data Portability** section, notice the dedicated migration banner:
-   > **Upgrading from SpendSense v1 PWA?**  
-   > *You can import your legacy v1 JSON backup directly. Expenses, categories, borrowers, and loan repayments will automatically convert to SpendSense v2 relational format.*
+   > **Upgrading from Sovane v1 PWA?**  
+   > *You can import your legacy v1 JSON backup directly. Expenses, categories, borrowers, and loan repayments will automatically convert to Sovane v2 relational format.*
 
 ---
 
 ### Step 4: Import and Automatic Schema Conversion
 1. In the **Import Data JSON** card, tap **Select Backup File**.
 2. Android's native system file picker will open. Locate and select your saved `ss_backup_*.json` file.
-3. The built-in SpendSense v2 Migration Engine (`src/features/data/v1Migration.ts`) automatically detects the v1 structure:
+3. The built-in Sovane v2 Migration Engine (`src/features/data/v1Migration.ts`) automatically detects the v1 structure:
    - Detects legacy keys: `ss_expenses`, `ss_lendings`, `ss_settings`, `ss_recurring`, `ss_goals`, `ss_chat`, and `ss_backups`.
    - Maps each expense to the relational SQLite schema and links it to the primary default cash wallet (`acc_default_cash`).
    - Translates free-text category strings (e.g. `"Dining"`, `"Groceries"`, `"Cab"`, `"Uber"`, `"Doctor"`) to canonical v2 category IDs.
@@ -165,7 +165,7 @@ LEGACY v1 (localStorage JSON)             SPENDSENSE v2 (SQLite Relational)
 
 ### 4.2. Category Mapping Dictionary
 
-SpendSense v2 normalizes legacy free-text category strings to canonical category IDs:
+Sovane v2 normalizes legacy free-text category strings to canonical category IDs:
 
 | v1 Category Strings / Substrings | Canonical v2 Category ID | Default Display Name | Icon |
 |---|---|---|---|
@@ -193,14 +193,14 @@ SpendSense v2 normalizes legacy free-text category strings to canonical category
 ## 5. Troubleshooting & FAQ
 
 ### Q1: The app displays "Unrecognized file format" when selecting the file.
-**Cause**: The selected file is not a valid JSON document or does not contain recognized SpendSense keys.  
+**Cause**: The selected file is not a valid JSON document or does not contain recognized Sovane keys.  
 **Resolution**:
 1. Open the file in a text editor (e.g., Notepad, VS Code) to verify it is valid JSON.
-2. Confirm that the top-level JSON contains at least one SpendSense key: `ss_expenses`, `ss_lendings`, `ss_settings`, or `signature: "SPENDSENSE_V2_BACKUP"`.
+2. Confirm that the top-level JSON contains at least one Sovane key: `ss_expenses`, `ss_lendings`, `ss_settings`, or `signature: "SPENDSENSE_V2_BACKUP"`.
 3. If the file was exported as a `.txt` or `.html` file by mistake, rename its extension to `.json`.
 
 ### Q2: What happens if I import my backup twice? Will expenses be duplicated?
-**No**. SpendSense v2 implements strict primary key deduplication during import. When an expense or lending record has an existing ID, the SQLite merge engine executes an upsert (`INSERT OR REPLACE`), ensuring zero duplicate entries.
+**No**. Sovane v2 implements strict primary key deduplication during import. When an expense or lending record has an existing ID, the SQLite merge engine executes an upsert (`INSERT OR REPLACE`), ensuring zero duplicate entries.
 
 ### Q3: Will importing my v1 backup delete expenses I already entered in v2?
 **No**. The v2 import engine uses a non-destructive merge strategy. Existing expenses with unique IDs will remain in your database untouched.
@@ -208,8 +208,8 @@ SpendSense v2 normalizes legacy free-text category strings to canonical category
 ### Q4: How are timestamps and time zones handled?
 v1 allowed dates in various formats (ISO-8601 strings, UNIX epoch seconds, and milliseconds). The v2 migration engine normalizes all timestamps to standard epoch milliseconds (`Date.now()` style integers) with bounds checking (< 100 billion converted from seconds to milliseconds).
 
-### Q5: Can I export my data from SpendSense v2 back to JSON?
-**Yes**. SpendSense v2 provides a full-fidelity **Export All Data JSON** feature in **Settings -> Data & Backups -> Export All Data JSON**. The resulting backup file includes the full relational schema, settings, and base64-encoded receipt photo attachments.
+### Q5: Can I export my data from Sovane v2 back to JSON?
+**Yes**. Sovane v2 provides a full-fidelity **Export All Data JSON** feature in **Settings -> Data & Backups -> Export All Data JSON**. The resulting backup file includes the full relational schema, settings, and base64-encoded receipt photo attachments.
 
 ---
 
@@ -218,4 +218,4 @@ v1 allowed dates in various formats (ISO-8601 strings, UNIX epoch seconds, and m
 If you encounter an issue during migration:
 - Check that your Android OS version is Android 8.0 (API level 26) or higher.
 - Review recent snapshot files under **Settings -> Data & Backups -> Stored Snapshots**.
-- Report issues with your sanitized backup structure to the SpendSense team.
+- Report issues with your sanitized backup structure to the Sovane team.
