@@ -35,9 +35,9 @@ export async function seedShowcaseData(page: Page) {
 
     await db.run('DELETE FROM accounts;');
     const accounts = [
-      { id: 'acc_hdfc_bank', name: 'HDFC', type: 'bank', balance: 84263, is_default: 1 },
+      { id: 'acc_hdfc_bank', name: 'Salary account', type: 'bank', balance: 84263, is_default: 1 },
       { id: 'acc_cash_default', name: 'Cash', type: 'cash', balance: 1840, is_default: 0 },
-      { id: 'acc_icici_card', name: 'ICICI card', type: 'card', balance: 18920, is_default: 0 },
+      { id: 'acc_icici_card', name: 'Credit card', type: 'card', balance: 18920, is_default: 0 },
     ];
     for (const a of accounts) {
       await db.run(
@@ -88,14 +88,14 @@ export async function seedShowcaseData(page: Page) {
     const currentMonthStart = new Date(new Date(now).getFullYear(), new Date(now).getMonth(), 1).getTime();
     const maxOffsetDays = Math.max(1, Math.floor((now - currentMonthStart) / ONE_DAY));
     const curExpenses = [
-      { id: 'exp_01', cat: 'cat_food', amt: 2385, note: 'Brunch at Toit', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [13, 15] },
-      { id: 'exp_02', cat: 'cat_coffee', amt: 260, note: 'Blue Tokai', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [9, 10] },
-      { id: 'exp_03', cat: 'cat_transport', amt: 687, note: 'Uber to airport', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: true, at: [6, 40] },
+      { id: 'exp_01', cat: 'cat_food', amt: 2385, note: 'Brunch with friends', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [13, 15] },
+      { id: 'exp_02', cat: 'cat_coffee', amt: 260, note: 'Filter coffee', daysAgo: 0, mode: 'upi', acc: 'acc_hdfc_bank', receipt: true, at: [9, 10] },
+      { id: 'exp_03', cat: 'cat_transport', amt: 687, note: 'Cab to airport', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: true, at: [6, 40] },
       { id: 'exp_04', cat: 'cat_shopping', amt: 1799, note: 'Hoodie', daysAgo: Math.min(1, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [18, 25] },
       { id: 'exp_05', cat: 'cat_utilities', amt: 1179, note: 'Airtel wifi', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false, at: [11, 5] },
-      { id: 'exp_06', cat: 'cat_food', amt: 412, note: 'Swiggy lunch', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false, at: [13, 50] },
+      { id: 'exp_06', cat: 'cat_food', amt: 412, note: 'Lunch at work', daysAgo: Math.min(2, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false, at: [13, 50] },
       { id: 'exp_07', cat: 'cat_health', amt: 646, note: 'Medicines', daysAgo: Math.min(3, maxOffsetDays), mode: 'cash', acc: 'acc_cash_default', receipt: false, at: [20, 15] },
-      { id: 'exp_08', cat: 'cat_entertainment', amt: 649, note: 'Netflix', daysAgo: Math.min(3, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [8, 0] },
+      { id: 'exp_08', cat: 'cat_entertainment', amt: 649, note: 'Movie streaming', daysAgo: Math.min(3, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [8, 0] },
       { id: 'exp_09', cat: 'cat_study', amt: 1449, note: 'DDIA book', daysAgo: Math.min(4, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [16, 30] },
       { id: 'exp_10', cat: 'cat_gym', amt: 2100, note: 'Gym', daysAgo: Math.min(5, maxOffsetDays), mode: 'upi', acc: 'acc_hdfc_bank', receipt: false, at: [7, 20] },
       { id: 'exp_11', cat: 'cat_shopping', amt: 2499, note: 'Linen shirt', daysAgo: Math.min(6, maxOffsetDays), mode: 'card', acc: 'acc_icici_card', receipt: false, at: [17, 45] },
@@ -148,7 +148,7 @@ export async function seedShowcaseData(page: Page) {
       const dt = currentMonthStart - i * 2 * ONE_DAY;
       await db.run(
         "INSERT INTO expenses (id, account_id, category_id, amount, note, date, payment_mode, is_recurring, created_at, updated_at) VALUES (?, 'acc_hdfc_bank', ?, ?, ?, ?, 'upi', 0, ?, ?);",
-        [`exp_prev_${i}`, pastCats[i % pastCats.length], [318, 742, 129, 1460, 86, 540, 2210, 299, 655, 180, 970, 1349, 245, 612, 88, 1105][i - 1], ['Zomato', 'Groceries', 'Auto', 'Electricity bill', 'Chai', 'Swiggy', 'Shoes', 'Movie', 'Petrol', 'Coffee', 'Blinkit', 'Haircut', 'Rapido', 'Dinner', 'Chai', 'Gift for Mom'][i - 1], dt, dt, dt]
+        [`exp_prev_${i}`, pastCats[i % pastCats.length], [318, 742, 129, 1460, 86, 540, 2210, 299, 655, 180, 970, 1349, 245, 612, 88, 1105][i - 1], ['Dinner out', 'Groceries', 'Auto', 'Electricity bill', 'Chai', 'Takeaway', 'Shoes', 'Movie', 'Petrol', 'Coffee', 'Snacks', 'Haircut', 'Bike taxi', 'Dinner', 'Chai', 'Gift for Mom'][i - 1], dt, dt, dt]
       );
     }
 
@@ -174,14 +174,14 @@ export async function seedShowcaseData(page: Page) {
       [now - 10 * ONE_DAY, now]
     );
     await db.run(
-      "INSERT INTO subscriptions (id, merchant, amount, interval_days, next_due, status, category_id, created_at, updated_at) VALUES ('sub_1', 'Netflix', 649, 30, ?, 'active', 'cat_entertainment', ?, ?);",
+      "INSERT INTO subscriptions (id, merchant, amount, interval_days, next_due, status, category_id, created_at, updated_at) VALUES ('sub_1', 'Movie streaming', 649, 30, ?, 'active', 'cat_entertainment', ?, ?);",
       [now + 3 * ONE_DAY, now - 30 * ONE_DAY, now]
     );
 
     const smsRows = [
-      { id: 'sms_1', sender: 'VM-HDFCBK', amt: 485, merchant: 'Swiggy Instamart', dir: 'debit', status: 'pending', body: 'Rs. 485.00 debited from HDFC A/c **4521 to SWIGGY INSTAMART via UPI.', last4: '4521' },
-      { id: 'sms_2', sender: 'VK-ICICIB', amt: 1899, merchant: 'Amazon India', dir: 'debit', status: 'pending', body: 'INR 1,899.00 spent on ICICI Card XX8910 at AMAZON INDIA.', last4: '8910' },
-      { id: 'sms_3', sender: 'SBI-MSG', amt: 2000, merchant: 'Rahul Sharma', dir: 'credit', status: 'pending', body: 'INR 2,000.00 credited to SBI A/c XX2210 from RAHUL SHARMA.', last4: '2210' },
+      { id: 'sms_1', sender: 'VM-MYBANK', amt: 485, merchant: 'Corner Grocers', dir: 'debit', status: 'pending', body: 'Rs. 485.00 debited from A/c **4521 to CORNER GROCERS via UPI.', last4: '4521' },
+      { id: 'sms_2', sender: 'VK-MYCARD', amt: 1899, merchant: 'City Books', dir: 'debit', status: 'pending', body: 'INR 1,899.00 spent on Card XX8910 at CITY BOOKS.', last4: '8910' },
+      { id: 'sms_3', sender: 'VM-MYBANK', amt: 2000, merchant: 'Rahul Sharma', dir: 'credit', status: 'pending', body: 'INR 2,000.00 credited to A/c XX2210 from RAHUL SHARMA.', last4: '2210' },
     ];
     for (let i = 0; i < smsRows.length; i++) {
       const s = smsRows[i];
