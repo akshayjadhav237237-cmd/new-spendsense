@@ -17,6 +17,8 @@ const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
   fs.mkdirSync(outDir, { recursive: true });
+  // Numbers shift when a screen is added, so old captures must not stay behind.
+  for (const f of fs.readdirSync(outDir)) if (/^\d\d-.*\.png$/.test(f)) fs.rmSync(path.join(outDir, f));
   const server = await preview({ preview: { port: PORT, strictPort: true, host: 'localhost' }, logLevel: 'error' });
   const browser = await chromium.launch({ executablePath: resolveChromeExecutablePath(), args: ['--no-sandbox'] });
   try {
@@ -50,6 +52,13 @@ async function main() {
     };
 
     await tab('home'); await shot('home');
+    // Bank SMS is the feature declared to Play, so it comes right after Home.
+    await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+    await delay(700);
+    await page.getByText('Bank SMS', { exact: true }).first().click();
+    await shot('bank-sms');
+    await page.keyboard.press('Escape'); await delay(400);
+    await page.keyboard.press('Escape'); await delay(600);
     await tab('expenses'); await shot('expenses');
     await tab('summary'); await shot('summary');
     await tab('lend'); await shot('lend');

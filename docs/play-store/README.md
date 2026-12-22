@@ -1,105 +1,100 @@
 # Publishing Sovane on Google Play
 
-Everything needed for the Play Console, in the order you'll need it.
+App name: Sovane. Package: `com.sovane.app`. Release: 2.14.0 (version code 35). Do these steps in order.
 
-| File | What it's for |
-|---|---|
-| [listing.md](listing.md) | App name, descriptions, category, privacy policy URL |
-| [data-safety.md](data-safety.md) | Data safety form answers |
-| [sms-permission-declaration.md](sms-permission-declaration.md) | SMS declaration text and demo video script |
-| `icon-512.png`, `feature-graphic.png`, `screenshots/` | Store graphics |
-| [../../PRIVACY.md](../../PRIVACY.md) | Privacy policy (link to it from the listing) |
+Pages on `support.google.com` could not be opened from the build machine. Facts from them come from search results on 22 December 2026. Pages on `developer.android.com` were read directly. Follow the links and check before you submit.
 
-## Before you start
+## 1. Before you open Console
 
-- **Personal developer accounts need a closed test first.** If your Play developer account is a personal one created after November 2023, Google requires a closed test with at least 12 testers who stay opted in for 14 days in a row before you can apply for production. Ask friends early. Organization accounts skip this.
-- **Contact details** are filled in (Akshay Jadhav, akshayjadhav237237@gmail.com) in `PRIVACY.md` and `listing.md`. Use the same email as the developer contact in Play Console.
+- [ ] Do the short trademark search in [name-check.md](name-check.md). The package ID can never be changed after the first upload.
+- [ ] Create an email address for the app. Console needs a developer email and shows it to the public. Don't add it to this repository.
+- [ ] Complete identity and phone verification in Console. Google is also [verifying developers for installs outside Play](https://developer.android.com/developer-verification), so check that `com.sovane.app` is registered to you.
+- [ ] Put the privacy policy online with the three steps in [privacy-site/DEPLOY.md](privacy-site/DEPLOY.md). Open the address in a private window to check it.
+- [ ] Work through [DEVICE_VERIFY_LATER.md](../DEVICE_VERIFY_LATER.md) on a real phone.
+- [ ] Make new screenshots and a new feature graphic from the final build ([listing.md](listing.md#graphics)).
 
-## 1. Build the signed bundle (on your PC)
+## 2. Build the signed bundle on your computer
 
-Play needs an `.aab`, signed with your upload key. Your keystore (`spendsense-release.jks`) and `android/keystore.properties` stay on your PC. Never commit them or paste them anywhere.
+`android/keystore.properties` and the `.jks` file stay on your computer. See [KEYSTORE_WARNING.md](../KEYSTORE_WARNING.md).
 
 ```bash
 git pull
-```
-
-```bash
 npm ci
-```
-
-```bash
 npm run build
-```
-
-```bash
 npx cap sync android
+cd android
+./gradlew bundleRelease
 ```
 
-```bash
-cd android && ./gradlew bundleRelease
-```
+On Windows use `gradlew.bat bundleRelease`. The file is `android/app/build/outputs/bundle/release/app-release.aab`.
 
-(On Windows use `gradlew.bat bundleRelease`.)
+Never upload a GitHub test APK or anything built by CI. Those are signed with throwaway keys.
 
-The bundle is at `android/app/build/outputs/bundle/release/app-release.aab`.
+Every upload needs a higher version code. `npx tsx scripts/bump-version.ts patch` raises it.
 
-Each upload needs a higher `versionCode`. `npx tsx scripts/bump-version.ts patch` bumps it for you.
-
-When Console offers **Play App Signing**, accept it. Your keystore becomes the *upload key*, and Google holds the key that signs what users install. If you ever lose your keystore, Google can reset the upload key, which is much better than being stuck.
-
-## 2. Create the app
+## 3. Create the app
 
 Play Console → Create app:
-- App name: `Sovane: Expense Tracker`
-- Default language: English (India) – en-IN
-- App or game: App
-- Free or paid: Free
-- Accept the declarations
 
-## 3. App content (Policy and programs → App content)
+- Name: `Sovane: Expenses & Splits`
+- Default language: English (India)
+- App, not game. Free. Google does not let a free app become a paid download later, but in-app purchases can still be added.
+- Accept **Play App Signing**. Your key becomes the upload key, and Google can reset that if you lose it.
 
-| Section | Answer |
+## 4. App content
+
+Monitor and improve → Policy and programs → App content. Finish every row. Closed testing needs them too.
+
+| Section | What to enter |
 |---|---|
-| Privacy policy | `https://github.com/akshayjadhav237237-cmd/new-spendsense/blob/main/PRIVACY.md` |
-| App access | All functionality is available without special access (no login) |
-| Ads | No, my app does not contain ads |
-| Content rating | Fill in the questionnaire: category *All other app types*, answer **No** to everything (no violence, no user-generated content shared with others, no location sharing, no gambling, no purchases). Expected rating: Everyone / 3+ |
-| Target audience | 18 and over. It's a money app, and picking only adult ages avoids the Families policy. |
-| News app | No |
-| Data safety | See [data-safety.md](data-safety.md). Answer: no data collected or shared |
-| Government app | No |
-| Financial features | Sovane doesn't provide loans, banking, payments or credit reports. It records money you lent to friends, but it doesn't lend money. Pick the option that matches personal budgeting or expense tracking, or "my app doesn't provide any of these financial features" if nothing fits. Do **not** pick personal loans. |
-| Health apps | Not a health app |
-| Advertising ID | No (the app doesn't use it) |
-| Sensitive permissions (SMS) | See [sms-permission-declaration.md](sms-permission-declaration.md) |
+| Privacy policy | Address of your deployed [privacy site](privacy-site/) |
+| Sign-in details | [app-access/reviewer-instructions.md](app-access/reviewer-instructions.md) |
+| Ads, news, government, health, advertising ID | [content-rating.md](content-rating.md#other-app-content-answers) |
+| Content rating | [content-rating.md](content-rating.md) |
+| Target audience | [18 and over](content-rating.md#target-audience) |
+| Data safety | [data-safety.md](data-safety.md) |
+| Financial features | [financial-features.md](financial-features.md) |
 
-## 4. Store listing
+## 5. Store listing
 
-Copy from [listing.md](listing.md), then upload:
-- `icon-512.png` as the app icon
-- `feature-graphic.png` as the feature graphic
-- everything in `screenshots/` as phone screenshots, in order
+Copy the English, Hindi and Marathi text from [listing.md](listing.md). Upload the icon, feature graphic and screenshots.
 
-## 5. Closed test → production
+## 6. Upload and declare SMS
 
-1. Testing → Closed testing → Create track. Upload the `.aab` and add your testers' Gmail addresses (or a Google Group).
-2. Send testers the opt-in link. They need to install from Play and stay opted in for 14 days.
-3. Fix anything they report and upload new builds to the same track. That's fine during the 14 days.
-4. Dashboard → Apply for production. Google asks a few questions about the test (how you found testers, what you changed). Answer honestly and specifically.
-5. After approval, create a production release with the same `.aab` and roll it out.
+Upload the bundle to Internal testing or Closed testing. Console then asks for the SMS declaration. Use [sms-permission-declaration.md](sms-permission-declaration.md) and its video script.
 
-## Things that were changed for Play policy
+Look at **App bundle explorer** after the upload:
 
-These went into version 2.6.0, so you don't need to do them yourself:
+- Permissions match the list below
+- 16 KB page support shows no warning
+- DEX size. From 15 February 2027 Google sets optimisation minimums for apps with more than 10 MB of DEX ([policy timeline](https://developer.android.com/distribute/play-policies)). CI prints the size.
 
-- Targets Android 16 (API 36). Play requires this for new apps.
-- `SEND_SMS`, `READ_CONTACTS` and `READ_PHONE_STATE` removed. Reminders open the user's SMS or WhatsApp app with the text ready.
-- An explanation screen appears before the SMS permission prompt.
-- CI fails the build if any 64-bit native library isn't 16 KB page aligned (a Play requirement).
-- New original icon (the default Capacitor icon was still in use).
-- Demo receipts are hidden in release builds.
-- Plain-language text across the app.
+## 7. Closed test, then production
 
-## Not tested yet
+Follow [closed-testing.md](closed-testing.md): 12 testers for 14 days on newer personal accounts. Use [tester-feedback.md](tester-feedback.md) for the invitation and the questions.
 
-Nobody has run 2.6.0 on a real phone. Before uploading, install the test APK from the GitHub release and check SMS import, receipt scan, voice entry and reminders on your own phone.
+## What the bundle should contain
+
+| Item | Expected |
+|---|---|
+| Target Android version | API 36. Required for new apps since 31 August 2026 ([source](https://developer.android.com/google/play/requirements/target-sdk)). |
+| 16 KB memory pages | All 64-bit libraries aligned. Updates that aren't are blocked from 1 February 2027 ([source](https://developer.android.com/guide/practices/page-sizes)). |
+| Permissions users see | SMS, microphone, camera, notifications. Storage on older Android versions only. |
+| Must be absent | `INTERNET`, `ACCESS_NETWORK_STATE`, `SEND_SMS`, `READ_CONTACTS`, `READ_PHONE_STATE`, `AD_ID` |
+
+The "Release check" job in CI builds a release bundle with a throwaway key and checks all of this. It proves the release build compiles and is packaged correctly. It does not prove that it runs, so step 1 still needs a phone.
+
+## All files
+
+| File | For |
+|---|---|
+| [listing.md](listing.md) | Name, descriptions in three languages, contact, graphics |
+| [privacy-site/](privacy-site/) | Privacy policy web page |
+| [data-safety.md](data-safety.md) | Data safety form |
+| [sms-permission-declaration.md](sms-permission-declaration.md) | SMS form and video script |
+| [financial-features.md](financial-features.md) | Financial features form |
+| [content-rating.md](content-rating.md) | IARC, audience and small declarations |
+| [app-access/reviewer-instructions.md](app-access/reviewer-instructions.md) | Notes and sample messages for Google's reviewer |
+| [closed-testing.md](closed-testing.md) | Test track and production access |
+| [tester-feedback.md](tester-feedback.md) | Message and questions for testers |
+| [name-check.md](name-check.md) | Name search results |
