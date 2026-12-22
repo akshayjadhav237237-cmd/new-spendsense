@@ -12,6 +12,38 @@ const RGB_COLOR_REGEX = /rgba?\([^)]+\)/g;
 const HSL_COLOR_REGEX = /hsla?\([^)]+\)/g;
 const TAILWIND_PALETTE_REGEX = /(^|[^a-z-])(bg|text|border|ring|from|to|via|fill|stroke|outline|divide|placeholder|shadow)-(red|rose|amber|emerald|green|blue|yellow|orange|sky|lime|teal|cyan|violet|purple|fuchsia|pink|indigo|slate|gray|zinc|neutral|stone)-[0-9]{2,3}/g;
 
+// "Hide amounts": <Money> can't be used in toasts and accessibility labels, so those must
+// go through useMoneyText()/moneyText(). A raw formatINR( there shows or reads out a hidden
+// amount. Put `amount-ok: reason` in or just above the expression when the real figure is meant.
+const UNMASKED_SPOT_REGEX = /\btoast(?:\.\w+)?\(|\b(?:aria-label|aria-valuetext|aria-description|ariaLabel)=\{/g;
+const ALLOW_AMOUNT_REGEX = /amount-ok:\s*\S/;
+
+/** Text from an opening bracket to its partner. Brackets inside strings are paired in practice. */
+function bracketBody(src: string, open: number): string {
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    if ('({['.includes(src[i])) depth++;
+    else if (')}]'.includes(src[i]) && --depth === 0) return src.slice(open, i + 1);
+  }
+  return src.slice(open);
+}
+
+function findUnmaskedAmounts(src: string): { line: number; text: string }[] {
+  const lines = src.split('\n');
+  const found: { line: number; text: string }[] = [];
+  for (const m of src.matchAll(UNMASKED_SPOT_REGEX)) {
+    const start = m.index ?? 0;
+    const body = bracketBody(src, start + m[0].length - 1);
+    const at = body.search(/\bformatINR\(/);
+    if (at < 0) continue;
+    const firstLine = src.slice(0, start).split('\n').length;
+    if (ALLOW_AMOUNT_REGEX.test(body) || ALLOW_AMOUNT_REGEX.test(lines[firstLine - 2] ?? '')) continue;
+    const line = src.slice(0, start + m[0].length - 1 + at).split('\n').length;
+    found.push({ line, text: lines[line - 1].trim() });
+  }
+  return found;
+}
+
 interface Violation {
   file: string;
   line: number;
@@ -34,6 +66,12 @@ function scanDir(dir: string, violations: Violation[]) {
 
       const content = fs.readFileSync(fullPath, 'utf8');
       const lines = content.split('\n');
+
+      if (entry.name.endsWith('.tsx')) {
+        for (const v of findUnmaskedAmounts(content)) {
+          unmasked.push({ file: relPath, line: v.line, match: 'formatINR(', lineContent: v.text });
+        }
+      }
 
       if (/\.(tsx?)$/.test(entry.name)) {
         for (let i = 0; i < lines.length; i++) {
@@ -76,8 +114,15 @@ function scanDir(dir: string, violations: Violation[]) {
   }
 }
 
+const unmasked: Violation[] = [];
 const violations: Violation[] = [];
 scanDir('src', violations);
+
+if (unmasked.length > 0) {
+  console.log(`[check-no-literals] ${unmasked.length} amounts bypass "Hide amounts". Use useMoneyText()/moneyText():`);
+  for (const v of unmasked) console.log(`  ${v.file}:${v.line} -> ${v.lineContent}`);
+  process.exit(1);
+}
 
 console.log(`[check-no-literals] Total violations found: ${violations.length}`);
 if (violations.length > 0) {

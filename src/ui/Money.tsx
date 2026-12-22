@@ -23,8 +23,10 @@ export interface MoneyProps {
   className?: string;
   /** Inline style applied to the wrapper */
   style?: React.CSSProperties;
-  /** Custom screen reader label */
+  /** Screen reader label. Never put the amount in it: it is read out while amounts are hidden. */
   ariaLabel?: string;
+  /** No tap-to-peek while hidden. For amounts inside a button, where a second button can't go. */
+  noPeek?: boolean;
 }
 
 /**
@@ -44,6 +46,7 @@ export const Money: React.FC<MoneyProps> = ({
   className,
   style,
   ariaLabel,
+  noPeek = false,
 }) => {
   const { isAmountsHidden, isPeeking: isGlobalPeeking } = usePrivacy();
   const [isLocalPeeking, setIsLocalPeeking] = useState(false);
@@ -54,7 +57,10 @@ export const Money: React.FC<MoneyProps> = ({
       ? formatted
       : formatter
       ? formatter(amount ?? 0)
-      : formatINR(amount ?? 0, { showDecimals, compact });
+      : compact
+      ? // Keep up to two decimals: 1.25 crore must not read as "1Cr".
+        formatINR(amount ?? 0, { compact })
+      : formatINR(amount ?? 0, { showDecimals });
 
   useEffect(() => {
     if (!isAmountsHidden && isLocalPeeking) {
@@ -113,6 +119,22 @@ export const Money: React.FC<MoneyProps> = ({
     );
   }
 
+  const dots = (
+    <span aria-hidden="true" className="pointer-events-none whitespace-nowrap">
+      {getActiveCurrencySymbol()}
+      <span className="tracking-[0.08em]">{'\u2022\u2022\u2022\u2022'}</span>
+    </span>
+  );
+
+  if (noPeek) {
+    return (
+      <span className={cn('font-tabular', className)} style={style}>
+        {dots}
+        <span className="sr-only">Amount hidden</span>
+      </span>
+    );
+  }
+
   return (
     <span
       role="button"
@@ -122,15 +144,14 @@ export const Money: React.FC<MoneyProps> = ({
       title="Tap to reveal amount for 2s"
       aria-label={ariaLabel || 'Amount hidden. Tap to reveal for 2 seconds.'}
       className={cn(
+        // The invisible ::before makes the short dots a comfortable tap target.
+        "relative before:absolute before:-inset-x-1.5 before:-inset-y-3.5 before:content-['']",
         'font-tabular select-none cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:opacity-70 transition-opacity',
         className
       )}
       style={style}
     >
-      <span aria-hidden="true" className="pointer-events-none whitespace-nowrap">
-        {getActiveCurrencySymbol()}
-        <span className="tracking-[0.08em]">{'\u2022\u2022\u2022\u2022'}</span>
-      </span>
+      {dots}
     </span>
   );
 };

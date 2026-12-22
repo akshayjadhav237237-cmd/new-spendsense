@@ -6,6 +6,7 @@ import { useLendings } from '../../core/data/useLendings';
 import { formatIndianDate } from '../../core/format/date';
 import { PrivacyAmount } from './PrivacyAmount';
 import { cn } from '../../ui/utils';
+import { useMoneyText } from '../../core/privacy';
 import { Button } from '../../ui';
 import { CategoryIcon } from '../../ui/CategoryIcon';
 
@@ -29,6 +30,7 @@ export interface FeedItemRowProps {
  */
 export const FeedItemRow: React.FC<FeedItemRowProps> = React.memo(({ item, onSelect }) => {
   const isLending = item.source === 'lending';
+  const money = useMoneyText();
   const handleClick = onSelect ? () => onSelect(item.source) : undefined;
 
   return (
@@ -36,7 +38,7 @@ export const FeedItemRow: React.FC<FeedItemRowProps> = React.memo(({ item, onSel
       onClick={handleClick}
       role={handleClick ? 'button' : undefined}
       tabIndex={handleClick ? 0 : undefined}
-      aria-label={`${item.title}, ${item.categoryOrType}, ${formatIndianDate(item.date, 'relative')}. Tap to view details.`}
+      aria-label={`${item.title}, ${money(item.amount, { showDecimals: false })}, ${item.categoryOrType}, ${formatIndianDate(item.date, 'relative')}. Tap to view details.`}
       onKeyDown={
         handleClick
           ? (e) => {

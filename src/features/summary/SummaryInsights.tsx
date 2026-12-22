@@ -9,7 +9,7 @@ import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { TrendDown, TrendUp, Minus, ChartPieSlice } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
-import { formatINR } from '../../core/format/currency';
+import { useMoneyText } from '../../core/privacy';
 import { Money } from '../../ui/Money';
 import { getPeriodDateRange } from './dateUtils';
 import type { SummaryPeriod } from './types';
@@ -28,6 +28,10 @@ interface Slice {
 // One hue, stepped down: the chart stays calm and still reads in order.
 const SLICE_OPACITY = [1, 0.72, 0.5, 0.34, 0.22];
 const MAX_SLICES = 5;
+const NOTHING_SPENT: Partial<Record<SummaryPeriod, string>> = {
+  'this-month': 'Nothing spent this month',
+  'last-month': 'Nothing spent last month',
+};
 const SLICE_SPRING = { type: 'spring' as const, stiffness: 420, damping: 32 };
 
 const sliceColor = (s: Slice) => (s.id === '__other' ? 'var(--text-secondary)' : 'var(--accent)');
@@ -39,6 +43,7 @@ const Donut: React.FC<{
   active: string | null;
   onPick: (id: string | null) => void;
 }> = ({ slices, total, active, onPick }) => {
+  const money = useMoneyText();
   const prefersReducedMotion = useReducedMotion();
   const size = 180;
   const stroke = 20;
@@ -104,7 +109,7 @@ const Donut: React.FC<{
         <button
           type="button"
           onClick={() => onPick(null)}
-          aria-label={`Showing ${activeSlice.name}, ${formatINR(activeSlice.amount, { showDecimals: false })}, ${activeSlice.pct}%. Tap to show total.`}
+          aria-label={`Showing ${activeSlice.name}, ${money(activeSlice.amount, { showDecimals: false })}, ${activeSlice.pct}%. Tap to show total.`}
           className="absolute inset-[28px] flex flex-col items-center justify-center rounded-full px-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <span className="type-caption text-[var(--text-secondary)] leading-tight break-words max-w-full">
@@ -114,6 +119,7 @@ const Donut: React.FC<{
             <Money
               amount={displayAmount}
               compact={displayAmount >= 1_000_000}
+              noPeek
             />
           </span>
           <span className="type-caption font-tabular text-[var(--text-secondary)] mt-0.5">
@@ -127,6 +133,7 @@ const Donut: React.FC<{
             <Money
               amount={displayAmount}
               compact={displayAmount >= 1_000_000}
+              noPeek
             />
           </span>
         </div>
@@ -231,7 +238,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
           <ChartPieSlice size={20} weight="regular" />
         </div>
         <p className="type-subhead font-semibold text-[var(--text-primary)]">
-          Nothing spent in {range.label}
+          {NOTHING_SPENT[period] ?? `Nothing spent in ${range.label}`}
         </p>
       </div>
     );
@@ -276,7 +283,7 @@ export const SummaryInsights: React.FC<SummaryInsightsProps> = ({ period = 'this
                     {s.name}
                   </span>
                   <span className="shrink-0 type-footnote font-semibold font-tabular text-[var(--text-primary)]">
-                    <Money amount={s.amount} />
+                    <Money amount={s.amount} noPeek />
                   </span>
                   <span className="shrink-0 w-10 text-right type-caption font-tabular text-[var(--text-secondary)]">
                     {s.pct}%

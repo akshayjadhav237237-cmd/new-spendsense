@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatINR } from '../../core/format/currency';
 import { useReducedMotion } from '../../core/motion';
-import { usePrivacy } from '../../core/privacy';
+import { maskedMoney, usePrivacy } from '../../core/privacy';
 import { Money } from '../../ui/Money';
 
 export interface SpendBarItem {
@@ -35,7 +35,7 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
   formatValue,
 }) => {
   const isReducedMotion = useReducedMotion();
-  const { isAmountsHidden } = usePrivacy();
+  const { isAmountsHidden, isPeeking } = usePrivacy();
   const [isRendered, setIsRendered] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const isPointerDownRef = useRef(false);
@@ -84,6 +84,8 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
     formatValue
       ? formatValue(val, { compact })
       : formatINR(val, compact ? { compact } : { showDecimals: false });
+
+  const spoken = (val: number) => (isAmountsHidden && !isPeeking ? maskedMoney() : fmt(val));
 
   const activeItem =
     selectedIndex !== null && selectedIndex >= 0 && selectedIndex < items.length
@@ -189,8 +191,8 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
         aria-valuenow={selectedIndex !== null ? selectedIndex + 1 : count}
         aria-valuetext={
           activeItem
-            ? `${activeItem.dateStr}: ${fmt(activeItem.amount)}`
-            : `${headerLabel}: ${fmt(totalAmount)}`
+            ? `${activeItem.dateStr}: ${spoken(activeItem.amount)}`
+            : `${headerLabel}: ${spoken(totalAmount)}`
         }
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -211,7 +213,7 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
                 strokeWidth="1"
                 strokeDasharray={idx === 0 ? undefined : '3 3'}
               />
-              {isAmountsHidden ? (
+              {isAmountsHidden && !isPeeking ? (
                 <text
                   x={paddingLeft - 6}
                   y={yPos + 3.5}
