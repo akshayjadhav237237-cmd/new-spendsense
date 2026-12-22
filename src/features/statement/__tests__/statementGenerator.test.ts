@@ -202,7 +202,7 @@ export async function runStatementTestSuite() {
     assert.strictEqual(data.summary.totalLent, 0);
     assert.strictEqual(data.summary.totalPaid, 0);
     assert.strictEqual(data.summary.outstandingBalance, 0);
-    assert.strictEqual(data.summary.settlementStatus, 'settled');
+    assert.strictEqual(data.summary.settlementStatus, 'none');
   });
 
   await test('supports custom friendly settlement note override', () => {

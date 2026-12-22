@@ -18,6 +18,7 @@ import { Button } from '../../ui/button';
 import { toast } from '../../ui/useToast';
 import { formatIndianDate } from '../../core/format/date';
 import { Money } from '../../ui/Money';
+import { formatFit } from '../../core/format/currency';
 import { copyToClipboard, sendWhatsAppMessage } from '../lend/reminders';
 import type { BorrowerStatement } from './types';
 import { formatStatementAsText } from './borrowerAnalytics';
@@ -27,6 +28,8 @@ export interface BorrowerStatementSheetProps {
   onClose: () => void;
   statement: BorrowerStatement | null;
 }
+
+const fitTotal = (amount: number) => formatFit(amount, 9);
 
 export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
   isOpen,
@@ -139,13 +142,13 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
             <span className="type-caption !font-medium text-[var(--text-secondary)]">Total lent</span>
             <span className="type-footnote !font-semibold text-[var(--accent)]">
-              <Money amount={totalLent} showDecimals />
+              <Money amount={totalLent} formatter={fitTotal} />
             </span>
           </div>
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
             <span className="type-caption !font-medium text-[var(--text-secondary)]">Returned</span>
             <span className="type-footnote !font-semibold text-[var(--semantic-success-fg)]">
-              <Money amount={totalReturned} showDecimals />
+              <Money amount={totalReturned} formatter={fitTotal} />
             </span>
           </div>
           <div className="p-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col gap-1">
@@ -157,7 +160,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
                   : 'text-[var(--semantic-success-fg)]'
               }`}
             >
-              <Money amount={outstandingBalance} showDecimals />
+              <Money amount={outstandingBalance} formatter={fitTotal} />
             </span>
           </div>
         </div>

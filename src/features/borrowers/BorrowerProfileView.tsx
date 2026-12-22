@@ -11,7 +11,7 @@
  * - Statement generation integration
  */
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Phone,
   Mail,
@@ -39,7 +39,8 @@ import { Skeleton } from '../../ui/Skeleton';
 import { EmptyState } from '../../ui/EmptyState';
 import { toast } from '../../ui/useToast';
 import { formatIndianDate } from '../../core/format/date';
-import { formatINR } from '../../core/format/currency';
+import { formatFitShort, formatINR } from '../../core/format/currency';
+import { useMoneyText } from '../../core/privacy';
 import { Money } from '../../ui/Money';
 import {
   normalizeStoredPhone,
@@ -78,6 +79,8 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
   const [editNotes, setEditNotes] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [isReminding, setIsReminding] = useState<boolean>(false);
+  const savingRef = useRef(false);
+  const money = useMoneyText();
 
   const startEditing = () => {
     if (!borrower) return;
@@ -101,6 +104,8 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       return;
     }
 
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
       setIsSaving(true);
       await updateBorrower({
@@ -115,6 +120,7 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       void logError('APP', err, { where: 'BorrowerProfileView.handleSaveEdit' });
       toast.error(err.message || "Couldn't update borrower details");
     } finally {
+      savingRef.current = false;
       setIsSaving(false);
     }
   };
@@ -193,6 +199,8 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
   const score = stats?.reliabilityScore ?? null;
   const grade = stats?.reliabilityGrade ?? null;
   const breakdown = stats?.reliabilityBreakdown;
+  const youOwe = stats?.youOwe ?? 0;
+  const hasLent = (stats?.totalLent ?? 0) > 0;
 
   // Grade color tokens
   const scoreColors = grade
@@ -275,15 +283,20 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
               className="min-h-[44px]"
               leftIcon={<Bell className="w-4 h-4" />}
             >
-              Remind ({formatINR(stats.outstandingBalance, { showDecimals: false })})
+              Remind ({money(stats.outstandingBalance, { showDecimals: !Number.isInteger(stats.outstandingBalance) })})
             </Button>
-          ) : (
+          ) : !hasLent || youOwe > 0 ? null : (
             <div className="w-full py-2.5 px-3 rounded-[16px] bg-[var(--semantic-success-subtle)] text-[var(--semantic-success-fg)] border border-[var(--semantic-success-border)] flex items-center justify-center gap-2 type-caption !font-medium">
               <CheckCircle2 className="w-4 h-4" />
               <span>All settled</span>
             </div>
           )}
         </div>
+        {youOwe > 0 && (
+          <p className="type-footnote text-center text-[var(--text-secondary)]">
+            You owe them <Money amount={youOwe} showDecimals={!Number.isInteger(youOwe)} />
+          </p>
+        )}
       </div>
 
       {/* Inline Edit Form Drawer */}
@@ -320,8 +333,9 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
           />
 
           <div className="flex flex-col gap-1.5">
-            <label className="type-caption !font-medium text-[var(--text-primary)]">Notes</label>
+            <label htmlFor="borrower-notes" className="type-caption !font-medium text-[var(--text-primary)]">Notes</label>
             <textarea
+              id="borrower-notes"
               value={editNotes}
               onChange={(e) => setEditNotes(e.target.value)}
               placeholder="Anything to remember"
@@ -509,15 +523,15 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
       {/* 3. Financial summary */}
       <div className="glass-flat rounded-[24px] grid grid-cols-3 divide-x divide-[var(--border-subtle)]">
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.totalLent || 0} /></div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.totalLent || 0} formatter={formatFitShort} /></div>
           <div className="type-caption text-[var(--text-secondary)] mt-0.5">Lent</div>
         </div>
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.totalReturned || 0} /></div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.totalReturned || 0} formatter={formatFitShort} /></div>
           <div className="type-caption text-[var(--text-secondary)] mt-0.5">Returned</div>
         </div>
         <div className="px-3 py-4 min-w-0 text-center">
-          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.outstandingBalance || 0} /></div>
+          <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate"><Money amount={stats?.outstandingBalance || 0} formatter={formatFitShort} /></div>
           <div className="type-caption text-[var(--text-secondary)] mt-0.5">Owed</div>
         </div>
       </div>
@@ -528,11 +542,12 @@ export const BorrowerProfileView: React.FC<BorrowerProfileViewProps> = ({
         size="md"
         fullWidth
         onClick={handleOpenStatement}
+        disabled={!hasLent}
         className="min-h-[44px] justify-between border-[color:color-mix(in_oklab,var(--accent)_30%,transparent)] hover:opacity-90 text-[var(--text-primary)]"
         leftIcon={<FileText className="w-4 h-4 text-[var(--accent)]" />}
         rightIcon={<ExternalLink className="w-4 h-4 text-[var(--text-secondary)]" />}
       >
-        <span>Make a statement</span>
+        <span>{hasLent ? 'Make a statement' : 'No statement: you never lent them money'}</span>
       </Button>
 
       {/* 5. Unified Chronological Timeline */}

@@ -5,6 +5,8 @@
  */
 
 import type { StatementData, StatementDrawOptions, GeneratedStatement } from './types';
+import { getActiveCurrencySymbol, roundMoney } from '@/core/format/currency';
+import { PLAY_STORE_URL, SOVANE_CREDIT } from '@/core/format/credit';
 import { getStatementPalette } from './statementThemes';
 
 const WIN_ANSI_MAP: Record<number, number> = {
@@ -114,15 +116,15 @@ export function escapePdfString(text: string): string {
 /**
  * Format currency for standard PDF (using Rs. prefix for universal Type-1 Helvetica rendering).
  */
-export function formatPdfCurrency(amount: number, currencySymbol = '₹'): string {
-  const safeAmount = Number.isFinite(amount) ? (Object.is(amount, -0) ? 0 : amount) : 0;
+export function formatPdfCurrency(amount: number, currencySymbol = getActiveCurrencySymbol()): string {
+  const safeAmount = Number.isFinite(amount) ? roundMoney(amount) : 0;
   const formatted = new Intl.NumberFormat(currencySymbol === '₹' ? 'en-IN' : 'en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(safeAmount);
+  }).format(Math.abs(safeAmount));
   const cleanSymbol = currencySymbol === '₹' ? 'Rs. ' : sanitizePdfText(currencySymbol || 'Rs. ');
   const prefix = cleanSymbol === 'Rs. ' || cleanSymbol.endsWith(' ') ? cleanSymbol : `${cleanSymbol}`;
-  return `${prefix}${formatted}`;
+  return `${safeAmount < 0 ? '-' : ''}${prefix}${formatted}`;
 }
 
 /**
@@ -252,7 +254,7 @@ export function generatePdfStatement(
 ): GeneratedStatement {
   const mode = options.mode || 'light';
   const palette = getStatementPalette(mode);
-  const currencySymbol = options.currencySymbol || data.currency || '₹';
+  const currencySymbol = options.currencySymbol || data.currency || getActiveCurrencySymbol();
 
   // A4 dimensions in points (72 points = 1 inch)
   const pageWidth = 595.28;
@@ -413,7 +415,9 @@ export function generatePdfStatement(
 
       // Status Badge
       const statusLabel =
-        data.summary.settlementStatus === 'settled'
+        data.summary.settlementStatus === 'none'
+          ? 'Nothing lent'
+          : data.summary.settlementStatus === 'settled'
           ? 'Settled'
           : data.summary.settlementStatus === 'overdue'
           ? 'Overdue'
@@ -632,6 +636,7 @@ export function generatePdfStatement(
       false,
       palette.textMuted
     );
+    drawText(SOVANE_CREDIT, margin + contentWidth / 2, footerY, 7, false, palette.textMuted, 'center');
     drawText(
       `Page ${pageIndex + 1} of ${totalPages}`,
       margin + contentWidth,
@@ -652,6 +657,9 @@ export function generatePdfStatement(
     const pageObjId = registerObject(
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] ` +
         `/Resources << /Font << /F${fontRegularObj} ${fontRegularObj} 0 R /F${fontBoldObj} ${fontBoldObj} 0 R >> >> ` +
+        // Tapping the credit line opens the Play Store page.
+        `/Annots [<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [${(pageWidth / 2 - 135).toFixed(2)} ${(pageHeight - footerY - 4).toFixed(2)} ${(pageWidth / 2 + 135).toFixed(2)} ${(pageHeight - footerY + 9).toFixed(2)}] ` +
+        `/A << /S /URI /URI (${PLAY_STORE_URL}) >> >>] ` +
         `/Contents ${streamObjId} 0 R >>`
     );
 

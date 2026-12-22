@@ -25,7 +25,8 @@ import type {
 } from './types';
 import { formatIndianDate } from '../../core/format/date';
 import { cleanPaymentNote } from '../statement/ledgerCalculator';
-import { formatINR } from '../../core/format/currency';
+import { formatINR, roundMoney } from '../../core/format/currency';
+import { SOVANE_CREDIT } from '../../core/format/credit';
 
 export const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -62,7 +63,7 @@ export function analyzeLoanSettlement(
     .sort((a, b) => a.payment_date - b.payment_date || a.created_at - b.created_at);
 
   const totalPaid = loanPayments.reduce((sum, p) => sum + p.amount, 0);
-  const isSettledByAmount = loan.amount > 0 && totalPaid >= loan.amount;
+  const isSettledByAmount = loan.amount > 0 && roundMoney(loan.amount - totalPaid) <= 0;
   const isSettledByStatus =
     loan.status === 'settled' || (loan as any).remaining_amount === 0;
   const isSettled = isSettledByAmount || isSettledByStatus;
@@ -73,7 +74,7 @@ export function analyzeLoanSettlement(
       let accumulated = 0;
       for (const p of loanPayments) {
         accumulated += p.amount;
-        if (accumulated >= loan.amount) {
+        if (roundMoney(loan.amount - accumulated) <= 0) {
           settlementDate = p.payment_date;
           break;
         }
@@ -257,19 +258,29 @@ export function calculateBorrowerStats(
   now: number = Date.now()
 ): BorrowerStats {
   // Filter lendings specifically for this borrower if mixed list passed
-  const borrowerLendings = lendings.filter(
+  const allLoans = lendings.filter(
     (l) => !l.borrower_id || l.borrower_id === borrower.id
   );
+  // Money you borrowed from them is a debt of yours, so it stays out of what they owe.
+  const borrowerLendings = allLoans.filter(isLent);
+  const borrowedFromThem = allLoans.filter((l) => !isLent(l));
   const lendingIds = new Set(borrowerLendings.map((l) => l.id));
   const borrowerPayments = payments.filter((p) => lendingIds.has(p.lending_id));
 
   // 1. Total lent & returned
-  const totalLent = borrowerLendings.reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
-  const totalReturned = borrowerPayments.reduce(
+  const totalLent = roundMoney(borrowerLendings.reduce((sum, l) => sum + (Number(l.amount) || 0), 0));
+  const totalReturned = roundMoney(borrowerPayments.reduce(
     (sum, p) => sum + (Number(p.amount) || 0),
     0
+  ));
+  const outstandingBalance = Math.max(0, roundMoney(totalLent - totalReturned));
+  const youOwe = roundMoney(
+    borrowedFromThem.reduce((sum, l) => {
+      if (l.status === 'settled') return sum;
+      const paid = payments.reduce((s, p) => (p.lending_id === l.id ? s + (Number(p.amount) || 0) : s), 0);
+      return sum + Math.max(0, (Number(l.amount) || 0) - paid);
+    }, 0)
   );
-  const outstandingBalance = Math.max(0, totalLent - totalReturned);
 
   // 2. Average days to repay for settled loans
   let totalDaysToRepay = 0;
@@ -329,6 +340,7 @@ export function calculateBorrowerStats(
     totalLent,
     totalReturned,
     outstandingBalance,
+    youOwe,
     averageDaysToRepay,
     onTimePercentage,
     reliabilityScore,
@@ -336,6 +348,8 @@ export function calculateBorrowerStats(
     reliabilityBreakdown,
   };
 }
+
+const isLent = (loan: { type?: string }) => loan.type !== 'borrowed';
 
 /**
  * Builds a unified chronological timeline combining all loan creations
@@ -347,9 +361,12 @@ export function buildBorrowerTimeline(
   payments: Payment[]
 ): BorrowerTimelineEvent[] {
   const events: BorrowerTimelineEvent[] = [];
+  // Only money you lent: borrowed loans would add to a balance they don't owe.
+  const lentLoans = lendings.filter(isLent);
+  const lentIds = new Set(lentLoans.map((l) => l.id));
 
   // Add loan creation events
-  for (const loan of lendings) {
+  for (const loan of lentLoans) {
     events.push({
       id: `loan-${loan.id}`,
       type: 'loan',
@@ -365,6 +382,7 @@ export function buildBorrowerTimeline(
 
   // Add payment events
   for (const pmt of payments) {
+    if (!lentIds.has(pmt.lending_id)) continue;
     events.push({
       id: `pmt-${pmt.id}`,
       type: 'payment',
@@ -391,9 +409,9 @@ export function buildBorrowerTimeline(
   let runningBalance = 0;
   for (const event of events) {
     if (event.type === 'loan') {
-      runningBalance += event.amount;
+      runningBalance = roundMoney(runningBalance + event.amount);
     } else {
-      runningBalance = Math.max(0, runningBalance - event.amount);
+      runningBalance = Math.max(0, roundMoney(runningBalance - event.amount));
     }
     event.remainingBalance = runningBalance;
   }
@@ -502,7 +520,7 @@ export function formatStatementAsText(statement: BorrowerStatement): string {
 
   lines.push(
     `----------------------------------------`,
-    `Made with Sovane`
+    SOVANE_CREDIT
   );
 
   return lines.join('\n');

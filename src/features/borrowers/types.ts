@@ -39,6 +39,8 @@ export interface BorrowerStats {
   totalReturned: number;
   /** Current remaining unpaid amount (₹) */
   outstandingBalance: number;
+  /** What you still owe them for money you borrowed. Never part of the figures above. */
+  youOwe: number;
   /** Average days taken to fully repay settled loans (null if no settled loans) */
   averageDaysToRepay: number | null;
   /** Percentage of settled loans that were repaid on or before due date (0 - 100), or null when no loans evaluated */

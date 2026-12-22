@@ -14,6 +14,8 @@ import type {
   GeneratedStatement,
   StatementColorPalette,
 } from './types';
+import { getActiveCurrencySymbol, roundMoney } from '@/core/format/currency';
+import { SOVANE_CREDIT } from '@/core/format/credit';
 import { getStatementPalette } from './statementThemes';
 import { generatePdfStatement } from './pdfGenerator';
 import { logWarn, logError } from '@/core/logging';
@@ -76,14 +78,14 @@ export function escapeHtml(text: string): string {
 /**
  * Format currency with standard Indian Numbering formatting (₹ Lakhs, Thousands)
  */
-export function formatCurrencyString(amount: number, symbol = '₹'): string {
-  const safeAmount = Number.isFinite(amount) ? (Object.is(amount, -0) ? 0 : amount) : 0;
+export function formatCurrencyString(amount: number, symbol = getActiveCurrencySymbol()): string {
+  const safeAmount = Number.isFinite(amount) ? roundMoney(amount) : 0;
   const locale = symbol === '₹' ? 'en-IN' : 'en-US';
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(safeAmount);
-  return `${symbol}${formatted}`;
+  }).format(Math.abs(safeAmount));
+  return `${safeAmount < 0 ? '-' : ''}${symbol}${formatted}`;
 }
 
 /**
@@ -105,19 +107,19 @@ export function formatStatementDate(timestamp: number): string {
  * Builds a clean, INR-formatted share summary text for a borrower statement.
  */
 export function buildStatementShareText(data: StatementData): string {
-  const currency = data.currency || '₹';
+  const currency = data.currency || getActiveCurrencySymbol();
   const name = (data.borrower?.name || 'Someone').replace(/[\r\n]+/g, ' ').trim();
   const outstanding = formatCurrencyString(data.summary.outstandingBalance, currency);
   const lent = formatCurrencyString(data.summary.totalLent, currency);
   const paid = formatCurrencyString(data.summary.totalPaid, currency);
-  return `Statement for ${name}. Total Lent: ${lent}, Paid: ${paid}, Outstanding balance: ${outstanding}`;
+  return `Statement for ${name}. Total Lent: ${lent}, Paid: ${paid}, Outstanding balance: ${outstanding}\n\n${SOVANE_CREDIT}`;
 }
 
 /**
  * Builds an escaped, standalone printable HTML representation of a borrower statement.
  */
 export function buildStatementHtml(data: StatementData): string {
-  const currency = data.currency || '₹';
+  const currency = data.currency || getActiveCurrencySymbol();
   const name = escapeHtml(data.borrower?.name || 'Someone');
   const phone = data.borrower?.phone ? escapeHtml(data.borrower.phone) : '';
   const email = data.borrower?.email ? escapeHtml(data.borrower.email) : '';
@@ -159,6 +161,7 @@ export function buildStatementHtml(data: StatementData): string {
     <tbody>${rowsHtml}</tbody>
   </table>
   <p>${note}</p>
+  <p><small>${escapeHtml(SOVANE_CREDIT)}</small></p>
 </body>
 </html>`;
 }
@@ -326,7 +329,7 @@ export async function generateStatementImage(
   const mode = options.mode || 'light';
   const scale = options.scale || 2;
   const cssWidth = options.width || 800;
-  const currencySymbol = options.currencySymbol || data.currency || '₹';
+  const currencySymbol = options.currencySymbol || data.currency || getActiveCurrencySymbol();
   const palette: StatementColorPalette = getStatementPalette(mode);
   const safeStatementDate = Number.isFinite(data.statementDate) ? data.statementDate : Date.now();
 
@@ -432,7 +435,8 @@ export async function generateStatementImage(
   // Compute badge position first so long borrower names never collide with it
   const isSettled = data.summary.settlementStatus === 'settled';
   const isOverdue = data.summary.settlementStatus === 'overdue';
-  const statusBadgeText = isSettled ? 'Settled' : isOverdue ? 'Overdue' : 'Pending';
+  const isNone = data.summary.settlementStatus === 'none';
+  const statusBadgeText = isNone ? 'Nothing lent' : isSettled ? 'Settled' : isOverdue ? 'Overdue' : 'Pending';
   const statusBg = isSettled
     ? palette.badgePaidBg
     : palette.badgeLentBg;
@@ -531,7 +535,7 @@ export async function generateStatementImage(
   );
   ctx.font = '400 11px "InterVariable", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textSecondary;
-  ctx.fillText(isSettled ? 'Settled' : 'Still owed', card3X + 16, currentY + 84);
+  ctx.fillText(isNone ? 'Nothing lent' : isSettled ? 'Settled' : 'Still owed', card3X + 16, currentY + 84);
 
   currentY += cardH + layout.gap;
   }
@@ -690,15 +694,13 @@ export async function generateStatementImage(
   ctx.textAlign = 'left';
   ctx.font = '400 11px "InterVariable", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif';
   ctx.fillStyle = palette.textMuted;
-  ctx.fillText(
-    page && page.count > 1 ? `Sovane Statement · Page ${page.index + 1} of ${page.count}` : 'Sovane Statement',
-    layout.padding,
-    currentY + 20
-  );
+  ctx.fillText(SOVANE_CREDIT, layout.padding, currentY + 20);
 
   ctx.textAlign = 'right';
   ctx.fillText(
-    isLastPage ? '' : 'Continued on next page',
+    page && page.count > 1
+      ? `Page ${page.index + 1} of ${page.count}${isLastPage ? '' : ' · continues on the next page'}`
+      : '',
     layout.padding + contentWidth,
     currentY + 20
   );
