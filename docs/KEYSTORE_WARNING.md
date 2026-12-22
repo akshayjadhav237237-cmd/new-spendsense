@@ -3,7 +3,10 @@
 > [!CAUTION]
 > **DO NOT LOSE OR DELETE THE RELEASE KEYSTORE (`spendsense-release.jks`).**  
 > In the Android ecosystem, applications are uniquely identified by the combination of their Application ID (`com.sovane.app`) and their **signing key fingerprint**.  
-> If this keystore or its passwords are lost, **YOU CAN NEVER UPDATE SPENDSENSE OVER AN EXISTING INSTALL**. Users would be forced to uninstall the existing app—permanently destroying their local SQLite database, settings, and receipts—before they can install a newly signed APK.
+> If this keystore or its passwords are lost, **you can never update a signed APK that people installed outside Play**. They would be forced to uninstall the existing app—permanently destroying their local SQLite database, settings, and receipts—before they can install a newly signed APK.
+
+> [!NOTE]
+> **On Google Play this key is the upload key.** With Play App Signing, Google holds the key that signs what users install and can reset a lost upload key. Back it up anyway. The file and alias keep the old name `spendsense`; that is only a label. The new app ID `com.sovane.app` can't update the old `com.spendsense.app`, even with the same key.
 
 ---
 
@@ -33,6 +36,8 @@ As required for production release governance, this keystore **MUST** be backed 
 ---
 
 ## 3. Build & CI/CD Integration
+
+CI never sees this keystore. Its release check makes a throwaway key, uses it once and deletes it.
 
 In `android/app/build.gradle`, the release build type reads credentials from `android/keystore.properties`:
 

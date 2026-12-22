@@ -4,9 +4,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Network Isolation](https://img.shields.io/badge/Network-0%20INTERNET%20Permission-green.svg)](PRIVACY.md)
 
-**A personal expense and peer-lending manager for Android with zero internet permission (`android.permission.INTERNET` removed in manifest).**
+**An Android expense tracker that turns bank and UPI SMS into expenses you approve, and keeps a private record of money you lend to friends. It has no internet permission, no account and no ads.**
 
-> **Note:** The preview images and walkthrough GIF below are **synthetic mockup / browser recording** captures rendered in headless Chrome at `430x932` with seeded demo data and synthetic status bars.
+Sovane was called SpendSense until version 2.13.1. The Android app ID is now `com.sovane.app`, so it installs as a separate app and starts empty. [Move your data with a backup file](INSTALL.md#moving-from-the-old-app).
+
+> The pictures below were captured in a desktop browser with demo data. They are from older versions and may still show the old name.
 
 <table>
   <tr>
@@ -37,29 +39,33 @@
 
 ## Features
 
+### Bank and UPI SMS
+- Finds payment alerts on the phone and lists them for you to approve. Recognises 11 Indian banks and four payment apps by name, and reads other senders that use a similar format.
+- Checks new messages as they arrive, even when the app is closed. Auto-add is off until you turn it on.
+- Ignores personal phone numbers, OTPs and offers. The message text is never stored.
+- No SMS permission? Paste a bank message instead.
+
 ### Track
 - Accounts for cash, bank, UPI and cards, with transfers between them
 - Expenses with categories, search, filters, receipt photos and bill splitting (equal, by amount, by percentage or by share)
-- Monthly and per-category budgets, recurring expenses and subscription reminders
-- A daily logging streak on Home
+- Monthly and category budgets, savings goals, recurring expenses and subscription reminders
+- Receipt scanning on the phone, voice entry in English, Hindi and Hinglish, a home screen widget and quick add from a notification
 
-### Lend
+### Money lent
 - Money you lent or borrowed, per person, with part payments and undo
-- A private "pays back on time" score, payment history and shareable statements (PDF or image)
+- Incoming payments can be matched to an open entry
+- Statements to share as a PDF or image
 - Reminders that open WhatsApp or your SMS app with the message typed in. You press send.
 
-### Insights and chat
-- Safe-to-spend for today, category trends, savings goals and a weekly recap image
-- A chat box that answers questions like "how much did I spend on food this month?" from your own data. It's rule-based and runs on the phone.
+### Summary and chat
+- Safe-to-spend for today, category trends and a weekly recap image
+- A chat box that answers questions like "how much did I spend on food this month?" from your own data. It follows fixed rules and runs on the phone.
 
-### Adding expenses
-- Bank and UPI SMS import for 14 Indian banks and wallets, skipping OTPs and promos. Incoming payments are matched to open loans.
-- Receipt scanning with Google ML Kit, on the phone
-- Voice entry in English, Hindi and Hinglish, a home screen widget and quick-add from a notification
-
-### Privacy and backup
-- No internet permission: `android.permission.INTERNET` is removed from the manifest
-- Everything is stored in the app's private storage. JSON backups can be saved to Documents or shared, and old v1 backups can be imported. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+### Privacy
+- `android.permission.INTERNET` is removed from the manifest, and CI checks the finished release build for it
+- Records are kept in the app's private storage, and Android cloud backup is switched off. Backup files you save are not encrypted.
+- Voice entry uses the phone's own speech service, often Google's, which may send audio to its servers. Sovane receives only the text.
+- See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md)
 
 ---
 
@@ -75,17 +81,13 @@
 
 ---
 
-## Install on Android (Sideloading)
+## Install on Android
 
-1. Download the latest APK from the [Releases page](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases):
-   - **`sovane-2.13.1-arm64-v8a.apk`** — Modern 64-bit Android phones *(Recommended)*
-   - **`sovane-2.13.1-armeabi-v7a.apk`** — Legacy 32-bit ARM devices
-   - **`sovane-2.13.1-universal.apk`** — Universal build (all ABIs & x86_64)
-2. Verify its SHA-256 hash against [release/SHA256SUMS.txt](release/SHA256SUMS.txt):
-   ```powershell
-   Get-FileHash release\sovane-2.13.1-arm64-v8a.apk -Algorithm SHA256
-   ```
-3. Open the `.apk` on your phone, allow installs from your browser/file manager if prompted, and tap **Install**.
+Sovane is being prepared for Google Play. Until then, install an APK. Full steps are in [INSTALL.md](INSTALL.md).
+
+1. Open the [Releases page](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases) and download an APK. Builds marked **test** install as a separate app (`com.sovane.app.dev`).
+2. Compare its SHA-256 with the `SHA256SUMS.txt` attached to the same release.
+3. Open the file on your phone, allow installs from your browser or file manager if asked, and tap **Install**.
 
 ---
 
@@ -125,18 +127,19 @@ npm test   # builds dist/, then runs the theme matrix, unit, E2E and accessibili
 
 Extra Playwright verification harnesses (layout lint, button sweep, stress tests) live in `scripts/stage1`–`scripts/stage7` and run with `npx tsx <script>`.
 
-For signed release builds (`assembleRelease`), configure your own local `android/keystore.properties` (excluded from source control via `.gitignore`).
+Release builds (`assembleRelease`, `bundleRelease`) need your own `android/keystore.properties`, which Git ignores. CI also builds a release bundle with a throwaway key to check R8, permissions and 16 KB alignment. Never publish that one.
 
 ---
 
 ## Documentation & Policies
 
-- [docs/play-store/README.md](docs/play-store/README.md) — Publishing on Google Play: listing, data safety, SMS declaration, checklist
-- [CHANGELOG.md](CHANGELOG.md) — Release history from v1.0.0 through v2.13.1
-- [PRIVACY.md](PRIVACY.md) — Network isolation & SMS/OCR/voice guarantees
-- [SECURITY.md](SECURITY.md) — Threat boundaries & vulnerability reporting
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Contributor workflow & design rules
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Code layout, data flow and native plugins
-- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — Known issues and items not yet verified on a real device
-- [docs/showcase/RELEASE_TEXT.md](docs/showcase/RELEASE_TEXT.md) — Full v2.3.0 release notes & checksums
-- [LICENSE](LICENSE) — MIT License
+- [docs/play-store/README.md](docs/play-store/README.md): publishing on Google Play, step by step
+- [docs/DEVICE_VERIFY_LATER.md](docs/DEVICE_VERIFY_LATER.md): checks that still need a real phone
+- [INSTALL.md](INSTALL.md): installing, permissions and moving data
+- [PRIVACY.md](PRIVACY.md): privacy policy
+- [SECURITY.md](SECURITY.md): how data is protected, and reporting a problem
+- [CHANGELOG.md](CHANGELOG.md): release history
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): code layout, data flow and native plugins
+- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): known limits
+- [LICENSE](LICENSE): MIT License

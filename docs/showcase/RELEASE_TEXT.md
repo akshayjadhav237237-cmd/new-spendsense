@@ -1,5 +1,7 @@
 # SpendSense v2.3.0 — Clean Build Release Notes
 
+> **Historical record.** This describes an old version, when the app was called SpendSense (`com.spendsense.app`). The current app is Sovane (`com.sovane.app`). Checks still to do on a phone are in [DEVICE_VERIFY_LATER.md](../DEVICE_VERIFY_LATER.md).
+
 **SpendSense v2.3.0** (`versionCode 16`) delivers system bar inset isolation (targetSdk 35 edge-to-edge fix), flat high-throughput rendering without blur or tab animation overhead, full-screen non-draggable **Settings**, handle-isolated **BottomSheets**, accessible 3-dot row action menus (`RowActionMenu`), stripped XP/slop clutter with clean consecutive-day **Streak** tracking, bundled Material Symbols Outlined icons, and a preview/reconciliation pipeline for legacy JSON backup imports. Ships signed APKs with `android.permission.INTERNET` stripped.
 
 ---
@@ -49,5 +51,5 @@ Get-FileHash release\spendsense-2.3.0-arm64-v8a.apk -Algorithm SHA256
 
 ## Unverified on Physical Device & Blocked Items
 
-- **Unverified on Hardware (`UNVERIFIED — no USB device`)**: Physical phone testing over USB (`realme P1 Speed 5G` insets/screencap, `dumpsys gfxinfo`, live force-stop persistence, carrier SMS broadcast, WorkManager reboot/Doze delivery, Camera OCR, Voice offline pack, AppWidget, Notification `RemoteInput`, OS `FileProvider` share sheet, and `monkey 20000`) was not executed in this build session because no USB phone was attached; steps are listed in [`docs/PHONE_TEST.md`](../PHONE_TEST.md).
-- **Old User JSON Backup File (`BLOCKED`)**: No real old-app backup file was available on the build workstation during Phase 7–8, so testing with your real legacy export file is queued in `PHONE_TEST.md` (anonymized fixture tests passed 31/31 unit + 11/11 Playwright).
+- **Unverified on Hardware (`UNVERIFIED — no USB device`)**: Physical phone testing over USB (`realme P1 Speed 5G` insets/screencap, `dumpsys gfxinfo`, live force-stop persistence, carrier SMS broadcast, WorkManager reboot/Doze delivery, Camera OCR, Voice offline pack, AppWidget, Notification `RemoteInput`, OS `FileProvider` share sheet, and `monkey 20000`) was not executed in this build session because no USB phone was attached; steps are listed in [`docs/DEVICE_VERIFY_LATER.md`](../DEVICE_VERIFY_LATER.md).
+- **Old User JSON Backup File (`BLOCKED`)**: No real old-app backup file was available on the build workstation during Phase 7–8, so testing with your real legacy export file is queued in `DEVICE_VERIFY_LATER.md` (anonymized fixture tests passed 31/31 unit + 11/11 Playwright).

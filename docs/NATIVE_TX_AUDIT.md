@@ -1,5 +1,7 @@
 # SpendSense v2.2.9 — Native Android SQLite Transaction Path Audit
 
+> **Historical record** from v2.2.9, before the app was renamed to Sovane.
+
 **Plugin Audited:** `@capacitor-community/sqlite` **`7.0.3`** (`android/src/main/java/...`, `src/web.ts`, `src/definitions.ts`)  
 **Connection Runner:** `src/db/connection.ts` (`runInTransaction`, `executeTransactionInternal`, `getManagedDbProxy`)  
 **Decision:** **v2.2.9 (`versionCode 14`) required & released.** Audit found: (1) `connection.ts` v2.2.8 did not verify `isTransactionActive()` + re-read written rows on `"No transaction active"` commit errors to distinguish an already-committed early close from an aborted/rolled-back transaction, and (2) `accountsEngine.ts` `saveTransfers()` swallowed SQLite write errors inside `executeTransfer` / `reverseTransfer` and mutated `inMemoryTransfers` pre-commit, risking partial balance updates on mid-transaction failure.

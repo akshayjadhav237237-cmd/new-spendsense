@@ -1,30 +1,28 @@
-# Security Policy
+# Security
 
-## Architectural Privacy & Offline Guarantee
+## How Sovane protects data
 
-Sovane is engineered to operate with **zero network access**:
+- **No internet permission.** `android.permission.INTERNET` is removed from the manifest. CI builds a release bundle and checks its final permission list, so a library can't bring it back unnoticed.
+- **SMS.** Messages are read on the phone. The app keeps the amount, merchant, date, direction, sender name, last digits and reference number. It does not store the message text. Personal phone numbers, OTPs and offers are ignored. Only Android can deliver messages to the app's SMS receiver.
+- **Receipts.** Text is read on the phone by the copy of Google ML Kit inside the app.
+- **Voice.** The phone's own speech service does the listening. It is often Google's and may send audio to its servers. Sovane gets only the text and saves no audio.
+- **Storage.** Records are in the app's private storage. The database and backup files are **not encrypted by the app**. Anyone who can unlock the phone can open Sovane, and anyone who gets a backup file can read it.
+- **Cloud backup.** `allowBackup` is off, and the backup rules exclude the app's data from cloud backup and phone-to-phone transfer.
+- **Screen.** Block screenshots and Hide amounts are in Settings → Privacy.
+- **Error log.** The log leaves out amounts, phone numbers, account digits and SMS text by pattern. Patterns can miss something, so read the file before you send it. It leaves the phone only if you share it.
+- **Erase.** Settings → Advanced → Erase all data clears the app's own storage. Files saved to Documents or Downloads stay.
 
-- `android.permission.INTERNET` is explicitly removed in `android/app/src/main/AndroidManifest.xml` using `tools:node="remove"`, verified with `aapt dump badging` on every release APK.
-- All SMS parsing, ML Kit receipt OCR, speech processing, and SQLite storage execute exclusively on the user's device.
-- Unencrypted SQLite databases, receipts, rolling logs, and SharedPreferences are excluded from Android cloud backup and ADB extraction via `backup_rules.xml` and `data_extraction_rules.xml`.
-- An optional `FLAG_SECURE` window protection toggle prevents screenshots and masks the app switcher preview.
-- Local crash logs (`app_log_*.log`) strip amounts, phone numbers, account digits, and SMS contents via `piiRedactor.ts`.
+There is no app lock. Sovane does not protect against a rooted or unlocked phone, or malware with system access.
 
-## Supported Versions
+## Supported versions
 
-| Version | Supported |
-| :--- | :--- |
-| 2.3.x | Yes |
-| < 2.3.0 | No |
+Only the newest release gets fixes. The old SpendSense app (`com.spendsense.app`) gets none. Move to Sovane with a backup file as described in [INSTALL.md](INSTALL.md#moving-from-the-old-app).
 
-## Reporting a Vulnerability
+## Report a problem
 
-If you discover a security or privacy vulnerability (such as unintended permission inheritance, SQLite injection, backup leakage, or PII in logs):
+1. On GitHub, open the **Security** tab and choose **Report a vulnerability**. That keeps the report private.
+2. If the button isn't there, open an [issue](https://github.com/akshayjadhav237237-cmd/new-spendsense/issues) that says only that you have a security report and need a private way to send it. Leave out the details, because issues are public.
 
-1. **Do not open a public GitHub issue** with exploit details or sensitive data.
-2. Open a GitHub Security Advisory (private vulnerability report) or contact the maintainers directly with:
-   - App version (`v2.x.x`) and Android API level.
-   - Steps to reproduce or PoC snippet.
-   - Affected component (`AndroidManifest.xml`, Kotlin plugin, SQLite query, or UI sheet).
+Include the app version, Android version, phone model, steps, and what someone could do with the problem. Use made-up data. Never send real bank messages or a real backup.
 
-We aim to acknowledge reports within 48 hours and release a fix alongside updated release checksums (`release/SHA256SUMS.txt`).
+Sovane is a small project. There is no bug bounty and no promised response time, but reports about personal data are looked at first.

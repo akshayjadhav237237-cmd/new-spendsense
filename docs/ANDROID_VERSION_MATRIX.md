@@ -1,5 +1,7 @@
 # SpendSense — Android Compatibility & Version Matrix (Stage 2)
 
+> **Historical record.** This describes an old version, when the app was called SpendSense (`com.spendsense.app`). The current app is Sovane (`com.sovane.app`). Checks still to do on a phone are in [DEVICE_VERIFY_LATER.md](DEVICE_VERIFY_LATER.md).
+
 > **Policy:** Under the No-Emulator Overnight Rule, runtime compatibility across physical Android API levels was NOT executed on emulators or physical devices here. Android SDK manifest, permissions, flags, and API-level checks (`NewApi`, `MissingPermission`, `UnspecifiedImmutableFlag`, `ExportedReceiver`, `ScopedStorage`) were verified statically via Android Lint (`.\gradlew.bat lintDebug`, 0 errors) and `aapt dump badging` / `aapt dump xmltree`, while all UI, responsiveness, localization, timezone, SQLite migration, and accessibility matrices were verified in headless Google Chrome via Playwright (`workers=1`) and `sql.js`. Runtime OS behaviors below are explicitly marked **`UNVERIFIED ON DEVICE`** and tracked in [`DEVICE_VERIFY_LATER.md`](DEVICE_VERIFY_LATER.md).
 
 ---

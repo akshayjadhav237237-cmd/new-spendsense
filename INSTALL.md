@@ -1,198 +1,82 @@
-# Sovane v2 — Installation & Setup Guide
+# Installing Sovane
 
-This guide covers installing, sideloading, and configuring **Sovane v2** on Android devices.
+## Where to get it
 
----
+Sovane is being prepared for Google Play. Once it is there, Play is the simplest and safest way to install it. Until then you can install an APK from the [GitHub Releases page](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases).
 
-## Table of Contents
+You need Android 6.0 or later. Leave about 150 MB free for the app and your receipts.
 
-1. [Why Sovane is Sideloaded (The SMS & Offline Policy)](#1-why-sovane-is-sideloaded-the-sms--offline-policy)
-2. [Prerequisites & System Requirements](#2-prerequisites--system-requirements)
-3. [Method 1: Direct APK Sideloading (Recommended for Users)](#3-method-1-direct-apk-sideloading-recommended-for-users)
-4. [Method 2: Command-Line Installation via ADB (Developers & Power Users)](#4-method-2-command-line-installation-via-adb-developers--power-users)
-5. [First-Run Walkthrough & Permission Setup](#5-first-run-walkthrough--permission-setup)
-6. [Zero-Permission Operation (Graceful Degradation)](#6-zero-permission-operation-graceful-degradation)
-7. [Troubleshooting & FAQ](#7-troubleshooting--faq)
+| Build | App ID | Notes |
+|---|---|---|
+| Google Play or signed release | `com.sovane.app` | The normal app |
+| GitHub release marked "test" | `com.sovane.app.dev` | Installs beside the normal app with its own data. Each test build may be signed with a different key, so a newer one can refuse to install over an older one. Export a backup, uninstall, then install the new one. |
+| Old SpendSense app | `com.spendsense.app` or `com.spendsense.app.dev` | A different app. It is not updated any more. |
 
----
+Data is never shared between these. Android treats them as separate apps.
 
-## 1. Why Sovane is Sideloaded (The SMS & Offline Policy)
+## Moving from the old app
 
-Google Play Store policies strictly regulate the `READ_SMS` and `RECEIVE_SMS` permission group:
-- Google Play restricts access to SMS permissions **exclusively to applications registered as the user's default SMS handler** (such as Google Messages or Samsung Messages).
-- Sovane is an offline-first **personal finance tracker**, not a general SMS messaging client. Under Play Store rules, personal finance apps cannot request `READ_SMS`, forcing them to abandon automatic bank SMS parsing or rely on cloud aggregators that compromise privacy.
+Installing Sovane does not update or change the old SpendSense app.
 
-To preserve **local bank SMS parsing across 14 Indian banks** without ever accessing the internet, Sovane v2 is distributed directly via **APK sideloading and GitHub Releases**.
+1. In the old app, open Settings → Advanced → Backups and export a **JSON** file. A CSV can't be restored.
+2. Save it somewhere you can find it, such as Downloads.
+3. In Sovane, open Settings → Advanced → Backups → Restore from a file, and choose it.
+4. Compare the totals on Home and Lend. Open a receipt.
+5. Give Sovane the permissions you want. They don't carry over.
+6. Only then turn off SMS access in the old app, or uninstall it. Uninstalling deletes everything in it.
 
-> [!IMPORTANT]
-> **Complete Network Isolation Guarantee**:  
-> Sovane removes the `android.permission.INTERNET` permission in its manifest (`tools:node="remove"`). Even with SMS access granted, the Android OS kernel physically blocks Sovane from connecting to the internet. Your SMS messages, OTPs, and financial data cannot leave your phone.
+The backup file is not encrypted. Delete copies you no longer need.
 
----
+For the much older web version, see [docs/MIGRATING_FROM_V1.md](docs/MIGRATING_FROM_V1.md).
 
-## 2. Prerequisites & System Requirements
+## Install an APK
 
-- **Operating System**: Android 6.0 (Marshmallow / API Level 23) or higher (`minSdk 23`, `targetSdk 35`).
-  - *Recommended*: Android 14 or 15 (API Level 34/35) for edge-to-edge rendering and optimized background scheduling.
-- **Architecture**:
-  - `arm64-v8a` (Modern 64-bit Android smartphones — Recommended)
-  - `armeabi-v7a` (Older 32-bit Android smartphones)
-  - `universal` (Compatible with all supported Android CPU architectures)
-- **Free Storage**: 80 MB for installation, plus 50–100 MB for local SQLite records and receipt photo storage.
+1. On your phone, open the [Releases page](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases) and download the APK. The one with `universal` in its name works on every supported phone.
+2. Check the file. On a computer, compare its SHA-256 with `SHA256SUMS.txt` from the same release:
+   ```powershell
+   Get-FileHash .\sovane-test-universal.apk -Algorithm SHA256
+   ```
+   On macOS or Linux use `shasum -a 256 <file>`.
+3. Tap the file. If Android says the browser or file manager can't install apps, open the setting it offers, allow it, and go back.
+4. Tap **Install**. Play Protect may warn about an app it doesn't know. Only continue if the file came from the page above and the SHA-256 matched.
+5. Turn the "install unknown apps" permission off again.
 
----
+On some phones, Android blocks SMS access for apps installed from a file. If SMS is greyed out, open Android Settings → Apps → Sovane, tap the three dots and choose **Allow restricted settings**. You can also skip SMS and paste bank messages.
 
-## 3. Method 1: Direct APK Sideloading (Recommended for Users)
-
-Follow these steps to download and install Sovane directly onto your Android device.
-
-### Step 1: Download the Release APK
-1. Visit the [Sovane GitHub Releases](https://github.com/akshayjadhav237237-cmd/new-spendsense/releases) page on your Android phone's browser (e.g., Chrome or Firefox).
-2. Download the latest release asset:
-   - For most modern phones: `sovane-2.4.0-arm64-v8a.apk`
-   - For legacy 32-bit ARM phones: `sovane-2.4.0-armeabi-v7a.apk`
-   - If unsure of your device architecture: `sovane-2.4.0-universal.apk`
-
-### Step 2: Allow Installation of Unknown Apps
-Android requires you to grant permission to the app downloading the APK (e.g., Chrome or your File Manager):
-
-1. Once the download finishes, tap on the completed download notification or locate the file in your **Files** app.
-2. If prompted with *"For your security, your phone is not allowed to install unknown apps from this source"*:
-   - Tap **Settings** in the dialog.
-   - Toggle **Allow from this source** to **ON**.
-   - Press the Back button to return to the installer.
-3. *Alternative manual path in Android Settings*:
-   - Open **Settings** &rarr; **Apps** &rarr; **Special app access** &rarr; **Install unknown apps**.
-   - Select your browser (e.g., **Chrome**) or file manager.
-   - Toggle **Allow from this source**.
-
-### Step 3: Complete Installation & Play Protect Prompt
-1. Tap **Install** when prompted.
-2. If Google Play Protect shows a dialog stating *"Unrecognized app"* or *"Blocked by Play Protect"*:
-   - Tap **More details**.
-   - Tap **Install anyway**.
-   - *Explanation*: This prompt appears for all self-signed APKs that are distributed outside the Google Play Store. Sovane's source code is 100% open, and the APK has no internet access capability.
-3. Once installation completes, tap **Open**.
-
----
-
-## 4. Method 2: Command-Line Installation via ADB (Developers & Power Users)
-
-For developers, automated testing, or users with Android Debug Bridge (ADB) configured on a PC.
-
-### Step 1: Connect Your Android Device
-1. Enable **Developer Options** on your Android device:
-   - Go to **Settings** &rarr; **About phone**.
-   - Tap **Build number** 7 times until you see *"You are now a developer!"*.
-2. Enable **USB Debugging**:
-   - Go to **Settings** &rarr; **System** &rarr; **Developer options**.
-   - Toggle **USB debugging** to **ON**.
-3. Connect your phone to your PC via a USB cable.
-4. Authorize the PC when the *"Allow USB debugging?"* prompt appears on the phone screen.
-
-### Step 2: Verify Device Connection
-Open your command terminal (PowerShell or Bash) and run:
+### With a computer
 
 ```bash
 adb devices
-```
-
-You should see your device listed:
-```
-List of devices attached
-RF8M10XXXXX    device
-```
-
-### Step 3: Install the APK
-Navigate to the directory containing the built or downloaded APK:
-
-```powershell
-# For the universal APK:
-adb install -r release/sovane-2.4.0-universal.apk
-
-# Or for the optimized ARM64 APK:
-adb install -r release/sovane-2.4.0-arm64-v8a.apk
-```
-
-The `-r` flag reinstalls the application while preserving existing local user data and SQLite databases.
-
-### Step 4: Launch the App via ADB
-```bash
+adb install -r path/to/sovane.apk
 adb shell am start -n com.sovane.app/com.spendsense.app.MainActivity
 ```
 
----
+For a test build use `com.sovane.app.dev/com.spendsense.app.MainActivity`. The second half still has the old name because it is the code's package name, which users never see. `-r` keeps your data when the app ID and signing key are the same.
 
-## 5. First-Run Walkthrough & Permission Setup
+## Permissions
 
-Sovane follows an **explain-first permission philosophy**. When you launch the app for the first time, no system permission dialogs will interrupt you. Instead, you can explore the dashboard immediately.
+All of these are optional. Android asks when you first use the feature.
 
-Permissions are requested **contextually** only when you trigger a native feature.
-
-```mermaid
-flowchart TD
-    A[User Triggers Native Feature<br/>e.g., Scan SMS or Snap Receipt] --> B{Permission Already Granted?}
-    B -->|Yes| C[Execute Native Feature]
-    B -->|No| D[Show Sovane Rationale Modal<br/>Explains Why, Benefits & Offline Guarantee]
-    D --> E{User Decision}
-    E -->|Not Now| F[Graceful Degradation Fallback<br/>Manual Input / Gallery / In-App Alert]
-    E -->|Allow| G[Show Android System Dialog]
-    G --> H{System Response}
-    H -->|Granted| C
-    H -->|Denied| F
-    H -->|Don't Ask Again| I[Show Settings Deep-Link Option]
-```
-
-### 1. SMS Auto-Read Permission (`READ_SMS` & `RECEIVE_SMS`)
-- **When requested**: Tapping **Scan SMS Inbox** in the SMS Inbox tab, or enabling **Auto-detect SMS** in Settings.
-- **Rationale Modal**: Informs you that Sovane only analyzes financial transaction alerts from 14 recognized Indian banks.
-- **Safety**: Emphasizes that OTPs are ignored, personal texts are disregarded, and zero data leaves the device.
-
-### 2. Camera Permission (`CAMERA`)
-- **When requested**: Tapping the **Camera** button in the expense form or the **Scan Receipt** OCR tool.
-- **Rationale Modal**: Informs you that the camera is used strictly to take receipt snapshots.
-- **Offline Processing**: Highlights that OCR text extraction is performed entirely by the on-device ML Kit model without uploading photos.
-
-### 3. Microphone Permission (`RECORD_AUDIO`)
-- **When requested**: Tapping the floating microphone icon to log expenses using voice.
-- **Rationale Modal**: Explains that speech-to-text recognition is performed locally using the Android speech service offline pack.
-
-### 4. Notifications Permission (`POST_NOTIFICATIONS`)
-- **When requested**: Enabling daily spending recap alerts, loan due-date reminders, or the Quick-Add notification shade bar (Android 13+).
-- **Rationale Modal**: Explains that notifications are delivered locally by Android `WorkManager` and never use cloud push gateways like Firebase Cloud Messaging (FCM).
-
----
-
-## 6. Zero-Permission Operation (Graceful Degradation)
-
-Sovane v2 is engineered so that **every core capability remains 100% operational even if you deny all Android permissions**.
-
-| Feature | If Permission Denied | Sovane Fallback Flow |
+| Permission | Used for | If you say no |
 |---|---|---|
-| **Expense Logging** | Deny `READ_SMS` | Use the quick manual expense form (`+` FAB button) or the Home Screen AppWidget. |
-| **Receipt Tracking** | Deny `CAMERA` | Tap **Pick from Gallery** to choose an existing image, or record expenses without an attached photo. |
-| **Voice Logging** | Deny `RECORD_AUDIO` | Use the standard keyboard input or the local Chat query view. |
-| **Loan Reminders** | No permission needed | Tap **Remind**: Sovane opens your SMS app or WhatsApp with the message written, or copies it. You press send. |
-| **Due Date Alerts** | Deny `POST_NOTIFICATIONS` | Sovane switches to **Quiet Mode**: overdue reminders and budget warnings appear as subtle in-app banners when you open the app. |
+| SMS | Finding bank and UPI payment alerts, including new ones that arrive while the app is closed. Sovane shows its own explanation first. The message text is never stored. | Paste a bank message in Settings → Bank SMS, or add expenses by hand |
+| Microphone | Voice entry. Your phone's speech service, often Google's, does the listening and may go online. | Type the same words |
+| Camera | Photographing receipts. Text is read on the phone. | Choose a photo, or type |
+| Notifications | Reminders, budget alerts and quick add | Alerts show inside the app |
+| Storage, on older Android versions | Saving and opening files | Use the share sheet |
 
----
+Reminders need no permission. Sovane opens WhatsApp or your SMS app with the message ready, and you press send.
 
-## 7. Troubleshooting & FAQ
+To change your mind, open Android Settings → Apps → Sovane → Permissions.
 
-### Q: Why does Android say "App not installed" when installing the APK?
-- **Cause 1**: An older development build with an incompatible signing key is already installed. Uninstall the previous version before installing the new release (ensure you have exported your data first if upgrading from v1).
-- **Cause 2**: Architecture mismatch. If you downloaded an `arm64-v8a` APK on a 32-bit device, download `sovane-2.4.0-universal.apk` instead.
-- **Cause 3**: Insufficient storage. Ensure at least 150 MB of free internal storage is available.
+## Common problems
 
-### Q: How do I re-enable a permission if I selected "Don't ask again"?
-1. Open Android **Settings** &rarr; **Apps** &rarr; **Sovane**.
-2. Tap **Permissions**.
-3. Select the desired permission (e.g., **SMS**, **Camera**, or **Microphone**) and set it to **Allow**.
-4. In Sovane, the app immediately detects the permission update and enables the feature.
+**"App not installed".** Usually an app with the same ID but a different signing key is already there, which is common with test builds. Export a backup from it first, then uninstall it and try again. It can also mean the APK is for another processor type (use the universal one) or that storage is full.
 
-### Q: Will updating the app erase my financial records?
-- **No.** Android retains private app databases and file storage during updates as long as the application package name (`com.sovane.app`) and signing key match.
-- As a best practice, create a backup snapshot before upgrading: navigate to **Settings** &rarr; **Data Management** &rarr; **Export Backup JSON**.
+**Will an update erase my data?** Not if the app ID and signing key match. Make a backup first anyway.
 
-### Q: Does Sovane contain any tracking or ads?
-- **Zero.** Sovane has no advertising frameworks, no tracking SDKs, and no telemetry. You can verify this by inspecting the source code or checking that the `android.permission.INTERNET` permission is absent from the APK.
+**I uninstalled the app. Can I get my data back?** Only from a backup file you saved outside the app. Sovane is not part of Android's cloud backup.
+
+**Bank messages don't appear.** Check that SMS access is allowed, then tap Rescan in Settings → Bank SMS. Some phones stop closed apps from running: allow Sovane to run in the background in battery settings. Banks word messages differently, so some aren't recognised. Paste one to see.
+
+**How do I check that it has no internet permission?** Run `adb shell dumpsys package com.sovane.app | grep android.permission.INTERNET`. It should print nothing.

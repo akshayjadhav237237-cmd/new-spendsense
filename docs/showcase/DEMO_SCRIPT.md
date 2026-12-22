@@ -1,5 +1,7 @@
 # SpendSense v2.2.7 — Demo Walkthrough Script
 
+> **Historical record.** This describes an old version, when the app was called SpendSense (`com.spendsense.app`). The current app is Sovane (`com.sovane.app`). Checks still to do on a phone are in [DEVICE_VERIFY_LATER.md](../DEVICE_VERIFY_LATER.md).
+
 **Recorded Duration:** ~21 seconds (`432x932`, 15 fps MP4; `300x647`, 10 fps palette GIF < 8 MB)  
 **Visual Theme:** Apple iOS 26 / macOS Tahoe Liquid Glass (Light → Dark runtime switch)  
 **Environment:** Headless Google Chrome (`432x932`) via Playwright CDP Screencast + FFmpeg with Showcase Synthetic Status Bar (`12:00`, Full Signal/Battery) & Offline Seeded SQLite Database  
