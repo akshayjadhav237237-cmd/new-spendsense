@@ -216,7 +216,7 @@ export function resolveV1CategoryId(rawCategory?: string | null): string {
   const clean = String(rawCategory).trim().toLowerCase();
 
   // Direct map check
-  if (V1_CATEGORY_MAP[clean]) {
+  if (Object.prototype.hasOwnProperty.call(V1_CATEGORY_MAP, clean)) {
     return V1_CATEGORY_MAP[clean];
   }
 
@@ -249,7 +249,7 @@ function resolveOrCreateV1CategoryId(
   const rawStr = String(rawCategory).trim();
   const clean = rawStr.toLowerCase();
 
-  if (V1_CATEGORY_MAP[clean]) {
+  if (Object.prototype.hasOwnProperty.call(V1_CATEGORY_MAP, clean)) {
     return V1_CATEGORY_MAP[clean];
   }
 

@@ -306,20 +306,19 @@ export function applyExifCanvasTransform(
  * - "receipts/<name>" -> unchanged
  * - "file:///.../receipts/<name>" or "http(s)://.../receipts/<name>" -> "receipts/<name>"
  * - bare "<name>.jpg" -> "receipts/<name>.jpg"
+ *
+ * Only the last segment is kept, so a stored path can never point outside the receipts folder.
  */
 export function normalizeReceiptPath(filePath: string): string {
   if (!filePath) return '';
   const trimmed = filePath.trim();
-  if (trimmed.startsWith('idb://receipts/')) {
-    return trimmed;
-  }
   const withoutQuery = trimmed.split('?')[0].split('#')[0];
-  if (withoutQuery.startsWith('receipts/')) {
-    return withoutQuery;
-  }
-  const idx = withoutQuery.indexOf('/receipts/');
-  if (idx !== -1) {
-    return withoutQuery.slice(idx + 1);
+  const fileName = withoutQuery.split(/[\\/]/).pop() || '';
+  if (/(^|\/)receipts\//.test(withoutQuery)) {
+    if (!fileName || fileName === '.' || fileName === '..') return '';
+    return withoutQuery.startsWith('idb://receipts/')
+      ? `idb://receipts/${fileName}`
+      : `receipts/${fileName}`;
   }
   if (!withoutQuery.includes('/') && !withoutQuery.includes(':')) {
     return `receipts/${withoutQuery}`;
@@ -426,7 +425,7 @@ async function resolveInput(
       if (Capacitor.isNativePlatform()) {
         try {
           const readRes = fileOrBlob.startsWith('receipts/')
-            ? await Filesystem.readFile({ path: fileOrBlob, directory: Directory.Data })
+            ? await Filesystem.readFile({ path: normalizeReceiptPath(fileOrBlob), directory: Directory.Data })
             : await Filesystem.readFile({ path: fileOrBlob });
           const dataStr = typeof readRes.data === 'string' ? readRes.data : await blobToBase64(readRes.data);
           const blob = base64ToBlob(dataStr, mime);
@@ -680,6 +679,8 @@ export async function compressReceiptImage(
   };
 }
 
+let lastReceiptStamp = 0;
+
 /**
  * Saves a receipt image or document to persistent storage.
  * On Native devices, saves to Capacitor Filesystem (Directory.Data/receipts) and returns
@@ -717,7 +718,9 @@ export async function saveReceipt(
       ? 'jpg'
       : inferExtension(mimeType);
 
-  const timestamp = Date.now();
+  // Two photos saved for the same expense in the same millisecond must not share a file
+  const timestamp = Math.max(Date.now(), lastReceiptStamp + 1);
+  lastReceiptStamp = timestamp;
   const sanitizedId = expenseId.replace(/[^a-zA-Z0-9_-]/g, '_');
   const fileName = `rcpt_${sanitizedId}_${timestamp}.${extension}`;
 
@@ -1015,6 +1018,7 @@ export function saveToDownloadsNative(opts: { filename: string; data: string; mi
 /**
  * Saves a file to the phone's public Download/Sovane folder, where the
  * Files app can see it. Returns the folder path ("Download/Sovane").
+ * Throws when a phone could not save the file: there is no browser download to fall back on.
  */
 export async function exportToDevice(
   filename: string,
@@ -1048,7 +1052,8 @@ export async function exportToDevice(
 
       return writeResult.uri;
     } catch (err) {
-      void logWarn('APP', '[Filesystem Native] exportToDevice fallback to web download:', { where: 'fileService.exportToDevice' });
+      void logWarn('APP', '[Filesystem Native] Saving to Documents failed too:', { where: 'fileService.exportToDevice' });
+      throw new Error("Couldn't save the file to your phone.");
     }
   }
 

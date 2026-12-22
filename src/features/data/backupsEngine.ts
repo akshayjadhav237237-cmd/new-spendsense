@@ -10,7 +10,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { backupsRepo } from '@/db/repositories/backups';
-import { getDb } from '@/db/connection';
+import { getDb, isUsingNativeFallback } from '@/db/connection';
 import type { Receipt } from '@/db/types';
 import {
   saveFileToWebStore,
@@ -29,6 +29,8 @@ import {
   generateManifestPayload,
   validateBackupPayload,
   importDataFromString,
+  countUserRecords,
+  readBackupFileText,
   formatBytes,
 } from './exportImport';
 import {
@@ -514,49 +516,106 @@ export async function deleteBackupSnapshot(filePath: string): Promise<boolean> {
   }
 }
 
+interface StoredSnapshotFile {
+  name: string;
+  path: string;
+  size: number;
+  modifiedAt: number;
+}
+
+function isMissingPathError(err: unknown): boolean {
+  return /not exist|no such file|enoent|not found/i.test(String((err as any)?.message ?? err ?? ''));
+}
+
+/**
+ * Lists the snapshot files the app keeps for itself. A folder that was never created is an empty
+ * list; any other failure throws, so callers never mistake "could not look" for "nothing there".
+ */
+async function listStoredSnapshotFiles(): Promise<StoredSnapshotFile[]> {
+  const files: StoredSnapshotFile[] = [];
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const res = await Filesystem.readdir({ path: 'backups', directory: Directory.Data });
+      for (const entry of res.files || []) {
+        const name = typeof entry === 'string' ? entry : entry.name;
+        if (!name || !name.toLowerCase().endsWith('.json')) continue;
+        files.push({
+          name,
+          path: `backups/${name}`,
+          size: typeof entry === 'string' ? 0 : entry.size || 0,
+          modifiedAt: typeof entry === 'string' ? 0 : entry.mtime || 0,
+        });
+      }
+    } catch (err) {
+      if (!isMissingPathError(err)) throw err;
+    }
+  }
+  // Also used on a phone when a file could not be written to disk
+  for (const f of await getAllFilesFromWebStore()) {
+    if (!f.id.startsWith('bkp_') || f.id.startsWith(DEVICE_FOLDER_WEBSTORE_PREFIX)) continue;
+    files.push({ name: f.id, path: `idb://backups/${f.id}`, size: f.size || 0, modifiedAt: f.createdAt || 0 });
+  }
+  return files;
+}
+
+/** Snapshots written before a schema change are for undoing that change, not for restoring data. */
+function isMigrationSnapshotName(nameOrId: string): boolean {
+  return nameOrId.startsWith('bkp_premigration_');
+}
+
+function snapshotIdFromName(name: string): string {
+  return name.replace(/\.json$/i, '');
+}
+
+const SHARE_COPY_MAX_AGE_MS = 60 * 60 * 1000;
+
+/** Deletes the temporary copies made for the share sheet once no other app can still be reading them. */
+export async function pruneShareCopies(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  const places = [
+    { path: 'backups', directory: Directory.Data, isCopy: (n: string) => n.startsWith('share_') },
+    { path: 'share_cache', directory: Directory.Cache, isCopy: (n: string) => /\.(json|csv)$/i.test(n) },
+  ];
+  for (const place of places) {
+    try {
+      const res = await Filesystem.readdir({ path: place.path, directory: place.directory });
+      for (const f of res.files || []) {
+        if (!place.isCopy(f.name) || Date.now() - (f.mtime || 0) < SHARE_COPY_MAX_AGE_MS) continue;
+        await Filesystem.deleteFile({ path: `${place.path}/${f.name}`, directory: place.directory });
+      }
+    } catch {
+      // The folder may not exist yet
+    }
+  }
+}
+
 /**
  * Collects all SHA-256 hashes referenced across active backup manifests and current database,
  * and garbage collects unreferenced receipt files from the receipt pool.
  */
 export async function runReceiptPoolGarbageCollection(): Promise<{ deletedCount: number; freedBytes: number }> {
+  // The temporary database knows nothing about the user's receipts, so everything would look unused
+  if (isUsingNativeFallback()) return { deletedCount: 0, freedBytes: 0 };
+
   try {
     const activeReferencedSha256s = new Set<string>();
 
-    // 1. Collect SHA-256 hashes referenced across all remaining backup manifests
-    const allBackups = await backupsRepo.getAll();
-    for (const bkp of allBackups) {
-      if (!bkp.file_path) continue;
-      try {
-        const jsonStr = await readBackupSnapshot(bkp.file_path);
-        const payload = JSON.parse(jsonStr);
-        if (Array.isArray(payload.receiptRefs)) {
-          for (const ref of payload.receiptRefs) {
-            if (ref.sha256) {
-              activeReferencedSha256s.add(ref.sha256);
-            }
-          }
-        }
-      } catch (err) {
-        void logWarn('APP', `[Backups GC] Could not read manifest for ${bkp.id}:`, { where: 'backupsEngine.runReceiptPoolGarbageCollection' });
+    // 1. Collect SHA-256 hashes referenced by every snapshot in storage, recorded or not.
+    // Any snapshot that is there but cannot be read stops the clean-up: its receipts would be lost.
+    for (const file of await listStoredSnapshotFiles()) {
+      const payload = JSON.parse(await readBackupSnapshot(file.path));
+      for (const ref of Array.isArray(payload.receiptRefs) ? payload.receiptRefs : []) {
+        if (ref?.sha256) activeReferencedSha256s.add(ref.sha256);
       }
     }
 
     // 2. Collect SHA-256 hashes from receipts in the current active database
-    try {
-      const db = await getDb();
-      const receiptsRes = await db.query('SELECT * FROM receipts;');
-      const activeReceipts = (receiptsRes.values || []) as Receipt[];
-      for (const rcpt of activeReceipts) {
-        if (rcpt.file_path) {
-          const bytesInfo = await getActiveReceiptBytes(rcpt.file_path);
-          if (bytesInfo) {
-            const hash = await computeSha256(bytesInfo.data);
-            activeReferencedSha256s.add(hash);
-          }
-        }
-      }
-    } catch (err) {
-      void logWarn('APP', '[Backups GC] Could not query active DB receipts:', { where: 'backupsEngine.runReceiptPoolGarbageCollection' });
+    const db = await getDb();
+    const receiptsRes = await db.query('SELECT * FROM receipts;');
+    for (const rcpt of (receiptsRes.values || []) as Receipt[]) {
+      if (!rcpt.file_path) continue;
+      const bytesInfo = await getActiveReceiptBytes(rcpt.file_path);
+      if (bytesInfo) activeReferencedSha256s.add(await computeSha256(bytesInfo.data));
     }
 
     // 3. Run garbage collection on the receipt pool
@@ -567,16 +626,21 @@ export async function runReceiptPoolGarbageCollection(): Promise<{ deletedCount:
   }
 }
 
+function isAutoBackupRecord(b: BackupRecord): boolean {
+  return (b.status === 'auto' || b.id.startsWith('bkp_auto_')) && !isMigrationSnapshotName(b.id);
+}
+
 /**
  * Prunes older auto-backups beyond the retention limit (MAX_AUTO_BACKUPS = 5).
  * Removes physical snapshots from storage, records from SQLite, and garbage-collects
  * unreferenced receipts from the receipt pool.
  */
 export async function pruneOldAutoBackups(): Promise<number> {
+  if (isUsingNativeFallback()) return 0;
   try {
     const allBackups = await backupsRepo.getAll();
     const autoBackups = allBackups
-      .filter((b) => b.status === 'auto' || b.id.startsWith('bkp_auto_'))
+      .filter(isAutoBackupRecord)
       .sort((a, b) => b.created_at - a.created_at);
 
     let prunedCount = 0;
@@ -607,8 +671,10 @@ export async function pruneOldAutoBackups(): Promise<number> {
         const autoFiles = (listRes.files || [])
           .map((f) => (typeof f === 'string' ? f : (f as any).name))
           .filter((name: string) => name && name.startsWith('bkp_auto_') && name.endsWith('.json'))
-          .sort()
-          .reverse();
+          .sort(
+            (a: string, b: string) =>
+              (getBackupTimestampFromName(b) || 0) - (getBackupTimestampFromName(a) || 0)
+          );
 
         if (autoFiles.length > MAX_AUTO_BACKUPS) {
           const filesToDelete = autoFiles.slice(MAX_AUTO_BACKUPS);
@@ -648,6 +714,9 @@ export async function runAutoBackup(force: boolean = false): Promise<BackupRecor
   if (hasAutoBackupRunInSession && !force) {
     return null;
   }
+  // A backup of the temporary database would push out the real ones
+  if (isUsingNativeFallback()) return null;
+  void pruneShareCopies();
 
   if (!force) {
     try {
@@ -664,7 +733,7 @@ export async function runAutoBackup(force: boolean = false): Promise<BackupRecor
       const intervalMs =
         rawFreq === 'weekly' ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
       const existing = await backupsRepo.getAll();
-      const latestAuto = existing.find((b) => b.status === 'auto' || b.id.startsWith('bkp_auto_'));
+      const latestAuto = existing.find((b) => isAutoBackupRecord(b) && b.record_count > 0);
       if (latestAuto && Date.now() - latestAuto.created_at < intervalMs) {
         hasAutoBackupRunInSession = true;
         return null;
@@ -682,6 +751,8 @@ export async function runAutoBackup(force: boolean = false): Promise<BackupRecor
     const timestamp = Date.now();
     // Creates lightweight checksummed manifest snapshot; active receipts stored deduplicated in receipt pool
     const payload = await generateChecksummedManifestPayload();
+    // An empty backup protects nothing and would use up one of the places kept for real ones
+    if (countUserRecords(payload.data) === 0) return null;
     const jsonString = JSON.stringify(payload);
     const sizeInBytes = new Blob([jsonString]).size;
     const totalRecords = payload.metadata.totalRecords;
@@ -713,6 +784,11 @@ export async function runAutoBackup(force: boolean = false): Promise<BackupRecor
  * Generates an instant checksummed snapshot on user request and records an entry in the SQLite backups table.
  */
 export async function createManualBackup(): Promise<BackupRecord> {
+  if (isUsingNativeFallback()) {
+    const message = "Your data couldn't be opened, so there is nothing to back up.";
+    toast.error(message);
+    throw new Error(message);
+  }
   // Pre-backup storage space verification (<200MB warning)
   await checkFreeStorage(true);
 
@@ -814,17 +890,17 @@ export async function preparePortableBackupJson(
 
 /**
  * Shares a backup `.json` file via the OS Share sheet (`@capacitor/share`), writing a temporary
- * copy in `Directory.Data/backups/` (configured in `file_paths.xml`) on native platforms.
+ * copy in `Directory.Cache/share_cache/` (configured in `file_paths.xml`) on native platforms.
  */
 export async function shareBackupToDevice(fileName: string, jsonString: string): Promise<boolean> {
   const safeName = sanitizeBackupFilename(fileName);
 
   if (Capacitor.isNativePlatform()) {
-    const relativePath = `backups/share_${safeName}`;
+    await pruneShareCopies();
     const writeRes = await Filesystem.writeFile({
-      path: relativePath,
+      path: `share_cache/${safeName}`,
       data: jsonString,
-      directory: Directory.Data,
+      directory: Directory.Cache,
       encoding: Encoding.UTF8,
       recursive: true,
     });
@@ -1289,7 +1365,7 @@ export async function restoreBackupFromPickedFile(
   if (!file) {
     throw new Error('No backup file selected.');
   }
-  const jsonString = await file.text();
+  const jsonString = await readBackupFileText(file);
   return await restoreBackupFromJsonString(jsonString, options);
 }
 
@@ -1370,43 +1446,21 @@ export async function deleteBackup(backupId: string): Promise<boolean> {
 }
 
 /**
- * Completely resets the local database to clean factory defaults.
- * Deletes all transactions, loans, receipts, and user data in an atomic transaction,
- * and re-seeds default categories, accounts, and settings.
+ * Erases everything Sovane keeps on this phone and starts over with the default categories.
  */
 export async function factoryResetDatabase(): Promise<void> {
-  const { runInTransaction, seedDatabase, EXTRA_USER_DATA_TABLES } = await import('@/db');
-  await runInTransaction(async (txDb) => {
-    for (const table of EXTRA_USER_DATA_TABLES) {
-      await txDb.run(`DELETE FROM ${table};`);
-    }
-    await txDb.run('DELETE FROM receipts;');
-    await txDb.run('DELETE FROM expenses;');
-    await txDb.run('DELETE FROM payments;');
-    await txDb.run('DELETE FROM lendings;');
-    await txDb.run('DELETE FROM borrowers;');
-    await txDb.run('DELETE FROM goals;');
-    await txDb.run('DELETE FROM recurring;');
-    await txDb.run('DELETE FROM chat;');
-    await txDb.run('DELETE FROM backups;');
-    await txDb.run('DELETE FROM accounts;');
-    await txDb.run('DELETE FROM categories;');
-    await txDb.run('DELETE FROM settings;');
-    await seedDatabase(txDb);
-  });
-
-  try {
-    sessionStorage.clear();
-    localStorage.removeItem('spendsense_onboarding_dismissed');
-  } catch {
-    // Ignore in non-browser or sandbox environments
-  }
+  const { eraseEverything } = await import('./eraseEverything');
+  await eraseEverything();
 }
 
 export interface LatestBackupSnapshotInfo {
   id: string;
   path: string;
   jsonString: string;
+  /** When the snapshot was made. */
+  createdAt: number;
+  /** Things the user entered (default categories and settings are not counted). */
+  userRecordCount: number;
 }
 
 export interface RecoveryResult {
@@ -1417,128 +1471,109 @@ export interface RecoveryResult {
   message?: string;
 }
 
-async function isValidVerifiedBackupJson(jsonString: string): Promise<boolean> {
+/**
+ * Reads a snapshot that is safe to restore without asking: valid, holding something the user
+ * entered, and with a checksum that matches. Returns null for anything else.
+ */
+async function inspectRestorableSnapshot(
+  jsonString: string
+): Promise<{ createdAt: number; userRecordCount: number } | null> {
   try {
     const parsed = JSON.parse(jsonString);
+    if (parsed?.metadata?.source === 'pre_migration_auto_backup') return null;
     const validation = validateBackupPayload(parsed);
-    if (!validation.isValid) return false;
-    const checksum = await verifyBackupChecksum(parsed);
-    return checksum.valid;
+    if (!validation.isValid || !validation.payload || !validation.summary) return null;
+    const userRecordCount = countUserRecords(validation.payload.data);
+    if (userRecordCount === 0) return null;
+    const checksum = await verifyBackupChecksum(parsed, { requireChecksum: true });
+    if (!checksum.valid) return null;
+    return { createdAt: validation.summary.exportedAt, userRecordCount };
   } catch {
-    return false;
+    return null;
   }
 }
 
 /**
- * Searches SQLite backups table, native files, web storage, and accessible device folder backups
- * for the most recent schema-valid and checksum-verified backup snapshot.
+ * Finds the most recent backup that can really be restored, looking at the recorded backups, the
+ * files in the app's own storage, and the user's Documents folder together, newest first.
  */
 export async function findLatestBackupSnapshot(): Promise<LatestBackupSnapshotInfo | null> {
-  // 1. Try querying backupsRepo if DB is operational
-  try {
-    const records = await backupsRepo.getAll();
-    if (records && records.length > 0) {
-      const sorted = [...records].sort((a, b) => b.created_at - a.created_at);
-      for (const rec of sorted) {
-        if (!rec.file_path) continue;
-        try {
-          const jsonString = await readBackupSnapshot(rec.file_path);
-          if (await isValidVerifiedBackupJson(jsonString)) {
-            return {
-              id: rec.id,
-              path: rec.file_path,
-              jsonString,
-            };
-          }
-        } catch {
-          // ignore corrupted/missing record and continue search
-        }
-      }
-    }
-  } catch (dbErr) {
-    void logWarn('APP', '[Backups] Could not read backups table, searching physical storage directly:', { where: 'backupsEngine.findLatestBackupSnapshot' });
+  interface Candidate {
+    id: string;
+    path: string;
+    timestamp: number;
+    read: () => Promise<string>;
   }
+  const candidates = new Map<string, Candidate>();
+  const add = (name: string, path: string, timestamp: number, read: () => Promise<string>) => {
+    const id = snapshotIdFromName(name);
+    if (isMigrationSnapshotName(id) || candidates.has(path)) return;
+    candidates.set(path, { id, path, timestamp: getBackupTimestampFromName(name) || timestamp, read });
+  };
 
-  // 2. Search native filesystem backups directory directly
-  if (Capacitor.isNativePlatform()) {
-    try {
-      const res = await Filesystem.readdir({
-        path: 'backups',
-        directory: Directory.Data,
-      });
-
-      const files = (res.files || [])
-        .map((f: any) => (typeof f === 'string' ? f : f.name))
-        .filter((name: string) => name && name.endsWith('.json'))
-        .sort()
-        .reverse();
-
-      for (const fn of files) {
-        try {
-          const content = await readBackupSnapshot(fn);
-          if (await isValidVerifiedBackupJson(content)) {
-            return {
-              id: fn.replace(/\.json$/, ''),
-              path: `backups/${fn}`,
-              jsonString: content,
-            };
-          }
-        } catch {
-          // skip invalid snapshot
-        }
-      }
-    } catch (fsErr) {
-      void logWarn('APP', '[Backups] Could not read native backups directory:', { where: 'backupsEngine.findLatestBackupSnapshot' });
-    }
-  } else {
-    // 3. Search webStore backup snapshots directly on Web/Node
-    try {
-      const allWebFiles = await getAllFilesFromWebStore();
-      const backupFiles = allWebFiles
-        .filter((f) => f.id.startsWith('bkp_') && !f.id.startsWith(DEVICE_FOLDER_WEBSTORE_PREFIX))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      for (const f of backupFiles) {
-        try {
-          const content = await f.blob.text();
-          if (await isValidVerifiedBackupJson(content)) {
-            return {
-              id: f.id.replace(/\.json$/, ''),
-              path: `idb://backups/${f.id}`,
-              jsonString: content,
-            };
-          }
-        } catch {
-          // skip invalid snapshot
-        }
-      }
-    } catch {
-      // ignore webStore read failure
-    }
-  }
-
-  // 4. Fallback: search accessible files in Documents/SovaneBackups/ (same-install UID)
   try {
-    const deviceBackups = await listDeviceFolderBackups();
-    for (const entry of deviceBackups.files) {
-      try {
-        const content = await readBackupFromDeviceFolder(entry.relativePath);
-        if (await isValidVerifiedBackupJson(content)) {
-          return {
-            id: entry.fileName.replace(/\.json$/, ''),
-            path: entry.relativePath,
-            jsonString: content,
-          };
-        }
-      } catch {
-        // skip invalid or inaccessible entry
+    for (const rec of await backupsRepo.getAll()) {
+      if (rec.file_path && !isMigrationSnapshotName(rec.id)) {
+        add(rec.id, rec.file_path, rec.created_at, () => readBackupSnapshot(rec.file_path));
       }
     }
   } catch {
-    // ignore device folder discovery failure
+    void logWarn('APP', '[Backups] Could not read backups table, using the files only:', { where: 'backupsEngine.findLatestBackupSnapshot' });
   }
 
+  try {
+    for (const f of await listStoredSnapshotFiles()) {
+      add(f.name, f.path, f.modifiedAt, () => readBackupSnapshot(f.path));
+    }
+  } catch {
+    void logWarn('APP', '[Backups] Could not read the backups folder:', { where: 'backupsEngine.findLatestBackupSnapshot' });
+  }
+
+  for (const entry of (await listDeviceFolderBackups()).files) {
+    add(entry.fileName, entry.relativePath, entry.modifiedAt || 0, () =>
+      readBackupFromDeviceFolder(entry.relativePath)
+    );
+  }
+
+  const newestFirst = [...candidates.values()].sort((a, b) => b.timestamp - a.timestamp);
+  for (const candidate of newestFirst) {
+    try {
+      const jsonString = await candidate.read();
+      const info = await inspectRestorableSnapshot(jsonString);
+      if (info) return { id: candidate.id, path: candidate.path, jsonString, ...info };
+    } catch {
+      // Missing or unreadable: try the next one
+    }
+  }
   return null;
+}
+
+/** Lists snapshots that are on disk but not in the backups table, as after a database reset. */
+async function recordSnapshotsFoundOnDisk(): Promise<void> {
+  try {
+    const known = new Set((await backupsRepo.getAll()).map((b) => b.id));
+    for (const f of await listStoredSnapshotFiles()) {
+      const id = snapshotIdFromName(f.name);
+      const kind = /^bkp_(auto|manual)_/.exec(id)?.[1];
+      if (!kind || known.has(id)) continue;
+      try {
+        const info = await inspectRestorableSnapshot(await readBackupSnapshot(f.path));
+        if (!info) continue;
+        await backupsRepo.recordBackup({
+          id,
+          file_path: f.path,
+          size: f.size,
+          record_count: info.userRecordCount,
+          status: kind,
+          created_at: getBackupTimestampFromName(id) || info.createdAt,
+        });
+      } catch {
+        // Unreadable: leave it out of the list
+      }
+    }
+  } catch {
+    void logWarn('APP', '[Backups] Could not list earlier backups:', { where: 'backupsEngine.recordSnapshotsFoundOnDisk' });
+  }
 }
 
 /**
@@ -1563,15 +1598,17 @@ export async function restoreFromLatestBackup(): Promise<RecoveryResult> {
   if (!validation.isValid) {
     throw new Error(validation.error || 'Latest backup snapshot has invalid schema.');
   }
-  const checksum = await verifyBackupChecksum(parsed);
+  const checksum = await verifyBackupChecksum(parsed, { requireChecksum: true });
   if (!checksum.valid) {
     throw new Error(checksum.reason || 'Latest backup snapshot failed SHA-256 checksum verification.');
   }
 
   const { resetDatabaseConnection, initDatabase, checkDatabaseIntegrity } = await import('@/db');
+  const isDamaged = !(await checkDatabaseIntegrity()).ok;
 
   // Safely close connection and wipe corrupted DB file
-  await resetDatabaseConnection();
+  // (throws, leaving the snapshots untouched, when the damaged file cannot be removed)
+  await resetDatabaseConnection({ keepDamagedCopy: isDamaged });
 
   // Re-initialize clean SQLite schema
   await initDatabase();
@@ -1585,7 +1622,9 @@ export async function restoreFromLatestBackup(): Promise<RecoveryResult> {
     throw new Error(`Integrity check failed post-restoration: ${integrity.error}`);
   }
 
-  toast.success(`Restored database from ${latest.id} (${importResult.summary.totalRecords} items)`);
+  await recordSnapshotsFoundOnDisk();
+
+  toast.success(`Restored ${importResult.summary.totalRecords} items`);
 
   return {
     success: true,

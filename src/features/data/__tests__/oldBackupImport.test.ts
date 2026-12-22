@@ -260,8 +260,11 @@ async function runTests() {
       { id: 'rollback_len_1', borrowerName: 'RollbackUser', amount: 1000, status: 'pending' },
     ],
   }).payload!;
-  // Inject corrupt NOT NULL violation inside a goal row at the end of transaction
-  badPayload.data.goals = [{ id: 'bad_goal_1', name: null as any, target_amount: null as any, current_amount: 0, deadline: null, color: null, icon: null, status: 'active', created_at: oct15 }];
+  // Make the database itself refuse a goal row at the end of the transaction
+  await db.execute(
+    "CREATE TRIGGER refuse_goal BEFORE INSERT ON goals WHEN NEW.id = 'bad_goal_1' BEGIN SELECT RAISE(ABORT, 'refused'); END;"
+  );
+  badPayload.data.goals = [{ id: 'bad_goal_1', name: 'Trip', target_amount: 10, current_amount: 0, deadline: null, color: null, icon: null, status: 'active', created_at: oct15 }];
 
   let rollbackCaught = false;
   try {
@@ -269,6 +272,7 @@ async function runTests() {
   } catch {
     rollbackCaught = true;
   }
+  await db.execute('DROP TRIGGER refuse_goal;');
   assert(rollbackCaught, 'Mid-transaction SQLite error surfaced and rejected');
   const rolledBackExp = ((await db.query("SELECT * FROM expenses WHERE id = 'rollback_exp_1';")).values || []).length;
   const rolledBackLen = ((await db.query("SELECT * FROM lendings WHERE id = 'rollback_len_1';")).values || []).length;

@@ -38,7 +38,30 @@ export interface BackupManifestReceiptRef {
   pool_path?: string;
 }
 
-export interface SpendSenseBackupData {
+/**
+ * Tables added after the first release that belong in a backup, parents before children.
+ * Files made before a table was added simply don't have it.
+ */
+export const BACKUP_EXTRA_TABLES = [
+  'split_groups',
+  'split_shares',
+  'subscriptions',
+  'merchant_map',
+  'reminder_rules',
+  'reminder_log',
+  'sms_inbox',
+] as const;
+export type BackupExtraTable = (typeof BACKUP_EXTRA_TABLES)[number];
+
+/** Database tables that are deliberately left out of backups. */
+export const TABLES_NOT_BACKED_UP = {
+  _migrations: 'describes the database itself',
+  backups: 'lists files that exist on this phone only',
+  streak_state: 'belonged to a feature that was removed',
+  quick_add_queue_meta: 'tracks the widget queue of this phone',
+} as const;
+
+export interface SpendSenseBackupData extends Partial<Record<BackupExtraTable, Array<Record<string, any>>>> {
   settings: SettingItem[];
   accounts: Account[];
   categories: Category[];
@@ -71,7 +94,9 @@ export interface BackupMetadata {
     goals: number;
     chat: number;
     budgets?: number;
-  };
+  } & Partial<Record<BackupExtraTable, number>>;
+  /** Receipt photos that could not be read when the backup was made. */
+  unreadableReceipts?: number;
 }
 
 export interface SpendSenseExportPayload {
@@ -193,6 +218,8 @@ export interface ImportResult {
   importedAt: number;
   summary: ImportSummary;
   restoredReceiptsCount: number;
+  skippedCount?: number;
+  missingReceiptsCount?: number;
   error?: string;
 }
 
