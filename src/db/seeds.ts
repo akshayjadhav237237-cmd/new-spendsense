@@ -36,8 +36,13 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
 /**
  * Seeds initial categories, accounts, and settings if not already present.
  */
-export async function seedDatabase(db: SQLiteDBConnection): Promise<void> {
+export async function seedDatabase(
+  db: SQLiteDBConnection,
+  options?: { withinTransaction?: boolean }
+): Promise<void> {
   const now = Date.now();
+  // The native plugin commits after every run() unless told that a transaction is already open
+  const runArgs: [] | [boolean] = options?.withinTransaction ? [false] : [];
 
   // 1. Seed Categories if empty
   const catCountRes = await db.query('SELECT COUNT(*) as count FROM categories');
@@ -48,7 +53,8 @@ export async function seedDatabase(db: SQLiteDBConnection): Promise<void> {
       await db.run(
         `INSERT INTO categories (id, name, icon, color, type, is_default, sort_order)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [cat.id, cat.name, cat.icon, cat.color, cat.type, cat.is_default, cat.sort_order]
+        [cat.id, cat.name, cat.icon, cat.color, cat.type, cat.is_default, cat.sort_order],
+        ...runArgs
       );
     }
   }
@@ -61,16 +67,21 @@ export async function seedDatabase(db: SQLiteDBConnection): Promise<void> {
     await db.run(
       `INSERT INTO accounts (id, name, type, balance, currency, is_default, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      ['acc_default_cash', 'Cash', 'cash', 0, '₹', 1, now, now]
+      ['acc_default_cash', 'Cash', 'cash', 0, '₹', 1, now, now],
+      ...runArgs
     );
   } else {
-    // Ensure acc_default_cash is present for scripts/repos referencing it
+    // Quick add and SMS file entries under this id, so the row has to exist, but it must not
+    // take over as a second default when the user has their own wallets.
     const defaultAcc = await db.query('SELECT id FROM accounts WHERE id = "acc_default_cash"');
     if (!defaultAcc.values || defaultAcc.values.length === 0) {
+      const defaultRes = await db.query('SELECT id FROM accounts WHERE is_default = 1 LIMIT 1');
+      const hasDefault = (defaultRes.values || []).length > 0;
       await db.run(
         `INSERT OR IGNORE INTO accounts (id, name, type, balance, currency, is_default, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        ['acc_default_cash', 'Cash', 'cash', 0, '₹', 1, now, now]
+        ['acc_default_cash', 'Cash', 'cash', 0, '₹', hasDefault ? 0 : 1, now, now],
+        ...runArgs
       );
     }
   }
@@ -79,7 +90,7 @@ export async function seedDatabase(db: SQLiteDBConnection): Promise<void> {
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     const existing = await db.query('SELECT value FROM settings WHERE key = ?', [key]);
     if (!existing.values || existing.values.length === 0) {
-      await db.run('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)', [key, value, now]);
+      await db.run('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)', [key, value, now], ...runArgs);
     }
   }
 }

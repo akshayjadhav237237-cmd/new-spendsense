@@ -5,7 +5,8 @@
 
 import { Capacitor } from '@capacitor/core';
 import { CapacitorSQLite, SQLiteConnection, SQLiteDBConnection } from '@capacitor-community/sqlite';
-import { createFallbackConnection } from './fallback';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { createFallbackConnection, clearFallbackStorage } from './fallback';
 import { runMigrations } from './migrations';
 import { seedDatabase } from './seeds';
 import { logError, logWarn } from '@/core/logging';
@@ -60,6 +61,49 @@ export async function saveStoreIfWeb(): Promise<void> {
   }
 }
 
+async function openNativeConnection(): Promise<SQLiteDBConnection> {
+  if (!sqliteConnection) {
+    sqliteConnection = new SQLiteConnection(CapacitorSQLite);
+  }
+  await sqliteConnection.checkConnectionsConsistency();
+  const isConnected = (await sqliteConnection.isConnection(DB_NAME, false)).result;
+
+  let conn: SQLiteDBConnection;
+  if (isConnected) {
+    conn = await sqliteConnection.retrieveConnection(DB_NAME, false);
+  } else {
+    try {
+      conn = await sqliteConnection.createConnection(DB_NAME, false, 'no-encryption', 1, false);
+    } catch {
+      conn = await sqliteConnection.retrieveConnection(DB_NAME, false);
+    }
+  }
+  const openRes = await conn.isDBOpen();
+  if (!openRes.result) {
+    await conn.open();
+  }
+  return conn;
+}
+
+async function dropNativeConnection(): Promise<void> {
+  if (sqliteConnection) {
+    try {
+      await sqliteConnection.closeConnection(DB_NAME, false);
+    } catch {
+      // Nothing registered under this name, or it is already closed
+    }
+  }
+  sqliteConnection = null;
+}
+
+/**
+ * True while the phone's real database could not be opened and the app runs on a temporary one.
+ * Nothing may treat that temporary database as the user's data (backups, pruning, clean-up).
+ */
+export function isUsingNativeFallback(): boolean {
+  return isUsingFallback && Capacitor.isNativePlatform();
+}
+
 /**
  * Creates or retrieves the SQLite database connection.
  */
@@ -84,24 +128,13 @@ export async function getConnection(): Promise<SQLiteDBConnection> {
 
     if (isNative) {
       try {
-        if (!sqliteConnection) {
-          sqliteConnection = new SQLiteConnection(CapacitorSQLite);
-        }
-        await sqliteConnection.checkConnectionsConsistency();
-        const isConnected = (await sqliteConnection.isConnection(DB_NAME, false)).result;
-
-        if (isConnected) {
-          activeDbConnection = await sqliteConnection.retrieveConnection(DB_NAME, false);
-        } else {
-          try {
-            activeDbConnection = await sqliteConnection.createConnection(DB_NAME, false, 'no-encryption', 1, false);
-          } catch {
-            activeDbConnection = await sqliteConnection.retrieveConnection(DB_NAME, false);
-          }
-        }
-        const openRes = await activeDbConnection.isDBOpen();
-        if (!openRes.result) {
-          await activeDbConnection.open();
+        try {
+          activeDbConnection = await openNativeConnection();
+        } catch (firstErr) {
+          // A first open can fail for passing reasons (a locked file, a stale handle), so try once more
+          void logWarn('APP', '[DB] Opening the database failed, trying once more:', { where: 'connection.getConnection' });
+          await dropNativeConnection();
+          activeDbConnection = await openNativeConnection();
         }
         isUsingFallback = false;
       } catch (err: any) {
@@ -510,6 +543,8 @@ export interface DatabaseInitResult {
   isReady: boolean;
   dbName: string;
   isFallback: boolean;
+  /** True when this launch created the database from nothing. */
+  isNew: boolean;
 }
 
 /**
@@ -520,20 +555,46 @@ export async function initDatabase(): Promise<DatabaseInitResult> {
     return initPromise;
   }
 
-  initPromise = (async () => {
+  const attempt = (async () => {
     const db = await getConnection();
-    await runMigrations(db);
-    await seedDatabase(db);
+    const tables = await db.query(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name = 'settings';"
+    );
+    const isNew = (tables.values || []).length === 0;
+    await runMigrations(db, { skipBackup: isUsingNativeFallback() });
+    await seedInTransaction(db);
     await saveStoreIfWeb();
 
     return {
       isReady: true,
       dbName: DB_NAME,
       isFallback: isUsingFallback,
+      isNew,
     };
   })();
+  initPromise = attempt;
+  // A failed start must not be remembered, or "Try again" would replay the same failure
+  attempt.catch(() => {
+    if (initPromise === attempt) initPromise = null;
+  });
 
-  return initPromise;
+  return attempt;
+}
+
+/** Seeds all starter rows or none, so a crash halfway cannot leave a partial category list. */
+async function seedInTransaction(db: SQLiteDBConnection): Promise<void> {
+  await db.beginTransaction();
+  try {
+    await seedDatabase(db, { withinTransaction: true });
+    await db.commitTransaction();
+  } catch (err) {
+    try {
+      await db.rollbackTransaction();
+    } catch {
+      void logWarn('APP', '[DB] Seed rollback warning:', { where: 'connection.seedInTransaction' });
+    }
+    throw err;
+  }
 }
 
 /**
@@ -652,29 +713,95 @@ export async function checkDatabaseIntegrity(
   }
 }
 
-/**
- * Resets the active database connection and deletes physical corrupted files on disk if necessary.
- */
-export async function resetDatabaseConnection(): Promise<void> {
+const NATIVE_DB_FILE = `${DB_NAME}SQLite.db`;
+
+/** file:// URI of the native database, derived from the app's files directory. */
+async function getNativeDatabaseUri(): Promise<string | null> {
   try {
-    await closeDatabase();
-    if (Capacitor.isNativePlatform()) {
-      try {
-        await CapacitorSQLite.deleteDatabase({ database: DB_NAME });
-      } catch (delErr) {
-        void logWarn('APP', '[DB] deleteDatabase warning during reset:', { where: 'connection.resetDatabaseConnection' });
-      }
-    }
-  } catch (err) {
-    void logWarn('APP', '[DB] Reset database connection warning:', { where: 'connection.resetDatabaseConnection' });
-  } finally {
-    activeDbConnection = null;
-    connectionPromise = null;
-    initPromise = null;
-    isNativeCorrupt = false;
-    lastNativeConnectionError = null;
-    isUsingFallback = false;
+    const { uri } = await Filesystem.getUri({ path: '', directory: Directory.Data });
+    const appDir = uri.replace(/\/+$/, '').replace(/\/[^/]*$/, '');
+    return appDir ? `${appDir}/databases/${NATIVE_DB_FILE}` : null;
+  } catch {
+    return null;
   }
+}
+
+async function fileExists(uri: string): Promise<boolean> {
+  try {
+    await Filesystem.stat({ path: uri });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Deletes the native database file. The plugin can only delete a database it has a connection for,
+ * and it opens the file first, which a damaged file refuses. So: delete through the plugin while
+ * registered, then remove whatever is left on disk by path.
+ */
+async function deleteNativeDatabaseFiles(keepDamagedCopy: boolean): Promise<void> {
+  const dbUri = await getNativeDatabaseUri();
+
+  if (keepDamagedCopy && dbUri && (await fileExists(dbUri))) {
+    try {
+      const { uri: copyUri } = await Filesystem.getUri({ path: 'damaged_database.bin', directory: Directory.Data });
+      await Filesystem.deleteFile({ path: copyUri }).catch(() => undefined);
+      await Filesystem.copy({ from: dbUri, to: copyUri });
+    } catch {
+      void logWarn('APP', '[DB] Could not set the damaged file aside:', { where: 'connection.deleteNativeDatabaseFiles' });
+    }
+  }
+
+  if (!sqliteConnection) {
+    sqliteConnection = new SQLiteConnection(CapacitorSQLite);
+  }
+  try {
+    const registered = (await sqliteConnection.isConnection(DB_NAME, false)).result;
+    if (!registered) {
+      await sqliteConnection.createConnection(DB_NAME, false, 'no-encryption', 1, false);
+    }
+    await CapacitorSQLite.deleteDatabase({ database: DB_NAME, readonly: false });
+  } catch {
+    void logWarn('APP', '[DB] Plugin could not delete the database, removing the files directly:', { where: 'connection.deleteNativeDatabaseFiles' });
+  }
+  await dropNativeConnection();
+
+  for (const suffix of dbUri ? ['', '-wal', '-shm', '-journal'] : []) {
+    if (!(await fileExists(`${dbUri}${suffix}`))) continue;
+    try {
+      await Filesystem.deleteFile({ path: `${dbUri}${suffix}` });
+    } catch {
+      void logWarn('APP', '[DB] Could not remove a database file:', { where: 'connection.deleteNativeDatabaseFiles' });
+    }
+  }
+  let remains = dbUri ? await fileExists(dbUri) : false;
+  try {
+    remains = remains || (await CapacitorSQLite.isDatabase({ database: DB_NAME })).result === true;
+  } catch {
+    // The file check above stands on its own
+  }
+  if (remains) {
+    throw new Error("The damaged data file couldn't be removed. Close Sovane, open it again and retry.");
+  }
+}
+
+/**
+ * Closes the connection and, on a phone, deletes the database files so the next start is clean.
+ * Throws when the old file is still there, because restoring into it would lose the restored data.
+ */
+export async function resetDatabaseConnection(options?: { keepDamagedCopy?: boolean }): Promise<void> {
+  await closeDatabase();
+  activeDbConnection = null;
+  connectionPromise = null;
+  initPromise = null;
+  if (Capacitor.isNativePlatform()) {
+    clearFallbackStorage(DB_NAME);
+    await deleteNativeDatabaseFiles(options?.keepDamagedCopy === true);
+  }
+  isNativeCorrupt = false;
+  lastNativeConnectionError = null;
+  isUsingFallback = false;
 }
 
 /**

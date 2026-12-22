@@ -14,6 +14,7 @@ export {
   saveStoreIfWeb,
   checkDatabaseIntegrity,
   resetDatabaseConnection,
+  isUsingNativeFallback,
   simulateCorruption,
   clearSimulatedCorruption,
 } from './connection';

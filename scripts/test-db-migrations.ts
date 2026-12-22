@@ -21,6 +21,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createFallbackConnection } from '../src/db/fallback';
 import { runMigrations, migrations, type Migration } from '../src/db/migrations';
+import { getFileFromWebStore } from '../src/core/files/webStore';
 import { SCHEMA_V1, SCHEMA_V2 } from '../src/db/schema';
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
 
@@ -210,11 +211,27 @@ async function runScenario1(): Promise<void> {
   }
   logger.pass(`All 18 custom indices exist (${V1_INDICES.length} v1 + ${V2_INDICES.length} v2)`);
 
-  // Step 1.3: Idempotency check
-  logger.step('1.3', 'Checking idempotency by calling runMigrations again');
+  // Step 1.3: v3 replaces stored message text with a marker, keeping null and non-null apart
+  logger.step('1.3', 'Applying v3 and checking idempotency');
+  for (const [id, body] of [['sms_a', 'Rs 500 debited from A/c XX1234'], ['sms_b', null]]) {
+    await db.run(
+      "INSERT INTO sms_inbox (id, sender, body_hash, amount, parsed_at, raw_body) VALUES (?, 'BANK', ?, 500, 1, ?);",
+      [id, `hash_${id}`, body]
+    );
+  }
   await runMigrations(db);
-  const v2AppliedAgain = await getAppliedVersions(db);
-  assert.deepEqual(v2AppliedAgain, [1, 2], '_migrations remains [1, 2] on no-op run');
+  assert.deepEqual(await getAppliedVersions(db), [1, 2, 3], '_migrations must record [1, 2, 3]');
+  assert.deepEqual(
+    (await db.query('SELECT id, raw_body FROM sms_inbox ORDER BY id;')).values,
+    [{ id: 'sms_a', raw_body: 'scan' }, { id: 'sms_b', raw_body: null }],
+    'v3 must keep only the scan marker'
+  );
+  const snapshot = await (await getFileFromWebStore('bkp_premigration_v3.json'))!.blob.text();
+  assert.ok(snapshot.includes('sms_a') && !snapshot.includes('debited'), 'The snapshot taken before v3 must not hold message text');
+  logger.pass('v3 removes message text from the database and from its own snapshot');
+
+  await runMigrations(db);
+  assert.deepEqual(await getAppliedVersions(db), [1, 2, 3], '_migrations remains [1, 2, 3] on no-op run');
   logger.pass('runMigrations is cleanly idempotent on an up-to-date database');
 
   const elapsed = Date.now() - t0;
@@ -764,8 +781,8 @@ async function runScenario3(): Promise<void> {
   await runMigrations(db);
 
   const migrationsAfterRecovery = await getAppliedVersions(db);
-  assert.deepEqual(migrationsAfterRecovery, [1, 2], '_migrations must record [1, 2] after recovery');
-  logger.pass('_migrations records [1, 2] successfully after clean resume');
+  assert.deepEqual(migrationsAfterRecovery, [1, 2, 3], '_migrations must record [1, 2, 3] after recovery');
+  logger.pass('_migrations records [1, 2, 3] successfully after clean resume');
 
   const tablesAfterRecovery = await getTableNames(db);
   for (const table of ALL_APPLICATION_TABLES) {
@@ -863,7 +880,8 @@ All migration paths were tested across three critical scenarios:
 | Wave 2 tables created | 10 Wave 2 tables exist | 10 Wave 2 tables verified | PASS |
 | Total application tables | Exactly 22 tables + \`_migrations\` | 23 tables total | PASS |
 | Total custom indices | 18 indices (8 v1 + 10 v2) | 18 indices verified | PASS |
-| Idempotency check | Re-running \`runMigrations\` is a no-op | No error, \`_migrations\` = \`[1, 2]\` | PASS |
+| Migration v3 applied | \`sms_inbox.raw_body\` holds only the scan marker | \`_migrations\` = \`[1, 2, 3]\` | PASS |
+| Idempotency check | Re-running \`runMigrations\` is a no-op | No error, \`_migrations\` = \`[1, 2, 3]\` | PASS |
 
 ### Scenario 2: Forward Migration on a Seeded Database (Zero Data Loss)
 | Entity | Pre-Migration Count | Pre-Migration Total | Post-Migration Count | Post-Migration Total | Discrepancy |
@@ -893,7 +911,7 @@ All migration paths were tested across three critical scenarios:
 | **Version Isolation** | \`_migrations\` tracking table state | Remained \`[1]\` (v2 not logged) | PASS |
 | **Data Integrity** | Existing v1 records check after rollback | 100% intact, no data alteration | PASS |
 | **Resumption** | Re-run \`runMigrations(db)\` with real schema v2 | Applied cleanly with 0 collisions | PASS |
-| **Post-Recovery** | All 22 application tables active and writable | \`_migrations\` = \`[1, 2]\`, tables healthy | PASS |
+| **Post-Recovery** | All 22 application tables active and writable | \`_migrations\` = \`[1, 2, 3]\`, tables healthy | PASS |
 
 ---
 

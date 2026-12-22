@@ -16,6 +16,9 @@ export interface Migration {
   up: (db: SQLiteDBConnection) => Promise<void>;
 }
 
+/** Stored in sms_inbox.raw_body instead of the message text. */
+export const SMS_RAW_BODY_MARKER = 'scan';
+
 export const migrations: Migration[] = [
   {
     version: 1,
@@ -33,11 +36,32 @@ export const migrations: Migration[] = [
       await db.execute(SCHEMA_V2, false);
     },
   },
+  {
+    version: 3,
+    name: '003_drop_sms_text',
+    up: async (db: SQLiteDBConnection) => {
+      // Message text is no longer kept. "scan" only records that the row came from an inbox scan.
+      await db.run(
+        `UPDATE sms_inbox SET raw_body = '${SMS_RAW_BODY_MARKER}'
+         WHERE raw_body IS NOT NULL AND raw_body <> '${SMS_RAW_BODY_MARKER}';`,
+        [],
+        false
+      );
+      // Earlier versions filed migration snapshots as automatic backups
+      await db.run(
+        "UPDATE backups SET status = 'premigration' WHERE id LIKE 'bkp_premigration_%';",
+        [],
+        false
+      );
+    },
+  },
 ];
 
 export interface RunMigrationsOptions {
   targetVersion?: number;
   migrations?: Migration[];
+  /** Set while running on a temporary database, so it never overwrites real snapshots. */
+  skipBackup?: boolean;
 }
 
 /**
@@ -79,7 +103,9 @@ export async function runMigrations(
   for (const m of pending) {
 
     // Pre-migration auto-backup snapshot before executing schema migration
-    await createPreMigrationBackup(db, m.version, m.name);
+    if (!options.skipBackup) {
+      await createPreMigrationBackup(db, m.version, m.name);
+    }
 
     let isTxStarted = false;
     try {
@@ -141,13 +167,20 @@ export async function createPreMigrationBackup(
     for (const tbl of tableNames) {
       try {
         const rowsRes = await db.query(`SELECT * FROM "${tbl}";`);
-        const rows = rowsRes.values || [];
+        const rows = (rowsRes.values || []).map((row: any) =>
+          tbl === 'sms_inbox' && row.raw_body != null
+            ? { ...row, raw_body: SMS_RAW_BODY_MARKER }
+            : row
+        );
         snapshotData[tbl] = rows;
         totalRecords += rows.length;
       } catch (err) {
         void logWarn('APP', `[Pre-Migration Backup] Failed dumping table ${tbl}:`, { where: 'migrations.createPreMigrationBackup' });
       }
     }
+
+    // Nothing to protect, and an empty snapshot must never be mistaken for a real backup
+    if (totalRecords === 0) return null;
 
     const payload = {
       metadata: {
@@ -207,7 +240,7 @@ export async function createPreMigrationBackup(
             storedPath,
             jsonString.length,
             totalRecords,
-            'auto',
+            'premigration',
             Date.now(),
           ]
         );
