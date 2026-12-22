@@ -102,7 +102,7 @@ export const Money: React.FC<MoneyProps> = ({
   if (!isBlurred) {
     return (
       <span
-        className={cn('inline-flex items-baseline font-tabular', className)}
+        className={cn('font-tabular', className)}
         style={style}
         aria-label={ariaLabel}
       >
@@ -122,7 +122,7 @@ export const Money: React.FC<MoneyProps> = ({
       title="Tap to reveal amount for 2s"
       aria-label={ariaLabel || 'Amount hidden. Tap to reveal for 2 seconds.'}
       className={cn(
-        'inline-flex items-baseline font-tabular select-none cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:opacity-70 transition-opacity',
+        'font-tabular select-none cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:opacity-70 transition-opacity',
         className
       )}
       style={style}

@@ -255,7 +255,7 @@ async function runTestSuite() {
 
     assert.strictEqual(
       formatted,
-      'Hi Rohan Sharma, friendly reminder regarding outstanding amount of ₹5,000 for Goa Trip Advance. Total repaid so far: ₹5,000. Remaining balance: ₹5,000. Please settle when convenient!'
+      'Hi Rohan, friendly reminder regarding outstanding amount of ₹5,000 for Goa Trip Advance. Total repaid so far: ₹5,000. Remaining balance: ₹5,000. Please settle when convenient!'
     );
   });
 

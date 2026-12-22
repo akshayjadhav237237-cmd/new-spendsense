@@ -48,6 +48,19 @@ const unitSuites: TestSuite[] = [
   { name: 'Statement image & PDF generator', script: 'src/features/statement/__tests__/statementGenerator.test.ts' },
   { name: 'Split auto-allocation', script: 'src/features/split/__tests__/autoAllocate.test.ts' },
   { name: 'Split engine', script: 'src/features/split/__tests__/splitEngine.test.ts' },
+  { name: 'Streak calculator', script: 'src/core/streak/__tests__/streakCalculator.test.ts' },
+  { name: 'Accounts engine', script: 'src/features/accounts/__tests__/accountsEngine.test.ts' },
+  { name: 'Borrower analytics', script: 'src/features/borrowers/__tests__/borrowerAnalytics.test.ts' },
+  { name: 'Budgets', script: 'src/features/budgets/__tests__/budgets.test.ts' },
+  { name: 'Categorizer', script: 'src/features/categorize/__tests__/categorizer.test.ts' },
+  { name: 'Heatmap engine', script: 'src/features/heatmap/__tests__/heatmapEngine.test.ts' },
+  { name: 'Quick add drainer', script: 'src/features/quickadd/__tests__/quickAddDrainer.test.ts' },
+  { name: 'Recap engine', script: 'src/features/recap/__tests__/recapEngine.test.ts' },
+  { name: 'Reminder engine', script: 'src/features/reminders/__tests__/reminderEngine.test.ts' },
+  { name: 'Sms parser', script: 'src/features/sms/__tests__/smsParser.test.ts' },
+  { name: 'Subscription detector', script: 'src/features/subscriptions/__tests__/subscriptionDetector.test.ts' },
+  { name: 'Voice parser', script: 'src/features/voice/__tests__/voiceParser.test.ts' },
+  { name: 'Money text', script: 'src/core/privacy/__tests__/moneyText.test.ts' },
 ];
 
 async function runAllUnit() {
