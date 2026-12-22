@@ -2,9 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, launch-audit]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   verify:
@@ -37,6 +41,9 @@ jobs:
 
       - name: Run offline unit tests
         run: npm run test:unit
+
+      - name: Check Play Store texts, reviewer samples and privacy page
+        run: npx tsx scripts/play-store/check-docs.ts
 
       - name: Build production web bundle
         run: npm run build
@@ -103,3 +110,96 @@ jobs:
         with:
           name: sovane-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
+
+  # Builds the release bundle the way Play will get it, so R8, resource
+  # shrinking and the final permission list are checked on every push.
+  # build.gradle refuses a release build without a keystore, so the job makes a
+  # throwaway one. Nothing built here is uploaded: it must never be published.
+  release-check:
+    name: Release check (R8, permissions, 16 KB pages)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies & build web
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Create a throwaway signing key
+        run: |
+          set -euo pipefail
+          if [ -e android/keystore.properties ]; then
+            echo "::error::android/keystore.properties is in the checkout. It must never be committed."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/throwaway.p12"
+          pass=$(openssl rand -hex 24)
+          echo "::add-mask::$pass"
+          keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$key" \
+            -storepass "$pass" -keypass "$pass" -alias throwaway \
+            -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=CI throwaway key, not for release"
+          umask 077
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=throwaway\nkeyPassword=%s\n' \
+            "$key" "$pass" "$pass" > android/keystore.properties
+
+      - name: Unit tests, release lint, bundle and APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew testReleaseUnitTest lintVitalRelease bundleRelease assembleRelease --no-daemon
+
+      - name: Delete the throwaway key
+        if: always()
+        run: rm -f android/keystore.properties "$RUNNER_TEMP/throwaway.p12"
+
+      - name: Find the build output
+        id: out
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          bundles=(android/app/build/outputs/bundle/release/*.aab)
+          apks=(android/app/build/outputs/apk/release/*.apk)
+          mapfile -t manifests < <(find android/app/build/intermediates/merged_manifests/release -name AndroidManifest.xml -not -path '*/bundle/*' | sort)
+          printf 'bundle: %s\n' "${bundles[@]}"
+          printf 'apk: %s\n' "${apks[@]}"
+          printf 'manifest: %s\n' "${manifests[@]}"
+          if [ "${#bundles[@]}" -ne 1 ] || [ "${#apks[@]}" -ne 1 ] || [ "${#manifests[@]}" -lt 1 ]; then
+            echo "::error::Expected one bundle, one APK and a merged manifest"
+            exit 1
+          fi
+          {
+            echo "aab=${bundles[0]}"
+            echo "apk=${apks[0]}"
+            echo "manifest=${manifests[0]}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Report sizes
+        run: bash .github/scripts/check-release.sh sizes "${{ steps.out.outputs.aab }}" "${{ steps.out.outputs.apk }}"
+
+      - name: Check permissions in the merged release manifest
+        run: bash .github/scripts/check-release.sh manifest "${{ steps.out.outputs.manifest }}"
+
+      - name: Check permissions in the packaged APK
+        run: bash .github/scripts/check-release.sh apk "${{ steps.out.outputs.apk }}"
+
+      - name: Check 16 KB alignment in the bundle
+        run: bash .github/scripts/check-release.sh pages "${{ steps.out.outputs.aab }}"

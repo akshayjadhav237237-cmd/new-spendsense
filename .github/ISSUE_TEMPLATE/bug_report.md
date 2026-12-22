@@ -15,10 +15,12 @@ A clear description of what happened vs. what you expected.
 3. Observe error or unexpected behavior.
 
 ## Environment
-- **Sovane Version:** (e.g. `2.2.3`)
-- **APK Variant:** (e.g. `arm64-v8a`, `armeabi-v7a`, or `universal`)
+- **Sovane Version:** (e.g. `2.14.0`)
+- **Installed from:** Google Play / GitHub test APK
 - **Android Version / Device:** (e.g. Android 14 / Pixel 7)
 - **Appearance Mode:** Light / Dark
 
 ## Logs & Screenshots
-If possible, attach redacted diagnostics from **Settings → Data & Storage → Export logs** (amounts, names, phone numbers, and SMS contents are automatically scrubbed) or attach a screenshot.
+**This page is public.** Turn on Hide amounts before taking a screenshot, and never paste a real bank message, account number or backup file.
+
+You can attach the file from **Settings → Advanced → Export error log**. It is written to leave out amounts, phone numbers and message text, but read it first and remove anything personal.

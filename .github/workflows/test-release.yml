@@ -3,6 +3,7 @@ name: Test Release (debug APK)
 # Builds the debug APK (app id com.sovane.app.dev) and publishes it as a
 # GitHub pre-release. Debug builds are signed with a throwaway debug key, so
 # they install next to the real app and cannot update a release install.
+# Each run may use a new key, so a new test build may not install over an old one.
 # Run it from the Actions tab: "Test Release (debug APK)" -> "Run workflow".
 
 on:
@@ -11,7 +12,7 @@ on:
       tag:
         description: 'Release tag'
         required: true
-        default: 'v2.3.0-test'
+        default: 'v2.14.0-test'
 
 permissions:
   contents: write
@@ -80,11 +81,13 @@ jobs:
 
           - Installs as a separate app (`com.sovane.app.dev`) next to any existing Sovane install, and starts with empty data.
           - It cannot update the signed app, and the signed app cannot update it.
-          - To move data across, use Settings → Data & Backups → export in one app, then import in the other.
+          - The older SpendSense test app is also separate and is not updated any more.
+          - A new test build may refuse to install over an older one. Export a JSON backup, uninstall the old build, then install and restore.
+          - To move data across: Settings → Advanced → Backups. Export JSON in one app, then restore from that file in the other.
 
           Download `sovane-*-test-universal.apk` (works on all Android phones), open it on your phone and allow installing from your browser or file manager if asked.
 
-          Changes in 2.3.0: see [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
+          Changes: see [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).
           NOTES
           gh release create "$TAG" out/*.apk out/SHA256SUMS.txt \
             --target "${{ github.sha }}" \
