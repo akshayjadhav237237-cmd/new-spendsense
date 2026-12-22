@@ -3,7 +3,7 @@
  * button that lists who is due, and the per-loan schedules.
  */
 
-import { getActiveCurrencySymbol } from '@/core/format/currency';
+import { useMoneyText } from '@/core/privacy';
 import React, { useState, useEffect } from 'react';
 import { ChevronRight } from '@/ui/icons';
 import { Button } from '../../ui/button';
@@ -24,7 +24,6 @@ import { logWarn } from '@/core/logging';
 
 export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> = ({
   onOpenLendingReminder,
-  currencySymbol = getActiveCurrencySymbol(),
 }) => {
   const {
     rules,
@@ -35,6 +34,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
     saveRule,
   } = useReminders();
 
+  const money = useMoneyText();
   const [lendingsMap, setLendingsMap] = useState<Record<string, LendingWithDetails>>({});
   const [isLogModalOpen, setIsLogModalOpen] = useState<boolean>(false);
   const [selectedLending, setSelectedLending] = useState<LendingWithDetails | null>(null);
@@ -222,8 +222,7 @@ export const RemindersSettingsSection: React.FC<RemindersSettingsSectionProps> =
                   <span className="block type-subhead text-[var(--text-primary)] truncate">
                     {borrowerName}
                     <span className="text-[var(--text-secondary)] font-tabular">
-                      {' '}· {currencySymbol}
-                      {remainingAmount.toLocaleString(currencySymbol === '₹' ? 'en-IN' : 'en-US')}
+                      {' '}· {money(remainingAmount, { showDecimals: !Number.isInteger(remainingAmount) })}
                     </span>
                   </span>
                   <span className="block type-caption text-[var(--text-secondary)] truncate font-tabular">

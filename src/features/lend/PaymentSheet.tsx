@@ -4,14 +4,16 @@
  * prefilled balance, quick-amount chips, and atomic SQLite transaction writes.
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Calendar, Note, CheckCircle } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Input } from '../../ui/Input';
 import { Button } from '../../ui/button';
 import { Chip } from '../../ui/Chip';
 import { toast } from '../../ui/useToast';
-import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
+import { formatINR, getActiveCurrencySymbol, roundMoney } from '../../core/format/currency';
+import { useMoneyText } from '../../core/privacy';
+import { Money } from '../../ui/Money';
 import { toLocalDateInputValue } from '../../core/format/date';
 import { usePayments } from '../../core/data/usePayments';
 import type { LendingWithDetails } from '../../db/types';
@@ -29,6 +31,22 @@ export interface PaymentSheetProps {
   onSuccess?: (isFullSettlement: boolean) => void;
 }
 
+/** Splits one payment over a person's loans, paying the first ones off first. */
+export function spreadPayment(
+  loans: Array<{ id: string; remaining: number }>,
+  amount: number
+): Array<{ id: string; amount: number }> {
+  const parts: Array<{ id: string; amount: number }> = [];
+  let left = roundMoney(amount);
+  for (const loan of loans) {
+    const part = Math.min(left, roundMoney(loan.remaining));
+    if (part <= 0) continue;
+    parts.push({ id: loan.id, amount: part });
+    left = roundMoney(left - part);
+  }
+  return parts;
+}
+
 export const PaymentSheet: React.FC<PaymentSheetProps> = ({
   isOpen,
   onClose,
@@ -36,14 +54,16 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
   group,
   onSuccess,
 }) => {
-  const { addPayment } = usePayments(lending?.id);
+  const { addPayments } = usePayments(lending?.id);
+  const money = useMoneyText();
+  const savingRef = useRef(false);
   const [amountStr, setAmountStr] = useState<string>('');
   const [dateStr, setDateStr] = useState<string>('');
   const [note, setNote] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const remainingOf = (l: LendingWithDetails) =>
-    Math.max(0, l.remaining_amount !== undefined ? l.remaining_amount : l.amount);
+    Math.max(0, roundMoney(l.remaining_amount !== undefined ? l.remaining_amount : l.amount));
 
   const openGroup = useMemo(
     () =>
@@ -56,7 +76,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
 
   const remainingBalance = useMemo(() => {
     if (isGroup) {
-      return Math.round(openGroup.reduce((s, l) => s + remainingOf(l), 0) * 100) / 100;
+      return roundMoney(openGroup.reduce((s, l) => s + remainingOf(l), 0));
     }
     if (!lending) return 0;
     return remainingOf(lending);
@@ -67,6 +87,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
   // Reset form when opened or lending changes
   useEffect(() => {
     if (isOpen && lending) {
+      savingRef.current = false;
       setAmountStr(String(remainingBalance));
       const today = toLocalDateInputValue();
       setDateStr(today);
@@ -74,23 +95,24 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
     }
   }, [isOpen, lending, remainingBalance]);
 
-  const parsedAmount = parseFloat(amountStr) || 0;
+  const parsedAmount = roundMoney(parseFloat(amountStr) || 0);
   const isOverpayment = parsedAmount > remainingBalance;
   const isZeroOrNegative = parsedAmount <= 0;
   const isInvalid = isOverpayment || isZeroOrNegative || isNaN(parsedAmount);
 
   const errorMessage = useMemo(() => {
     if (!amountStr) return undefined;
-    if (isZeroOrNegative) return 'Enter positive amount';
+    if (isZeroOrNegative) return 'Enter an amount above 0';
     if (isOverpayment) {
-      return `Exceeds balance of ${formatINR(remainingBalance)}`;
+      return `More than the ${money(remainingBalance)} left`;
     }
     return undefined;
-  }, [amountStr, isZeroOrNegative, isOverpayment, remainingBalance]);
+  }, [amountStr, isZeroOrNegative, isOverpayment, remainingBalance, money]);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!lending || isInvalid || isSubmitting) return;
+    if (!lending || isInvalid || savingRef.current) return;
+    savingRef.current = true;
 
     try {
       setIsSubmitting(true);
@@ -101,38 +123,36 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
 
       if (isGroup) {
         // Oldest loans get paid off first.
-        let left = Math.round(parsedAmount * 100) / 100;
-        for (const loan of openGroup) {
-          if (left <= 0) break;
-          const part = Math.min(left, Math.round(remainingOf(loan) * 100) / 100);
-          if (part <= 0) continue;
-          await addPayment({
-            lending_id: loan.id,
-            amount: part,
+        await addPayments(
+          spreadPayment(openGroup.map((l) => ({ id: l.id, remaining: remainingOf(l) })), parsedAmount).map((part) => ({
+            lending_id: part.id,
+            amount: part.amount,
             payment_date: paymentTimestamp,
             note: note.trim() || undefined,
-          });
-          left = Math.round((left - part) * 100) / 100;
-        }
+          }))
+        );
       } else {
-        await addPayment({
-          lending_id: lending.id,
-          amount: parsedAmount,
-          payment_date: paymentTimestamp,
-          note: note.trim() || undefined,
-        });
+        await addPayments([
+          {
+            lending_id: lending.id,
+            amount: parsedAmount,
+            payment_date: paymentTimestamp,
+            note: note.trim() || undefined,
+          },
+        ]);
       }
 
       const isFull = parsedAmount >= remainingBalance;
       toast.success(
         isFull
           ? `Settled: ${lending.borrower_name || 'Someone'}`
-          : `Paid ${formatINR(parsedAmount)}`
+          : `Paid ${money(parsedAmount)}`
       );
 
       onSuccess?.(isFull);
       onClose();
     } catch (err: any) {
+      savingRef.current = false;
       void logError('APP', err, { where: 'PaymentSheet.handleSubmit' });
       toast.error(err.message || 'Payment failed');
     } finally {
@@ -158,7 +178,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
       }
       description={
         <span>
-          Left <strong className="text-[var(--text-primary)] font-tabular">{formatINR(remainingBalance)}</strong> (of {formatINR(totalLent)}){isGroup ? ` across ${openGroup.length} loans. Oldest are paid off first.` : ''}
+          Left <strong className="text-[var(--text-primary)] font-tabular"><Money amount={remainingBalance} showDecimals /></strong> (of <Money amount={totalLent} showDecimals />){isGroup ? ` across ${openGroup.length} loans. Oldest are paid off first.` : ''}
         </span>
       }
       footer={
@@ -212,7 +232,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
               onSelect={() => setAmountStr(String(remainingBalance))}
               className="type-caption min-h-[44px] py-2 px-3.5 rounded-[12px] font-medium font-tabular"
             >
-              Full ({formatINR(remainingBalance)})
+              Full ({money(remainingBalance)})
             </Chip>
 
             {remainingBalance > 100 && (
@@ -222,7 +242,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
                 onSelect={() => setAmountStr(String(Math.round(remainingBalance / 2)))}
                 className="type-caption min-h-[44px] py-2 px-3.5 rounded-[12px] font-medium font-tabular"
               >
-                50% ({formatINR(Math.round(remainingBalance / 2))})
+                50% ({money(Math.round(remainingBalance / 2))})
               </Chip>
             )}
 
@@ -283,7 +303,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
           <div className="p-3.5 rounded-[16px] glass-flat type-footnote flex items-center justify-between">
             <span className="text-[var(--text-secondary)]">Left after this</span>
             <span className="font-semibold text-[var(--text-primary)] font-tabular">
-              {formatINR(Math.max(0, remainingBalance - parsedAmount))}
+              <Money amount={Math.max(0, roundMoney(remainingBalance - parsedAmount))} showDecimals />
               {parsedAmount >= remainingBalance && (
                 <span className="ml-1.5 text-[var(--semantic-success)] font-semibold">(Settled)</span>
               )}

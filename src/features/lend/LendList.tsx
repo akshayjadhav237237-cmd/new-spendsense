@@ -19,6 +19,7 @@ import { BorrowerGroupCard, groupLoansByPerson, type BorrowerGroup } from './Bor
 import { EmptyState } from '../../ui/EmptyState';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Money } from '../../ui/Money';
+import { formatFit } from '../../core/format/currency';
 import type { LendingWithDetails } from '../../db/types';
 import { isLendingSettled, type LendTab, type LendTypeFilter } from './types';
 
@@ -158,10 +159,10 @@ export const LendList: React.FC<LendListProps> = ({
       <div className="flex items-start justify-between gap-3 px-1 pt-1">
         <div className="min-w-0">
           <p className="type-footnote text-[var(--text-tertiary)]">To collect</p>
-          <p className="truncate type-large-title font-bold font-tabular text-[var(--text-primary)]">
+          <p className={`truncate font-bold font-tabular text-[var(--text-primary)] ${formatFit(bannerMetrics.pendingToCollect).length > 8 ? 'type-title' : 'type-large-title'}`}>
             <Money
               amount={bannerMetrics.pendingToCollect}
-              showDecimals={!Number.isInteger(bannerMetrics.pendingToCollect)}
+              formatter={formatFit}
             />
           </p>
           <p className="type-footnote text-[var(--text-tertiary)]">
@@ -171,7 +172,7 @@ export const LendList: React.FC<LendListProps> = ({
                 {' · you owe '}
                 <Money
                   amount={bannerMetrics.youOwe}
-                  showDecimals={!Number.isInteger(bannerMetrics.youOwe)}
+                  formatter={formatFit}
                 />
               </span>
             )}
@@ -283,7 +284,7 @@ export const LendList: React.FC<LendListProps> = ({
                   <span className="type-caption font-tabular text-[var(--text-tertiary)]">
                     <Money
                       amount={bannerMetrics.youOwe}
-                      showDecimals={!Number.isInteger(bannerMetrics.youOwe)}
+                      formatter={formatFit}
                     />{' '}
                     to pay back
                   </span>

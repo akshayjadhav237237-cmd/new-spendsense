@@ -28,6 +28,8 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { EmptyState } from '../../ui/EmptyState';
 import { toast } from '../../ui/useToast';
 import { formatDateTime } from '../../core/format/date';
+import { hideAmountsInText } from '../../core/format/hideAmounts';
+import { usePrivacy } from '../../core/privacy';
 import {
   reminderLogRepo,
   copyToClipboard,
@@ -41,6 +43,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
   onClose,
   lendingId,
 }) => {
+  const { isAmountsHidden, isPeeking } = usePrivacy();
   const [logs, setLogs] = useState<ReminderLog[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -157,6 +160,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search"
+                aria-label="Search sent reminders"
                 className="w-full min-h-[44px] pl-9 pr-3.5 py-2 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] text-[var(--text-primary)] type-caption placeholder:text-[var(--text-tertiary)] focus:outline-none"
               />
             </div>
@@ -248,7 +252,7 @@ export const ReminderLogModal: React.FC<ReminderLogModalProps> = ({
 
                     {/* Message Body */}
                     <div className="p-2.5 rounded-[16px] bg-[var(--bg-glass-elevated)] border border-[var(--border-hairline)] type-caption text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap select-text">
-                      {log.message}
+                      {isAmountsHidden && !isPeeking ? hideAmountsInText(log.message) : log.message}
                     </div>
 
                     {/* Footer Actions */}

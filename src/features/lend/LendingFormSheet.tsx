@@ -6,7 +6,7 @@
  */
 
 import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
   User,
@@ -71,6 +71,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
 
   const [pastBorrowers, setPastBorrowers] = useState<Borrower[]>([]);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const savingRef = useRef(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [isPickingContact, setIsPickingContact] = useState<boolean>(false);
@@ -100,6 +101,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
   // Pre-fill form when editing or opening
   useEffect(() => {
     if (isOpen) {
+      savingRef.current = false;
       setPendingContactNumbers(null);
       setContactPickerNotice(null);
       setIsPickingContact(false);
@@ -246,13 +248,14 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isFormInvalid || isSubmitting) return;
+    if (isFormInvalid || savingRef.current) return;
 
     if (phone.trim() && !cleanPhoneNumber(phone)) {
       toast.error('That phone number looks incomplete. Fix it or leave it empty.');
       return;
     }
 
+    savingRef.current = true;
     try {
       setIsSubmitting(true);
 
@@ -298,6 +301,10 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           type,
           due_date: dueTimestamp,
           note: note.trim() || null,
+          // Only when the day changed, so an ordinary edit keeps the original time.
+          ...(dateStr && dateStr !== toLocalDateInputValue(lending.created_at)
+            ? { created_at: createdTimestamp }
+            : {}),
         });
         toast.success('Loan updated');
       } else {
@@ -316,6 +323,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
       onSuccess?.();
       onClose();
     } catch (err: any) {
+      savingRef.current = false;
       void logError('APP', err, { where: 'LendingFormSheet.handleSubmit' });
       toast.error(err.message || 'Save failed');
     } finally {
@@ -395,7 +403,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
                 },
                 {
                   value: 'borrowed',
-                  label: 'Borrowed (I received)',
+                  label: 'I borrowed',
                   icon: <ArrowDownLeft size={14} weight="bold" />,
                   activeBgClassName: 'bg-[var(--semantic-warning)]',
                   activeTextClassName: 'text-[var(--semantic-warning-foreground)]',
@@ -429,7 +437,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           {/* Borrower Name */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="type-footnote font-medium text-[var(--text-secondary)]">
+              <label htmlFor="loan-person-name" className="type-footnote font-medium text-[var(--text-secondary)]">
                 Name *
               </label>
               {hasContactPicker && (
@@ -445,6 +453,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
               )}
             </div>
             <Input
+              id="loan-person-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               prefixIcon={<User size={16} weight="regular" className="text-[var(--text-secondary)]" />}
@@ -595,7 +604,7 @@ export const LendingFormSheet: React.FC<LendingFormSheetProps> = ({
           </div>
 
           {/* Dates Grid */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
             <div>
               <label
                 htmlFor="loan-date-given"

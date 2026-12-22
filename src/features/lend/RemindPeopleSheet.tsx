@@ -7,7 +7,8 @@ import React, { useMemo } from 'react';
 import { CaretRight } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Avatar } from '../../ui/Avatar';
-import { formatINR } from '../../core/format/currency';
+import { formatFit, roundMoney } from '../../core/format/currency';
+import { Money } from '../../ui/Money';
 import type { LendingWithDetails } from '../../db/types';
 import { openLentLoans, remainingOf } from './personReminder';
 
@@ -24,7 +25,7 @@ export const RemindPeopleSheet: React.FC<RemindPeopleSheetProps> = ({ isOpen, on
     for (const l of openLentLoans(lendings)) {
       const id = l.borrower_id;
       const cur = map.get(id) || { id, name: l.borrower_name || 'Someone', total: 0, count: 0, oldest: l.created_at };
-      cur.total += remainingOf(l);
+      cur.total = roundMoney(cur.total + remainingOf(l));
       cur.count += 1;
       cur.oldest = Math.min(cur.oldest, l.created_at);
       map.set(id, cur);
@@ -54,7 +55,7 @@ export const RemindPeopleSheet: React.FC<RemindPeopleSheetProps> = ({ isOpen, on
                     </span>
                   </span>
                   <span className="shrink-0 type-subhead font-semibold font-tabular text-[var(--text-primary)]">
-                    {formatINR(p.total, { showDecimals: !Number.isInteger(Math.round(p.total * 100) / 100) })}
+                    <Money amount={p.total} formatter={formatFit} />
                   </span>
                   <CaretRight size={16} className="shrink-0 text-[var(--text-tertiary)]" />
                 </button>
