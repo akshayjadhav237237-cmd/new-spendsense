@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export interface WaveformIndicatorProps {
   /** Normalized audio level between 0.0 and 1.0 */
@@ -19,17 +19,23 @@ export interface WaveformIndicatorProps {
   height?: number;
 }
 
+const FLAT_WAVE = 'M0 16 Q 100 16, 200 16 T 400 16';
+
 export const WaveformIndicator: React.FC<WaveformIndicatorProps> = ({
   audioLevel = 0,
   isListening = false,
   className = '',
   height = 64,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  // With reduced motion the bars take one steady shape while listening instead of following the sound.
+  const level = prefersReducedMotion ? 0.5 : audioLevel;
+
   // 9 visualizer frequency bars with staggered height factors
   const barFactors = [0.35, 0.65, 0.85, 1.0, 0.9, 0.75, 0.95, 0.6, 0.4];
 
   // Baseline minimum height percentage when idle or quiet
-  const baseScale = isListening ? Math.max(0.15, audioLevel) : 0.08;
+  const baseScale = isListening ? Math.max(0.15, level) : 0.08;
 
   return (
     <div
@@ -49,16 +55,16 @@ export const WaveformIndicator: React.FC<WaveformIndicatorProps> = ({
           return (
             <motion.div
               key={index}
+              initial={false}
               animate={{
                 height: `${dynamicHeight}%`,
-                opacity: isListening ? 0.75 + (audioLevel * 0.25) : 0.35,
+                opacity: isListening ? 0.75 + (level * 0.25) : 0.35,
               }}
-              transition={{
-                type: 'spring',
-                stiffness: 300,
-                damping: 20,
-                mass: 0.5,
-              }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 300, damping: 20, mass: 0.5 }
+              }
               className="w-1.5 min-h-[4px] rounded-full bg-[var(--accent)] transition-colors"
             />
           );
@@ -73,29 +79,27 @@ export const WaveformIndicator: React.FC<WaveformIndicatorProps> = ({
         preserveAspectRatio="none"
       >
         <motion.path
-          d="M0 16 Q 100 8, 200 16 T 400 16"
+          initial={{ d: FLAT_WAVE }}
           stroke="currentColor"
           strokeWidth="2"
           strokeLinecap="round"
           animate={
-            isListening
+            isListening && !prefersReducedMotion
               ? {
                   d: [
                     'M0 16 Q 100 6, 200 16 T 400 16',
-                    `M0 16 Q 100 ${16 - audioLevel * 14}, 200 16 T 400 16`,
+                    `M0 16 Q 100 ${16 - level * 14}, 200 16 T 400 16`,
                     'M0 16 Q 100 24, 200 16 T 400 16',
                     'M0 16 Q 100 16, 200 16 T 400 16',
                   ],
                 }
-              : {
-                  d: 'M0 16 Q 100 16, 200 16 T 400 16',
-                }
+              : { d: FLAT_WAVE }
           }
-          transition={{
-            duration: 1.4,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
+          transition={
+            isListening && !prefersReducedMotion
+              ? { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }
+              : { duration: prefersReducedMotion ? 0 : 0.2 }
+          }
         />
       </svg>
     </div>

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Microphone, MicrophoneSlash, Square, CircleNotch } from '@/ui/icons';
 import { hapticImpact } from '../../core/haptics';
 
@@ -34,6 +34,8 @@ export const VoiceMicButton: React.FC<VoiceMicButtonProps> = ({
   'aria-label': customAriaLabel,
   className = '',
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     if (disabled || isLoading) return;
@@ -62,7 +64,7 @@ export const VoiceMicButton: React.FC<VoiceMicButtonProps> = ({
     <div className={`relative inline-flex items-center justify-center select-none ${className}`}>
       {/* Concentric Animated Ripple Waves while Listening */}
       <AnimatePresence>
-        {isListening && !disabled && (
+        {isListening && !disabled && !prefersReducedMotion && (
           <>
             <motion.div
               initial={{ scale: 0.8, opacity: 0.8 }}
@@ -99,7 +101,7 @@ export const VoiceMicButton: React.FC<VoiceMicButtonProps> = ({
         aria-pressed={isListening}
         disabled={disabled || isLoading}
         onClick={handleClick}
-        whileTap={{ scale: disabled || isLoading ? 1 : 0.92 }}
+        whileTap={{ scale: disabled || isLoading || prefersReducedMotion ? 1 : 0.92 }}
         className={`relative z-10 flex items-center justify-center rounded-full transition-colors outline-none
           focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2
           disabled:cursor-not-allowed disabled:opacity-50 ${dimensions} ${

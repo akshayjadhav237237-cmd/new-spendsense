@@ -10,7 +10,7 @@
  */
 
 import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Check, ArrowCounterClockwise, Calendar, Tag, FileText, Wallet } from '@/ui/icons';
 import { EXPENSE_CATEGORIES } from '../expenses/types';
 import { CategoryIcon } from '../../ui/CategoryIcon';
@@ -27,7 +27,7 @@ export interface VoiceConfirmationCardProps {
   /** Parsed speech expense data */
   parsed: ParsedVoiceExpense;
   /** Callback when user confirms the expense */
-  onConfirm: (data: VoiceConfirmationData) => void;
+  onConfirm: (data: VoiceConfirmationData) => void | Promise<void>;
   /** Callback to discard and record again */
   onRetry: () => void;
   /** Optional label override for the retry/reset button */
@@ -86,7 +86,11 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
   const isYesterday =
     new Date(dateMs).toDateString() === new Date(Date.now() - 86400000).toDateString();
 
-  const handleConfirm = () => {
+  // Blocks a second tap while the first one is still saving.
+  const isSavingRef = useRef(false);
+
+  const handleConfirm = async () => {
+    if (isSavingRef.current) return;
     const finalAmount = parseFloat(amountStr);
     if (isNaN(finalAmount) || finalAmount <= 0) {
       hapticImpact('heavy');
@@ -94,13 +98,18 @@ export const VoiceConfirmationCard: React.FC<VoiceConfirmationCardProps> = ({
     }
 
     hapticNotification('success');
-    onConfirm({
-      amount: finalAmount,
-      description: description.trim() || 'Expense',
-      categoryId,
-      date: dateMs,
-      paymentMode,
-    });
+    isSavingRef.current = true;
+    try {
+      await onConfirm({
+        amount: finalAmount,
+        description: description.trim() || 'Expense',
+        categoryId,
+        date: dateMs,
+        paymentMode,
+      });
+    } finally {
+      isSavingRef.current = false;
+    }
   };
 
   const handleSetToday = () => {
