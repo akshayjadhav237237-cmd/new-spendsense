@@ -11,7 +11,6 @@ set -euo pipefail
 
 FORBIDDEN=(
   android.permission.INTERNET
-  android.permission.ACCESS_NETWORK_STATE
   android.permission.SEND_SMS
   android.permission.READ_CONTACTS
   android.permission.READ_PHONE_STATE

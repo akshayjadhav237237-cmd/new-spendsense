@@ -181,5 +181,5 @@ Expected: no message text, names, phone numbers or amounts. Then read the file f
 
 ## 17. No network
 
-1. `adb shell dumpsys package $APP | grep -E "INTERNET|ACCESS_NETWORK_STATE"` prints nothing.
+1. `adb shell dumpsys package $APP | grep "permission.INTERNET"` prints nothing. (`ACCESS_NETWORK_STATE` may be listed: libraries use it, and it gives no internet access.)
 2. Scan several receipts and leave the app open for 10 minutes online, then in the background for an hour. Check `adb logcat -d | grep -iE "SecurityException|datatransport|FATAL"`. The receipt reader contains a Google library that tries to schedule uploads. It has no permission to, and it must fail quietly instead of crashing the app. Try this on Android 13 or older as well as 14 or newer, because job rules changed in 14 ([JobInfo.Builder](https://developer.android.com/reference/android/app/job/JobInfo.Builder)).

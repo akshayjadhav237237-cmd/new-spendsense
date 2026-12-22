@@ -80,7 +80,7 @@ Follow [closed-testing.md](closed-testing.md): 12 testers for 14 days on newer p
 | Target Android version | API 36. Required for new apps since 31 August 2026 ([source](https://developer.android.com/google/play/requirements/target-sdk)). |
 | 16 KB memory pages | All 64-bit libraries aligned. Updates that aren't are blocked from 1 February 2027 ([source](https://developer.android.com/guide/practices/page-sizes)). |
 | Permissions users see | SMS, microphone, camera, notifications. Storage on older Android versions only. |
-| Must be absent | `INTERNET`, `ACCESS_NETWORK_STATE`, `SEND_SMS`, `READ_CONTACTS`, `READ_PHONE_STATE`, `AD_ID` |
+| Must be absent | `INTERNET`, `SEND_SMS`, `READ_CONTACTS`, `READ_PHONE_STATE`, `AD_ID` |
 
 The "Release check" job in CI builds a release bundle with a throwaway key and checks all of this. It proves the release build compiles and is packaged correctly. It does not prove that it runs, so step 1 still needs a phone.
 

@@ -40,4 +40,4 @@ The app's screens are in English. Voice entry understands English, Hindi and Hin
 ## Permissions
 
 - Asked for only when needed: SMS, camera, microphone, notifications, and storage on older Android versions.
-- Absent: `INTERNET`, `ACCESS_NETWORK_STATE`, `SEND_SMS`, `READ_CONTACTS`, `READ_PHONE_STATE`, `FOREGROUND_SERVICE`, `SCHEDULE_EXACT_ALARM`, biometrics. CI checks the release build for these.
+- Absent: `INTERNET`, `SEND_SMS`, `READ_CONTACTS`, `READ_PHONE_STATE`, `FOREGROUND_SERVICE`, `SCHEDULE_EXACT_ALARM`, biometrics. CI checks the release build for these.
