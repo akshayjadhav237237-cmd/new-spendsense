@@ -4,7 +4,7 @@
  *  - Thin progress bar with the next step ("Save ₹X/day · 30 days left"), and an Add button
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { Plus, PencilSimple, Trash } from '@/ui/icons';
 import { RowActionMenu } from '../../ui/RowActionMenu';
 import { Button } from '../../ui/button';
@@ -14,7 +14,9 @@ import { CategoryIcon } from '../../ui/CategoryIcon';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { Money } from '../../ui/Money';
 import { toast } from '../../ui/useToast';
-import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
+import { formatINR, getActiveCurrencySymbol, roundMoney } from '../../core/format/currency';
+import { useMoneyText } from '../../core/privacy';
+import { daysUntil, goalPercent, isGoalReached } from './goalProgress';
 import type { Goal } from '../../db';
 import { GOAL_COLORS, type GoalColorKey } from './types';
 import { logError } from '@/core/logging';
@@ -37,18 +39,17 @@ export const GoalCard: React.FC<GoalCardProps> = ({
   const [isAddingFunds, setIsAddingFunds] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const savingRef = useRef(false);
+  const money = useMoneyText();
 
   const rawColor = goal.color === 'indigo' ? 'neutral' : (goal.color as GoalColorKey);
   const colorKey: GoalColorKey = rawColor && rawColor in GOAL_COLORS ? rawColor : 'neutral';
   const colorConfig = GOAL_COLORS[colorKey];
 
   // Percentage & remaining
-  const percentage = Math.min(
-    100,
-    Math.round((goal.current_amount / (goal.target_amount || 1)) * 100)
-  );
-  const remaining = Math.max(0, goal.target_amount - goal.current_amount);
-  const isAchieved = goal.status === 'achieved' || percentage >= 100;
+  const percentage = goalPercent(goal);
+  const remaining = Math.max(0, roundMoney(goal.target_amount - goal.current_amount));
+  const isAchieved = isGoalReached(goal);
 
   // Deadline calculation
   const deadlineInfo = useMemo(() => {
@@ -56,15 +57,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
       return { text: 'No deadline', isUrgent: false, isOverdue: false, days: null };
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const deadline = new Date(goal.deadline);
-    deadline.setHours(0, 0, 0, 0);
-
-    const diffDays = Math.ceil(
-      (deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
-    );
+    const diffDays = daysUntil(goal.deadline);
 
     if (diffDays < 0) {
       return {
@@ -87,14 +80,9 @@ export const GoalCard: React.FC<GoalCardProps> = ({
   }, [goal.deadline]);
 
   // Per-day amount needed to finish by the deadline (counting today).
-  const savePace = useMemo(() => {
-    if (isAchieved || remaining <= 0 || deadlineInfo.days === null || deadlineInfo.days < 0) return null;
-    const days = deadlineInfo.days;
-    const inr = (n: number) => formatINR(n, { showDecimals: false });
-    if (days === 0) return { text: `Save ${inr(Math.ceil(remaining))} today`, perDay: remaining };
-    if (days === 1) return { text: `Save ${inr(Math.ceil(remaining))} by tomorrow`, perDay: remaining };
-    const perDay = Math.ceil(remaining / days);
-    return { text: `Save ${inr(perDay)}/day`, perDay };
+  const savePerDay = useMemo(() => {
+    if (isAchieved || deadlineInfo.days === null || deadlineInfo.days < 0) return null;
+    return Math.ceil(remaining / Math.max(1, deadlineInfo.days));
   }, [isAchieved, remaining, deadlineInfo.days]);
 
   const handleAddFundsSubmit = async (amountToAdd: number) => {
@@ -103,16 +91,18 @@ export const GoalCard: React.FC<GoalCardProps> = ({
       return;
     }
 
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
       setIsAddingFunds(true);
-      const willAchieve = goal.current_amount + amountToAdd >= goal.target_amount;
+      const willAchieve = roundMoney(goal.current_amount + amountToAdd) >= goal.target_amount;
 
       await onAddFunds(goal.id, amountToAdd);
 
       if (willAchieve) {
         toast.success(`Goal "${goal.name}" completed.`);
       } else {
-        toast.success(`Added ${formatINR(amountToAdd, { showDecimals: false })} to "${goal.name}".`);
+        toast.success(`Added ${money(amountToAdd, { showDecimals: !Number.isInteger(amountToAdd) })} to "${goal.name}".`);
       }
 
       setIsAddFundsOpen(false);
@@ -121,6 +111,7 @@ export const GoalCard: React.FC<GoalCardProps> = ({
       void logError('APP', err, { where: 'GoalCard.handleAddFundsSubmit' });
       toast.error(err instanceof Error ? err.message : "Couldn't add funds");
     } finally {
+      savingRef.current = false;
       setIsAddingFunds(false);
     }
   };
@@ -139,7 +130,6 @@ export const GoalCard: React.FC<GoalCardProps> = ({
     }
   };
 
-  const inr = (n: number) => formatINR(n, { showDecimals: false });
   const menuItems = [
     { id: 'edit', label: 'Edit', icon: <PencilSimple size={16} weight="regular" />, onSelect: () => onEdit(goal) },
     {
@@ -152,13 +142,13 @@ export const GoalCard: React.FC<GoalCardProps> = ({
   ];
 
   // One plain line under the bar: what to do next, or how it stands.
-  const nextStep = isAchieved
-    ? { text: 'Goal reached', tone: 'text-[var(--semantic-success-fg)]' }
+  const nextStepTone = isAchieved
+    ? 'text-[var(--semantic-success-fg)]'
     : deadlineInfo.isOverdue
-      ? { text: `Overdue by ${Math.abs(deadlineInfo.days ?? 0)} ${Math.abs(deadlineInfo.days ?? 0) === 1 ? 'day' : 'days'} · ${inr(remaining)} to go`, tone: 'text-[var(--semantic-expense-fg)]' }
-      : savePace
-        ? { text: (deadlineInfo.days ?? 0) > 1 ? `${savePace.text} · ${deadlineInfo.text}` : savePace.text, tone: 'text-[var(--text-primary)]' }
-        : { text: `${inr(remaining)} to go`, tone: 'text-[var(--text-secondary)]' };
+      ? 'text-[var(--semantic-expense-fg)]'
+      : savePerDay !== null
+        ? 'text-[var(--text-primary)]'
+        : 'text-[var(--text-secondary)]';
 
   return (
     <div className="glass-flat rounded-[22px] px-3 py-2.5 flex flex-col gap-2">
@@ -185,9 +175,9 @@ export const GoalCard: React.FC<GoalCardProps> = ({
         <div className="min-w-0 flex-1 space-y-1">
           <div
             role="progressbar"
-            aria-valuenow={goal.current_amount}
+            aria-valuenow={percentage}
             aria-valuemin={0}
-            aria-valuemax={goal.target_amount}
+            aria-valuemax={100}
             aria-label={`${goal.name}: ${percentage}% saved`}
             className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--accent-subtle)]"
           >
@@ -196,16 +186,16 @@ export const GoalCard: React.FC<GoalCardProps> = ({
               className="h-full rounded-full transition-[width] duration-300 ease-out"
             />
           </div>
-          <p className={`type-caption font-medium truncate font-tabular ${nextStep.tone}`}>
+          <p className={`type-caption font-medium truncate font-tabular ${nextStepTone}`}>
             {isAchieved
               ? 'Goal reached'
               : deadlineInfo.isOverdue ? (
                 <>
                   Overdue by {Math.abs(deadlineInfo.days ?? 0)} {Math.abs(deadlineInfo.days ?? 0) === 1 ? 'day' : 'days'} · <Money amount={remaining} /> to go
                 </>
-              ) : savePace ? (
+              ) : savePerDay !== null ? (
                 <>
-                  Save <Money amount={Math.ceil(deadlineInfo.days === 0 || deadlineInfo.days === 1 ? remaining : savePace.perDay)} />
+                  Save <Money amount={savePerDay} />
                   {deadlineInfo.days === 0 ? ' today' : deadlineInfo.days === 1 ? ' by tomorrow' : '/day'}
                   {(deadlineInfo.days ?? 0) > 1 ? ` · ${deadlineInfo.text}` : ''}
                 </>
@@ -237,14 +227,14 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           setFundsAmount('');
         }}
         title={`Add funds to ${goal.name}`}
-        description={`Current saved: ${formatINR(goal.current_amount, { showDecimals: false })} of ${formatINR(goal.target_amount, { showDecimals: false })}`}
+        description={<>Saved <Money amount={goal.current_amount} /> of <Money amount={goal.target_amount} /></>}
       >
         <div className="p-4 space-y-4 pb-8">
           {/* Quick preset chips - 44px min touch targets, concentric control radii 12px */}
           <div>
-            <label className="block type-caption font-medium text-[var(--text-secondary)] mb-2">
+            <span className="block type-caption font-medium text-[var(--text-secondary)] mb-2">
               Amount
-            </label>
+            </span>
             <div className="grid grid-cols-4 gap-2">
               {[500, 1000, 2000, 5000].map((preset) => (
                 <button
@@ -260,13 +250,14 @@ export const GoalCard: React.FC<GoalCardProps> = ({
           </div>
 
           <div>
-            <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
+            <label htmlFor={`goal-funds-${goal.id}`} className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
               Custom amount ({getActiveCurrencySymbol()})
             </label>
             <Input
+              id={`goal-funds-${goal.id}`}
               type="number"
-              min="1"
-              step="1"
+              min="0"
+              step="any"
               placeholder="e.g. 1500"
               value={fundsAmount}
               onChange={(e) => setFundsAmount(e.target.value)}

@@ -4,6 +4,8 @@
  */
 
 import { spentAmount } from '@/core/format/spent';
+import { countOccurrences } from '../recurring/recurringCatchUp';
+import type { RecurringTransaction } from '../../db/types';
 import type {
   SafeToSpendInput,
   SafeToSpendResult,
@@ -132,26 +134,21 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
   const safePending = Math.max(0, pendingRecurringDueThisMonth || 0);
 
   // Determine if a positive budget is explicitly set
-  const isBudgetSet = monthlyBudget !== null && monthlyBudget !== undefined;
+  const isBudgetSet = typeof monthlyBudget === 'number' && monthlyBudget > 0;
 
   let safeToSpendToday = 0;
   let remainingBudget = 0;
   let idealDailyBudget = 0;
   let averageDailySpendGuideline: number | undefined;
   let status: SafeToSpendStatus = 'comfortable';
-  let statusLabel: 'Comfortable' | 'Tight' | 'Exceeded' = 'Comfortable';
+  let statusLabel: SafeToSpendResult['statusLabel'] = 'Comfortable';
 
   if (isBudgetSet) {
     const budgetVal = monthlyBudget;
     idealDailyBudget = totalDays > 0 ? budgetVal / totalDays : 0;
     remainingBudget = budgetVal - safeSpent - safePending;
 
-    if (budgetVal <= 0) {
-      // Zero or negative budget configured
-      safeToSpendToday = 0;
-      status = safeSpent > 0 ? 'exceeded' : 'tight';
-      statusLabel = safeSpent > 0 ? 'Exceeded' : 'Tight';
-    } else if (remainingBudget <= 0) {
+    if (remainingBudget <= 0) {
       // Budget already exceeded or completely drained by pending recurring
       safeToSpendToday = 0;
       status = 'exceeded';
@@ -202,8 +199,9 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
       status = 'comfortable';
       statusLabel = 'Comfortable';
     } else {
-      status = 'tight';
-      statusLabel = 'Tight';
+      // Nothing to judge by yet: no budget and no spending to learn from.
+      status = 'comfortable';
+      statusLabel = 'No budget set';
     }
   }
 
@@ -222,6 +220,23 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
     idealDailyBudget,
     averageDailySpendGuideline,
   };
+}
+
+/**
+ * Everything recurring rules will still add this month. A daily or weekly rule
+ * counts once for each day it's due, not just the next one.
+ */
+export function pendingRecurringTotal(
+  rules: Array<Pick<RecurringTransaction, 'amount' | 'frequency' | 'next_due_date' | 'is_active'>>,
+  from: number,
+  to: number
+): number {
+  return rules
+    .filter((r) => r.is_active)
+    .reduce(
+      (sum, r) => sum + Math.max(0, r.amount || 0) * countOccurrences(r.next_due_date, r.frequency, from, to),
+      0
+    );
 }
 
 /**

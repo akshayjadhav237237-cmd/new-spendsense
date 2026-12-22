@@ -13,6 +13,9 @@ export type { EditBudgetModalProps } from './EditBudgetModal';
 export { BudgetsSettingsSection } from './BudgetsSettingsSection';
 export type { BudgetsSettingsSectionProps } from './BudgetsSettingsSection';
 
+// The overall monthly budget
+export { getMonthlyBudget } from './monthlyBudget';
+
 // Hooks
 export { useBudgets } from './useBudgets';
 export type { UseBudgetsOptions, UseBudgetsReturn } from './useBudgets';

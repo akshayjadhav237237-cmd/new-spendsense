@@ -8,7 +8,8 @@ import { useState, useMemo, useCallback } from 'react';
 import { useSettings } from '../../core/data/useSettings';
 import { useExpenses } from '../../core/data/useExpenses';
 import { useRecurring } from '../../core/data/useRecurring';
-import { calculateSafeToSpend, calculateWeeklyRecap } from './recapEngine';
+import { getMonthlyBudget } from '../budgets/monthlyBudget';
+import { calculateSafeToSpend, calculateWeeklyRecap, pendingRecurringTotal } from './recapEngine';
 import type { SafeToSpendResult, WeeklyRecapResult } from './types';
 
 export interface UseRecapResult {
@@ -47,11 +48,7 @@ export function useRecap(): UseRecapResult {
     const endOfMonthMs = new Date(currentYear, currentMonth + 1, 0, 23, 59, 59, 999).getTime();
 
     // 1. Budget setting
-    const budgetRaw = getSetting('monthly_budget') || getSetting('budget');
-    const monthlyBudget =
-      budgetRaw !== undefined && budgetRaw !== '' && !isNaN(Number(budgetRaw))
-        ? Number(budgetRaw)
-        : null;
+    const monthlyBudget = getMonthlyBudget(getSetting);
 
     // 2. Spent so far in current month
     let spentSoFar = 0;
@@ -64,14 +61,7 @@ export function useRecap(): UseRecapResult {
     });
 
     // 3. Pending recurring due between now and end of current month
-    let pendingRecurring = 0;
-    recurring.forEach((r) => {
-      if (!r.is_active) return;
-      const dueDate = r.next_due_date;
-      if (dueDate >= nowMs && dueDate <= endOfMonthMs) {
-        pendingRecurring += Math.max(0, r.amount || 0);
-      }
-    });
+    const pendingRecurring = pendingRecurringTotal(recurring, nowMs, endOfMonthMs);
 
     // 4. Past 30 days total spend for no-budget fallback
     const thirtyDaysAgoMs = nowMs - 30 * 24 * 60 * 60 * 1000;

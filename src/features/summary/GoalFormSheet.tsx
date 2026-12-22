@@ -12,7 +12,7 @@
  */
 
 import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Calendar, Check, X } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Button } from '../../ui/button';
@@ -59,6 +59,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
   const [color, setColor] = useState<GoalColorKey>('neutral');
   const [deadlineStr, setDeadlineStr] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const savingRef = useRef(false);
   const [errors, setErrors] = useState<{ name?: string; targetAmount?: string }>({});
 
   // Reset or pre-fill form when sheet opens or initialGoal changes
@@ -90,6 +91,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
       }
       setErrors({});
       setIsSubmitting(false);
+      savingRef.current = false;
     }
   }, [isOpen, initialGoal]);
 
@@ -122,6 +124,9 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
       }
     }
 
+    // Stays set after a save, so a second tap while the sheet closes adds nothing.
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
       setIsSubmitting(true);
       await onSubmit({
@@ -134,6 +139,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
       });
       onClose();
     } catch (err) {
+      savingRef.current = false;
       void logError('APP', err, { where: 'GoalFormSheet.handleSubmit' });
     } finally {
       setIsSubmitting(false);
@@ -151,11 +157,12 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
       <form onSubmit={handleSubmit} className="p-4 space-y-4 pb-8">
         {/* Goal Title */}
         <div>
-          <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
+          <label htmlFor="goal-title" className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
             Goal title *
           </label>
           <Input
-            placeholder="e.g. New phone, goa trip"
+            id="goal-title"
+            placeholder="e.g. New phone, Goa trip"
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -170,12 +177,13 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         {/* Target & Current Amounts */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
+            <label htmlFor="goal-target" className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
               Target amount ({getActiveCurrencySymbol()}) *
             </label>
             <Input
+              id="goal-target"
               type="number"
-              min="1"
+              min="0"
               step="any"
               placeholder="e.g. 50000"
               value={targetAmount}
@@ -189,10 +197,11 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
           </div>
 
           <div>
-            <label className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
+            <label htmlFor="goal-saved" className="block type-caption font-medium text-[var(--text-secondary)] mb-1.5">
               Saved so far ({getActiveCurrencySymbol()})
             </label>
             <Input
+              id="goal-saved"
               type="number"
               min="0"
               step="any"
@@ -265,7 +274,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
         {/* Deadline Date Picker */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="type-caption font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
+            <label htmlFor="goal-deadline" className="type-caption font-medium text-[var(--text-secondary)] flex items-center gap-1.5">
               <Calendar size={14} weight="regular" />
               <span>Target deadline (optional)</span>
             </label>
@@ -281,6 +290,7 @@ export const GoalFormSheet: React.FC<GoalFormSheetProps> = ({
             )}
           </div>
           <input
+            id="goal-deadline"
             type="date"
             value={deadlineStr}
             onChange={(e) => setDeadlineStr(e.target.value)}

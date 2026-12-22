@@ -78,7 +78,7 @@ export interface SafeToSpendResult {
   /**
    * Human readable status label ('Comfortable' | 'Tight' | 'Exceeded').
    */
-  statusLabel: 'Comfortable' | 'Tight' | 'Exceeded';
+  statusLabel: 'Comfortable' | 'Tight' | 'Exceeded' | 'No budget set';
 
   /**
    * Monthly budget configured, or null if no budget is set.

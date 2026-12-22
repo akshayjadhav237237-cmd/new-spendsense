@@ -117,7 +117,7 @@ describe('Recap Engine - Safe-to-Spend Today Formula', () => {
     assert.strictEqual(result.safeToSpendToday, 3000);
   });
 
-  it('handles zero budget correctly (allowance = 0, status indicated)', () => {
+  it('treats a zero budget as no budget set', () => {
     const resultZeroNoSpend = calculateSafeToSpend({
       monthlyBudget: 0,
       spentSoFar: 0,
@@ -125,8 +125,8 @@ describe('Recap Engine - Safe-to-Spend Today Formula', () => {
     });
 
     assert.strictEqual(resultZeroNoSpend.safeToSpendToday, 0);
-    assert.strictEqual(resultZeroNoSpend.isBudgetSet, true);
-    assert.strictEqual(resultZeroNoSpend.status, 'tight');
+    assert.strictEqual(resultZeroNoSpend.isBudgetSet, false);
+    assert.strictEqual(resultZeroNoSpend.statusLabel, 'No budget set');
 
     const resultZeroWithSpend = calculateSafeToSpend({
       monthlyBudget: 0,
@@ -135,8 +135,8 @@ describe('Recap Engine - Safe-to-Spend Today Formula', () => {
     });
 
     assert.strictEqual(resultZeroWithSpend.safeToSpendToday, 0);
-    assert.strictEqual(resultZeroWithSpend.status, 'exceeded');
-    assert.strictEqual(resultZeroWithSpend.statusLabel, 'Exceeded');
+    assert.strictEqual(resultZeroWithSpend.isBudgetSet, false);
+    assert.strictEqual(resultZeroWithSpend.monthlyBudget, null);
   });
 
   it('returns 0 and "exceeded" status when spent exceeds budget', () => {

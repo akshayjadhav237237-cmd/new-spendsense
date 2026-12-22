@@ -10,7 +10,9 @@
 import React, { useEffect, useState } from 'react';
 import { CaretLeft, CaretRight } from '@/ui/icons';
 import { CategoryIcon } from '../../ui';
-import { formatINR, formatIndianDate, formatIndianTime } from '../../core/format';
+import { formatIndianDate, formatIndianTime } from '../../core/format';
+import { hideAmountsInText } from '../../core/format/hideAmounts';
+import { useMoneyText, usePrivacy } from '../../core/privacy';
 import { Money } from '../../ui/Money';
 import type { ExpenseWithDetails } from '../../db/types';
 import { WEEKDAY_LABELS, type HeatmapDay } from './heatmapEngine';
@@ -32,11 +34,9 @@ const LEVEL_CLASS: Record<number, string> = {
   0: 'text-[var(--text-secondary)]',
   1: 'bg-[color-mix(in_oklab,var(--accent)_14%,transparent)] text-[var(--text-primary)]',
   2: 'bg-[color-mix(in_oklab,var(--accent)_30%,transparent)] text-[var(--text-primary)]',
-  3: 'bg-[color-mix(in_oklab,var(--accent)_55%,transparent)] text-[var(--accent-foreground)]',
+  3: 'bg-[color-mix(in_oklab,var(--accent)_62%,transparent)] text-[var(--accent-foreground)]',
   4: 'bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold',
 };
-
-const money = (n: number) => formatINR(n, { showDecimals: false });
 
 export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
   expenses,
@@ -51,6 +51,8 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
     useHeatmap({ initialYear, initialMonth, expenses, maxDate });
 
   const { weeks, summary, allDays } = gridResult;
+  const money = useMoneyText();
+  const { isAmountsHidden, isPeeking } = usePrivacy();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
   // A new month starts with nothing selected.
@@ -221,7 +223,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
             Less
             <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_14%,transparent)]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_30%,transparent)]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_55%,transparent)]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--accent)_62%,transparent)]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]" />
             More
           </span>
@@ -229,7 +231,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       )}
 
       <p className="sr-only" role="status">
-        {summary.summaryText}
+        {isAmountsHidden && !isPeeking ? hideAmountsInText(summary.summaryText) : summary.summaryText}
       </p>
     </section>
   );

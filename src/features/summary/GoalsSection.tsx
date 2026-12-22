@@ -16,6 +16,7 @@ import { toast } from '../../ui/useToast';
 import type { Goal } from '../../db';
 import { GoalCard } from './GoalCard';
 import { GoalFormSheet, type GoalFormData } from './GoalFormSheet';
+import { daysUntil, isGoalReached } from './goalProgress';
 import { logError } from '@/core/logging';
 
 export type GoalFilter = 'all' | 'active' | 'achieved';
@@ -24,11 +25,7 @@ export type GoalFilter = 'all' | 'active' | 'achieved';
 function perDayNeeded(goal: Goal): number {
   const remaining = goal.target_amount - goal.current_amount;
   if (!goal.deadline || remaining <= 0) return 0;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const due = new Date(goal.deadline);
-  due.setHours(0, 0, 0, 0);
-  const days = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
+  const days = daysUntil(goal.deadline);
   if (days < 0) return 0;
   return days <= 1 ? remaining : Math.ceil(remaining / days);
 }
@@ -40,15 +37,8 @@ export const GoalsSection: React.FC = () => {
   const [isFormSheetOpen, setIsFormSheetOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
 
-  const activeGoals = useMemo(
-    () => goals.filter((g) => g.status === 'active' && g.current_amount < g.target_amount),
-    [goals]
-  );
-
-  const achievedGoals = useMemo(
-    () => goals.filter((g) => g.status === 'achieved' || g.current_amount >= g.target_amount),
-    [goals]
-  );
+  const activeGoals = useMemo(() => goals.filter((g) => !isGoalReached(g)), [goals]);
+  const achievedGoals = useMemo(() => goals.filter(isGoalReached), [goals]);
 
   const handleOpenCreate = () => {
     setEditingGoal(null);
