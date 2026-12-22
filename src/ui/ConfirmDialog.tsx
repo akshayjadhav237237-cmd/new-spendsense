@@ -40,6 +40,18 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
   const shouldReduceMotion = useReducedMotion();
 
+  // Blocks a second tap that lands before `isLoading` has re-rendered the button.
+  const isConfirmingRef = useRef(false);
+  const handleConfirm = async () => {
+    if (isConfirmingRef.current) return;
+    isConfirmingRef.current = true;
+    try {
+      await onConfirm();
+    } finally {
+      isConfirmingRef.current = false;
+    }
+  };
+
   useFocusTrap(modalRef, isOpen, {
     initialFocusRef: cancelBtnRef,
     focusableSelector:
@@ -157,9 +169,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 variant={isDestructive ? 'destructive' : 'primary'}
                 size="md"
                 isLoading={isLoading}
-                onClick={async () => {
-                  await onConfirm();
-                }}
+                onClick={handleConfirm}
               >
                 {confirmText}
               </Button>
