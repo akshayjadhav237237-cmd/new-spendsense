@@ -25,6 +25,8 @@ class SpendSenseWidgetProvider : AppWidgetProvider() {
     companion object {
         const val KEY_SPENT_TODAY = "widget_spent_today"
         const val KEY_SPENT_MONTH = "widget_spent_month"
+        const val KEY_CURRENCY_SYMBOL = "widget_currency_symbol"
+        const val KEY_HIDE_AMOUNTS = "widget_hide_amounts"
 
         const val EXTRA_ACTION = "action"
         const val EXTRA_SOURCE = "source"
@@ -63,8 +65,12 @@ class SpendSenseWidgetProvider : AppWidgetProvider() {
             updateAllWidgets(context)
         }
 
-        internal fun formatInr(amount: Double): String =
-            com.spendsense.app.logic.WidgetFormatLogic.formatInr(amount)
+        internal fun formatAmount(prefs: SharedPreferences, amount: Double): String =
+            com.spendsense.app.logic.WidgetFormatLogic.formatAmount(
+                amount,
+                prefs.getString(KEY_CURRENCY_SYMBOL, null),
+                prefs.getBoolean(KEY_HIDE_AMOUNTS, false)
+            )
 
         private fun readSafePrefAmount(prefs: SharedPreferences, key: String): Double? {
             if (!prefs.contains(key)) return null
@@ -125,7 +131,7 @@ class SpendSenseWidgetProvider : AppWidgetProvider() {
             val minWidthDp = widgetOptions?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180) ?: 180
             val isCompact = minWidthDp in 1 until COMPACT_WIDTH_DP
 
-            val formattedToday = formatInr(spentToday)
+            val formattedToday = formatAmount(prefs, spentToday)
             val todayLabel = if (isCompact) {
                 context.getString(R.string.widget_today_compact, formattedToday)
             } else {
@@ -151,9 +157,9 @@ class SpendSenseWidgetProvider : AppWidgetProvider() {
 
             if (spentMonth != null) {
                 val monthText = if (isCompact) {
-                    formatInr(spentMonth)
+                    formatAmount(prefs, spentMonth)
                 } else {
-                    context.getString(R.string.widget_month, formatInr(spentMonth))
+                    context.getString(R.string.widget_month, formatAmount(prefs, spentMonth))
                 }
                 views.setTextViewText(R.id.widget_spent_month, monthText)
                 views.setViewVisibility(R.id.widget_spent_month, View.VISIBLE)

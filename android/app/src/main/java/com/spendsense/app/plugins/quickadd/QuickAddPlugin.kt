@@ -391,6 +391,12 @@ class QuickAddPlugin : Plugin() {
         if (spentMonth != null && spentMonth >= 0.0) {
             editor.putFloat("widget_spent_month", spentMonth.toFloat())
         }
+        call.getString("currencySymbol")?.let {
+            editor.putString(SpendSenseWidgetProvider.KEY_CURRENCY_SYMBOL, it)
+        }
+        call.getBoolean("hideAmounts")?.let {
+            editor.putBoolean(SpendSenseWidgetProvider.KEY_HIDE_AMOUNTS, it)
+        }
         editor.commit()
 
         SpendSenseWidgetProvider.refreshAllWidgets(context)

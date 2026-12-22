@@ -12,6 +12,10 @@ class Stage1S8S9WidgetQuickAddTest {
         assertEquals("₹1,25,000", WidgetFormatLogic.formatInr(125000.0))
         assertEquals("₹249.50", WidgetFormatLogic.formatInr(249.5))
         assertEquals("₹0", WidgetFormatLogic.formatInr(-50.0))
+        assertEquals("$1,234,567.50", WidgetFormatLogic.formatAmount(1234567.5, "$", false))
+        assertEquals("₹12,34,567", WidgetFormatLogic.formatAmount(1234567.0, null, false))
+        assertEquals("¥1,200", WidgetFormatLogic.formatAmount(1200.4, "¥", false))
+        assertEquals("€••••", WidgetFormatLogic.formatAmount(1200.0, "€", true))
 
         assertEquals(WidgetFormatLogic.URI_QUICK_ADD, WidgetFormatLogic.mapWidgetActionToUri(WidgetFormatLogic.ACTION_QUICK_ADD))
         assertEquals(WidgetFormatLogic.ACTION_VOICE, WidgetFormatLogic.parseDeepLinkAction("spendsense://widget/voice"))

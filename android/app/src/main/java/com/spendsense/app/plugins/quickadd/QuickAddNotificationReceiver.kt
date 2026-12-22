@@ -7,7 +7,6 @@ import androidx.core.app.RemoteInput
 import com.spendsense.app.R
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Locale
 import java.util.UUID
 
 class QuickAddNotificationReceiver : BroadcastReceiver() {
@@ -88,11 +87,7 @@ class QuickAddNotificationReceiver : BroadcastReceiver() {
         }
 
         val confirmationText = if (parsed.amount > 0.0) {
-            val formattedAmount = if (parsed.amount % 1.0 == 0.0) {
-                parsed.amount.toLong().toString()
-            } else {
-                String.format(Locale.US, "%.2f", parsed.amount)
-            }
+            val formattedAmount = SpendSenseWidgetProvider.formatAmount(prefs, parsed.amount)
             context.getString(R.string.quickadd_logged_amount, formattedAmount, parsed.note)
         } else {
             context.getString(R.string.quickadd_logged_note_only, parsed.note)

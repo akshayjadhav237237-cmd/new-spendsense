@@ -7,7 +7,8 @@
  */
 
 import { invalidateAllCaches, invalidateCachePrefix } from './queryCache';
-import { formatINR } from '../format/currency';
+import { formatINR, getActiveCurrencySymbol } from '../format/currency';
+import { spentAmount } from '../format/spent';
 import { logError, logWarn } from '@/core/logging';
 
 export type DataChangeEvent =
@@ -126,6 +127,8 @@ export interface WidgetSpendSummary {
 
 export interface WidgetSyncExpenseRecord {
   amount: number;
+  /** The user's own part of a split bill, when it was split. */
+  my_share?: number | null;
   date: number;
 }
 
@@ -181,10 +184,10 @@ export function computeWidgetSpendSummary(
       continue;
     }
     if (exp.date >= monthStart && exp.date <= monthEnd) {
-      spentMonth += exp.amount;
+      spentMonth += spentAmount(exp);
     }
     if (exp.date >= todayStart && exp.date <= todayEnd) {
-      spentToday += exp.amount;
+      spentToday += spentAmount(exp);
     }
   }
 
@@ -212,10 +215,14 @@ async function defaultPushToWidget(summary: WidgetSpendSummary): Promise<boolean
       // ignore storage failure
     }
   }
+  const { settingsRepo } = await import('../../db/repositories/settings');
+  const { areAmountsHidden } = await import('../privacy/moneyText');
   const payload = {
     spentToday: summary.spentToday,
     spentMonth: summary.spentMonth,
-  } as { spentToday: number; spentMonth?: number };
+    currencySymbol: (await settingsRepo.get('currency_symbol')) || getActiveCurrencySymbol(),
+    hideAmounts: areAmountsHidden(),
+  } as { spentToday: number };
   const res = await QuickAddPlugin.updateWidgetSpentToday(payload);
   return res?.success ?? true;
 }
@@ -385,7 +392,8 @@ class DataEventBus {
       });
     }
 
-    if (event === 'expenses:changed') {
+    // Settings too: the widget shows the currency and respects "Hide amounts".
+    if (event === 'expenses:changed' || event === 'settings:changed') {
       scheduleWidgetSync();
     }
   }
