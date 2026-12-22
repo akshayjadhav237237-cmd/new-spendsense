@@ -1,27 +1,20 @@
 /**
  * SpendSense v2 - useRecurring Reactive Hook
- * Listens to 'recurring:changed' events, auto-refreshes, and processes due scheduled transactions.
+ * Listens to 'recurring:changed' events, auto-refreshes, and manages recurring rules.
  */
 
 import { useState, useEffect, useCallback } from 'react';
 import {
   recurringRepo,
-  expensesRepo,
   runInTransaction,
   type RecurringTransaction,
   type CreateRecurringInput,
   type UpdateRecurringInput,
-  type Expense,
-  type RecurringFrequency,
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
 import { logError } from '@/core/logging';
-
-export interface ProcessRecurringResult {
-  processedCount: number;
-  createdExpenses: Expense[];
-}
+import { anchorDayFor, forgetAnchorDay, loadAnchorDays, nextDueDateAfter } from '@/features/recurring';
 
 export interface UseRecurringResult {
   recurring: RecurringTransaction[];
@@ -32,36 +25,6 @@ export interface UseRecurringResult {
   updateRecurring: (input: UpdateRecurringInput) => Promise<RecurringTransaction>;
   deleteRecurring: (id: string) => Promise<void>;
   toggleActive: (id: string, isActive?: boolean) => Promise<RecurringTransaction>;
-  processDueRecurring: () => Promise<ProcessRecurringResult>;
-}
-
-/**
- * Calculates the next due timestamp based on current due date and frequency.
- */
-function calculateNextDueDate(currentDueDate: number, frequency: RecurringFrequency): number {
-  const date = new Date(currentDueDate);
-  const now = Date.now();
-
-  do {
-    switch (frequency) {
-      case 'daily':
-        date.setDate(date.getDate() + 1);
-        break;
-      case 'weekly':
-        date.setDate(date.getDate() + 7);
-        break;
-      case 'monthly':
-        date.setMonth(date.getMonth() + 1);
-        break;
-      case 'yearly':
-        date.setFullYear(date.getFullYear() + 1);
-        break;
-      default:
-        date.setMonth(date.getMonth() + 1);
-    }
-  } while (date.getTime() <= now);
-
-  return date.getTime();
 }
 
 export function useRecurring(): UseRecurringResult {
@@ -141,6 +104,12 @@ export function useRecurring(): UseRecurringResult {
   const updateRecurring = useCallback(
     async (input: UpdateRecurringInput): Promise<RecurringTransaction> => {
       const updated = await runInTransaction(async (txDb) => {
+        const existing = await recurringRepo.getById(input.id, txDb);
+        const dateChanged =
+          input.next_due_date !== undefined &&
+          existing !== null &&
+          new Date(input.next_due_date).toDateString() !== new Date(existing.next_due_date).toDateString();
+        if (dateChanged) await forgetAnchorDay(input.id, txDb);
         return await recurringRepo.update(input, txDb);
       });
       emitDataChange('recurring:changed', updated);
@@ -152,6 +121,7 @@ export function useRecurring(): UseRecurringResult {
   const deleteRecurring = useCallback(async (id: string): Promise<void> => {
     await runInTransaction(async (txDb) => {
       await recurringRepo.delete(id, txDb);
+      await forgetAnchorDay(id, txDb);
     });
     emitDataChange('recurring:changed', { id });
   }, []);
@@ -167,10 +137,23 @@ export function useRecurring(): UseRecurringResult {
         const newActiveState =
           isActive !== undefined ? (isActive ? 1 : 0) : existing.is_active === 1 ? 0 : 1;
 
+        // Periods that passed while it was paused are skipped, not added all at once.
+        const now = Date.now();
+        const resumesLate = newActiveState === 1 && existing.is_active === 0 && existing.next_due_date <= now;
+        const nextDueDate = resumesLate
+          ? nextDueDateAfter(
+              existing.next_due_date,
+              existing.frequency,
+              now,
+              anchorDayFor(existing.next_due_date, (await loadAnchorDays(txDb))[id])
+            )
+          : undefined;
+
         return await recurringRepo.update(
           {
             id,
             is_active: newActiveState === 1,
+            next_due_date: nextDueDate,
           },
           txDb
         );
@@ -181,52 +164,6 @@ export function useRecurring(): UseRecurringResult {
     []
   );
 
-  const processDueRecurring = useCallback(async (): Promise<ProcessRecurringResult> => {
-    const result = await runInTransaction(async (txDb) => {
-      const dueItems = await recurringRepo.getDue(Date.now(), txDb);
-      const createdExpenses: Expense[] = [];
-
-      for (const item of dueItems) {
-        // Create corresponding expense
-        const expense = await expensesRepo.create(
-          {
-            account_id: item.account_id,
-            category_id: item.category_id,
-            amount: item.amount,
-            note: item.note ? `[Recurring] ${item.note}` : '[Recurring] Scheduled transaction',
-            date: Date.now(),
-            is_recurring: true,
-          },
-          txDb
-        );
-        createdExpenses.push(expense);
-
-        // Advance next_due_date
-        const nextDueDate = calculateNextDueDate(item.next_due_date, item.frequency);
-        await recurringRepo.update(
-          {
-            id: item.id,
-            next_due_date: nextDueDate,
-          },
-          txDb
-        );
-      }
-
-      return {
-        processedCount: createdExpenses.length,
-        createdExpenses,
-      };
-    });
-
-    if (result.createdExpenses.length > 0) {
-      emitDataChange('recurring:changed');
-      emitDataChange('expenses:changed', result.createdExpenses);
-      emitDataChange('accounts:changed');
-    }
-
-    return result;
-  }, []);
-
   return {
     recurring,
     loading,
@@ -236,6 +173,5 @@ export function useRecurring(): UseRecurringResult {
     updateRecurring,
     deleteRecurring,
     toggleActive,
-    processDueRecurring,
   };
 }

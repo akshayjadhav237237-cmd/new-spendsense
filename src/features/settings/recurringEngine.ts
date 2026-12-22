@@ -16,6 +16,13 @@ import {
 import { emitDataChange } from '../../core/data/dataEvents';
 import { toast } from '../../ui/useToast';
 import { logError } from '@/core/logging';
+import {
+  anchorDayFor,
+  calculateMissedOccurrences,
+  loadAnchorDays,
+  nextDueDateAfter,
+  saveAnchorDays,
+} from '../recurring';
 
 export interface ProcessedRecurringItem {
   id: string;
@@ -31,48 +38,23 @@ export interface CheckAndProcessResult {
   createdExpenses: Expense[];
 }
 
-/**
- * Calculates the next due date based on frequency, advancing until next_due_date > now.
- * Handles month and year rollover correctly.
- */
+/** The next due date after now. */
 export function calculateNextDueDate(
   currentDueDate: number,
   frequency: RecurringFrequency
 ): number {
-  const date = new Date(currentDueDate);
-  const now = Date.now();
+  return nextDueDateAfter(currentDueDate, frequency, Math.max(currentDueDate, Date.now()));
+}
 
-  do {
-    switch (frequency) {
-      case 'daily':
-        date.setDate(date.getDate() + 1);
-        break;
-      case 'weekly':
-        date.setDate(date.getDate() + 7);
-        break;
-      case 'monthly': {
-        const currentDay = date.getDate();
-        date.setMonth(date.getMonth() + 1);
-        // Handle end-of-month clamping (e.g., Jan 31 -> Feb 28)
-        if (date.getDate() < currentDay) {
-          date.setDate(0);
-        }
-        break;
-      }
-      case 'yearly': {
-        const currentMonth = date.getMonth();
-        date.setFullYear(date.getFullYear() + 1);
-        if (date.getMonth() !== currentMonth) {
-          date.setDate(0);
-        }
-        break;
-      }
-      default:
-        date.setMonth(date.getMonth() + 1);
-    }
-  } while (date.getTime() <= now);
+let isWatchingResume = false;
 
-  return date.getTime();
+/** Android keeps the app alive for days, so rules are also checked each time it comes back to the front. */
+function watchResume(): void {
+  if (isWatchingResume || typeof document === 'undefined') return;
+  isWatchingResume = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void checkAndProcessRecurring();
+  });
 }
 
 /**
@@ -91,8 +73,14 @@ export async function checkAndProcessRecurring(): Promise<CheckAndProcessResult>
   }
 
   isProcessingRecurring = true;
+  watchResume();
 
   try {
+    // Most checks find nothing due; don't open a write transaction for those.
+    if ((await recurringRepo.getDue(Date.now())).length === 0) {
+      return { processedCount: 0, processedItems: [], createdExpenses: [] };
+    }
+
     const result = await runInTransaction(async (txDb) => {
       const now = Date.now();
       const dueItems: RecurringTransaction[] = await recurringRepo.getDue(now, txDb);
@@ -101,6 +89,7 @@ export async function checkAndProcessRecurring(): Promise<CheckAndProcessResult>
         return { processedCount: 0, processedItems: [], createdExpenses: [] };
       }
 
+      const anchorDays = await loadAnchorDays(txDb);
       const createdExpenses: Expense[] = [];
       const processedItems: ProcessedRecurringItem[] = [];
 
@@ -119,24 +108,43 @@ export async function checkAndProcessRecurring(): Promise<CheckAndProcessResult>
           }
         }
 
-        // Create the corresponding expense inside the transaction
-        const expense = await expensesRepo.create(
-          {
-            account_id: item.account_id,
-            category_id: item.category_id,
-            amount: item.amount,
-            note: item.note ? `[Recurring] ${item.note}` : '[Recurring] Scheduled transaction',
-            date: now,
-            payment_mode: 'upi',
-            is_recurring: true,
-          },
-          txDb
+        // One expense for each period that came due, on the day it was due.
+        const anchorDay = anchorDayFor(item.next_due_date, anchorDays[item.id]);
+        const { missedDates, nextDueDate } = calculateMissedOccurrences(
+          { ...item, start_date: item.next_due_date, anchor_day: anchorDay },
+          now
         );
 
-        createdExpenses.push(expense);
+        for (const date of missedDates) {
+          const expense = await expensesRepo.create(
+            {
+              account_id: item.account_id,
+              category_id: item.category_id,
+              amount: item.amount,
+              note: item.note ? `[Recurring] ${item.note}` : '[Recurring] Scheduled transaction',
+              date,
+              payment_mode: 'upi',
+              is_recurring: true,
+            },
+            txDb
+          );
+          createdExpenses.push(expense);
+          processedItems.push({
+            id: item.id,
+            name: itemName,
+            amount: item.amount,
+            frequency: item.frequency,
+            expenseId: expense.id,
+          });
+        }
 
-        // Advance next_due_date to prevent duplicate processing
-        const nextDueDate = calculateNextDueDate(item.next_due_date, item.frequency);
+        // Advancing the due date in the same transaction keeps a second check from adding anything.
+        if (anchorDay > 28 && (item.frequency === 'monthly' || item.frequency === 'yearly')) {
+          if (anchorDays[item.id] !== anchorDay) {
+            anchorDays[item.id] = anchorDay;
+            await saveAnchorDays(anchorDays, txDb);
+          }
+        }
 
         await recurringRepo.update(
           {
@@ -145,14 +153,6 @@ export async function checkAndProcessRecurring(): Promise<CheckAndProcessResult>
           },
           txDb
         );
-
-        processedItems.push({
-          id: item.id,
-          name: itemName,
-          amount: item.amount,
-          frequency: item.frequency,
-          expenseId: expense.id,
-        });
       }
 
       return {
@@ -169,7 +169,7 @@ export async function checkAndProcessRecurring(): Promise<CheckAndProcessResult>
       emitDataChange('accounts:changed');
 
       // Emit friendly toast notification
-      const names = result.processedItems.map((i) => i.name).join(', ');
+      const names = [...new Set(result.processedItems.map((i) => i.name))].join(', ');
       toast.success(
         `Auto-added ${result.processedCount} recurring expense${
           result.processedCount > 1 ? 's' : ''

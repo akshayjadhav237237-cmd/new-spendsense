@@ -4,9 +4,10 @@
  */
 
 import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Calendar, Tag, Wallet, FileText, Check } from '../../ui/icons';
 import { BottomSheet, Button, Input, CategoryIcon } from '../../ui';
+import { Money } from '../../ui/Money';
 import type {
   RecurringTransaction,
   CreateRecurringInput,
@@ -66,10 +67,12 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
   const [accountId, setAccountId] = useState<string>('');
   const [dueDateStr, setDueDateStr] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const savingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
+      savingRef.current = false;
       setError(null);
       if (initialData) {
         setAmount(String(initialData.amount));
@@ -125,6 +128,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
 
     const nextDueDateTs = dateInputStringToTimestamp(dueDateStr);
 
+    if (savingRef.current) return;
+    savingRef.current = true;
     setIsSubmitting(true);
     try {
       if (isEditing && initialData) {
@@ -150,6 +155,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
       }
       onClose();
     } catch (err) {
+      savingRef.current = false;
       void logError('APP', err, { where: 'RecurringFormSheet.handleSubmit' });
       setError(err instanceof Error ? err.message : "Couldn't save recurring rule.");
     } finally {
@@ -182,7 +188,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
             isLoading={isSubmitting}
             onClick={handleSubmit}
           >
-            {isEditing ? 'Save' : 'Add recurring expense'}
+            {isEditing ? 'Save' : 'Add'}
           </Button>
         </div>
       }
@@ -199,7 +205,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
           label="Amount"
           type="number"
           step="any"
-          min="1"
+          min="0"
           required
           placeholder="0.00"
           prefixText={currencySymbol}
@@ -220,7 +226,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   key={f.id}
                   type="button"
                   onClick={() => setFrequency(f.id)}
-                  className={`p-2.5 rounded-[16px] border text-left transition-all ${
+                  aria-pressed={isSelected}
+                  className={`min-h-[44px] p-2.5 rounded-[16px] border text-left transition-all ${
                     isSelected
                       ? 'border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] ring-1 ring-[var(--accent)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
@@ -267,7 +274,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryId(cat.id)}
-                  className={`p-2 rounded-[16px] border text-center flex flex-col items-center justify-center gap-1 transition-all ${
+                  aria-pressed={isSelected}
+                  className={`min-h-[44px] min-w-0 p-2 rounded-[16px] border text-center flex flex-col items-center justify-center gap-1 transition-all ${
                     isSelected
                       ? 'border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] ring-1 ring-[var(--accent)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
@@ -297,7 +305,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   key={acc.id}
                   type="button"
                   onClick={() => setAccountId(acc.id)}
-                  className={`p-2.5 rounded-[16px] border text-left flex items-center justify-between transition-all ${
+                  aria-pressed={isSelected}
+                  className={`min-h-[44px] min-w-0 p-2.5 rounded-[16px] border text-left flex items-center justify-between transition-all ${
                     isSelected
                       ? 'border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] ring-1 ring-[var(--accent)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)]'
@@ -305,9 +314,8 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                 >
                   <div className="min-w-0 pr-1">
                     <div className="type-caption !font-semibold truncate">{acc.name}</div>
-                    <div className="type-caption capitalize">
-                      {acc.type} • {acc.currency}
-                      {acc.balance.toLocaleString('en-IN')}
+                    <div className="type-caption truncate">
+                      <span className="capitalize">{acc.type}</span> • <Money amount={acc.balance} />
                     </div>
                   </div>
                   {isSelected && <Check className="w-4 h-4 stroke-[2.5] shrink-0" />}
