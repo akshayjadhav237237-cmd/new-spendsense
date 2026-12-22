@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePrivacy } from '@/core/privacy';
-import { formatINR } from '@/core/format/currency';
+import { formatINR, getActiveCurrencySymbol } from '@/core/format/currency';
 import { hapticImpact } from '@/core/haptics';
 import { cn } from './utils';
 
@@ -29,8 +29,9 @@ export interface MoneyProps {
 
 /**
  * Shared money display component wired to PrivacyProvider ("Hide amounts").
- * When hidden, blurs inside a rounded overflow-hidden inline container and
- * supports tap/Enter/Space to peek locally for 2 seconds without triggering row clicks.
+ * When hidden, shows the currency symbol and dots in the same text style (no blur
+ * filter: it smeared into grey blobs on Android and cost GPU time) and supports
+ * tap/Enter/Space to peek locally for 2 seconds without triggering row clicks.
  */
 export const Money: React.FC<MoneyProps> = ({
   amount,
@@ -97,7 +98,6 @@ export const Money: React.FC<MoneyProps> = ({
   );
 
   const isBlurred = isAmountsHidden && !isLocalPeeking && !isGlobalPeeking;
-  const radiusClass = displayValue.length <= 6 ? 'rounded-full' : 'rounded-[8px]';
 
   if (!isBlurred) {
     return (
@@ -122,16 +122,14 @@ export const Money: React.FC<MoneyProps> = ({
       title="Tap to reveal amount for 2s"
       aria-label={ariaLabel || 'Amount hidden. Tap to reveal for 2 seconds.'}
       className={cn(
-        'inline-block overflow-hidden align-baseline px-1 -mx-1 select-none cursor-pointer bg-[color-mix(in_oklab,currentColor_8%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:scale-[0.98] transition-transform',
-        radiusClass,
+        'inline-flex items-baseline font-tabular select-none cursor-pointer rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] active:opacity-70 transition-opacity',
         className
       )}
       style={style}
     >
-      <span className="inline-flex items-baseline font-tabular blur-[7px] hover:blur-[4px] transition-[filter] duration-150 pointer-events-none">
-        {prefix}
-        {displayValue}
-        {suffix}
+      <span aria-hidden="true" className="pointer-events-none whitespace-nowrap">
+        {getActiveCurrencySymbol()}
+        <span className="tracking-[0.08em]">{'\u2022\u2022\u2022\u2022'}</span>
       </span>
     </span>
   );

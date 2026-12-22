@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatINR } from '../../core/format/currency';
 import { useReducedMotion } from '../../core/motion';
 import { usePrivacy } from '../../core/privacy';
@@ -36,7 +36,6 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
 }) => {
   const isReducedMotion = useReducedMotion();
   const { isAmountsHidden } = usePrivacy();
-  const filterId = useId();
   const [isRendered, setIsRendered] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const isPointerDownRef = useRef(false);
@@ -199,13 +198,6 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
       >
-        {isAmountsHidden && (
-          <defs>
-            <filter id={filterId} x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3.5" />
-            </filter>
-          </defs>
-        )}
         {[0, maxAmount / 2, maxAmount].map((val, idx) => {
           const yPos = getY(val);
           return (
@@ -220,17 +212,15 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
                 strokeDasharray={idx === 0 ? undefined : '3 3'}
               />
               {isAmountsHidden ? (
-                <rect
-                  x={4}
-                  y={yPos - 6}
-                  width={paddingLeft - 10}
-                  height={12}
-                  rx={6}
-                  fill="var(--text-chart-tick)"
-                  opacity={0.18}
-                  filter={`url(#${filterId})`}
+                <text
+                  x={paddingLeft - 6}
+                  y={yPos + 3.5}
+                  textAnchor="end"
                   aria-hidden="true"
-                />
+                  className="type-caption fill-[var(--text-chart-tick)] select-none"
+                >
+                  {idx === 0 ? fmt(0, true) : '\u2022\u2022\u2022'}
+                </text>
               ) : (
                 <text
                   x={paddingLeft - 6}
