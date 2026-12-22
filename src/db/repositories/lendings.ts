@@ -14,7 +14,21 @@ import type {
 } from '../types';
 import { LENDING_DB_STATUS } from '../types';
 import { generateId } from '../utils';
-import { formatINR } from '../../core/format/currency';
+import { roundMoney } from '../../core/format/currency';
+import { paymentsRepo } from './payments';
+
+/**
+ * Marks the payment that "Mark as paid" adds to clear a loan. It's part of the id,
+ * so Undo finds it whatever note was saved with it.
+ */
+const SETTLEMENT_PREFIX = 'pmt_settle_';
+/** Notes "Mark as paid" saved before payments had that id. */
+const OLD_SETTLEMENT_NOTES = new Set(['Full settlement', 'Settled', 'Settlement payment (marked as returned)']);
+
+export type LendingUpdate = UpdateLendingInput & {
+  /** The day the money changed hands. */
+  created_at?: number;
+};
 
 export const lendingsRepo = {
   async getAll(
@@ -46,7 +60,7 @@ export const lendingsRepo = {
       ...row,
       amount: Number(row.amount),
       total_paid: Number(row.total_paid || 0),
-      remaining_amount: Math.max(0, Number(row.remaining_amount || 0)),
+      remaining_amount: Math.max(0, roundMoney(row.remaining_amount)),
     })) as LendingWithDetails[];
   },
 
@@ -100,7 +114,7 @@ export const lendingsRepo = {
     return lending;
   },
 
-  async update(input: UpdateLendingInput, db?: SQLiteDBConnection): Promise<Lending> {
+  async update(input: LendingUpdate, db?: SQLiteDBConnection): Promise<Lending> {
     const conn = db || (await getDb());
     const existing = await this.getById(input.id, conn);
     if (!existing) {
@@ -120,16 +134,16 @@ export const lendingsRepo = {
         [input.id]
       );
       const totalPaid = Number(paidRes.values?.[0]?.total_paid ?? 0);
-      if (input.amount < totalPaid - 0.0001) {
+      if (roundMoney(totalPaid - input.amount) > 0) {
         throw new Error(
-          `Cannot reduce lending amount to ${formatINR(input.amount, { showDecimals: !Number.isInteger(input.amount) })} below already paid amount ${formatINR(totalPaid, { showDecimals: !Number.isInteger(totalPaid) })}`
+          "The amount can't be less than what's already paid back"
         );
       }
       newAmount = input.amount;
 
-      if (totalPaid >= newAmount - 0.0001 && newAmount > 0) {
+      if (roundMoney(newAmount - totalPaid) <= 0) {
         newStatus = LENDING_DB_STATUS.SETTLED;
-      } else if (newStatus === LENDING_DB_STATUS.SETTLED && totalPaid < newAmount - 0.0001) {
+      } else if (newStatus === LENDING_DB_STATUS.SETTLED) {
         newStatus = LENDING_DB_STATUS.PENDING;
       }
     }
@@ -142,12 +156,13 @@ export const lendingsRepo = {
       due_date: input.due_date !== undefined ? input.due_date : existing.due_date,
       status: newStatus,
       note: input.note !== undefined ? input.note : existing.note,
+      created_at: input.created_at ?? existing.created_at,
       updated_at: input.updated_at || now,
     };
 
     await conn.run(
       `UPDATE lendings
-       SET borrower_id = ?, amount = ?, type = ?, due_date = ?, status = ?, note = ?, updated_at = ?
+       SET borrower_id = ?, amount = ?, type = ?, due_date = ?, status = ?, note = ?, created_at = ?, updated_at = ?
        WHERE id = ?;`,
       [
         updated.borrower_id,
@@ -156,6 +171,7 @@ export const lendingsRepo = {
         updated.due_date,
         updated.status,
         updated.note,
+        updated.created_at,
         updated.updated_at,
         updated.id,
       ]
@@ -168,6 +184,49 @@ export const lendingsRepo = {
   async delete(id: string, db?: SQLiteDBConnection): Promise<void> {
     const conn = db || (await getDb());
     await conn.run('DELETE FROM lendings WHERE id = ?;', [id]);
+    if (!db) await saveStoreIfWeb();
+  },
+
+  /** Marks a loan as paid back, recording a payment for whatever was still open. */
+  async settle(id: string, note?: string, db?: SQLiteDBConnection): Promise<void> {
+    const conn = db || (await getDb());
+    const lending = await this.getById(id, conn);
+    if (!lending) {
+      throw new Error(`Lending with id ${id} not found`);
+    }
+    const paid = (await paymentsRepo.getByLendingId(id, conn)).reduce((sum, p) => sum + Number(p.amount), 0);
+    const remaining = roundMoney(Number(lending.amount) - paid);
+    if (remaining > 0) {
+      await paymentsRepo.create(
+        { id: generateId('pmt_settle'), lending_id: id, amount: remaining, note: note || 'Settlement payment (marked as returned)' },
+        conn
+      );
+    }
+    await this.update({ id, status: LENDING_DB_STATUS.SETTLED }, conn);
+    if (!db) await saveStoreIfWeb();
+  },
+
+  /**
+   * Takes back "Mark as paid": removes the payment it added, so the loan owes what
+   * it did before. Payments people really made are never removed here.
+   */
+  async undoSettle(id: string, db?: SQLiteDBConnection): Promise<void> {
+    const conn = db || (await getDb());
+    const lending = await this.getById(id, conn);
+    if (!lending) {
+      throw new Error(`Lending with id ${id} not found`);
+    }
+    const payments = [...(await paymentsRepo.getByLendingId(id, conn))].sort((a, b) => b.created_at - a.created_at);
+    const settlement =
+      payments.find((p) => p.id.startsWith(SETTLEMENT_PREFIX)) ??
+      payments.slice(0, 1).find((p) => OLD_SETTLEMENT_NOTES.has(p.note ?? ''));
+    if (settlement) await paymentsRepo.delete(settlement.id, conn);
+
+    const paid = payments.reduce((sum, p) => (p === settlement ? sum : sum + Number(p.amount)), 0);
+    if (roundMoney(Number(lending.amount) - paid) <= 0) {
+      throw new Error('This loan was paid off with payments. Delete a payment to open it again.');
+    }
+    await this.update({ id, status: LENDING_DB_STATUS.PENDING }, conn);
     if (!db) await saveStoreIfWeb();
   },
 
@@ -192,7 +251,7 @@ export const lendingsRepo = {
     for (const row of res.values || []) {
       const amount = Number(row.amount) || 0;
       const paid = Number(row.paid) || 0;
-      const remaining = Math.max(0, amount - paid);
+      const remaining = Math.max(0, roundMoney(amount - paid));
 
       if (row.type === 'lent') {
         totalLent += amount;
@@ -208,10 +267,10 @@ export const lendingsRepo = {
     }
 
     return {
-      totalLent,
-      totalBorrowed,
-      pendingLent,
-      pendingBorrowed,
+      totalLent: roundMoney(totalLent),
+      totalBorrowed: roundMoney(totalBorrowed),
+      pendingLent: roundMoney(pendingLent),
+      pendingBorrowed: roundMoney(pendingBorrowed),
     };
   },
 };

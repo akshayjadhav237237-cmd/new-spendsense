@@ -13,6 +13,15 @@ import type {
   MonthlyStats,
 } from '../types';
 import { generateId, toSqliteBool } from '../utils';
+import { roundMoney } from '../../core/format/currency';
+import { rescaleSplit, removeSplit } from './splits';
+
+/** What an expense `e` cost the user: their share when it's split, else all of it. Same rule as spentAmount(). */
+const SPENT_SQL = `COALESCE(
+  (SELECT CASE WHEN ss.share >= 0 AND ss.share <= e.amount THEN ss.share ELSE e.amount END
+     FROM split_shares ss JOIN split_groups sg ON ss.group_id = sg.id
+    WHERE sg.expense_id = e.id AND ss.borrower_id = 'user' LIMIT 1),
+  e.amount)`;
 
 export const expensesRepo = {
   async getAll(
@@ -205,6 +214,8 @@ export const expensesRepo = {
       ]
     );
 
+    if (newAmount !== existing.amount) await rescaleSplit(updated.id, newAmount, conn);
+
     if (!db) await saveStoreIfWeb();
     return updated;
   },
@@ -219,29 +230,33 @@ export const expensesRepo = {
         [existing.amount, Date.now(), existing.account_id]
       );
     }
+    await removeSplit(id, conn);
     await conn.run('DELETE FROM expenses WHERE id = ?;', [id]);
     if (!db) await saveStoreIfWeb();
   },
 
+  /** The user's own spending in a month (1-12), optionally only up to a day of it. */
   async getMonthlyStats(
     year: number,
     month: number,
-    db?: SQLiteDBConnection
+    db?: SQLiteDBConnection,
+    throughDay?: number
   ): Promise<MonthlyStats> {
     const conn = db || (await getDb());
     // month is 1-12
     const startDate = new Date(year, month - 1, 1, 0, 0, 0, 0).getTime();
-    const endDate = new Date(year, month, 0, 23, 59, 59, 999).getTime();
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const endDate = new Date(year, month - 1, Math.min(throughDay ?? daysInMonth, daysInMonth), 23, 59, 59, 999).getTime();
 
     // Overall total and count
     const totalRes = await conn.query(
-      `SELECT COALESCE(SUM(amount), 0) as total, COUNT(*) as count
-       FROM expenses
-       WHERE date >= ? AND date <= ?;`,
+      `SELECT COALESCE(SUM(${SPENT_SQL}), 0) as total, COUNT(*) as count
+       FROM expenses e
+       WHERE e.date >= ? AND e.date <= ?;`,
       [startDate, endDate]
     );
 
-    const overallTotal = Number(totalRes.values?.[0]?.total ?? 0);
+    const overallTotal = roundMoney(totalRes.values?.[0]?.total ?? 0);
     const overallCount = Number(totalRes.values?.[0]?.count ?? 0);
 
     // Group by category
@@ -250,7 +265,7 @@ export const expensesRepo = {
               COALESCE(c.name, 'Uncategorized') as categoryName,
               COALESCE(c.icon, 'Coins') as categoryIcon,
               COALESCE(c.color, 'oklch(0.65 0.02 260)') as categoryColor,
-              COALESCE(SUM(e.amount), 0) as total,
+              COALESCE(SUM(${SPENT_SQL}), 0) as total,
               COUNT(e.id) as count
        FROM expenses e
        LEFT JOIN categories c ON e.category_id = c.id
@@ -265,7 +280,7 @@ export const expensesRepo = {
       categoryName: String(row.categoryName),
       categoryIcon: String(row.categoryIcon),
       categoryColor: String(row.categoryColor),
-      total: Number(row.total),
+      total: roundMoney(row.total),
       count: Number(row.count),
     }));
 

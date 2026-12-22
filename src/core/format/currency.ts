@@ -10,6 +10,12 @@ export const CURRENCY_CODE = 'INR';
 export const LAKH = 100_000;
 export const CRORE = 10_000_000;
 
+/** Rounds money to 2 decimals, so sums like 3 x 333.33 don't leave 0.0000000001 behind. */
+export function roundMoney(n: number): number {
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return v === 0 ? 0 : v;
+}
+
 const NF_TWO = new Intl.NumberFormat(LOCALE_IN, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const NF_ZERO = new Intl.NumberFormat(LOCALE_IN, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const NF_SMART = new Intl.NumberFormat(LOCALE_IN, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -31,6 +37,13 @@ export function setActiveCurrencySymbol(symbol: string | null | undefined): bool
 export function getActiveCurrencySymbol(): string {
   return activeSymbol;
 }
+
+/** Currencies with no smaller unit: ¥1,200, never ¥1,200.00. */
+const NO_DECIMAL_SYMBOLS = new Set(['¥']);
+
+/** Compact units, smallest first. */
+const UNITS_INDIAN: Array<[number, string]> = [[1, ''], [1_000, 'K'], [LAKH, 'L'], [CRORE, 'Cr']];
+const UNITS_INTL: Array<[number, string]> = [[1, ''], [1_000, 'K'], [1_000_000, 'M'], [1_000_000_000, 'B']];
 
 const NF_CUSTOM_CACHE = new Map<string, Intl.NumberFormat>();
 function getCachedNumberFormat(minDigits?: number, maxDigits?: number): Intl.NumberFormat {
@@ -108,30 +121,26 @@ export function formatINR(amount: number, options: FormatINROptions = {}): strin
 
   const sym = activeSymbol;
   const indian = sym === CURRENCY_SYMBOL;
-  const isNegative = amount < 0;
+  const wantsDecimals = showDecimals && !NO_DECIMAL_SYMBOLS.has(sym);
   const absAmount = Math.abs(amount);
+  // Judged on the rounded number, so -0.004 reads 0.00 and not -0.00.
+  const roundsToZero = Number(absAmount.toFixed(compact || wantsDecimals ? 2 : 0)) === 0;
+  const isNegative = amount < 0 && !roundsToZero;
 
   // Compact Mode: ₹45K, ₹1.5L, ₹2.4Cr
   if (compact) {
-    let divisor = 1;
-    let suffix = '';
-
-    if (!indian && absAmount >= 1_000_000_000) {
-      divisor = 1_000_000_000;
-      suffix = 'B';
-    } else if (!indian && absAmount >= 1_000_000) {
-      divisor = 1_000_000;
-      suffix = 'M';
-    } else if (indian && absAmount >= CRORE) {
-      divisor = CRORE;
-      suffix = 'Cr';
-    } else if (indian && absAmount >= LAKH) {
-      divisor = LAKH;
-      suffix = 'L';
-    } else if (absAmount >= 1_000) {
-      divisor = 1_000;
-      suffix = 'K';
+    const units = indian ? UNITS_INDIAN : UNITS_INTL;
+    const digits = options.showDecimals === false ? 0 : 2;
+    let unit = 0;
+    while (unit < units.length - 1 && absAmount >= units[unit + 1][0]) unit++;
+    // 99,999 rounds up to 100K, which is 1L: move to the next unit.
+    if (
+      unit < units.length - 1 &&
+      Number((absAmount / units[unit][0]).toFixed(digits)) * units[unit][0] >= units[unit + 1][0]
+    ) {
+      unit++;
     }
+    const [divisor, suffix] = units[unit];
 
     const value = absAmount / divisor;
     let formattedNumber: string;
@@ -162,7 +171,7 @@ export function formatINR(amount: number, options: FormatINROptions = {}): strin
   }
 
   // Standard Mode: ₹1,00,000.00 or ₹1,00,000
-  const nf = indian ? (showDecimals ? NF_TWO : NF_ZERO) : showDecimals ? NF_TWO_INTL : NF_ZERO_INTL;
+  const nf = indian ? (wantsDecimals ? NF_TWO : NF_ZERO) : wantsDecimals ? NF_TWO_INTL : NF_ZERO_INTL;
   const formatted = nf.format(absAmount);
 
   if (accounting && isNegative) {
@@ -297,3 +306,16 @@ export function formatIndianNumber(
   if (!Number.isFinite(value)) return '0';
   return getCachedNumberFormat(options?.minimumFractionDigits, options?.maximumFractionDigits).format(value);
 }
+
+/** Full amount while it fits in `maxChars`, short form (₹1.25Cr) once it would be cut off. */
+function formatWithin(amount: number, maxChars: number, showDecimals: boolean): string {
+  const full = formatINR(amount, { showDecimals });
+  return full.length <= maxChars ? full : formatINR(amount, { compact: true });
+}
+
+/** For headline amounts: paise shown only when there are any. */
+export const formatFit = (amount: number, maxChars = 13): string =>
+  formatWithin(amount, maxChars, !Number.isInteger(roundMoney(amount)));
+
+/** For narrow spots such as three-column totals. Whole units. */
+export const formatFitShort = (amount: number): string => formatWithin(amount, 9, false);

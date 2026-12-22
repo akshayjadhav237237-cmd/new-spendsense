@@ -13,6 +13,7 @@ import {
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
+import { roundMoney } from '../format/currency';
 import { logError } from '@/core/logging';
 
 export interface UseGoalsResult {
@@ -118,7 +119,7 @@ export function useGoals(): UseGoalsResult {
         throw new Error(`Goal with id ${id} not found.`);
       }
 
-      const newCurrentAmount = existing.current_amount + amount;
+      const newCurrentAmount = roundMoney(existing.current_amount + amount);
       const shouldMarkAchieved =
         newCurrentAmount >= existing.target_amount && existing.status === 'active';
 
