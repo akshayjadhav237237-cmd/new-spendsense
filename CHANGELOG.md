@@ -2,6 +2,11 @@
 
 Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.1] — December 2026
+
+### Changed
+- Hide amounts shows ₹•••• in place of each amount instead of a blur, which looked smudged on phones. Tap an amount to see it for 2 seconds.
+
 ## [2.13.0] — December 2026
 
 ### Changed
