@@ -30,6 +30,8 @@ export type {
   DownscaledDimensions,
 } from './fileService';
 
+export { capturedPhotoUri, discardCapturedPhoto, sweepCapturedPhotos } from './cameraFiles';
+
 export {
   LOW_STORAGE_THRESHOLD_BYTES,
   LOW_STORAGE_WARNING_MESSAGE,

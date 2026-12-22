@@ -61,6 +61,9 @@ const unitSuites: TestSuite[] = [
   { name: 'Subscription detector', script: 'src/features/subscriptions/__tests__/subscriptionDetector.test.ts' },
   { name: 'Voice parser', script: 'src/features/voice/__tests__/voiceParser.test.ts' },
   { name: 'Money text', script: 'src/core/privacy/__tests__/moneyText.test.ts' },
+  { name: 'Recovery on a phone', script: 'src/features/data/__tests__/recovery.test.ts' },
+  { name: 'Backup contents and import rules', script: 'src/features/data/__tests__/backupContents.test.ts' },
+  { name: 'Erase everything', script: 'src/features/data/__tests__/eraseEverything.test.ts' },
 ];
 
 async function runAllUnit() {

@@ -7,9 +7,7 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   settingsRepo,
   runInTransaction,
-  seedDatabase,
   DEFAULT_SETTINGS,
-  EXTRA_USER_DATA_TABLES,
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
@@ -101,37 +99,8 @@ export function useSettings(): UseSettingsResult {
   }, []);
 
   const clearAllData = useCallback(async (): Promise<void> => {
-    await runInTransaction(async (txDb) => {
-      // Clear user data tables in transaction
-      for (const table of EXTRA_USER_DATA_TABLES) {
-        await txDb.run(`DELETE FROM ${table};`);
-      }
-      await txDb.run('DELETE FROM receipts;');
-      await txDb.run('DELETE FROM expenses;');
-      await txDb.run('DELETE FROM payments;');
-      await txDb.run('DELETE FROM lendings;');
-      await txDb.run('DELETE FROM borrowers;');
-      await txDb.run('DELETE FROM goals;');
-      await txDb.run('DELETE FROM recurring;');
-      await txDb.run('DELETE FROM chat;');
-      await txDb.run('DELETE FROM backups;');
-
-      // Reset accounts to default
-      await txDb.run('DELETE FROM accounts;');
-
-      // Re-seed default accounts, categories, and settings
-      await seedDatabase(txDb);
-    });
-
-    // Notify all data listeners strictly post-commit
-    emitDataChange('expenses:changed');
-    emitDataChange('lendings:changed');
-    emitDataChange('payments:changed');
-    emitDataChange('goals:changed');
-    emitDataChange('settings:changed');
-    emitDataChange('recurring:changed');
-    emitDataChange('accounts:changed');
-    emitDataChange('chat:changed');
+    const { eraseEverything } = await import('../../features/data/eraseEverything');
+    await eraseEverything();
   }, []);
 
   return {
