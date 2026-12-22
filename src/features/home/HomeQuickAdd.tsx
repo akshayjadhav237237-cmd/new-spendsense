@@ -237,6 +237,7 @@ export const HomeQuickAdd: React.FC<HomeQuickAddProps> = ({ active }) => {
                 <div
                   role="menu"
                   aria-label="Quick add"
+                  data-ss-popover="true"
                   className="pointer-events-none fixed inset-0 z-50"
                 >
                   {actions.map((action, idx) => {
