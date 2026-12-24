@@ -4,7 +4,7 @@
 
 ## Release manifest
 
-The release merge includes READ_SMS, RECEIVE_SMS, RECORD_AUDIO, CAMERA, POST_NOTIFICATIONS, VIBRATE, RECEIVE_BOOT_COMPLETED, READ_EXTERNAL_STORAGE through API 32, WRITE_EXTERNAL_STORAGE through API 29, WAKE_LOCK, ACCESS_NETWORK_STATE, an app-scoped receiver permission and com.android.vending.BILLING. INTERNET is removed. The network-state permission only reports connectivity. Google Play and the speech provider run separately and can go online.
+The release merge includes READ_SMS, RECEIVE_SMS, RECORD_AUDIO, CAMERA, POST_NOTIFICATIONS, VIBRATE, RECEIVE_BOOT_COMPLETED, READ_EXTERNAL_STORAGE through API 29, WRITE_EXTERNAL_STORAGE through API 29, WAKE_LOCK, ACCESS_NETWORK_STATE, an app-scoped receiver permission and com.android.vending.BILLING. INTERNET is removed. The network-state permission only reports connectivity. Google Play and the speech provider run separately and can go online.
 
 ## Proposed Console entries
 

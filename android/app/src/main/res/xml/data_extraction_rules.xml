@@ -13,7 +13,9 @@
         <exclude domain="database" path="spendsense_v2-shm" />
         <exclude domain="database" path="." />
         <!-- Exclude private receipt files and logs from unencrypted cloud backup -->
-        <exclude domain="file" path="receipts" />
+        <exclude domain="file" path="." />
+        <exclude domain="external" path="." />
+        <exclude domain="device_sharedpref" path="." />
         <exclude domain="file" path="logs" />
         <!-- Exclude shared preferences containing queues, tokens, and credentials -->
         <exclude domain="sharedpref" path="SpendSensePrefs.xml" />
@@ -30,7 +32,9 @@
         <exclude domain="database" path="spendsense_v2-shm" />
         <exclude domain="database" path="." />
         <!-- Exclude private receipt files and logs from adb backup / direct extraction -->
-        <exclude domain="file" path="receipts" />
+        <exclude domain="file" path="." />
+        <exclude domain="external" path="." />
+        <exclude domain="device_sharedpref" path="." />
         <exclude domain="file" path="logs" />
         <!-- Exclude shared preferences containing queues, tokens, and credentials -->
         <exclude domain="sharedpref" path="SpendSensePrefs.xml" />
