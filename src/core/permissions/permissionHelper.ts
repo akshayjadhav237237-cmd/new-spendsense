@@ -192,14 +192,14 @@ export const PERMISSION_RATIONALES: Record<AppPermissionName, PermissionRational
   sms: {
     title: 'Read bank SMS',
     description:
-      'SpendSense reads the SMS your bank and UPI apps send when money leaves your account, and turns them into expenses.',
+      'SpendSense reads recent SMS and receives new messages in the background, even when closed, to find bank and UPI transactions.',
     benefits: [
-      'Card, UPI and ATM spends show up without typing',
-      'Repayments from friends get matched to their loans',
-      'Personal chats and OTPs are skipped',
+      'Review expenses or choose Auto-add for new alerts',
+      'Incoming payments can match loans you recorded',
+      'Skip access and paste one alert instead, or revoke SMS access in Android settings',
     ],
     privacy:
-      'Messages are read on this phone only. SpendSense has no internet access, so nothing is uploaded or shared.',
+      'Parsing stays on this phone. We keep transaction details, sender, account suffix, reference and a duplicate check code. Exports you choose can include transaction details.',
   },
   sms_send: {
     title: 'Send reminders',
@@ -218,7 +218,7 @@ export const PERMISSION_RATIONALES: Record<AppPermissionName, PermissionRational
     title: 'Microphone',
     description: 'Say an expense out loud, like "200 chai" or "auto 80 kal".',
     benefits: ['English, Hindi and Hinglish', 'Understands amounts and days'],
-    privacy: 'Audio is processed by your phone and not saved.',
+    privacy: 'Your speech service may send audio to its servers. SpendSense receives text and does not save the recording.',
   },
   notifications: {
     title: 'Notifications',

@@ -17,6 +17,7 @@ import { Button } from '../../../ui/button';
 import { Switch } from '../../../ui/Switch';
 import { toast } from '../../../ui/useToast';
 import { PermissionRationaleModal } from '../../../core/permissions/PermissionRationaleModal';
+import { PasteSms } from './PasteSms';
 import { useSmsInbox } from '../useSmsInbox';
 import { RepaymentSuggestionCard } from './RepaymentSuggestionCard';
 import { SmsItemCard } from './SmsItemCard';
@@ -45,6 +46,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
     rejectItem,
     bulkApprove,
     recordRepayment,
+    refresh,
     rescanInbox,
     toggleAutoAdd,
   } = useSmsInbox();
@@ -154,6 +156,8 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
               </button>
             </div>
           </div>
+
+          {isOpen && <PasteSms refresh={refresh} />}
 
           {/* Repayment Suggestions (Pinned at top) */}
           {activeSuggestions.length > 0 && (
