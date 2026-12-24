@@ -15,6 +15,9 @@ import type {
   ChatMessage,
   SettingItem,
   BackupRecord,
+  SplitGroup,
+  SplitShare,
+  Subscription,
 } from '@/db/types';
 import type { CategoryBudget } from '@/features/budgets/types';
 
@@ -51,6 +54,9 @@ export interface SpendSenseBackupData {
   goals: Goal[];
   chat: ChatMessage[];
   budgets?: CategoryBudget[];
+  split_groups?: SplitGroup[];
+  split_shares?: SplitShare[];
+  subscriptions?: Subscription[];
 }
 
 export interface BackupMetadata {
@@ -71,6 +77,9 @@ export interface BackupMetadata {
     goals: number;
     chat: number;
     budgets?: number;
+    split_groups?: number;
+    split_shares?: number;
+    subscriptions?: number;
   };
 }
 

@@ -1,3 +1,4 @@
+import { generateId } from '@/db/utils';
 /**
  * SpendSense v2 - Deduplicated Receipt Storage Pool
  * 
@@ -495,7 +496,10 @@ export async function backupActiveReceiptsToPool(
 export async function restoreReceiptFromPool(
   ref: BackupManifestReceiptRef
 ): Promise<{ success: boolean; filePath: string }> {
-  const ext = inferExtension(ref.mime_type, ref.file_name || ref.file_path);
+  if (!/^[a-f0-9]{64}$/.test(ref.sha256)) throw new Error('Invalid receipt reference.');
+  const ext = inferExtension(ref.mime_type, ref.file_name);
+  if (!/^[a-z0-9]+$/.test(ext)) throw new Error('Invalid receipt type.');
+  const fileId = `${generateId('rcpt')}.${ext}`;
   const poolEntry = await getReceiptFromPool(ref.sha256, ext);
 
   if (!poolEntry) {
@@ -516,9 +520,7 @@ export async function restoreReceiptFromPool(
   let activePath: string;
 
   if (isNative) {
-    const relativePath = ref.file_path.startsWith('receipts/')
-      ? ref.file_path
-      : `receipts/${ref.file_name}`;
+    const relativePath = `receipts/${fileId}`;
 
     await Filesystem.writeFile({
       path: relativePath,
@@ -529,7 +531,6 @@ export async function restoreReceiptFromPool(
     activePath = relativePath;
   } else {
     // Web / Test fallback: save to WebStore
-    const fileId = ref.file_name || ref.file_path.replace(/^idb:\/\/(receipts|backups)\//, '');
     const blob = new Blob([poolEntry.data as unknown as BlobPart], { type: ref.mime_type });
     await saveFileToWebStore({
       id: fileId,
@@ -539,7 +540,7 @@ export async function restoreReceiptFromPool(
       size: poolEntry.data.byteLength,
       createdAt: Date.now(),
     });
-    activePath = ref.file_path.startsWith('idb://') ? ref.file_path : `idb://receipts/${fileId}`;
+    activePath = `idb://receipts/${fileId}`;
   }
 
   // Byte-identical verification on restored active file

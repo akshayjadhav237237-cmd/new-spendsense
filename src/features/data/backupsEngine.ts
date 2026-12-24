@@ -1,3 +1,4 @@
+import { assertBackupSize } from './backupLimits';
 /**
  * SpendSense v2 - Backups Engine
  * 
@@ -528,6 +529,7 @@ export async function runReceiptPoolGarbageCollection(): Promise<{ deletedCount:
       if (!bkp.file_path) continue;
       try {
         const jsonStr = await readBackupSnapshot(bkp.file_path);
+        assertBackupSize(jsonStr.length);
         const payload = JSON.parse(jsonStr);
         if (Array.isArray(payload.receiptRefs)) {
           for (const ref of payload.receiptRefs) {
@@ -758,6 +760,7 @@ export async function preparePortableBackupJson(
   jsonString: string,
   options?: { pretty?: boolean }
 ): Promise<string> {
+  assertBackupSize(jsonString.length);
   const parsed = JSON.parse(jsonString);
   const checksumResult = await verifyBackupChecksum(parsed);
   if (!checksumResult.valid) {
@@ -1222,6 +1225,7 @@ export async function restoreBackupFromJsonString(
 
   let parsed: unknown;
   try {
+    assertBackupSize(jsonString.length);
     parsed = JSON.parse(jsonString);
   } catch {
     throw new Error("Couldn't parse JSON backup: Invalid file format.");
@@ -1289,6 +1293,7 @@ export async function restoreBackupFromPickedFile(
   if (!file) {
     throw new Error('No backup file selected.');
   }
+  assertBackupSize(file.size);
   const jsonString = await file.text();
   return await restoreBackupFromJsonString(jsonString, options);
 }
@@ -1419,6 +1424,7 @@ export interface RecoveryResult {
 
 async function isValidVerifiedBackupJson(jsonString: string): Promise<boolean> {
   try {
+    assertBackupSize(jsonString.length);
     const parsed = JSON.parse(jsonString);
     const validation = validateBackupPayload(parsed);
     if (!validation.isValid) return false;
@@ -1555,6 +1561,7 @@ export async function restoreFromLatestBackup(): Promise<RecoveryResult> {
   // Validate JSON, schema, and checksum BEFORE wiping/resetting the database connection
   let parsed: unknown;
   try {
+    assertBackupSize(latest.jsonString.length);
     parsed = JSON.parse(latest.jsonString);
   } catch {
     throw new Error('Latest backup snapshot contains invalid JSON.');

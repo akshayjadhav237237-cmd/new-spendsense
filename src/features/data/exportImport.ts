@@ -6,6 +6,7 @@
  * and event bus emissions for instant reactive UI updates.
  */
 
+import { assertBackupSize } from './backupLimits';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
@@ -99,7 +100,9 @@ export function serializeBackupPayload(
     options?.pretty !== undefined
       ? options.pretty
       : totalRecords <= 1000 && attachmentsCount <= 5;
-  return usePretty ? JSON.stringify(payload, null, 2) : JSON.stringify(payload);
+  const json = usePretty ? JSON.stringify(payload, null, 2) : JSON.stringify(payload);
+  assertBackupSize(getUtf8ByteLength(json));
+  return json;
 }
 
 /**
@@ -154,26 +157,34 @@ export async function generateBackupPayload(options?: {
   mode?: 'manifest' | 'bundle';
 }): Promise<SpendSenseExportPayload> {
   const mode = options?.mode || 'bundle';
-  const db = await getDb();
+  // Read a consistent snapshot even if a background SMS or split arrives.
+  const { settings, accounts, categories, expenses, receipts, borrowers, lendings, payments,
+    recurring, goals, chat, budgets, split_groups, split_shares, subscriptions } = await runInTransaction(async (db) => {
+    // Query each SQLite table in order
+    const settings = ((await db.query('SELECT * FROM settings;')).values || []) as SettingItem[];
+    const accounts = ((await db.query('SELECT * FROM accounts;')).values || []) as Account[];
+    const categories = ((await db.query('SELECT * FROM categories;')).values || []) as Category[];
+    const expenses = ((await db.query('SELECT * FROM expenses;')).values || []) as Expense[];
+    const receipts = ((await db.query('SELECT * FROM receipts;')).values || []) as Receipt[];
+    const borrowers = ((await db.query('SELECT * FROM borrowers;')).values || []) as Borrower[];
+    const lendings = ((await db.query('SELECT * FROM lendings;')).values || []) as Lending[];
+    const payments = ((await db.query('SELECT * FROM payments;')).values || []) as Payment[];
+    const recurring = ((await db.query('SELECT * FROM recurring;')).values || []) as RecurringTransaction[];
+    const goals = ((await db.query('SELECT * FROM goals;')).values || []) as Goal[];
+    const chat = ((await db.query('SELECT * FROM chat;')).values || []) as ChatMessage[];
+    let budgets: CategoryBudget[] = [];
+    try {
+      budgets = ((await db.query('SELECT * FROM category_budgets;')).values || []) as CategoryBudget[];
+    } catch {
+      // category_budgets table may not exist in freshly initialized older schemas
+    }
 
-  // Query each SQLite table in order
-  const settings = ((await db.query('SELECT * FROM settings;')).values || []) as SettingItem[];
-  const accounts = ((await db.query('SELECT * FROM accounts;')).values || []) as Account[];
-  const categories = ((await db.query('SELECT * FROM categories;')).values || []) as Category[];
-  const expenses = ((await db.query('SELECT * FROM expenses;')).values || []) as Expense[];
-  const receipts = ((await db.query('SELECT * FROM receipts;')).values || []) as Receipt[];
-  const borrowers = ((await db.query('SELECT * FROM borrowers;')).values || []) as Borrower[];
-  const lendings = ((await db.query('SELECT * FROM lendings;')).values || []) as Lending[];
-  const payments = ((await db.query('SELECT * FROM payments;')).values || []) as Payment[];
-  const recurring = ((await db.query('SELECT * FROM recurring;')).values || []) as RecurringTransaction[];
-  const goals = ((await db.query('SELECT * FROM goals;')).values || []) as Goal[];
-  const chat = ((await db.query('SELECT * FROM chat;')).values || []) as ChatMessage[];
-  let budgets: CategoryBudget[] = [];
-  try {
-    budgets = ((await db.query('SELECT * FROM category_budgets;')).values || []) as CategoryBudget[];
-  } catch {
-    // category_budgets table may not exist in freshly initialized older schemas
-  }
+    const split_groups = (await db.query('SELECT * FROM split_groups;')).values || [];
+    const split_shares = (await db.query('SELECT * FROM split_shares;')).values || [];
+    const subscriptions = (await db.query('SELECT * FROM subscriptions;')).values || [];
+    return { settings, accounts, categories, expenses, receipts, borrowers, lendings, payments,
+      recurring, goals, chat, budgets, split_groups, split_shares, subscriptions };
+  });
 
   let receiptAttachments: ExportPayloadReceiptAttachment[] = [];
   let receiptRefs: BackupManifestReceiptRef[] | undefined = undefined;
@@ -213,7 +224,7 @@ export async function generateBackupPayload(options?: {
     recurring.length +
     goals.length +
     chat.length +
-    budgets.length;
+    budgets.length + split_groups.length + split_shares.length + subscriptions.length;
 
   const payload: SpendSenseExportPayload = {
     version: 2,
@@ -238,6 +249,9 @@ export async function generateBackupPayload(options?: {
         goals: goals.length,
         chat: chat.length,
         budgets: budgets.length,
+        split_groups: split_groups.length,
+        split_shares: split_shares.length,
+        subscriptions: subscriptions.length,
       },
     },
     data: {
@@ -253,6 +267,9 @@ export async function generateBackupPayload(options?: {
       goals,
       chat,
       budgets,
+      split_groups,
+      split_shares,
+      subscriptions,
     },
     receiptRefs,
     attachments: {
@@ -724,6 +741,9 @@ export function validateBackupPayload(
     'goals',
     'chat',
     'budgets',
+    'split_groups',
+    'split_shares',
+    'subscriptions',
   ] as const;
 
   const hasRecognizedSignature =
@@ -743,6 +763,28 @@ export function validateBackupPayload(
         isValid: false,
         error: `Invalid backup structure: table "${tableKey}" must be an array of records.`,
       };
+    }
+  }
+
+  const invalid = (error: string): ImportValidationResult => ({ isValid: false, error });
+  for (const key of tableKeys) {
+    for (const row of data[key] ?? []) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) return invalid('Invalid record in ' + key);
+      if ('amount' in row && (!Number.isFinite(row.amount) || row.amount < 0)) return invalid('Invalid amount in ' + key);
+    }
+  }
+  if (payload.receiptRefs !== undefined && !Array.isArray(payload.receiptRefs)) return invalid('Invalid receipt references.');
+  if (payload.attachments?.receipts !== undefined && !Array.isArray(payload.attachments.receipts)) return invalid('Invalid receipt attachments.');
+  for (const ref of payload.receiptRefs ?? []) {
+    if (!ref || typeof ref.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(ref.sha256) ||
+        typeof ref.file_name !== 'string' || !/^[a-zA-Z0-9_.-]+$/.test(ref.file_name)) {
+      return invalid('Invalid receipt reference.');
+    }
+  }
+  for (const att of payload.attachments?.receipts ?? []) {
+    if (!att || typeof att.expense_id !== 'string' || typeof att.data !== 'string' ||
+        !/^data:(image\/(?:jpe?g|png|webp|gif|heic|heif)|application\/pdf);base64,/i.test(att.data)) {
+      return invalid('Unsupported receipt attachment.');
     }
   }
 
@@ -796,7 +838,7 @@ export function validateBackupPayload(
     recurringCount +
     goalsCount +
     chatCount +
-    budgetsCount;
+    budgetsCount + (data.split_groups?.length ?? 0) + (data.split_shares?.length ?? 0) + (data.subscriptions?.length ?? 0);
 
   const typedPayload = payload as SpendSenseExportPayload;
   const reconciliation = computePayloadReconciliation(typedPayload);
@@ -943,6 +985,8 @@ export async function mergeImportData(
   skippedDuplicates: number;
   autoCreatedCategories: number;
 }> {
+  const validation = validateBackupPayload(payload);
+  if (!validation.isValid) throw new Error(validation.error);
   const receiptPathMap = new Map<string, string>(); // old receipt ID -> new local filePath
 
   // 1a. Re-create local receipt image files from deduplicated pool if manifest references exist
@@ -987,7 +1031,10 @@ export async function mergeImportData(
     (payload.data.recurring?.length || 0) +
     (payload.data.goals?.length || 0) +
     (payload.data.chat?.length || 0) +
-    (payload.data.budgets?.length || 0);
+    (payload.data.budgets?.length || 0) +
+    (payload.data.split_groups?.length || 0) +
+    (payload.data.split_shares?.length || 0) +
+    (payload.data.subscriptions?.length || 0);
   let processed = 0;
 
   const maybeYield = async () => {
@@ -1022,6 +1069,9 @@ export async function mergeImportData(
     if (Array.isArray(payload.data.settings)) {
       for (const item of payload.data.settings) {
         if (!item?.key) continue;
+        // Inbox contents are deliberately excluded. Never replay the source device's
+        // scan or auto-add window against a new phone's SMS history.
+        if (['sms_auto_add', 'sms_auto_add_since', 'sms_last_scan_ts'].includes(item.key)) continue;
         if (IGNORED_LEGACY_XP_SETTING_KEYS.has(String(item.key).toLowerCase())) {
           continue;
         }
@@ -1195,7 +1245,9 @@ export async function mergeImportData(
     if (Array.isArray(payload.data.receipts)) {
       for (const rcpt of payload.data.receipts) {
         if (!rcpt?.id || !rcpt.expense_id) continue;
-        const localFilePath = receiptPathMap.get(rcpt.id) || rcpt.file_path;
+        // A backup is portable data, never a source of local filesystem paths.
+        const localFilePath = receiptPathMap.get(rcpt.id);
+        if (!localFilePath) continue;
         await db.run(
           `INSERT INTO receipts (id, expense_id, file_path, mime_type, file_size, created_at)
            VALUES (?, ?, ?, ?, ?, ?)
@@ -1414,6 +1466,24 @@ export async function mergeImportData(
         await maybeYield();
       }
     }
+
+    // Rebind split metadata after both expense and lending parents exist.
+    for (const g of payload.data.split_groups ?? []) {
+      if (!existingExpenses.has(g.expense_id)) throw new Error('Missing split expense.');
+      await db.run('INSERT OR REPLACE INTO split_groups (id,expense_id,total,mode,created_at) VALUES (?,?,?,?,?);',
+        [g.id, g.expense_id, g.total, g.mode, g.created_at]);
+      await maybeYield();
+    }
+    for (const share of payload.data.split_shares ?? []) {
+      await db.run('INSERT OR REPLACE INTO split_shares (id,group_id,borrower_id,share,lending_id,created_at) VALUES (?,?,?,?,?,?);',
+        [share.id, share.group_id, share.borrower_id, share.share, share.lending_id, share.created_at]);
+      await maybeYield();
+    }
+    for (const sub of payload.data.subscriptions ?? []) {
+      await db.run('INSERT OR REPLACE INTO subscriptions (id,merchant,amount,interval_days,next_due,status,category_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?);',
+        [sub.id, sub.merchant, sub.amount, sub.interval_days, sub.next_due, sub.status, sub.category_id, sub.created_at, sub.updated_at]);
+      await maybeYield();
+    }
   });
 
   // 3. Emit reactive data change events ONLY after transaction commits
@@ -1436,8 +1506,9 @@ export async function mergeImportData(
 /**
  * Escapes a single CSV cell per RFC 4180.
  */
-function csvCell(value: unknown): string {
-  const str = value === null || value === undefined ? '' : String(value);
+export function csvCell(value: unknown): string {
+  let str = value === null || value === undefined ? '' : String(value);
+  if (/^\s*[=+@-]/.test(str)) str = "'" + str;
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -1477,7 +1548,7 @@ export async function exportExpensesCsv(): Promise<{ filename: string; count: nu
     return [
       csvCell(dateStr),
       csvCell(r.category_name || 'Other'),
-      csvCell(amt),
+      amt,
       csvCell(r.payment_mode || ''),
       csvCell(r.wallet_name || ''),
       csvCell(r.note || ''),
@@ -1525,6 +1596,7 @@ export async function exportExpensesCsv(): Promise<{ filename: string; count: nu
  * Validates payload schema, performs atomic merge, and emits UI update events.
  */
 export async function importDataFromString(jsonStr: string): Promise<ImportResult> {
+  assertBackupSize(jsonStr.length);
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonStr);
@@ -1534,6 +1606,11 @@ export async function importDataFromString(jsonStr: string): Promise<ImportResul
     throw new Error(errorMsg);
   }
 
+  if (parsed && typeof parsed === 'object' && 'checksum' in parsed) {
+    const { verifyBackupChecksum } = await import('./backupsEngine');
+    const result = await verifyBackupChecksum(parsed);
+    if (!result.valid) throw new Error(result.reason);
+  }
   const validation = validateBackupPayload(parsed);
   if (!validation.isValid || !validation.payload || !validation.summary) {
     const errorMsg = validation.error || 'Invalid backup payload format.';
@@ -1562,6 +1639,7 @@ export async function importDataFromString(jsonStr: string): Promise<ImportResul
  */
 export async function importDataFromFile(file: File): Promise<ImportResult> {
   try {
+    assertBackupSize(file.size);
     const text = await file.text();
     return await importDataFromString(text);
   } catch (err: any) {
