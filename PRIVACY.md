@@ -1,72 +1,39 @@
 # SpendSense privacy policy
 
-Last updated: 19 December 2026
+Updated 24 December 2026 · Akshay Jadhav · akshayjadhav237237@gmail.com
 
-SpendSense is an expense tracker and a notebook for money you lend to friends. This policy explains what the app does with your information. The short version: everything stays on your phone. The app has no internet access, no account, no ads and no analytics.
+SpendSense keeps your ledger on your device. You can enter expenses without signing in. The Android app has no internet permission, developer-operated server, ads or tracking service. Separate services on your phone, including Google Play and speech recognition, may use the network.
 
-If anything here is unclear, write to **akshayjadhav237237@gmail.com**.
+## What stays on this device
 
-## What we collect
+The app stores entries, budgets, wallet labels, goals, loans, repayments, contact details you choose, notes, chat history, photos and preferences in app storage. Chat matches questions to local rules and uses your ledger to calculate answers. SpendSense does not sell your information or use your financial records for advertising.
 
-Nothing. We (the developer) never receive any of your data. SpendSense removes Android's internet permission from the app, so the app itself cannot send anything over the network, even by mistake.
+## Optional bank SMS
 
-## What the app stores on your phone
+With permission, SpendSense reads recent SMS and receives incoming SMS in the background, even while closed. It looks for bank and UPI alerts to suggest expenses and repayments. Auto-add can record matches automatically. Filtering can make mistakes. Review entries regularly. You can decline, paste one alert for review, or revoke access in Android settings.
 
-Everything you put into SpendSense is saved in the app's private storage on your phone:
+The app parses messages locally. It keeps transaction details such as date, amount, direction, merchant, account suffix, sender, reference, category, review status and a code for detecting duplicates. It does not need to keep full message text. Derived entries can appear in reports and backups.
 
-- Expenses, budgets, savings goals, subscriptions and accounts you add
-- People you lend to or borrow from, with the name, phone number and notes you type in
-- Receipt photos you take or pick
-- Your settings
+## Optional camera and microphone
 
-Other apps can't read this storage. It's deleted when you uninstall SpendSense or tap **Settings → Erase all data**.
+Use your camera or select a receipt to attach it to an expense. Bundled Google ML Kit recognizes text locally. Google's SDK documentation describes diagnostic events, performance metrics and installation identifiers. Receipt images are processed on the device.
 
-## Permissions and why they're used
+Voice entry uses your phone's speech provider. The provider may send audio to its servers under its own policy. SpendSense receives recognized words and does not retain an audio recording. Type an expense to skip this service.
 
-All of these are optional. The app works without them; you just add things by hand.
+## Reminders and sharing
 
-**SMS (read and receive).** If you turn on SMS import, SpendSense reads payment alerts from your bank and UPI apps so it can add expenses for you. It only looks at messages from bank and payment senders, and skips OTPs and promotional messages. From each alert it keeps the amount, the merchant, the date, whether money went in or out, and the last 4 digits of the account. The full message text isn't saved. Messages never leave your phone.
+Android's contact picker returns the contact you choose. Notifications and widgets may show financial details on your screen. Android can restart scheduled work after a reboot. Reminders open a messaging app where you choose whether to send. Other apps handle files, reminders and statements you choose to share under their own policies.
 
-**Camera.** Used when you scan a receipt. Text on the receipt is read on your phone by Google's ML Kit library, which is built into the app. Photos stay in the app's private storage unless you share or export them.
+## Google Play
 
-**Microphone.** Used when you add an expense by voice. Speech is turned into text by your phone's speech service (usually Google's). Depending on your phone's settings, that service may process audio on Google's servers under Google's own privacy policy. SpendSense only receives the text and doesn't save any audio.
+Google Play handles Pro purchases, restores, payment details and optional ratings. SpendSense checks purchases through Play and caches access locally for offline use. Play can process purchase and device details, and the developer may see order information through Play Console. Play may publish reviews you submit. These features do not need your ledger or SMS.
 
-**Notifications.** For budget alerts, subscription due dates and loan reminders.
+## Storage and deletion
 
-**Run at startup.** So scheduled reminders and daily backups keep working after your phone restarts.
+Records stay until you remove them or clear app storage. In Settings, open Advanced and choose Erase all data to reset the ledger. Revoke SMS access to prevent another scan. Clear storage in Android settings or uninstall to remove remaining private files, including local diagnostic logs. Short rotating logs assist troubleshooting. You choose whether to export diagnostic event details.
 
-**Storage (older Android versions only).** To save and open backup files in your Documents folder.
+Backups and exports may contain readable financial details. Protect these files and delete saved or shared copies separately. Clearing the app does not delete external files, bank SMS, messages you sent or records held by Google Play. Contact the appropriate provider about those records.
 
-## Reminders to people who owe you money
+## Contact and updates
 
-When you send a reminder, SpendSense opens your SMS app or WhatsApp with a message typed in. You decide whether to send it. SpendSense can't send messages on its own and doesn't have the permission to.
-
-When you pick a contact, Android's own contact picker returns only the contact you chose. SpendSense can't read your contact list.
-
-## Sharing
-
-We don't share your data with anyone, because we don't have it. Data leaves your phone only when you choose to send it, for example when you share a backup file, export a statement or send a reminder. Where it goes then is up to you.
-
-## Backups
-
-Backups are files saved to your phone (Documents/SpendSenseBackups) or shared wherever you choose. Android may also include the app's data in your own Google device backup if you've turned that on in your phone's settings. That backup belongs to your Google account and is handled by Google.
-
-## Children
-
-SpendSense isn't made for children under 13 and doesn't knowingly handle children's data.
-
-## Deleting your data
-
-- In the app: **Settings → Erase all data**.
-- Or uninstall the app. Android deletes all of its data.
-
-Because we never receive your data, there's nothing for us to delete on our side.
-
-## Changes
-
-If this policy changes, the new version will be posted here with a new date at the top.
-
-## Contact
-
-Akshay Jadhav
-akshayjadhav237237@gmail.com
+SpendSense is intended for adults. If you email support, Akshay Jadhav receives your email address and anything you include to resolve your request. Leave out private financial details. Contact akshayjadhav237237@gmail.com with privacy or deletion questions. Updates will appear here with a new date.
