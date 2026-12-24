@@ -1,34 +1,27 @@
-# Data safety form
+# Data safety worksheet · 2.13.0
 
-Play Console → Policy and programs → App content → Data safety.
+**Hold submission until a Play-installed build confirms the provider behavior below.** The prior unconditional “no data” declaration is unsafe. Google requires evaluation across distributed versions, regions and embedded SDKs. [Play form definitions and payment FAQ](https://support.google.com/googleplay/android-developer/answer/10787469)
 
-Google counts data as "collected" only when it's sent off the phone by your app or by a library inside your app. SpendSense has no internet permission, so it can't send anything. Data the user chooses to share (a backup file, a statement, a reminder message) is a user-initiated transfer and isn't "collected" or "shared" either.
+## Release manifest
 
-## Answers
+The release merge includes READ_SMS, RECEIVE_SMS, RECORD_AUDIO, CAMERA, POST_NOTIFICATIONS, VIBRATE, RECEIVE_BOOT_COMPLETED, READ_EXTERNAL_STORAGE through API 32, WRITE_EXTERNAL_STORAGE through API 29, WAKE_LOCK, ACCESS_NETWORK_STATE, an app-scoped receiver permission and com.android.vending.BILLING. INTERNET is removed. The network-state permission only reports connectivity. Google Play and the speech provider run separately and can go online.
 
-**Does your app collect or share any of the required user data types?**
-No.
+## Proposed Console entries
 
-That's the whole form. After answering "No", Console skips the per-data-type questions.
-
-**Is all of the user data collected by your app encrypted in transit?**
-Not asked when you answer "No" above. If Console asks anyway, there's nothing in transit.
-
-**Do you provide a way for users to request that their data is deleted?**
-Not asked when nothing is collected. In-app deletion exists anyway (Settings → Erase all data).
-
-## Why each feature still fits "No"
-
-| Feature | Where the data goes |
+| Question | Answer to validate |
 |---|---|
-| Expenses, loans, people, goals | App's private storage only |
-| SMS import | Read and parsed on the phone. Only amount, merchant, date, direction and last 4 digits are kept. Nothing is sent. |
-| Receipt scan | Bundled ML Kit library reads the text on the phone. The app has no internet permission, so the library can't report anything either. |
-| Voice entry | Handled by the phone's speech service (a separate app, usually Google). SpendSense gets text back. Google's own policy covers that service, not this form. |
-| Contact picker | Android's picker returns the one contact the user taps. No contacts permission. |
-| Reminders | Opens SMS or WhatsApp with text filled in. The user sends it. |
-| Backups | Files the user saves or shares. User-initiated. |
+| Collect or share required data types | Yes, provisionally account for external processing below. Remove rows only with evidence for the exact release. |
+| Account creation | No SpendSense account. Google Play manages its own account. |
+| Encrypted in transit | Do not claim Yes until all providers guarantee transport encryption. Verify or restrict unsupported providers before launch. |
+| Deletion request | No dedicated online deletion workflow. Local erase under Settings → Advanced. Contact appears in the privacy policy. |
+| Independent security review or UPI payment badge | No to both. Reading alerts does not initiate payments. |
 
-## If anything changes later
+| Data type | Collection / sharing | Required and purpose | Verify before filing |
+|---|---|---|---|
+| Audio files → Voice or sound recordings | Treat as collected when a provider processes audio remotely. User-requested transfer following clear disclosure can qualify for the sharing exception. | Optional, app functionality | [SpeechRecognizer](https://developer.android.com/reference/android/speech/SpeechRecognizer) can stream audio. Check provider terms. Do not assume ephemeral use. |
+| Financial info → Purchase history | Count as collected if purchase records are received off device by the developer or sent by the integration. No independent onward sharing. | Optional, app functionality | Billing 8.3.0 queries and acknowledges purchases via Play. Check order visibility and SDK disclosures. Play handles payment credentials directly under its own terms. Do not select card data solely for that transaction. |
+| App info and performance → Diagnostics and Device or other IDs | Declare collected if SDK telemetry leaves the device. Check provider purposes before selecting a sharing exception. | Analytics, check if optional use is limited to receipt scanning | [ML Kit disclosure](https://developers.google.com/ml-kit/android-data-disclosure) lists installation IDs, device and app details, events and timings even for bundled models. Verify transmission, encryption and retention in this configuration. |
+| Reviews | Play receives voluntary reviews in its own dialog. No rating or comment goes through SpendSense. | Optional | [In-App Review](https://developer.android.com/guide/playcore/in-app-review) 2.0.2, check submission in the Play track. |
+| Bank SMS, ledger, contacts, photos, notes, chat, local error logs | No collection for processing confined to this device. No automatic developer sharing. | Local features | Explicit user-directed transfers to another app can qualify for the sharing exception. Check real exports and scheduled backup destination. |
 
-If you ever add internet access, crash reporting, analytics, ads, cloud sync or a login, these answers will no longer be true. Update the form before releasing that version.
+For each retained row verify whether the receiving service acts independently, whether processing is ephemeral and whether it runs before the user opts in. If every operation is local or falls under an applicable exception for both collection and sharing, answer **No** and omit the conditional questions. Save SDK evidence with the release decision.

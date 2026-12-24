@@ -1,57 +1,23 @@
 # SMS permission declaration
 
-SpendSense uses `READ_SMS` and `RECEIVE_SMS`. Play treats these as high-risk permissions, so the first upload will ask you to fill in the **Permissions Declaration Form** (Play Console → App content → Sensitive app permissions → SMS and Call Log). Review usually takes a few days, and this is the part most likely to be rejected, so answer it carefully.
+Choose **SMS-based money management** under the [Play SMS exception](https://support.google.com/googleplay/android-developer/answer/10208820). Request only READ_SMS and RECEIVE_SMS. Google must approve this use. Do not claim to be the default SMS handler or to initiate payments.
 
-`SEND_SMS`, `READ_CONTACTS` and `READ_PHONE_STATE` are no longer in the app. Reminders open the user's own SMS app with the text filled in, and contacts come from Android's picker. Don't declare those three.
+## Core functionality statement
 
-## Form answers
+SpendSense builds a private spending history from bank and UPI alerts. READ_SMS lets users import recent transactions and recover alerts missed while the app was inactive. RECEIVE_SMS identifies new payments in the background, including when the app is closed. The app filters messages locally, excludes verification codes and promotional messages, and stores transaction metadata and duplicate identifiers. Users review suggested expenses and repayments or choose automatic recording for new matches. Pasting a single alert cannot provide unattended tracking or history recovery. Messages are not sent to a developer server. Users can export records they choose. Reminders open an external messaging app and require the user to send.
 
-**Core functionality**
-SMS-based money management
+## Reviewer video
 
-**Which permissions?**
-`READ_SMS`, `RECEIVE_SMS`
+Record a release build on a dedicated phone using synthetic transactions. Keep account details, notifications and private names off camera. Provide an accessible unlisted link and test it signed out.
 
-**Describe how your app uses these permissions** (paste and adjust):
+1. Start with permissions unset. Show Settings → Bank SMS → Check again. Pause on the disclosure, including the background explanation, local processing, Continue and Not now. Follow the [user data policy](https://support.google.com/googleplay/android-developer/answer/10144311).
+2. Tap Continue, then Allow in Android. Show an existing alert parsed in the inbox. Tap Approve. Show the matching amount once under Expenses.
+3. With Auto-add off, leave the app, receive a supported test alert, return and show its parsed amount, merchant and direction for review. Enable Auto-add and demonstrate one new debit appearing once after resume. Use distinct references.
+4. In a second fresh test profile, repeat the prompt and tap Deny. Show manual expense entry. Open Bank SMS → Paste bank SMS, paste the example below and tap Review. Show Approve and confirm a single new expense without another permission prompt.
+5. Show Android app permissions to demonstrate revocation. Verify that the developer did not pregrant SMS permissions.
 
-```
-SpendSense is a personal expense tracker. Its main feature is building the user's spending history automatically from the payment alerts their bank and UPI apps send by SMS.
-
-RECEIVE_SMS: when a new SMS arrives from a bank or payment sender, SpendSense reads it on the device, pulls out the amount, merchant, date and last 4 digits of the account, and shows it in an inbox where the user approves it as an expense. If the user has turned on auto-add, it is added directly and can be undone. Incoming payments are matched against money the user lent to friends, so they can mark a loan as repaid.
-
-READ_SMS: when the user first turns on SMS import, SpendSense reads recent bank and UPI messages already on the phone so their spending history isn't empty, and re-checks for new alerts each time the app opens.
-
-Messages from personal contacts, OTPs and promotional texts are ignored. The full message text is not stored. The app has no INTERNET permission, so no SMS data can leave the device. Before Android's permission prompt, the app shows its own screen explaining what is read and why. The feature is optional; users who decline can add expenses by hand, by voice or by scanning a receipt.
+```text
+Rs 450 debited from HDFC Bank A/c XX1234 to SWIGGY via UPI ref 123456789012.
 ```
 
-**Demo video**
-Upload a short screen recording (YouTube unlisted or a Google Drive link set to "anyone with the link"). See the script below.
-
-## Demo video script (about 60 seconds)
-
-Record on a real phone that has a few bank or UPI SMS alerts. Use the release build if possible.
-
-1. Open SpendSense fresh (clear data first). Show the home screen. (5 s)
-2. Go to Settings → SMS inbox, or tap the SMS prompt on Expenses. (5 s)
-3. Pause on SpendSense's own explanation screen so the text is readable: what's read, that it stays on the phone, and the Continue and Not now buttons. (8 s)
-4. Tap Continue, then Allow on Android's prompt. (5 s)
-5. Show the inbox filling with parsed alerts: amount, merchant and bank. Approve one. (10 s)
-6. Open Expenses and show the approved expense in the list. (5 s)
-7. Send yourself a test bank-style SMS from another phone, or wait for a real one. Show it appear in the inbox. (10 s)
-8. Show a repayment match on the Lend tab ("Looks like a repayment"), if you have one. (5 s)
-9. Show Settings → Erase all data, to make the point that data is local. Don't tap it. (5 s)
-
-No voice-over is needed. Captions are optional.
-
-## If the declaration is rejected
-
-Google sometimes rejects SMS access even for money-management apps. If that happens, you can still publish:
-
-1. In `android/app/src/main/AndroidManifest.xml`, change the two lines to:
-   ```xml
-   <uses-permission android:name="android.permission.READ_SMS" tools:node="remove" />
-   <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
-   ```
-2. Bump the version, build a new signed bundle and upload it. Then remove the declaration in Console.
-
-Without the permissions, the app still works. The SMS inbox stays empty and users add expenses by hand, by voice or by receipt. You can appeal later with a better video.
+If rejected, address the reason before resubmission. A permission-free variant must also remove receiver and runtime-request paths, retain paste and manual entry, revise all disclosures and repeat QA.
