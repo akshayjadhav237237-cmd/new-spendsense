@@ -1,9 +1,10 @@
+import { usePrivacy } from '@/core/privacy';
 /**
  * SpendSense v2 - Recurring Expense Add/Edit BottomSheet
  * Fully tokenized UI with frequency picker, category chips, account selector, and date input.
  */
 
-import { getActiveCurrencySymbol } from '@/core/format/currency';
+import { formatINR, getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useState, useEffect } from 'react';
 import { Calendar, Tag, Wallet, FileText, Check } from '../../ui/icons';
 import { BottomSheet, Button, Input, CategoryIcon } from '../../ui';
@@ -57,6 +58,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
   onSave,
   currencySymbol = getActiveCurrencySymbol(),
 }) => {
+  const { isAmountsHidden } = usePrivacy();
   const isEditing = Boolean(initialData);
 
   const [amount, setAmount] = useState<string>('');
@@ -306,8 +308,7 @@ export const RecurringFormSheet: React.FC<RecurringFormSheetProps> = ({
                   <div className="min-w-0 pr-1">
                     <div className="type-caption !font-semibold truncate">{acc.name}</div>
                     <div className="type-caption capitalize">
-                      {acc.type} • {acc.currency}
-                      {acc.balance.toLocaleString('en-IN')}
+                      {acc.type} • {isAmountsHidden ? 'Hidden' : formatINR(acc.balance, { showDecimals: !Number.isInteger(acc.balance) })}
                     </div>
                   </div>
                   {isSelected && <Check className="w-4 h-4 stroke-[2.5] shrink-0" />}

@@ -47,33 +47,40 @@ export async function addPaymentWithTx(
   input: CreatePaymentInput,
   deps: PaymentTxDeps = defaultPaymentTxDeps
 ): Promise<Payment> {
+  const [created] = await addPaymentsWithTx([input], deps);
+  return created;
+}
+
+// The whole oldest-first allocation commits or rolls back together.
+export async function addPaymentsWithTx(
+  inputs: CreatePaymentInput[],
+  deps: PaymentTxDeps = defaultPaymentTxDeps
+): Promise<Payment[]> {
   const created = await deps.runInTransaction(async (txDb) => {
-    // 1. Fetch parent lending to check balance
-    const lending = await deps.lendingsRepo.getById(input.lending_id, txDb);
-    if (!lending) {
-      throw new Error(`Lending record with id ${input.lending_id} not found.`);
+    const records: Payment[] = [];
+    for (const input of inputs) {
+      const amount = Math.round(input.amount * 100);
+      if (!Number.isSafeInteger(amount) || amount <= 0 || amount / 100 !== input.amount) {
+        throw new Error('Enter a positive payment with at most two decimal places.');
+      }
+      const lending = await deps.lendingsRepo.getById(input.lending_id, txDb);
+      if (!lending) throw new Error('This loan no longer exists.');
+      const previous = await deps.paymentsRepo.getByLendingId(input.lending_id, txDb);
+      const paid = previous.reduce((acc, p) => acc + Math.round(p.amount * 100), 0);
+      const remaining = Math.max(0, Math.round(lending.amount * 100) - paid);
+      if (amount > remaining) {
+        throw new Error(
+          `Payment amount (${formatINR(input.amount)}) exceeds remaining balance of ${formatINR(remaining / 100)}. Overpayment is blocked.`
+        );
+      }
+      records.push(await deps.paymentsRepo.create(input, txDb));
     }
-
-    // 2. Compute current total paid
-    const existingPayments = await deps.paymentsRepo.getByLendingId(input.lending_id, txDb);
-    const currentPaid = existingPayments.reduce((acc, p) => acc + p.amount, 0);
-    const remainingBalance = Math.max(0, lending.amount - currentPaid);
-
-    // 3. Block overpayment: payment amount cannot exceed remaining balance
-    if (input.amount > remainingBalance) {
-      throw new Error(
-        `Payment amount (${formatINR(input.amount, { showDecimals: !Number.isInteger(input.amount) })}) exceeds remaining balance of ${formatINR(remainingBalance, { showDecimals: !Number.isInteger(remainingBalance) })}. Overpayment is blocked.`
-      );
-    }
-
-    // 4. Create payment and auto-update lending status
-    return await deps.paymentsRepo.create(input, txDb);
+    return records;
   });
-
-  // Emit strictly after commit so native SQLite listeners do not interfere with tx commit
-  deps.emitDataChange('payments:changed', created);
-  deps.emitDataChange('lendings:changed', { id: input.lending_id });
-
+  for (const payment of created) {
+    deps.emitDataChange('payments:changed', payment);
+    deps.emitDataChange('lendings:changed', { id: payment.lending_id });
+  }
   return created;
 }
 
@@ -96,6 +103,13 @@ export async function deletePaymentWithTx(
   if (existing) {
     deps.emitDataChange('lendings:changed', { id: existing.lending_id });
   }
+}
+
+export async function loadPaymentHistory(): Promise<Payment[]> {
+  const { getDb } = await import('../../db');
+  const conn = await getDb();
+  const res = await conn.query('SELECT * FROM payments ORDER BY payment_date DESC, created_at DESC;');
+  return (res.values || []) as Payment[];
 }
 
 export function usePayments(lendingId?: string): UsePaymentsResult {
@@ -122,12 +136,7 @@ export function usePayments(lendingId?: string): UsePaymentsResult {
         if (lendingIdRef.current) {
           return await paymentsRepo.getByLendingId(lendingIdRef.current);
         }
-        const { getDb } = await import('../../db');
-        const conn = await getDb();
-        const res = await conn.query(
-          'SELECT * FROM payments ORDER BY payment_date DESC, created_at DESC LIMIT 100;'
-        );
-        return (res.values || []) as Payment[];
+        return loadPaymentHistory();
       });
       if (cacheKeyRef.current === activeKey) {
         setPayments(data);

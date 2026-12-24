@@ -1,3 +1,4 @@
+import { pendingRecurringTotal } from '../recurring/recurringCatchUp';
 /**
  * SpendSense v2 - useRecap Reactive Hook
  * Connects reactive data layers (expenses, settings, recurring) to recapEngine.
@@ -64,14 +65,7 @@ export function useRecap(): UseRecapResult {
     });
 
     // 3. Pending recurring due between now and end of current month
-    let pendingRecurring = 0;
-    recurring.forEach((r) => {
-      if (!r.is_active) return;
-      const dueDate = r.next_due_date;
-      if (dueDate >= nowMs && dueDate <= endOfMonthMs) {
-        pendingRecurring += Math.max(0, r.amount || 0);
-      }
-    });
+    const pendingRecurring = pendingRecurringTotal(recurring, nowMs, endOfMonthMs);
 
     // 4. Past 30 days total spend for no-budget fallback
     const thirtyDaysAgoMs = nowMs - 30 * 24 * 60 * 60 * 1000;

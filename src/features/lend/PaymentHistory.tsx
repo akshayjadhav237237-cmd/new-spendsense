@@ -12,7 +12,6 @@ import { Receipt, Trash, Calendar, WarningCircle, ChatCircleDots } from '@/ui/ic
 import { usePayments } from '../../core/data/usePayments';
 import { formatIndianDate } from '../../core/format/date';
 import { Money } from '../../ui/Money';
-import { formatINR } from '../../core/format/currency';
 import { IconButton } from '../../ui/IconButton';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { Skeleton } from '../../ui/Skeleton';
@@ -143,7 +142,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
                   <Money amount={p.amount} showDecimals prefix="+" />
                 </span>
                 <IconButton
-                  aria-label={`Delete payment ${formatINR(p.amount)}`}
+                  aria-label="Delete payment"
                   variant="ghost"
                   size="sm"
                   onClick={() => setDeleteTargetId(p.id)}

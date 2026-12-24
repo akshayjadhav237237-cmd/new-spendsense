@@ -158,3 +158,18 @@ export function runRecurringCatchUp(
     updatedRules,
   };
 }
+
+// Count every remaining occurrence in local calendar time, including DST changes.
+export function pendingRecurringTotal(
+  rules: Array<Omit<RecurringRule, 'start_date'>>,
+  now: number,
+  end: number
+): number {
+  let total = 0;
+  for (const rule of rules) {
+    if (!rule.is_active) continue;
+    const dates = calculateMissedOccurrences({ ...rule, start_date: rule.next_due_date }, end).missedDates;
+    total += dates.filter((date) => date >= now).length * Math.round(rule.amount * 100);
+  }
+  return total / 100;
+}

@@ -144,6 +144,17 @@ export function calculateSplit(
       let payerRemainder = 0;
 
       if (isPercentSum100) {
+        // Rounding several friends up can overdraw a zero or tiny payer share.
+        // Remove excess cents from rounded-up shares in stable reverse order.
+        for (let i = resultShares.length - 1; friendsPaiseSum > totalPaise && i >= 0; i--) {
+          const share = resultShares[i];
+          const exact = ((share.percentage ?? 0) / 100) * totalPaise;
+          if (share.amountPaise > exact) {
+            share.amountPaise--;
+            share.amount = share.amountPaise / 100;
+            friendsPaiseSum--;
+          }
+        }
         payerPaise = totalPaise - friendsPaiseSum;
         const expectedPayerPaise = Math.round((payerPct / 100) * totalPaise);
         payerRemainder = payerPaise - expectedPayerPaise;
@@ -292,7 +303,11 @@ export function calculateSplit(
       (acc, p) => acc + (Number(p.percentage) || 0),
       0
     );
-    if (Math.abs(sumPercentages - 100) >= 0.05) {
+    if (resultShares.some((s) => !Number.isFinite(s.amountPaise) || s.amountPaise < 0 ||
+        (s.percentage ?? 0) < 0 || (s.percentage ?? 0) > 100)) {
+      isValid = false;
+      validationMessage = 'Choose percentages between 0 and 100 without over-allocating';
+    } else if (Math.abs(sumPercentages - 100) >= 0.05) {
       isValid = false;
       validationMessage = `Percentages must total 100% (currently ${sumPercentages.toFixed(1)}%)`;
     }

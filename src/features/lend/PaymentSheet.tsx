@@ -13,7 +13,7 @@ import { Chip } from '../../ui/Chip';
 import { toast } from '../../ui/useToast';
 import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
 import { toLocalDateInputValue } from '../../core/format/date';
-import { usePayments } from '../../core/data/usePayments';
+import { addPaymentWithTx, addPaymentsWithTx } from '../../core/data/usePayments';
 import type { LendingWithDetails } from '../../db/types';
 import { logError } from '@/core/logging';
 
@@ -36,14 +36,13 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
   group,
   onSuccess,
 }) => {
-  const { addPayment } = usePayments(lending?.id);
   const [amountStr, setAmountStr] = useState<string>('');
   const [dateStr, setDateStr] = useState<string>('');
   const [note, setNote] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const remainingOf = (l: LendingWithDetails) =>
-    Math.max(0, l.remaining_amount !== undefined ? l.remaining_amount : l.amount);
+    Math.max(0, Math.round((l.remaining_amount ?? l.amount) * 100)) / 100;
 
   const openGroup = useMemo(
     () =>
@@ -62,6 +61,7 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
     return remainingOf(lending);
   }, [lending, isGroup, openGroup]);
 
+  const halfBalance = Math.round(Math.round(remainingBalance * 100) / 2) / 100;
   const totalLent = isGroup ? openGroup.reduce((s, l) => s + (l.amount || 0), 0) : lending?.amount || 0;
 
   // Reset form when opened or lending changes
@@ -77,16 +77,18 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
   const parsedAmount = parseFloat(amountStr) || 0;
   const isOverpayment = parsedAmount > remainingBalance;
   const isZeroOrNegative = parsedAmount <= 0;
-  const isInvalid = isOverpayment || isZeroOrNegative || isNaN(parsedAmount);
+  const tooPrecise = Math.round(parsedAmount * 100) / 100 !== parsedAmount;
+  const isInvalid = tooPrecise || isOverpayment || isZeroOrNegative || isNaN(parsedAmount);
 
   const errorMessage = useMemo(() => {
     if (!amountStr) return undefined;
     if (isZeroOrNegative) return 'Enter positive amount';
+    if (tooPrecise) return 'Use at most two decimal places';
     if (isOverpayment) {
       return `Exceeds balance of ${formatINR(remainingBalance)}`;
     }
     return undefined;
-  }, [amountStr, isZeroOrNegative, isOverpayment, remainingBalance]);
+  }, [amountStr, isZeroOrNegative, isOverpayment, remainingBalance, tooPrecise]);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -101,12 +103,13 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
 
       if (isGroup) {
         // Oldest loans get paid off first.
+        const payments = [];
         let left = Math.round(parsedAmount * 100) / 100;
         for (const loan of openGroup) {
           if (left <= 0) break;
           const part = Math.min(left, Math.round(remainingOf(loan) * 100) / 100);
           if (part <= 0) continue;
-          await addPayment({
+          payments.push({
             lending_id: loan.id,
             amount: part,
             payment_date: paymentTimestamp,
@@ -114,8 +117,10 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
           });
           left = Math.round((left - part) * 100) / 100;
         }
+        if (left > 0) throw new Error('The balance changed. Please review the payment.');
+        await addPaymentsWithTx(payments);
       } else {
-        await addPayment({
+        await addPaymentWithTx({
           lending_id: lending.id,
           amount: parsedAmount,
           payment_date: paymentTimestamp,
@@ -218,11 +223,11 @@ export const PaymentSheet: React.FC<PaymentSheetProps> = ({
             {remainingBalance > 100 && (
               <Chip
                 variant="outline"
-                selected={parsedAmount === Math.round(remainingBalance / 2)}
-                onSelect={() => setAmountStr(String(Math.round(remainingBalance / 2)))}
+                selected={parsedAmount === halfBalance}
+                onSelect={() => setAmountStr(String(halfBalance))}
                 className="type-caption min-h-[44px] py-2 px-3.5 rounded-[12px] font-medium font-tabular"
               >
-                50% ({formatINR(Math.round(remainingBalance / 2))})
+                50% ({formatINR(halfBalance)})
               </Chip>
             )}
 

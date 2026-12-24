@@ -1,3 +1,4 @@
+import { Money } from '@/ui/Money';
 /**
  * SpendSense v2 - Recurring Expenses Management Section
  * Displays recurring rules list, status toggles, due badges, add/edit sheet, and confirm deletion dialog.
@@ -264,8 +265,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                   {/* Right: Amount */}
                   <div className="text-right shrink-0">
                     <div className="type-footnote !font-bold text-[var(--text-primary)]">
-                      {currencySymbol}
-                      {item.amount.toLocaleString('en-IN')}
+                      <Money amount={item.amount} showDecimals={!Number.isInteger(item.amount)} />
                     </div>
                     <div className="type-caption text-[var(--text-secondary)] capitalize">
                       per {item.frequency === 'daily' ? 'day' : item.frequency === 'weekly' ? 'week' : item.frequency === 'yearly' ? 'year' : 'month'}

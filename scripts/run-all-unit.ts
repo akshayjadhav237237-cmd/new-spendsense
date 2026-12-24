@@ -17,6 +17,8 @@ interface TestSuite {
 }
 
 const unitSuites: TestSuite[] = [
+  { name: 'Launch: money, restore and privacy', script: 'scripts/qa-launch-money.ts' },
+  { name: 'Launch: manual SMS review', script: 'src/features/sms/__tests__/pasteSms.test.ts' },
   { name: 'Q-9: Parser Accuracy (SMS, OCR, Voice, Categorizer)', script: 'scripts/qa-q9-parser-accuracy.ts' },
   { name: 'Q-10: Permission & Graceful Degradation', script: 'scripts/qa-q10-permission-degradation.ts' },
   { name: 'Q-14: Edge Cases & Numerical Boundaries', script: 'scripts/qa-q14-edge-cases.ts' },
