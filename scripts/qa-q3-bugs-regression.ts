@@ -370,7 +370,7 @@ async function runQ3BugRegression() {
         await page.locator('#nav-tab-summary').click();
         await day.waitFor();
         const summary = page.locator('section[aria-label^="Spending calendar"] [role="status"]');
-        if (await summary.textContent() !== 'Amounts hidden') failures.push('Calendar status exposed amount');
+        await summary.filter({ hasText: /^\s*Amounts hidden\s*$/ }).waitFor({ state: 'attached' });
         if (!(await day.getAttribute('aria-label')).includes('Amount hidden')) failures.push('Calendar exposed amount');
         await page.locator('#nav-tab-expenses').click();
         await page.locator('[aria-label^="Amount hidden"]').first().waitFor();

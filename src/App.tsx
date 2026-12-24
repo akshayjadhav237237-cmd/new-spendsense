@@ -1,4 +1,4 @@
-import { ProSheet, hasPro } from './features/pro/Pro';
+import { ProSheet, hasPro, usePro } from './features/pro/Pro';
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { ThemeProvider } from './theme';
@@ -46,6 +46,17 @@ const AppContent: React.FC = () => {
   useQuickAddDrainer();
 
   // Drain SMS received while the app was closed, on open and on every return to foreground
+  const pro = usePro();
+  useEffect(() => {
+    if (dbStatus !== 'ready' || !pro) return;
+    const timer = window.setTimeout(() => {
+      import('./features/data/backupsEngine')
+        .then(({ runAutoBackup }) => hasPro() ? runAutoBackup() : null)
+        .catch(() => void logWarn('APP', 'Automatic backup failed', { where: 'App.AppContent' }));
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [dbStatus, pro]);
+
   useSmsBackgroundSync(dbStatus === 'ready');
 
   // Amounts everywhere follow the currency picked in Settings. Changing it redraws the screens.
@@ -128,15 +139,6 @@ const AppContent: React.FC = () => {
             });
         }, 1500);
 
-        const backupTimer = window.setTimeout(() => {
-          if (!mounted) return;
-          import('./features/data/backupsEngine')
-            .then(({ runAutoBackup }) => hasPro() ? runAutoBackup() : null)
-            .catch(() => {
-              void logWarn('APP', '[SpendSense] Auto backup error:', { where: 'App.AppContent' });
-            });
-        }, 2500);
-        cancelers.push(() => window.clearTimeout(backupTimer));
       })
       .catch((err) => {
         void logError('APP', err, { where: 'App.AppContent' });

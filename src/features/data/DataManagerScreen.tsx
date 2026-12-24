@@ -35,7 +35,7 @@ import { toast } from '@/ui/useToast';
 import { formatDateTime, formatIndianDate } from '@/core/format/date';
 import { Money } from '@/ui/Money';
 import { assertBackupSize } from './backupLimits';
-import { hasPro, openPro } from '../pro/Pro';
+import { hasPro, openPro, usePro } from '../pro/Pro';
 import { checkFreeStorage } from '@/core/files';
 import { cn } from '@/ui/utils';
 import {
@@ -130,6 +130,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
   const [isScanningDeviceFolder, setIsScanningDeviceFolder] = useState<boolean>(false);
   const [loadingDeviceFile, setLoadingDeviceFile] = useState<string | null>(null);
 
+  const pro = usePro();
   const isPreserveOriginal = getSetting('receipt_preserve_original', '0') === '1';
   const rawFrequency = (getSetting(AUTO_BACKUP_FREQUENCY_SETTING_KEY, 'daily') || 'daily').toLowerCase();
   const autoBackupFrequency: AutoBackupFrequency =
@@ -721,7 +722,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                       Automatic backups
                     </h3>
                     <p className="type-caption text-[var(--text-secondary)]">
-                      Pro keeps your last 5 automatic backups on app launch.
+                      {pro ? 'Keeps your last 5 automatic backups on app launch.' : 'Automatic backups are paused until Pro is active. Your saved schedule is kept.'}
                     </p>
                   </div>
                   <SegmentedControl
@@ -730,7 +731,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                       { value: 'daily', label: 'Daily' },
                       { value: 'weekly', label: 'Weekly' },
                     ]}
-                    value={autoBackupFrequency}
+                    value={pro ? autoBackupFrequency : 'off'}
                     onChange={(val) => {
                       if (val !== 'off' && !hasPro()) { openPro(); return; }
                       void handleFrequencyChange(val as AutoBackupFrequency);
