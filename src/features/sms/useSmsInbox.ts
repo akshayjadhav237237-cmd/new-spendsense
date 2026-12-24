@@ -288,6 +288,7 @@ export function useSmsInbox(): UseSmsInboxResult {
       // Money received is never an expense; it's recorded against a loan or dismissed.
       if (item.direction === 'credit') return;
       await runInTransaction(async (txDb) => {
+        if (!(await smsInboxRepo.claimPending(item.id, 'debit', txDb))) return;
         // Resolve target account
         let targetAccountId = overrides?.accountId;
         if (!targetAccountId) {
@@ -337,9 +338,6 @@ export function useSmsInbox(): UseSmsInboxResult {
           },
           txDb
         );
-
-        // 2. Mark item as approved in sms_inbox
-        await smsInboxRepo.updateStatus(item.id, 'approved', txDb);
       });
 
       emitDataChange('expenses:changed');
@@ -374,6 +372,7 @@ export function useSmsInbox(): UseSmsInboxResult {
       let count = 0;
       await runInTransaction(async (txDb) => {
         for (const item of candidates) {
+          if (!(await smsInboxRepo.claimPending(item.id, 'debit', txDb))) continue;
           let catId = categories[0]?.id || 'cat_other';
           const inferredCatId = item.raw_body
             ? parseSms(item.raw_body).categoryHint
@@ -400,8 +399,6 @@ export function useSmsInbox(): UseSmsInboxResult {
             },
             txDb
           );
-
-          await smsInboxRepo.updateStatus(item.id, 'approved', txDb);
           count++;
         }
       });
@@ -420,6 +417,7 @@ export function useSmsInbox(): UseSmsInboxResult {
   const recordRepayment = useCallback(
     async (smsItem: SmsInboxItem, lendingId: string): Promise<void> => {
       await runInTransaction(async (txDb) => {
+        if (!(await smsInboxRepo.claimPending(smsItem.id, 'credit', txDb))) return;
         // Record payment in payments table
         await paymentsRepo.create(
           {
@@ -430,9 +428,6 @@ export function useSmsInbox(): UseSmsInboxResult {
           },
           txDb
         );
-
-        // Mark SMS item as approved
-        await smsInboxRepo.updateStatus(smsItem.id, 'approved', txDb);
       });
 
       emitDataChange('lendings:changed', { id: lendingId });

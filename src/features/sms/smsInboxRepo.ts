@@ -150,6 +150,7 @@ export class SmsInboxRepository {
 
     const candMerchant = normalizeMerchantForDedup(candidate.merchant);
     for (const row of rows) {
+      if (candidate.referenceNumber && row.sms_id && candidate.referenceNumber !== row.sms_id) continue;
       const rowMerchant = normalizeMerchantForDedup(row.merchant);
       if (!candMerchant || !rowMerchant) {
         return row;
@@ -193,7 +194,7 @@ export class SmsInboxRepository {
       parsed.direction,
       parsed.date,
       status,
-      parsed.body ? parsed.body : null,
+      parsed.body ? '' : null, // inbox scan vs native queue, without persisting SMS text
       parsed.accountLast4 || null,
     ]);
 
@@ -241,9 +242,17 @@ export class SmsInboxRepository {
   /**
    * Updates an item's review status (pending -> approved | rejected | auto_added).
    */
+  async claimPending(id: string, direction: SmsDirection, txDb: SQLiteDBConnection): Promise<boolean> {
+    const result = await txDb.run(
+      "UPDATE sms_inbox SET status = 'approved' WHERE id = ? AND status = 'pending' AND direction = ?;",
+      [id, direction]
+    );
+    return (result.changes?.changes ?? 0) === 1;
+  }
+
   async updateStatus(id: string, status: SmsStatus, txDb?: SQLiteDBConnection): Promise<void> {
     const db = await this.getClient(txDb);
-    await db.run('UPDATE sms_inbox SET status = ? WHERE id = ?;', [status, id]);
+    await db.run('UPDATE sms_inbox SET status = ? WHERE id = ? AND status = \'pending\';', [status, id]);
   }
 
   /**

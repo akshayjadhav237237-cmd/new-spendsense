@@ -638,6 +638,9 @@ export async function scanNativeSmsInbox(
     );
 
     for (const item of valid) {
+      // A body date without a time is parsed as noon. Match the queue using the
+      // actual arrival time while retaining the parsed transaction date for display.
+      const msgTs = receivedTsById.get(item.id) ?? item.date;
       const existing = await deps.smsInboxRepo.findDuplicate(
         {
           id: item.id,
@@ -647,7 +650,7 @@ export async function scanNativeSmsInbox(
           direction: item.direction,
           accountLast4: item.accountLast4,
           merchant: item.merchant,
-          date: item.date,
+          date: msgTs,
           referenceNumber: item.referenceNumber,
           hasRawBody: true,
         },
@@ -659,7 +662,6 @@ export async function scanNativeSmsInbox(
         continue;
       }
 
-      const msgTs = receivedTsById.get(item.id) ?? item.date;
       const canAutoAdd = isAutoAdd && msgTs >= autoAddSinceTs;
       const repayTo =
         canAutoAdd && item.direction === 'credit' ? await openLoans.target(item) : null;

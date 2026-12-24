@@ -142,7 +142,7 @@ export class FallbackSQLiteDBConnection {
       let changes = 1;
       let lastId: number | undefined = undefined;
       if (changesRes.length > 0 && changesRes[0].values.length > 0) {
-        changes = Number(changesRes[0].values[0][0]) || 1;
+        changes = Number(changesRes[0].values[0][0]);
         lastId = Number(changesRes[0].values[0][1]);
       }
       if (!this.inTransaction) {

@@ -81,17 +81,9 @@ export async function runMigrations(
     // Pre-migration auto-backup snapshot before executing schema migration
     await createPreMigrationBackup(db, m.version, m.name);
 
-    let isTxStarted = false;
-    try {
-      const activeRes = await db.isTransactionActive();
-      if (!activeRes.result) {
-        await db.beginTransaction();
-        isTxStarted = true;
-      }
-    } catch {
-      // In case fallback or connection doesn't require beginTransaction
-      isTxStarted = false;
-    }
+    // Never run DDL after an unavailable/failed transaction start.
+    const isTxStarted = !(await db.isTransactionActive()).result;
+    if (isTxStarted) await db.beginTransaction();
 
     try {
       await m.up(db);

@@ -523,6 +523,8 @@ export async function initDatabase(): Promise<DatabaseInitResult> {
   initPromise = (async () => {
     const db = await getConnection();
     await runMigrations(db);
+    // Retain the source marker for cross-source deduplication, never the message.
+    await db.run("UPDATE sms_inbox SET raw_body = '' WHERE raw_body <> '';");
     await seedDatabase(db);
     await saveStoreIfWeb();
 
