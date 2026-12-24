@@ -12,6 +12,7 @@ import {
   Receipt as ReceiptIcon,
 } from '@/ui/icons';
 import { Button, IconButton, ConfirmDialog, toast } from '@/ui';
+import { Money } from '@/ui/Money';
 import { formatINR } from '@/core/format';
 import type { ExpenseWithDetails, Receipt } from '@/db';
 import { readReceiptBlob } from '@/core/files';
@@ -334,7 +335,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
                   {expense?.note || expense?.category_name || 'Receipt'}
                 </h3>
                 <p className="type-footnote text-[var(--text-secondary)] font-tabular truncate">
-                  {expense ? `${formatINR(expense.amount)} · ${expense.payment_mode.toUpperCase()}` : ''}
+                  {expense && <><Money formatted={formatINR(expense.amount)} /> &middot; {expense.payment_mode.toUpperCase()}</>}
                 </p>
               </div>
             </div>

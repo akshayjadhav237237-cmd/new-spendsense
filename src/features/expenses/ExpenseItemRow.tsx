@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { PencilSimple, Trash, Camera, Check, Users } from '@/ui/icons';
 import { CategoryIcon } from '@/ui/CategoryIcon';
 import { RowActionMenu } from '@/ui/RowActionMenu';
+import { usePrivacy } from '@/core/privacy';
 import { Money } from '@/ui/Money';
 import { formatINR, formatIndianTime, spentAmount } from '@/core/format';
 import { hapticImpact } from '@/core/haptics';
@@ -31,6 +32,7 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
   onViewReceipt,
   onSplit,
 }) => {
+  const { isAmountsHidden } = usePrivacy();
   const categoryName = expense.category_name || 'Expense';
   const hasReceipt = Boolean(expense.receipt_count && expense.receipt_count > 0);
   const hasSplit = Boolean(expense.split_count && expense.split_count > 0);
@@ -134,7 +136,7 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
         <span className="flex shrink-0 flex-col items-end pl-2 whitespace-nowrap">
           <span
             className="type-subhead font-semibold font-tabular text-[var(--text-primary)]"
-            aria-label={isShared ? `Your share ${formattedAmount} of ${formattedFull}` : undefined}
+            aria-label={isShared && !isAmountsHidden ? `Your share ${formattedAmount} of ${formattedFull}` : undefined}
           >
             <Money formatted={formattedAmount} prefix="-" />
           </span>

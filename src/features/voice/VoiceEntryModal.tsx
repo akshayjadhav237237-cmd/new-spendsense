@@ -43,8 +43,6 @@ export interface VoiceEntryModalProps {
   onSaveExpense?: (expense: VoiceConfirmationData) => void | Promise<void>;
   /** When several expenses are spoken at once, saves them all. */
   onSaveMany?: (expenses: VoiceConfirmationData[]) => void | Promise<void>;
-  /** Auto-start microphone on open (default: true) */
-  autoStart?: boolean;
   /** Default language for voice recognition (default: 'en-IN') */
   defaultLanguage?: SpeechLanguage;
 }
@@ -54,7 +52,6 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
   onClose,
   onSaveExpense,
   onSaveMany,
-  autoStart = true,
   defaultLanguage = 'en-IN',
 }) => {
   const [selectedLang, setSelectedLang] = useState<SpeechLanguage>(defaultLanguage);
@@ -92,7 +89,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
 
   const voiceUnavailable = !isSupported || isRecognizerUnavailable;
 
-  // Auto-start listening when modal opens (skip if recognizer is unavailable or permission already denied)
+  // Recording requires an explicit tap after the speech-service disclosure.
   useEffect(() => {
     if (isOpen) {
       resetTranscript();
@@ -100,13 +97,6 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
       setManualSubmitted(false);
       setIsBannerDismissed(false);
       setSettingsHint(null);
-
-      if (autoStart && !voiceUnavailable && !isPermissionDenied) {
-        const timer = setTimeout(() => {
-          startListening(selectedLang);
-        }, 200);
-        return () => clearTimeout(timer);
-      }
     } else {
       if (langChangeTimerRef.current) {
         clearTimeout(langChangeTimerRef.current);
@@ -140,7 +130,9 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
   };
 
   const handleLanguageChange = (lang: SpeechLanguage) => {
+    if (lang === selectedLang) return;
     hapticImpact('light');
+    setSettingsHint(null);
     setSelectedLang(lang);
     setLanguage(lang);
     setIsBannerDismissed(false);
@@ -258,14 +250,20 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
       maxHeight="92vh"
     >
       <div className="space-y-4 pb-4">
+        {!voiceUnavailable && (
+          <p className="type-footnote text-[var(--text-primary)]">
+            When you tap the microphone, your device's speech service may send your audio
+            online to transcribe it. Type below to keep your entry on this device.
+          </p>
+        )}
         {/* Language Selection Bar (44px min targets) */}
-        <div className="flex items-center justify-between rounded-[24px] bg-[var(--bg-glass)] p-1.5 border border-[var(--border-hairline)]">
+        <div className="flex flex-wrap items-center justify-between gap-1 rounded-[24px] bg-[var(--bg-glass)] p-1.5 border border-[var(--border-hairline)]">
           <div className="flex items-center gap-1.5 px-2 type-caption font-medium text-[var(--text-secondary)]">
             <Globe size={14} weight="regular" />
             <span>Language:</span>
           </div>
 
-          <div className="w-[216px] shrink-0">
+          <div className="min-w-[216px] flex-1">
             <SegmentedControl
               ariaLabel="Voice language"
               size="sm"

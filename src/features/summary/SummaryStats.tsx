@@ -170,10 +170,10 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
         </div>
         <div className={`mt-2 inline-flex items-center gap-1.5 type-footnote font-medium text-[var(--hero-foreground-soft)]`}>
           {trend.direction === 'up' && (
-            <TrendUp size={16} weight="bold" className="shrink-0" aria-label={`Spending increased: ${trend.label}`} />
+            <TrendUp size={16} weight="bold" className="shrink-0" aria-hidden="true" />
           )}
           {trend.direction === 'down' && (
-            <TrendDown size={16} weight="bold" className="shrink-0" aria-label={`Spending decreased: ${trend.label}`} />
+            <TrendDown size={16} weight="bold" className="shrink-0" aria-hidden="true" />
           )}
           {trend.direction === 'flat' && <Minus size={16} weight="bold" className="shrink-0" />}
           <span className="break-words">

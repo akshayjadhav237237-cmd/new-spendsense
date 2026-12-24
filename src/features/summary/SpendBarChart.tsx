@@ -182,7 +182,7 @@ export const SpendBarChart: React.FC<SpendBarChartProps> = ({
         aria-valuemax={count}
         aria-valuenow={selectedIndex !== null ? selectedIndex + 1 : count}
         aria-valuetext={
-          activeItem
+          isAmountsHidden ? 'Amount hidden' : activeItem
             ? `${activeItem.dateStr}: ${fmt(activeItem.amount)}`
             : `${headerLabel}: ${fmt(totalAmount)}`
         }

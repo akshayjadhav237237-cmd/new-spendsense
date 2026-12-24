@@ -11,6 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { CaretLeft, CaretRight } from '@/ui/icons';
 import { CategoryIcon } from '../../ui';
 import { formatINR, formatIndianDate, formatIndianTime } from '../../core/format';
+import { usePrivacy } from '@/core/privacy';
 import { Money } from '../../ui/Money';
 import type { ExpenseWithDetails } from '../../db/types';
 import { WEEKDAY_LABELS, type HeatmapDay } from './heatmapEngine';
@@ -32,7 +33,7 @@ const LEVEL_CLASS: Record<number, string> = {
   0: 'text-[var(--text-secondary)]',
   1: 'bg-[color-mix(in_oklab,var(--accent)_14%,transparent)] text-[var(--text-primary)]',
   2: 'bg-[color-mix(in_oklab,var(--accent)_30%,transparent)] text-[var(--text-primary)]',
-  3: 'bg-[color-mix(in_oklab,var(--accent)_55%,transparent)] text-[var(--accent-foreground)]',
+  3: 'bg-[color-mix(in_oklab,var(--accent)_68%,transparent)] text-[var(--accent-foreground)]',
   4: 'bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold',
 };
 
@@ -47,6 +48,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
   onSelectExpense,
   className = '',
 }) => {
+  const { isAmountsHidden } = usePrivacy();
   const { year, month, monthName, gridResult, isNextDisabled, goToPreviousMonth, goToNextMonth } =
     useHeatmap({ initialYear, initialMonth, expenses, maxDate });
 
@@ -110,8 +112,8 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       </div>
 
       {/* Calendar */}
-      <div className="mt-3 select-none" role="grid" aria-label={`${monthName} ${year}`}>
-        <div className="grid grid-cols-7 text-center" role="row">
+      <div className="mt-3 -mx-3 select-none overflow-x-auto" role="grid" aria-label={`${monthName} ${year}`}>
+        <div className="grid min-w-[308px] grid-cols-7 text-center" role="row">
           {WEEKDAY_LABELS.map((w) => (
             <div
               key={w.full}
@@ -125,7 +127,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
         </div>
 
         {weeks.map((week, wIdx) => (
-          <div key={`week-${wIdx}`} className="grid grid-cols-7" role="row">
+          <div key={`week-${wIdx}`} className="grid min-w-[308px] grid-cols-7" role="row">
             {week.map((day) => {
               if (!day.isCurrentMonth) {
                 return <div key={day.dateString} role="gridcell" aria-hidden="true" className="h-11" />;
@@ -134,7 +136,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
               const isFutureEmpty = day.isFuture && day.totalSpend === 0;
               const label = `${day.isToday ? 'Today, ' : ''}${formatIndianDate(day.date, 'medium')}: ${
                 day.totalSpend > 0
-                  ? `${money(day.totalSpend)}, ${day.expenseCount} ${day.expenseCount === 1 ? 'expense' : 'expenses'}`
+                  ? `${isAmountsHidden ? 'Amount hidden' : money(day.totalSpend)}, ${day.expenseCount} ${day.expenseCount === 1 ? 'expense' : 'expenses'}`
                   : 'nothing spent'
               }`;
               return (
@@ -229,7 +231,7 @@ export const SpendHeatmap: React.FC<SpendHeatmapProps> = ({
       )}
 
       <p className="sr-only" role="status">
-        {summary.summaryText}
+        {isAmountsHidden ? 'Amounts hidden' : summary.summaryText}
       </p>
     </section>
   );

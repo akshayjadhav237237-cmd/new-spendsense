@@ -336,6 +336,7 @@ export function useVoiceRecognition(
 
   const applyMappedError = useCallback(
     (rawError: unknown, targetLang: SpeechLanguage) => {
+      if (languageRef.current !== targetLang) return;
       // If the online attempt failed with a language error, retry once offline before
       // surfacing the missing speech-pack guidance.
       if (
@@ -349,7 +350,7 @@ export function useVoiceRecognition(
         stopAudioMetering();
         const retry = startRef.current;
         setTimeout(() => {
-          if (isComponentMounted.current) retry(targetLang, { isRetry: true, forceOffline: true });
+          if (isComponentMounted.current && languageRef.current === targetLang) retry(targetLang, { isRetry: true, forceOffline: true });
         }, 150);
         return;
       }
@@ -368,7 +369,7 @@ export function useVoiceRecognition(
         stopAudioMetering();
         const retry = startRef.current;
         setTimeout(() => {
-          if (isComponentMounted.current) retry(targetLang, { isRetry: true });
+          if (isComponentMounted.current && languageRef.current === targetLang) retry(targetLang, { isRetry: true });
         }, 600);
         return;
       }
@@ -648,6 +649,8 @@ export function useVoiceRecognition(
 
   const setLanguage = useCallback((lang: SpeechLanguage) => {
     languageRef.current = lang;
+    setError(null);
+    setIsSpeechPackMissing(false);
     setLanguageState(lang);
   }, []);
 

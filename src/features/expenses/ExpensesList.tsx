@@ -334,7 +334,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
 
   const monthLabel = formatMonthYear(selectedMonthDate);
   const chipBase =
-    'relative min-h-[44px] shrink-0 flex items-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-full';
+    'relative min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-full';
   const chipInner = (selected: boolean) =>
     `inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 type-footnote font-medium whitespace-nowrap transition-colors ${
       selected
@@ -347,7 +347,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
       {/* Sticky glass header: month, actions, search, category filters */}
       <div className="glass-strong sticky top-0 z-20 -mt-px space-y-2 overflow-hidden rounded-b-[28px] border-t-0 px-4 pb-2 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]">
         <div className="flex items-center justify-between">
-          <div className="flex items-center">
+          <div className="flex min-w-0 items-center">
             <IconButton
               aria-label="Previous month"
               variant="ghost"
@@ -358,7 +358,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               <CaretLeft size={16} weight="regular" />
             </IconButton>
 
-            <span className="select-none whitespace-nowrap type-subhead font-semibold text-[var(--text-primary)]">
+            <span className="select-none truncate type-subhead font-semibold text-[var(--text-primary)]">
               {monthLabel}
             </span>
 
@@ -378,7 +378,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             </IconButton>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             {isSelectMode ? (
               <>
                 <Button
@@ -650,7 +650,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             <span>
               Are you sure you want to delete{' '}
               <strong>{expenseToDelete.note || expenseToDelete.category_name}</strong> of{' '}
-              <strong className="text-[var(--semantic-expense)]">{formatINR(expenseToDelete.amount)}</strong>?
+              <strong className="text-[var(--semantic-expense)]"><Money formatted={formatINR(expenseToDelete.amount)} /></strong>?
             </span>
           ) : undefined
         }

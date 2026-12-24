@@ -10,8 +10,6 @@
  * f) Settings: profile name, currency token (₹), monthly budget, recurring auto-add idempotency, backup export/import validation, clear all data confirm dialog.
  */
 
-import fs from 'fs';
-import path from 'path';
 import { initDatabase, getDb, runInTransaction } from '../src/db/connection';
 import { accountsRepo } from '../src/db/repositories/accounts';
 import { categoriesRepo } from '../src/db/repositories/categories';
@@ -23,8 +21,6 @@ import { goalsRepo } from '../src/db/repositories/goals';
 import { recurringRepo } from '../src/db/repositories/recurring';
 import { settingsRepo } from '../src/db/repositories/settings';
 import { chatRepo } from '../src/db/repositories/chat';
-import * as fs from 'fs';
-import * as path from 'path';
 import {
   validateExpenseAmount,
   validateExpenseNote,
@@ -61,6 +57,49 @@ function record(section: string, name: string, passed: boolean, details: string)
   console.log(`       Details: ${details}\n`);
 }
 
+import { preview } from 'vite';
+import { chromium } from 'playwright';
+import { isToday, isYesterday, formatIndianDate } from '../src/core/format/date';
+
+async function checkHomeAndChat() {
+  const server = await preview({ build: { outDir: process.env.SS_PREVIEW_DIR ?? 'dist' }, preview: { host: 'localhost', port: 4197, strictPort: true } });
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
+    page.setDefaultTimeout(8000);
+    await page.addInitScript(() => {
+      localStorage.spendsense_onboarding_dismissed = 'true';
+      localStorage.spendsense_has_onboarded = 'true';
+      (window as any).__name = (fn: unknown) => fn;
+    });
+    await page.goto('http://localhost:4197');
+    const streak = page.getByTestId('home-streak');
+    await streak.locator('svg').waitFor();
+    const hasStreakFlame = /^Streak: \d+$/.test(await streak.getAttribute('aria-label') ?? '');
+    const hasNoGreeting = !/good (morning|evening|afternoon|night)/i.test(await page.locator('header').first().innerText());
+    await page.locator('#nav-tab-chat').click();
+    const input = page.getByLabel('Ask about your spending');
+    const answer = page.getByLabel('Message from SpendSense');
+    const typing = page.getByLabel('Typing', { exact: true });
+    const starter = page.getByRole('log').getByRole('button').first();
+    await starter.waitFor();
+    const started = Date.now();
+    await starter.click();
+    await typing.waitFor();
+    const enabledWhileTyping = await input.isEnabled();
+    await answer.first().waitFor();
+    await typing.waitFor({ state: 'hidden' });
+    const hasTypingTiming = Date.now() - started >= 300 && enabledWhileTyping;
+    await input.fill('How much did I spend on food?');
+    await input.press('Enter');
+    await answer.nth(1).waitFor();
+    return { hasNoGreeting, hasStreakFlame, hasTypingTiming };
+  } finally {
+    await browser.close();
+    server.httpServer.close();
+  }
+}
+
 async function runQ4FeatureE2E() {
   console.log('================================================================');
   console.log('SPENDSENSE v2 — Q-4 FEATURE E2E SPECIFICATION SUITE (WAVE 1)');
@@ -75,18 +114,12 @@ async function runQ4FeatureE2E() {
   // ===========================================================================
   console.log('--- RUNNING SECTION a: HOME SCREEN ---');
 
+  let hasTypingTiming = false;
   // a1: Minimal HomeHeader without removed diurnal greeting & with streak flame counter
   try {
-    const headerSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'src/features/home/HomeHeader.tsx'),
-      'utf-8'
-    );
-    const hasNoGreeting =
-      !headerSrc.includes('getTimeGreeting') &&
-      !headerSrc.includes('Good morning') &&
-      !headerSrc.includes('Good evening');
-    const hasStreakFlame = headerSrc.includes('Flame') && headerSrc.includes('streak');
-
+    const result = await checkHomeAndChat();
+    const { hasNoGreeting, hasStreakFlame } = result;
+    hasTypingTiming = result.hasTypingTiming;
     const passed = hasNoGreeting && hasStreakFlame;
 
     record(
@@ -265,27 +298,22 @@ async function runQ4FeatureE2E() {
   // b4: Sticky headers for Today / Yesterday / Date
   try {
     const nowTs = Date.now();
-    const yesterdayTs = nowTs - 24 * 3600000;
-    const pastTs = new Date(2026, 9, 15).getTime(); // Oct 15, 2026
+    const yesterday = new Date(nowTs);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayTs = yesterday.getTime();
+    const past = new Date(nowTs);
+    past.setDate(past.getDate() - 10);
+    const pastTs = past.getTime();
 
     function getHeaderLabel(timestamp: number): string {
-      const d = new Date(timestamp);
-      const today = new Date();
-      const isToday = d.toDateString() === today.toDateString();
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
-      const isYesterday = d.toDateString() === yesterday.toDateString();
-
-      if (isToday) return 'Today';
-      if (isYesterday) return 'Yesterday';
-      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      return isToday(timestamp) ? 'Today' : isYesterday(timestamp) ? 'Yesterday' : formatIndianDate(timestamp, 'medium');
     }
 
     const todayLabel = getHeaderLabel(nowTs);
     const yesterdayLabel = getHeaderLabel(yesterdayTs);
     const pastLabel = getHeaderLabel(pastTs);
 
-    const passed = todayLabel === 'Today' && yesterdayLabel === 'Yesterday' && pastLabel.includes('2026');
+    const passed = todayLabel === 'Today' && yesterdayLabel === 'Yesterday' && pastLabel.includes(String(past.getFullYear()));
     record(
       'Expenses',
       'Sticky headers date labels (Today / Yesterday / Formatted date)',
@@ -744,11 +772,6 @@ async function runQ4FeatureE2E() {
     // 1. Response generation for top expense
     const topExpResponse = await processUserQuery("What's my biggest expense?");
     const hasResponse = Boolean(topExpResponse && topExpResponse.length > 20);
-
-    // 2. Typing indicator delay specification check:
-    // ChatScreen shows the typing dots for a short minimum so answers don't flash in
-    const chatScreenCode = fs.readFileSync(path.resolve(process.cwd(), 'src/features/chat/ChatScreen.tsx'), 'utf-8');
-    const hasTypingTiming = chatScreenCode.includes('remainingDelay');
 
     // 3. Clear chat dialog & database wipe
     await chatRepo.addMessage('user', 'Test query to clear');

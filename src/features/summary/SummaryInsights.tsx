@@ -10,6 +10,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { TrendDown, TrendUp, Minus, ChartPieSlice } from '@/ui/icons';
 import { useExpenses } from '../../core/data';
 import { formatINR } from '../../core/format/currency';
+import { usePrivacy } from '../../core/privacy';
 import { Money } from '../../ui/Money';
 import { getPeriodDateRange } from './dateUtils';
 import type { SummaryPeriod } from './types';
@@ -39,6 +40,7 @@ const Donut: React.FC<{
   active: string | null;
   onPick: (id: string | null) => void;
 }> = ({ slices, total, active, onPick }) => {
+  const { isAmountsHidden } = usePrivacy();
   const prefersReducedMotion = useReducedMotion();
   const size = 180;
   const stroke = 20;
@@ -104,7 +106,7 @@ const Donut: React.FC<{
         <button
           type="button"
           onClick={() => onPick(null)}
-          aria-label={`Showing ${activeSlice.name}, ${formatINR(activeSlice.amount, { showDecimals: false })}, ${activeSlice.pct}%. Tap to show total.`}
+          aria-label={`Showing ${activeSlice.name}, ${isAmountsHidden ? 'Amount hidden' : formatINR(activeSlice.amount, { showDecimals: false })}, ${activeSlice.pct}%. Tap to show total.`}
           className="absolute inset-[28px] flex flex-col items-center justify-center rounded-full px-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <span className="type-caption text-[var(--text-secondary)] leading-tight break-words max-w-full">

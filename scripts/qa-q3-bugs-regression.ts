@@ -20,7 +20,6 @@ import fs from 'fs';
 import path from 'path';
 import { preview, PreviewServer } from 'vite';
 import { chromium } from 'playwright';
-import { resolveChromeExecutablePath } from './stage1/browserHarness';
 import { initDatabase, getDb } from '../src/db/connection';
 import { lendingsRepo } from '../src/db/repositories/lendings';
 import { paymentsRepo } from '../src/db/repositories/payments';
@@ -194,7 +193,6 @@ async function runQ3BugRegression() {
   // last row/button is not covered by safe area or BottomNav.
   // ===========================================================================
   try {
-    const CHROME_PATH = resolveChromeExecutablePath();
     const PORT = 4184;
     let server: PreviewServer | null = null;
     let browser: any = null;
@@ -202,9 +200,9 @@ async function runQ3BugRegression() {
     const testedPairs: string[] = [];
 
     try {
-      server = await preview({ preview: { port: PORT, host: 'localhost', strictPort: true } });
+      server = await preview({ build: { outDir: process.env.SS_PREVIEW_DIR ?? 'dist' }, preview: { port: PORT, host: 'localhost', strictPort: true } });
       browser = await chromium.launch({
-        ...(CHROME_PATH ? { executablePath: CHROME_PATH } : {}),
+        channel: 'chrome',
         headless: true,
         args: ['--no-sandbox', '--disable-setuid-sandbox'],
       });
@@ -218,6 +216,15 @@ async function runQ3BugRegression() {
         });
         await context.addInitScript((m: string) => {
           (window as any).__name = (window as any).__name || function (fn: any) { return fn; };
+          (window as any).startCount = 0;
+          (window as any).SpeechRecognition = class {
+            start() {
+              (window as any).startCount++;
+              (this as any).onerror({ error: 'language-unavailable' });
+            }
+            abort() {}
+            stop() {}
+          };
           localStorage.setItem('spendsense_onboarding_dismissed', 'true');
           localStorage.setItem('spendsense_has_onboarded', 'true');
           localStorage.setItem('spendsense_appearance', m);
@@ -225,6 +232,7 @@ async function runQ3BugRegression() {
         }, mode);
 
         const page = await context.newPage();
+        page.setDefaultTimeout(8000);
         await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load' });
         await page.waitForSelector('#root', { timeout: 15000 });
         await new Promise((r) => setTimeout(r, 900));
@@ -336,6 +344,50 @@ async function runQ3BugRegression() {
         await page.locator('[data-testid="borrower-profile-btn"]').first().click();
         await verifyOpenSheetStacking('borrower-actions');
 
+        await page.locator('#nav-tab-summary').click();
+        const day = page.locator('[role="gridcell"][aria-label*="expense"]').first();
+        await day.waitFor();
+        // A single nonzero day has intensity 3. Composite its actual computed
+        // colors on the lightest / darkest surface the theme can supply.
+        const colors = await day.locator('span').first().evaluate((el: HTMLElement, theme: string) => {
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          const paint = (color: string) => {
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 1, 1);
+            return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3);
+          };
+          paint(theme === 'light' ? 'white' : 'black');
+          const bg = paint(getComputedStyle(el).backgroundColor);
+          const fg = paint(getComputedStyle(el).color);
+          return { fg, bg };
+        }, mode);
+        const levels = [colors.fg, colors.bg].map(([r,g,b]) => calculateLuminance(r,g,b));
+        const contrast = (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
+        if (contrast < 4.5) failures.push(mode + ' calendar contrast ' + contrast);
+        await page.locator('#nav-tab-home').click();
+        await page.getByLabel('Hide amounts', { exact: true }).click();
+        await page.getByLabel('Show amounts', { exact: true }).waitFor();
+        await page.locator('#nav-tab-summary').click();
+        await day.waitFor();
+        const summary = page.locator('section[aria-label^="Spending calendar"] [role="status"]');
+        if (await summary.textContent() !== 'Amounts hidden') failures.push('Calendar status exposed amount');
+        if (!(await day.getAttribute('aria-label')).includes('Amount hidden')) failures.push('Calendar exposed amount');
+        await page.locator('#nav-tab-expenses').click();
+        await page.locator('[aria-label^="Amount hidden"]').first().waitFor();
+        if (await page.locator('[aria-label^="Your share"]').count()) failures.push('Split exposes amount');
+        await page.setViewportSize({ width: 320, height: 568 });
+        const add = page.getByLabel('Add', { exact: true }).first();
+        const rect = await add.boundingBox();
+        if (!rect || rect.x + rect.width > 320 || rect.width < 44) failures.push('Add clipped');
+        await add.click();
+        await page.getByText('Voice entry', { exact: true }).first().click();
+        await page.getByText(/send your audio/).waitFor();
+        await page.waitForTimeout(350);
+        if (await page.evaluate(() => (window as any).startCount)) failures.push('Automatic microphone start');
+        await page.getByLabel('Start voice expense input').click();
+        await page.getByText(/Speech pack needed/).waitFor();
+        await page.getByText(/\(Hindi\)/).first().click();
+        await page.getByText(/Speech pack needed/).waitFor({ state: 'hidden' });
         await context.close();
       }
     } finally {
@@ -759,7 +811,7 @@ async function runQ3BugRegression() {
           const content = fs.readFileSync(full, 'utf-8');
           const importMatches = content.matchAll(/from\s+['"]([^'"]+)['"]/g);
           for (const m of importMatches) {
-            const imp = m[1];
+            const imp = m[1].split('?')[0];
             if (imp.startsWith('./') || imp.startsWith('../')) {
               const resolved = path.resolve(dir, imp);
               const exists =
@@ -834,7 +886,7 @@ async function runQ3BugRegression() {
   console.log(`Passed: ${totalPassed} / ${results.length}`);
 
   if (totalPassed === results.length) {
-    console.log('\n>>> ALL 12 HISTORICAL BUGS VERIFIED (100% PASS RATE) <<<\n');
+    console.log('\n>>> ALL EXECUTED HISTORICAL CHECKS VERIFIED <<<\n');
     process.exit(0);
   } else {
     console.error(`\n>>> FAILED: ${results.length - totalPassed} BUG CHECKS DID NOT PASS <<<\n`);
