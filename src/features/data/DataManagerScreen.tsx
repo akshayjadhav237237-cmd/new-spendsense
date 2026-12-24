@@ -33,7 +33,9 @@ import { SegmentedControl } from '@/ui/SegmentedControl';
 import { useSettings } from '@/core/data/useSettings';
 import { toast } from '@/ui/useToast';
 import { formatDateTime, formatIndianDate } from '@/core/format/date';
-import { formatINR } from '@/core/format/currency';
+import { Money } from '@/ui/Money';
+import { assertBackupSize } from './backupLimits';
+import { hasPro, openPro } from '../pro/Pro';
 import { checkFreeStorage } from '@/core/files';
 import { cn } from '@/ui/utils';
 import {
@@ -200,6 +202,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
   const openRestorePreviewFromJson = async (text: string, sourceLabel: string) => {
     let parsed: unknown;
     try {
+      assertBackupSize(text.length);
       parsed = JSON.parse(text);
     } catch {
       toast.error("That file isn't a SpendSense backup.");
@@ -488,6 +491,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     if (!file) return;
 
     try {
+      assertBackupSize(file.size);
       const text = await file.text();
       await openRestorePreviewFromJson(text, file.name);
     } catch {
@@ -717,7 +721,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                       Automatic backups
                     </h3>
                     <p className="type-caption text-[var(--text-secondary)]">
-                      Keeps your last 5 automatic backups.
+                      Pro keeps your last 5 automatic backups on app launch.
                     </p>
                   </div>
                   <SegmentedControl
@@ -728,6 +732,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                     ]}
                     value={autoBackupFrequency}
                     onChange={(val) => {
+                      if (val !== 'off' && !hasPro()) { openPro(); return; }
                       void handleFrequencyChange(val as AutoBackupFrequency);
                     }}
                   />
@@ -736,7 +741,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                     size="sm"
                     leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
                     isLoading={isRunningAutoBackup}
-                    onClick={handleRunAutoBackupNow}
+                    onClick={() => hasPro() ? void handleRunAutoBackupNow() : openPro()}
                     className="min-h-[44px] w-full"
                   >
                     Run automatic backup now
@@ -1079,19 +1084,19 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Expenses</span>
                   <span className="font-semibold font-tabular text-[var(--text-primary)]">
-                    {formatINR(previewSummary.reconciliation.totalExpensesAmount)}
+                    <Money amount={previewSummary.reconciliation.totalExpensesAmount} />
                   </span>
                 </div>
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Lent</span>
                   <span className="font-semibold font-tabular text-[var(--text-primary)]">
-                    {formatINR(previewSummary.reconciliation.totalLendingsPrincipal)}
+                    <Money amount={previewSummary.reconciliation.totalLendingsPrincipal} />
                   </span>
                 </div>
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Paid back</span>
                   <span className="font-semibold font-tabular text-[var(--text-primary)]">
-                    {formatINR(previewSummary.reconciliation.totalPaymentsAmount)}
+                    <Money amount={previewSummary.reconciliation.totalPaymentsAmount} />
                   </span>
                 </div>
               </div>

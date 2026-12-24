@@ -1,3 +1,4 @@
+import { openPro, hasPro } from '../pro/Pro';
 /**
  * SpendSense v2 - BorrowerStatementModal Component
  * Full-featured statement preview sheet with zoom/scroll, PNG/PDF format toggle,
@@ -165,6 +166,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
 
   // Actions
   const handleShare = async () => {
+    if (activeFormat === 'pdf' && !hasPro()) { openPro(); return; }
     try {
       setIsSharing(true);
       await share();
@@ -174,6 +176,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
   };
 
   const handleSave = async () => {
+    if (activeFormat === 'pdf' && !hasPro()) { openPro(); return; }
     try {
       setIsSaving(true);
       await saveToDownloads();
@@ -234,7 +237,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             size="sm"
             variant="glass"
             value={activeFormat}
-            onChange={setActiveFormat}
+            onChange={value => value === 'pdf' && !hasPro() ? openPro() : setActiveFormat(value)}
             className="flex-1 min-w-[220px]"
             options={[
               {

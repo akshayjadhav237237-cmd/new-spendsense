@@ -112,6 +112,7 @@ public class MainActivity extends BridgeActivity {
         // Initially default to light mode to match first-launch app default
         updateSystemBars(false);
 
+        registerPlugin(com.spendsense.app.plugins.StorePlugin.class);
         registerPlugin(SmsReaderPlugin.class);
         registerPlugin(SmsSenderPlugin.class);
         registerPlugin(OcrScannerPlugin.class);

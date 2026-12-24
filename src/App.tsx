@@ -1,3 +1,4 @@
+import { ProSheet, hasPro } from './features/pro/Pro';
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { ThemeProvider } from './theme';
@@ -130,7 +131,7 @@ const AppContent: React.FC = () => {
         const backupTimer = window.setTimeout(() => {
           if (!mounted) return;
           import('./features/data/backupsEngine')
-            .then(({ runAutoBackup }) => runAutoBackup())
+            .then(({ runAutoBackup }) => hasPro() ? runAutoBackup() : null)
             .catch(() => {
               void logWarn('APP', '[SpendSense] Auto backup error:', { where: 'App.AppContent' });
             });
@@ -200,6 +201,7 @@ const AppContent: React.FC = () => {
 
       {/* Global Toast Container */}
       <ToastContainer />
+      <ProSheet />
 
       {/* DEV-only: Floating seed button for local testing */}
       {import.meta.env.DEV && DevSeedButton && (

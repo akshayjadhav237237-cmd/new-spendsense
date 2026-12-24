@@ -1,3 +1,5 @@
+import PrivacyPolicy from './PrivacyPolicy';
+import { openPro } from '../pro/Pro';
 /**
  * SpendSense - Full-Screen Settings Page
  * Single vertical scroll container (no drag-to-dismiss gesture interfering with scroll),
@@ -380,6 +382,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           data-settings-scroll="true"
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 pt-4 pb-[max(2rem,calc(var(--ss-inset-bottom,0px)+1.5rem))] space-y-5"
         >
+          <button type="button" className="glass-flat w-full min-h-[48px] rounded-2xl type-subhead" onClick={openPro}>SpendSense Pro</button>
+          <PrivacyPolicy />
           {/* 1. Profile */}
           <GroupedList title="Profile">
             <div className="p-3.5 space-y-3">

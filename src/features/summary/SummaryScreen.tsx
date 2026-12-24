@@ -1,3 +1,4 @@
+import { openPro, usePro } from '../pro/Pro';
 /**
  * SpendSense v2.2.0 - SummaryScreen (Design Reset)
  * 
@@ -47,6 +48,7 @@ export interface SummaryScreenProps {
 }
 
 export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
+  const pro = usePro();
   useErrorInjection('summary');
   const [period, setPeriod] = useState<SummaryPeriod>('this-month');
   const [isSubscriptionsOpen, setIsSubscriptionsOpen] = useState(false);
@@ -77,10 +79,10 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = () => {
       {/* Main Scrollable Content (staged progressive hydration across frames) */}
       <div className="flex-1 px-4 py-5 space-y-4 pb-4 ss-screen-pad">
         <SummaryStats period={period} onPeriodChange={setPeriod} />
-        <SummaryInsights period={period} />
+        {pro ? <SummaryInsights period={period} /> : <button className="glass-flat rounded-2xl min-h-[48px] w-full type-subhead" onClick={openPro}>Advanced insights - SpendSense Pro</button>}
         {hydrationStage >= 1 && (
           <Suspense fallback={null}>
-            <LazySummaryGraphs period={period} />
+            {pro && <LazySummaryGraphs period={period} />}
             <LazyGoalsSection />
           </Suspense>
         )}

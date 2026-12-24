@@ -1,3 +1,4 @@
+import { useReviewMilestone } from '../pro/Pro';
 import React, { useMemo, useCallback } from 'react';
 import { Gear, Eye, EyeSlash, Flame } from '../../ui/icons';
 import { useSettings } from '../../core/data/useSettings';
@@ -34,6 +35,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenThemeSettings, cla
 
   const currentStreak = useMemo(() => calculateStreak(expenses, lendings), [expenses, lendings]);
 
+  useReviewMilestone(currentStreak);
   return (
     <header
       className={cn(
