@@ -1,3 +1,4 @@
+import { shareCredit } from '../../core/shareCredit';
 /**
  * SpendSense v2 - Statement Generator Engine
  * Crisp 2x on-device HTML Canvas statement renderer, pure offline PDF generator,
@@ -1019,7 +1020,7 @@ export async function shareStatement(
 
         await sharePlugin.share({
           title,
-          text: text || title,
+          text: (text || title) + shareCredit,
           files: [fileUri],
           dialogTitle: title,
         });
@@ -1043,7 +1044,7 @@ export async function shareStatement(
         if (navigatorShare.canShare({ files: [file] })) {
           await navigatorShare.share({
             title,
-            text: text || title,
+            text: (text || title) + shareCredit,
             files: [file],
           });
           return true;
@@ -1067,7 +1068,7 @@ export async function shareStatement(
         if (navigatorShare.canShare({ files: [file] })) {
           await navigatorShare.share({
             title,
-            text: text || title,
+            text: (text || title) + shareCredit,
             files: [file],
           });
           return true;
@@ -1214,13 +1215,13 @@ export async function shareStatementFiles(
           )
         );
       }
-      await sharePlugin.share({ title, text, files: uris, dialogTitle: title });
+      await sharePlugin.share({ title, text: text + shareCredit, files: uris, dialogTitle: title });
       return true;
     }
     if (navigatorShare && typeof File !== 'undefined') {
       const list = files.map((f) => new File([f.blob], sanitizeStatementFilename(f.filename), { type: mimeType }));
       if (!navigatorShare.canShare || navigatorShare.canShare({ files: list })) {
-        await navigatorShare.share({ title, text, files: list });
+        await navigatorShare.share({ title, text: text + shareCredit, files: list });
         return true;
       }
     }

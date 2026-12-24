@@ -1,3 +1,5 @@
+import { shareCredit } from '../../core/shareCredit';
+import { Share } from '@capacitor/share';
 /**
  * SpendSense v2 - SplitBillSheet Component
  * BottomSheet triggered from an expense row ("Split with friends").
@@ -668,6 +670,17 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                 );
               })}
             </div>
+
+            {calculation.isValid && friendsCount > 0 && (
+              <Button variant="outline" className="min-h-[44px] w-full" onClick={async () => {
+                const text = calculation.shares.map(s => s.name + ': ' + formatINR(s.amount, { showDecimals: true })).join('\n');
+                try {
+                  await Share.share({ title: 'Bill split', text: text + shareCredit });
+                } catch {
+                  toast.info('Split not shared');
+                }
+              }}>Share breakdown</Button>
+            )}
 
             {/* Validation alert message if invalid */}
             {!calculation.isValid && calculation.validationMessage && (

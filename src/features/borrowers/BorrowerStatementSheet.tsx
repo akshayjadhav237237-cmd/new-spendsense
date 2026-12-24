@@ -1,3 +1,4 @@
+import { shareCredit } from '../../core/shareCredit';
 /**
  * SpendSense v2 - BorrowerStatementSheet
  * Formatted statement view showing account summary, itemized transactions ledger,
@@ -73,7 +74,7 @@ export const BorrowerStatementSheet: React.FC<BorrowerStatementSheetProps> = ({
       setIsSharing(true);
       const result = await sendWhatsAppMessage({
         phone: borrower.phone,
-        message: text,
+        message: text + shareCredit,
         successToast: `Opening WhatsApp for ${borrower.name}...`,
         fallbackToast: "WhatsApp isn't installed, so the statement was copied",
         noPhoneToast: 'Copied',
