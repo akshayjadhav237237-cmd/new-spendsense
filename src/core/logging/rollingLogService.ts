@@ -168,6 +168,11 @@ async function getLogFileSize(fileName: string): Promise<number> {
  * Formats a log entry into a standardized raw log string with redaction.
  */
 export function formatLogEntry(entry: LogEntry): string {
+  // Native errors can echo arbitrary messages, recognised text or SQL values.
+  // Keep the source and time for diagnosis without persisting plugin payloads.
+  if (entry.source.startsWith('PLUGIN_')) {
+    return `[${entry.timestamp}] [${entry.level}] [${entry.source}] [DETAILS OMITTED]\n----------------------------------------\n`;
+  }
   const cleanMessage = redactPii(entry.message);
   const cleanStack = entry.stack ? redactPii(entry.stack) : '';
   const cleanContext = entry.context ? JSON.stringify(sanitizeContext(entry.context)) : '';
@@ -452,7 +457,14 @@ export async function compileExportLogs(): Promise<string> {
 
       if (content.trim()) {
         compiled += `\n>>> LOG FILE: ${fileName} <<<\n`;
-        compiled += content;
+        // Existing installations may have old, unredacted messages. Share only
+        // event metadata and recognised redaction markers, never free-form text.
+        for (const line of content.split('\n')) {
+          const event = line.match(/^\[\d{4}-\d{2}-\d{2}T[0-9:.]+Z\] \[(?:ERROR|WARN|INFO)\] \[(?:APP|ERROR_BOUNDARY|JS_UNHANDLED(?:_REJECTION)?|NATIVE_UNCAUGHT|PLUGIN_(?:OCR|SMS|VOICE|QUICKADD))\]/);
+          if (event) compiled += event[0] + '\n';
+          const markers = line.match(/\[(?:AMOUNT|ACCT|NAME|PHONE|SMS TEXT|EMAIL) REDACTED\]/g);
+          if (markers) compiled += markers.join(' ') + '\n';
+        }
         totalEntries++;
       }
     }

@@ -64,8 +64,16 @@ async function runTests() {
   assert(summary.totalBytes > 0, `Recorded bytes: ${summary.totalBytes}`);
   assert(summary.fileCount > 0, `Recorded files: ${summary.fileCount}`);
 
+  const privateDetail = 'Merchant Ada at Oak Street';
+  const sensitive = formatLogEntry({
+    timestamp: new Date().toISOString(), source: 'PLUGIN_SMS', level: 'ERROR',
+    message: privateDetail, stack: privateDetail, context: { sender: privateDetail },
+  });
+  assert(!sensitive.includes(privateDetail), 'SMS details excluded before saving');
+  await logError('APP', privateDetail);
   // Test 3: Compile export logs
   const compiled = await compileExportLogs();
+  assert(!compiled.includes(privateDetail), 'Free text omitted from diagnostic export');
   assert(compiled.includes('SpendSense Diagnostic & Crash Logs'), 'Compiled export has standard header');
   assert(compiled.includes('ERROR_BOUNDARY'), 'Compiled export contains ERROR_BOUNDARY log');
   assert(compiled.includes('PLUGIN_OCR'), 'Compiled export contains PLUGIN_OCR log');
@@ -94,7 +102,7 @@ async function runTests() {
   const filler = 'X'.repeat(40 * 1024);
   for (let i = 0; i < 16; i++) {
     // ~640 KB total across 16 writes -> wraps app_log_1 -> app_log_2 -> app_log_3 -> app_log_1
-    await logError('PLUGIN_SMS', new Error(`WrapChunk ${i}: Rs. 99,432 debited`), {
+    await logError('APP', new Error(`WrapChunk ${i}: Rs. 99,432 debited`), {
       borrowerName: 'Rohan Sharma',
       phone: '+91 98201 44556',
       smsText: 'A/c XX4412 debited INR 4500.50 at Swiggy',
