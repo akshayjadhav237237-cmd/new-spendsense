@@ -4,6 +4,7 @@ import { CategoryIcon } from '@/ui/CategoryIcon';
 import { RowActionMenu } from '@/ui/RowActionMenu';
 import { Money } from '@/ui/Money';
 import { formatINR, formatIndianTime, spentAmount } from '@/core/format';
+import { useMoneyText } from '@/core/privacy';
 import { hapticImpact } from '@/core/haptics';
 import type { ExpenseWithDetails } from '@/db';
 
@@ -37,6 +38,7 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
   const formattedTime = useMemo(() => formatIndianTime(expense.date), [expense.date]);
   const myAmount = spentAmount(expense);
   const isShared = myAmount !== Number(expense.amount);
+  const money = useMoneyText();
   const formattedAmount = useMemo(
     () => formatINR(myAmount, { showDecimals: !Number.isInteger(myAmount) }),
     [myAmount]
@@ -124,7 +126,7 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
           <div className="min-w-0 flex-1">
             <p className="truncate type-subhead font-medium text-[var(--text-primary)]">{rowTitle}</p>
             <div className="flex min-w-0 items-center gap-1.5 overflow-hidden type-caption text-[var(--text-tertiary)]">
-              <span className="shrink-0 whitespace-nowrap font-tabular">{subtitle}</span>
+              <span className="min-w-0 truncate font-tabular">{subtitle}</span>
               {hasReceipt && <Camera size={12} weight="regular" className="shrink-0" aria-label="Has receipt" />}
               {hasSplit && <Users size={12} weight="regular" className="shrink-0 text-[var(--accent)]" aria-label="Split expense" />}
             </div>
@@ -134,7 +136,14 @@ export const ExpenseItemRow: React.FC<ExpenseItemRowProps> = React.memo(({
         <span className="flex shrink-0 flex-col items-end pl-2 whitespace-nowrap">
           <span
             className="type-subhead font-semibold font-tabular text-[var(--text-primary)]"
-            aria-label={isShared ? `Your share ${formattedAmount} of ${formattedFull}` : undefined}
+            aria-label={
+              isShared
+                ? `Your share ${money(myAmount, { showDecimals: !Number.isInteger(myAmount) })} of ${money(
+                    Number(expense.amount),
+                    { showDecimals: !Number.isInteger(Number(expense.amount)) }
+                  )}`
+                : undefined
+            }
           >
             <Money formatted={formattedAmount} prefix="-" />
           </span>

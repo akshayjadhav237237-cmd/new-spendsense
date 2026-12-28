@@ -56,6 +56,9 @@ import { BudgetsSettingsSection } from '../budgets';
 import { LearnedRulesSheet } from '../categorize';
 import { useErrorInjection } from '../../core/test/errorInjection';
 import { exportLogs } from '../../core/logging';
+import { formatSignedBalance } from './walletBalance';
+import { takeSettingsFocus } from './settingsFocus';
+import { PrivacyPolicySheet } from './PrivacyPolicySheet';
 import type { Account, CreateAccountInput, UpdateAccountInput } from '../../db';
 
 const CURRENCY_OPTIONS = [
@@ -98,12 +101,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   const [name, setName] = useState<string>('');
   const [currency, setCurrency] = useState<string>('₹');
-  const [budget, setBudget] = useState<string>('30000');
+  const [budget, setBudget] = useState<string>('');
   const [budgetError, setBudgetError] = useState<string | undefined>(undefined);
   // Settings apply on their own: no Save buttons, no toasts. A field says "Saved" for a moment.
   const [savedField, setSavedField] = useState<'name' | 'budget' | null>(null);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const storedRef = useRef<{ name: string; budget: string }>({ name: '', budget: '30000' });
+  const storedRef = useRef<{ name: string; budget: string }>({ name: '', budget: '' });
 
   const [isDataManagerOpen, setIsDataManagerOpen] = useState<boolean>(false);
   const [isAccountSheetOpen, setIsAccountSheetOpen] = useState<boolean>(false);
@@ -120,7 +123,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [isRemindersSheetOpen, setIsRemindersSheetOpen] = useState<boolean>(false);
   const [isReminderLogOpen, setIsReminderLogOpen] = useState<boolean>(false);
   const [isExportingLogs, setIsExportingLogs] = useState<boolean>(false);
-  const [isAdvancedOpen, setIsAdvancedOpen] = useState<boolean>(false);
+  const [isPrivacyPolicyOpen, setIsPrivacyPolicyOpen] = useState<boolean>(false);
+  const [focusTarget] = useState(takeSettingsFocus);
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState<boolean>(focusTarget === 'budget');
+  const budgetRowRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -138,6 +144,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onBack]);
 
+  // Opened from Home's "Set a budget": go straight to the field.
+  useEffect(() => {
+    if (focusTarget !== 'budget') return;
+    const row = budgetRowRef.current;
+    row?.scrollIntoView?.({ block: 'center' });
+    row?.querySelector('input')?.focus({ preventScroll: true });
+  }, [focusTarget]);
+
   const triggerHaptic = (duration = 10) => {
     if (typeof window !== 'undefined' && 'vibrate' in navigator) {
       try {
@@ -153,7 +167,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   useEffect(() => {
     const storedName = getSetting('user_name', '') || '';
     const storedCurrency = getSetting('currency_symbol', '₹') || '₹';
-    const storedBudget = getSetting('monthly_budget', '30000') || '30000';
+    const storedBudget = getSetting('monthly_budget') || getSetting('budget') || '';
     storedRef.current = { name: storedName, budget: storedBudget };
     setCurrency(storedCurrency);
     if (!loadedRef.current && !settingsLoading) {
@@ -186,22 +200,27 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   }, [setSetting, flashSaved]);
 
   const commitBudget = useCallback(async (value: string, showError: boolean) => {
-    const num = parseFloat(value);
-    if (!value.trim() || isNaN(num) || num < 0) {
-      if (showError) setBudgetError('Enter an amount, like 30000');
+    const isEmpty = !value.trim();
+    // Clearing the field removes the budget, but only once you leave it: you may be about to retype.
+    if (isEmpty && !showError) return;
+    const num = isEmpty ? 0 : parseFloat(value);
+    if (isNaN(num) || num < 0) {
+      if (showError) setBudgetError('Enter an amount, or leave it empty');
       return;
     }
     setBudgetError(undefined);
-    const next = String(num);
+    const next = num > 0 ? String(num) : '';
     if (next === storedRef.current.budget) return;
     storedRef.current.budget = next;
     try {
       await setSetting('monthly_budget', next);
+      // The old key is only a fallback; drop it so a cleared budget stays cleared.
+      if (!next && getSetting('budget')) await setSetting('budget', '');
       flashSaved('budget');
     } catch {
       toast.error("Couldn't save the budget");
     }
-  }, [setSetting, flashSaved]);
+  }, [setSetting, getSetting, flashSaved]);
 
   // Save shortly after you stop typing.
   useEffect(() => {
@@ -304,10 +323,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     try {
       await clearAllData();
       await refreshAccounts();
-      storedRef.current = { name: '', budget: '30000' };
+      storedRef.current = { name: '', budget: '' };
       setName('');
       setCurrency('₹');
-      setBudget('30000');
+      setBudget('');
       toast.success('All data erased');
       setIsResetConfirmOpen(false);
     } catch {
@@ -403,7 +422,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <div
                 role="radiogroup"
                 aria-label="Currency"
-                className="flex flex-wrap gap-1.5 pt-1"
+                className="grid grid-cols-3 gap-1.5 pt-1 min-[360px]:grid-cols-6"
               >
                 {CURRENCY_OPTIONS.map((curr) => {
                   const isSelected = currency === curr.symbol;
@@ -415,7 +434,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       aria-checked={isSelected}
                       aria-label={curr.name}
                       onClick={() => handleSelectCurrency(curr.symbol)}
-                      className={`flex-1 min-w-[44px] min-h-[44px] px-2 rounded-[16px] border flex items-center justify-center transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                      className={`min-w-0 min-h-[44px] px-1 rounded-[16px] border flex items-center justify-center transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                         isSelected
                           ? 'bg-[var(--accent)] text-[var(--accent-foreground)] border-transparent font-semibold'
                           : 'bg-[var(--bg-glass)] border-[var(--border-subtle)] text-[var(--text-primary)]'
@@ -480,9 +499,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               </button>
             </div>
 
-            <div className="min-h-[56px] px-4 py-2 flex items-center justify-between gap-3">
+            <div className="min-h-[56px] px-4 py-2 flex flex-wrap min-[360px]:flex-nowrap items-center justify-between gap-x-3 gap-y-1">
               <span className="type-subhead font-medium text-[var(--text-primary)]">Category buttons</span>
-              <div className="w-[196px] shrink-0">
+              <div className="w-full shrink-0 min-[360px]:w-[196px]">
                 <SegmentedControl
                   ariaLabel="Category buttons"
                   options={[
@@ -524,6 +543,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 />
               }
             />
+
+            <GroupedRow
+              icon={<FileText className="w-5 h-5" />}
+              title="Privacy policy"
+              onClick={() => {
+                triggerHaptic(8);
+                setIsPrivacyPolicyOpen(true);
+              }}
+            />
           </GroupedList>
 
           {/* 4. Automation */}
@@ -533,6 +561,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <GroupedRow
               icon={<ChatCircleDots className="w-5 h-5" />}
               title="Bank SMS"
+              subtitle={
+                getSetting('sms_auto_add') === '1'
+                  ? 'Auto-add is on: bank payments are added for you'
+                  : 'Turn bank messages into expenses. You check each one first.'
+              }
               onClick={() => {
                 triggerHaptic(8);
                 setIsSmsSheetOpen(true);
@@ -607,13 +640,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                     }}
                   />
 
-                  <div className="p-3.5">
+                  <div ref={budgetRowRef} className="p-3.5">
                     <Input
                       label={`Monthly budget (${currency})`}
                       type="number"
                       inputMode="decimal"
                       enterKeyHint="done"
-                      placeholder="30000"
+                      placeholder="Not set"
                       value={budget}
                       aria-label="Monthly budget"
                       error={budgetError}
@@ -648,7 +681,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                             {acc.name}
                           </div>
                           <div className="type-footnote text-[var(--text-secondary)] font-tabular">
-                            <Money formatted={`${acc.currency}${acc.balance.toLocaleString(acc.currency === '₹' ? 'en-IN' : 'en-US')}`} />
+                            <Money formatted={formatSignedBalance(acc.balance, acc.currency)} />
                             {acc.is_default === 1 ? ' · Default' : ''}
                           </div>
                         </div>
@@ -807,13 +840,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         onConfirm={handleResetDatabase}
         title="Erase all data?"
         description="Everything on this phone will be deleted. This can't be undone."
-        confirmText="Reset"
+        confirmText="Erase"
         cancelText="Cancel"
         isDestructive={true}
         isLoading={isResetting}
       />
 
       {/* Sub-pages / Sheets */}
+      <PrivacyPolicySheet isOpen={isPrivacyPolicyOpen} onClose={() => setIsPrivacyPolicyOpen(false)} />
+
       <BottomSheet
         isOpen={isDataManagerOpen}
         onClose={() => setIsDataManagerOpen(false)}

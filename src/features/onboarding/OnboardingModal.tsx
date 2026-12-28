@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Check, User, Moon, Sun } from '@/ui/icons';
 import { useSettings } from '../../core/data/useSettings';
@@ -36,6 +36,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [profileName, setProfileName] = useState<string>('');
   const [currency, setCurrency] = useState<string>('₹');
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const isSavingRef = useRef(false);
 
   // On the phone the database is the source of truth. Android's backup can
   // restore WebView storage (and this flag) after a reinstall while the
@@ -59,6 +60,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   if (!shouldShow) return null;
 
   const handleFinishOnboarding = async () => {
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
     setIsSaving(true);
     try {
       if (typeof window !== 'undefined') {
@@ -73,6 +76,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     } catch (e) {
       void logError('APP', e, { where: 'OnboardingModal.handleFinishOnboarding' });
     } finally {
+      isSavingRef.current = false;
       setIsSaving(false);
     }
   };
@@ -85,7 +89,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.96 }}
           transition={{ duration: shouldReduceMotion ? 0 : 0.15 }}
-          className="w-full max-w-[380px] rounded-[24px] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] p-6 shadow-[var(--shadow-elevated)] flex flex-col gap-5"
+          className="w-full max-w-[380px] max-h-full overflow-y-auto rounded-[24px] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] p-6 shadow-[var(--shadow-elevated)] flex flex-col gap-5"
           role="dialog"
           aria-modal="true"
           aria-labelledby="onboarding-title"
@@ -139,6 +143,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               />
             </div>
           </div>
+
+          {Capacitor.getPlatform() === 'android' && (
+            <p className="type-footnote text-[var(--text-secondary)]">
+              Sovane can also turn bank and UPI messages into expenses. You can turn that on later.
+            </p>
+          )}
 
           <Button
             variant="primary"

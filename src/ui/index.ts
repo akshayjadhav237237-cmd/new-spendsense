@@ -12,6 +12,7 @@ export * from './ProgressBar';
 export * from './EmptyState';
 export * from './Pill';
 export { Money as PrivacyMoney, type MoneyProps } from './Money';
+export { FitMoney, type FitMoneyProps } from './FitMoney';
 export * from './Avatar';
 export * from './Skeleton';
 export * from './BottomSheet';

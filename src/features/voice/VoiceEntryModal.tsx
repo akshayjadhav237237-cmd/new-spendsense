@@ -7,7 +7,7 @@
  * Liquid Glass styling with design tokens and Phosphor icons.
  */
 
-import { getActiveCurrencySymbol } from '@/core/format/currency';
+import { formatINR, getActiveCurrencySymbol } from '@/core/format/currency';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Microphone,
@@ -20,6 +20,7 @@ import {
 } from '@/ui/icons';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { SegmentedControl } from '../../ui/SegmentedControl';
+import { Button } from '../../ui/button';
 import { VoiceMicButton } from './VoiceMicButton';
 import { WaveformIndicator } from './WaveformIndicator';
 import { OfflineSpeechPackBanner } from './OfflineSpeechPackBanner';
@@ -28,6 +29,7 @@ import { useVoiceRecognition } from './useVoiceRecognition';
 import { parseVoiceExpense } from './voiceParser';
 import { parseMultipleVoiceExpenses } from './multiExpenseParser';
 import { MultiExpenseReview } from './MultiExpenseReview';
+import { acceptVoiceNotice, hasAcceptedVoiceNotice } from './voiceNotice';
 import { hapticImpact } from '../../core/haptics';
 import type {
   SpeechLanguage,
@@ -62,6 +64,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
   const [manualSubmitted, setManualSubmitted] = useState<boolean>(false);
   const [isBannerDismissed, setIsBannerDismissed] = useState<boolean>(false);
   const [settingsHint, setSettingsHint] = useState<string | null>(null);
+  const [isNoticeOpen, setIsNoticeOpen] = useState<boolean>(false);
 
   const manualInputRef = useRef<HTMLInputElement | null>(null);
   const langChangeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -92,6 +95,28 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
 
   const voiceUnavailable = !isSupported || isRecognizerUnavailable;
 
+  // Every path to the microphone goes through here, so the notice always comes first.
+  const beginListening = (lang: SpeechLanguage) => {
+    if (!hasAcceptedVoiceNotice()) {
+      setIsNoticeOpen(true);
+      return;
+    }
+    void startListening(lang);
+  };
+
+  const handleNoticeContinue = () => {
+    hapticImpact('light');
+    acceptVoiceNotice();
+    setIsNoticeOpen(false);
+    void startListening(selectedLang);
+  };
+
+  const handleNoticeDecline = () => {
+    hapticImpact('light');
+    setIsNoticeOpen(false);
+    manualInputRef.current?.focus();
+  };
+
   // Auto-start listening when modal opens (skip if recognizer is unavailable or permission already denied)
   useEffect(() => {
     if (isOpen) {
@@ -100,8 +125,13 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
       setManualSubmitted(false);
       setIsBannerDismissed(false);
       setSettingsHint(null);
+      setIsNoticeOpen(false);
 
       if (autoStart && !voiceUnavailable && !isPermissionDenied) {
+        if (!hasAcceptedVoiceNotice()) {
+          setIsNoticeOpen(true);
+          return;
+        }
         const timer = setTimeout(() => {
           startListening(selectedLang);
         }, 200);
@@ -135,7 +165,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
     } else {
       resetTranscript();
       setManualSubmitted(false);
-      startListening(selectedLang);
+      beginListening(selectedLang);
     }
   };
 
@@ -176,12 +206,16 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
       manualInputRef.current?.focus();
       return;
     }
-    startListening(selectedLang);
+    beginListening(selectedLang);
   };
 
   const handleGrantPermission = async () => {
     hapticImpact('light');
     setSettingsHint(null);
+    if (!hasAcceptedVoiceNotice()) {
+      setIsNoticeOpen(true);
+      return;
+    }
     const granted = await requestPermission();
     if (granted) {
       startListening(selectedLang);
@@ -216,6 +250,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
   // Live lightweight preview while typing/pasting
   const liveManualPreview = manualText.trim() ? parseVoiceExpense(manualText) : null;
   const liveManualMulti = manualText.trim() && onSaveMany ? parseMultipleVoiceExpenses(manualText) : [];
+  const liveManualTotal = Math.round(liveManualMulti.reduce((s, p) => s + (p.amount || 0), 0) * 100) / 100;
 
   // Determine active display text
   const hasSpokenContent = Boolean(transcript || interimTranscript);
@@ -262,10 +297,10 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
         <div className="flex items-center justify-between rounded-[24px] bg-[var(--bg-glass)] p-1.5 border border-[var(--border-hairline)]">
           <div className="flex items-center gap-1.5 px-2 type-caption font-medium text-[var(--text-secondary)]">
             <Globe size={14} weight="regular" />
-            <span>Language:</span>
+            <span className="sr-only min-[390px]:not-sr-only">Language</span>
           </div>
 
-          <div className="w-[216px] shrink-0">
+          <div className="min-w-0 max-w-[216px] flex-1">
             <SegmentedControl
               ariaLabel="Voice language"
               size="sm"
@@ -279,6 +314,33 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
             />
           </div>
         </div>
+
+        {/* Shown once, before the first microphone request */}
+        {!voiceUnavailable && isNoticeOpen && (
+          <section
+            aria-labelledby="voice-notice-title"
+            data-testid="voice-notice"
+            className="space-y-3 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-4"
+          >
+            <div className="space-y-1">
+              <h4 id="voice-notice-title" className="type-subhead font-semibold text-[var(--text-primary)]">
+                Before you speak
+              </h4>
+              <p className="type-footnote leading-relaxed text-[var(--text-secondary)]">
+                Your phone&apos;s speech service, usually Google&apos;s, turns speech into text. It may send the
+                audio to its servers. Sovane doesn&apos;t save audio.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="secondary" onClick={handleNoticeDecline} className="flex-1">
+                Not now
+              </Button>
+              <Button type="button" variant="primary" onClick={handleNoticeContinue} className="flex-1">
+                Continue
+              </Button>
+            </div>
+          </section>
+        )}
 
         {/* Recognizer Unavailable Graceful Fallback Banner */}
         {voiceUnavailable && (
@@ -305,7 +367,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
         )}
 
         {/* Microphone is off Inline Recovery Banner */}
-        {!voiceUnavailable && isPermissionDenied && (
+        {!voiceUnavailable && !isNoticeOpen && isPermissionDenied && (
           <aside
             role="alert"
             aria-live="polite"
@@ -387,7 +449,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           )}
 
         {/* Voice Waveform & Transcript (Only shown when speech recognition is supported) */}
-        {!voiceUnavailable && (
+        {!voiceUnavailable && !isNoticeOpen && (
           <>
             <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-glass)] p-2">
               <WaveformIndicator
@@ -465,8 +527,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
           {liveManualMulti.length >= 2 ? (
             <p className="type-caption text-[var(--text-secondary)] px-1">
               Preview: <span className="font-semibold text-[var(--text-primary)]">{liveManualMulti.length} expenses</span>
-              {` · ${getActiveCurrencySymbol()}`}
-              {liveManualMulti.reduce((s, p) => s + (p.amount || 0), 0)}
+              {` · ${formatINR(liveManualTotal, { showDecimals: !Number.isInteger(liveManualTotal) })}`}
             </p>
           ) : liveManualPreview && liveManualPreview.amount !== null && (
             <p className="type-caption text-[var(--text-secondary)] px-1">
@@ -492,7 +553,7 @@ export const VoiceEntryModal: React.FC<VoiceEntryModalProps> = ({
         )}
 
         {/* Main Microphone Button Controls (Hidden when recognizer is unavailable so there is no dead mic button) */}
-        {!voiceUnavailable && (
+        {!voiceUnavailable && !isNoticeOpen && (
           <div className="flex flex-col items-center justify-center pt-1 space-y-2">
             <VoiceMicButton
               isListening={isListening}

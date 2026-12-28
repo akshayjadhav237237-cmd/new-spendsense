@@ -2,6 +2,8 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { HomeHeader } from './HomeHeader';
 import { HomeStats } from './HomeStats';
 import { HomeFeed } from './HomeFeed';
+import { SmsSetupCard } from './SmsSetupCard';
+import { requestSettingsFocus } from '../settings/settingsFocus';
 import { useRecap } from '../recap/useRecap';
 import { SubscriptionDueAlert } from '../subscriptions/SubscriptionDueAlert';
 import { useErrorInjection } from '../../core/test/errorInjection';
@@ -47,8 +49,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           onNavigateTab={onNavigateTab}
           safeToSpend={safeToSpend}
           onOpenRecap={openRecapModal}
+          onSetBudget={
+            onOpenThemeSettings &&
+            (() => {
+              requestSettingsFocus('budget');
+              onOpenThemeSettings();
+            })
+          }
         />
         <SubscriptionDueAlert onViewSubscriptions={() => setIsSubscriptionsOpen(true)} />
+        <SmsSetupCard />
         <HomeFeed onNavigateTab={onNavigateTab} className="flex min-h-[160px] flex-1 basis-0 flex-col" />
       </div>
 

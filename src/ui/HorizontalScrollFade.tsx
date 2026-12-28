@@ -33,11 +33,12 @@ export const HorizontalScrollFade: React.FC<HorizontalScrollFadeProps> = ({
 
   const childCount = React.Children.count(children);
   useEffect(() => {
-    updateEdges();
     const el = scrollerRef.current;
     if (!el) return;
+    // The observer reports once right after the first layout, so mounting never forces one.
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateEdges) : null;
-    ro?.observe(el);
+    if (ro) ro.observe(el);
+    else updateEdges();
     window.addEventListener('resize', updateEdges);
     return () => {
       ro?.disconnect();

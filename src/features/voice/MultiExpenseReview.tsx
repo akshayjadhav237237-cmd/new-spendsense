@@ -1,5 +1,5 @@
 import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ArrowCounterClockwise } from '@/ui/icons';
 import { CategoryIcon } from '../../ui/CategoryIcon';
 import { SelectMenu } from '../../ui/SelectMenu';
@@ -33,6 +33,7 @@ export const MultiExpenseReview: React.FC<MultiExpenseReviewProps> = ({ items, o
   const [rows, setRows] = useState<Row[]>([]);
   const [day, setDay] = useState<'today' | 'yesterday'>('today');
   const [isSaving, setIsSaving] = useState(false);
+  const isSavingRef = useRef(false);
 
   useEffect(() => {
     setRows(
@@ -54,13 +55,15 @@ export const MultiExpenseReview: React.FC<MultiExpenseReviewProps> = ({ items, o
     setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   const save = async () => {
-    if (chosen.length === 0 || isSaving) {
+    if (isSavingRef.current) return;
+    if (chosen.length === 0) {
       hapticImpact('heavy');
       return;
     }
     const d = new Date();
     if (day === 'yesterday') d.setDate(d.getDate() - 1);
     d.setHours(12, 0, 0, 0);
+    isSavingRef.current = true;
     setIsSaving(true);
     try {
       hapticNotification('success');
@@ -74,6 +77,7 @@ export const MultiExpenseReview: React.FC<MultiExpenseReviewProps> = ({ items, o
         }))
       );
     } finally {
+      isSavingRef.current = false;
       setIsSaving(false);
     }
   };

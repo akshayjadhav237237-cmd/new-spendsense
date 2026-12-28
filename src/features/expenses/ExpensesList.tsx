@@ -14,7 +14,8 @@ import {
 import { Button, IconButton, Input, EmptyState, ConfirmDialog, toast, CategoryIcon, SelectMenu } from '@/ui';
 import { HorizontalScrollFade } from '@/ui/HorizontalScrollFade';
 import { Money } from '@/ui/Money';
-import { formatINR, formatMonthYear, formatIndianDate, isToday, isYesterday } from '@/core/format';
+import { FitMoney } from '@/ui/FitMoney';
+import { formatMonthYear, formatIndianDate, isToday, isYesterday, SHORT_MONTH_NAMES } from '@/core/format';
 import { hapticImpact, hapticNotification, hapticSelection } from '@/core/haptics';
 import { useExpenses } from '@/core/data';
 import type { ExpenseWithDetails } from '@/db';
@@ -334,7 +335,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
 
   const monthLabel = formatMonthYear(selectedMonthDate);
   const chipBase =
-    'relative min-h-[44px] shrink-0 flex items-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-full';
+    'relative min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-full';
   const chipInner = (selected: boolean) =>
     `inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 type-footnote font-medium whitespace-nowrap transition-colors ${
       selected
@@ -346,8 +347,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
     <div className="flex flex-col min-h-full">
       {/* Sticky glass header: month, actions, search, category filters */}
       <div className="glass-strong sticky top-0 z-20 -mt-px space-y-2 overflow-hidden rounded-b-[28px] border-t-0 px-4 pb-2 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
+        <div className="flex items-center justify-between gap-1">
+          <div className="flex min-w-0 items-center">
             <IconButton
               aria-label="Previous month"
               variant="ghost"
@@ -358,8 +359,9 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
               <CaretLeft size={16} weight="regular" />
             </IconButton>
 
-            <span className="select-none whitespace-nowrap type-subhead font-semibold text-[var(--text-primary)]">
-              {monthLabel}
+            <span className="min-w-0 select-none truncate type-subhead font-semibold text-[var(--text-primary)]">
+              <span className="min-[360px]:hidden">{`${SHORT_MONTH_NAMES[currentMonth]} ${currentYear}`}</span>
+              <span className="hidden min-[360px]:inline">{monthLabel}</span>
             </span>
 
             <IconButton
@@ -378,7 +380,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             </IconButton>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             {isSelectMode ? (
               <>
                 <Button
@@ -386,7 +388,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                   variant="ghost"
                   onClick={handleSelectAll}
                   aria-label={selectedIds.size === filteredExpenses.length ? 'Deselect all' : 'Select all'}
-                  className="min-h-[44px] min-w-[44px] whitespace-nowrap px-3 type-footnote font-semibold"
+                  className="min-h-[44px] min-w-[44px] whitespace-nowrap px-2 min-[390px]:px-3 type-footnote font-semibold"
                 >
                   {selectedIds.size === filteredExpenses.length ? (
                     <Square size={14} weight="regular" className="mr-1.5 shrink-0" />
@@ -399,7 +401,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                   size="sm"
                   variant="secondary"
                   onClick={handleToggleSelectMode}
-                  className="min-h-[44px] min-w-[44px] px-3.5 type-footnote font-semibold"
+                  className="min-h-[44px] min-w-[44px] px-2.5 min-[390px]:px-3.5 type-footnote font-semibold"
                 >
                   Done
                 </Button>
@@ -488,22 +490,24 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
       <div className="space-y-4 px-4 pt-4">
         {/* Month total + sort */}
         <div className="flex items-end justify-between gap-3 px-1">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="type-footnote text-[var(--text-tertiary)]">
               {isSelectMode
                 ? `${selectedIds.size} selected`
                 : hasActiveFilters
                 ? `${filteredExpenses.length} matching`
-                : 'Spent this month'}
+                : isCurrentOrFutureMonth
+                ? 'Spent this month'
+                : `Spent in ${monthLabel}`}
             </p>
-            <p className="truncate type-large-title font-bold font-tabular text-[var(--text-primary)]">
+            <p className="type-large-title font-bold font-tabular text-[var(--text-primary)]">
               {(() => {
                 const headerTotal = isSelectMode
                   ? selectedStats.total
                   : hasActiveFilters
                   ? filteredTotal
                   : monthStats.total;
-                return <Money amount={headerTotal} showDecimals={!Number.isInteger(headerTotal)} />;
+                return <FitMoney amount={headerTotal} showDecimals={!Number.isInteger(headerTotal)} />;
               })()}
             </p>
           </div>
@@ -562,7 +566,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                 <div className="mb-1.5 flex items-center justify-between px-3">
                   <span className="type-footnote font-semibold text-[var(--text-secondary)]">{group.label}</span>
                   <span className="type-footnote font-tabular text-[var(--text-tertiary)]">
-                    <Money amount={group.total} prefix="- " />
+                    <Money amount={group.total} prefix="-" />
                   </span>
                 </div>
 
@@ -616,7 +620,7 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
                   {selectedStats.count} selected
                 </div>
                 <div className="type-caption font-medium text-[var(--semantic-expense)] font-tabular truncate">
-                  Total: <Money amount={selectedStats.total} showDecimals prefix="- " />
+                  Total: <Money amount={selectedStats.total} showDecimals prefix="-" />
                 </div>
               </div>
             </div>
@@ -650,7 +654,9 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
             <span>
               Are you sure you want to delete{' '}
               <strong>{expenseToDelete.note || expenseToDelete.category_name}</strong> of{' '}
-              <strong className="text-[var(--semantic-expense)]">{formatINR(expenseToDelete.amount)}</strong>?
+              <strong className="text-[var(--semantic-expense)]">
+                <Money amount={expenseToDelete.amount} showDecimals />
+              </strong>?
             </span>
           ) : undefined
         }

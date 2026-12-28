@@ -15,11 +15,12 @@ import { spentAmount } from '@/core/format/spent';
 import React, { useMemo } from 'react';
 import { TrendDown, TrendUp, Minus } from '@/ui/icons';
 import { useExpenses, useLendings, usePayments, isLendingSettled } from '../../core/data';
-import { formatINR } from '../../core/format/currency';
+import { useMoneyText } from '../../core/privacy';
 import { getPeriodDateRange } from './dateUtils';
 import { MONTH_NAMES } from '../../core/format/date';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Money } from '../../ui/Money';
+import { FitMoney } from '../../ui/FitMoney';
 import type { SummaryPeriod } from './types';
 
 export interface SummaryStatsProps {
@@ -34,6 +35,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
   const { expenses, loading: expensesLoading } = useExpenses();
   const { lendings, summary: lendingSummary, loading: lendingsLoading } = useLendings();
   const { payments, loading: paymentsLoading } = usePayments();
+  const money = useMoneyText();
 
   const isLoading = expensesLoading || lendingsLoading || paymentsLoading;
   const dateRange = useMemo(() => getPeriodDateRange(period), [period]);
@@ -67,7 +69,7 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
           direction: diff > 0 ? 'up' : 'down',
           pct,
           prevAmount: prev,
-          label: `${diff > 0 ? 'Up' : 'Down'} from ${formatINR(prev, { showDecimals: false })} in ${dateRange.prevLabel}`,
+          label: '',
         };
       } else if (diff > 0) {
         trendObj = {
@@ -98,6 +100,11 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
 
     return { totalSpent: spent, prevSpent: prev, trend: trendObj };
   }, [expenses, dateRange]);
+
+  const trendLabel =
+    trend.prevAmount !== undefined
+      ? `${trend.direction === 'up' ? 'Up' : 'Down'} from ${money(trend.prevAmount, { showDecimals: false })} in ${dateRange.prevLabel}`
+      : trend.label;
 
   // 2. Total Lent in selected period
   const totalLent = useMemo(() => {
@@ -165,15 +172,15 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
         <p className="type-footnote font-medium text-[var(--hero-foreground-soft)]">
           Spent in {heroLabel}
         </p>
-        <div className="type-large-title font-tabular font-bold text-[var(--hero-foreground)] mt-1 break-words">
-          {isLoading ? skeleton : <Money amount={totalSpent} />}
+        <div className="type-large-title font-tabular font-bold text-[var(--hero-foreground)] mt-1">
+          {isLoading ? skeleton : <FitMoney amount={totalSpent} />}
         </div>
         <div className={`mt-2 inline-flex items-center gap-1.5 type-footnote font-medium text-[var(--hero-foreground-soft)]`}>
           {trend.direction === 'up' && (
-            <TrendUp size={16} weight="bold" className="shrink-0" aria-label={`Spending increased: ${trend.label}`} />
+            <TrendUp size={16} weight="bold" className="shrink-0" aria-label={`Spending increased: ${trendLabel}`} />
           )}
           {trend.direction === 'down' && (
-            <TrendDown size={16} weight="bold" className="shrink-0" aria-label={`Spending decreased: ${trend.label}`} />
+            <TrendDown size={16} weight="bold" className="shrink-0" aria-label={`Spending decreased: ${trendLabel}`} />
           )}
           {trend.direction === 'flat' && <Minus size={16} weight="bold" className="shrink-0" />}
           <span className="break-words">
@@ -195,9 +202,9 @@ export const SummaryStats: React.FC<SummaryStatsProps> = ({
           { label: 'Recovered', value: recovered },
           { label: 'Owed', value: stillOwed },
         ].map((m) => (
-          <div key={m.label} className="px-3 py-4 min-w-0 text-center">
-            <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)] truncate">
-              {isLoading ? skeleton : <Money amount={m.value} />}
+          <div key={m.label} className="px-2 min-[360px]:px-3 py-4 min-w-0 text-center">
+            <div className="type-subhead font-semibold font-tabular text-[var(--text-primary)]">
+              {isLoading ? skeleton : <FitMoney amount={m.value} />}
             </div>
             <div className="type-caption text-[var(--text-secondary)] mt-0.5">{m.label}</div>
           </div>
