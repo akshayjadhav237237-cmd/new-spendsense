@@ -352,73 +352,32 @@ async function runSuite() {
   );
 
   // ==========================================================================
-  // 1. API 34+ NO-FOREGROUND & BOOTRECEIVER CONTRACT
+  // 1. REMOVED NO-OP BACKGROUND JOB & REMINDER POLICY CONTRACT
   // ==========================================================================
-  console.log('[1/4] Auditing ReminderWorker.kt & BootReceiver.kt (API 34+ safety)...');
+  console.log('[1/4] Auditing removed BootReceiver/ReminderWorker & ReminderPolicyLogic...');
 
-function stripKotlinComments(source: string): string {
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\/\/.*$/gm, '');
-}
+  const mainActivityPath = path.join(
+    rootDir,
+    'android/app/src/main/java/com/spendsense/app/MainActivity.java'
+  );
 
-  test('ReminderWorker.kt & BootReceiver.kt contain NO foreground service / expedited calls', () => {
-    const workerSrc = stripKotlinComments(fs.readFileSync(reminderWorkerPath, 'utf8'));
-    const receiverSrc = stripKotlinComments(fs.readFileSync(bootReceiverPath, 'utf8'));
-
-    const forbiddenTokens = [
-      'setForeground',
-      'setForegroundAsync',
-      'getForegroundInfo',
-      'getForegroundInfoAsync',
-      'ForegroundInfo',
-      'startForeground',
-      'setExpedited',
-    ];
-
-    for (const token of forbiddenTokens) {
-      assert.strictEqual(
-        workerSrc.includes(token),
-        false,
-        `ReminderWorker.kt must NOT reference ${token} on API 34+ without FOREGROUND_SERVICE`
-      );
-      assert.strictEqual(
-        receiverSrc.includes(token),
-        false,
-        `BootReceiver.kt must NOT reference ${token} on API 34+ without FOREGROUND_SERVICE`
-      );
-    }
-
-    assert.match(workerSrc, /:\s*Worker\(context,\s*workerParams\)/);
-    assert.match(workerSrc, /override fun doWork\(\):\s*Result/);
+  test('BootReceiver.kt & ReminderWorker.kt are removed and legacy job is cancelled on launch', () => {
+    assert.strictEqual(fs.existsSync(reminderWorkerPath), false, 'ReminderWorker.kt should be removed');
+    assert.strictEqual(fs.existsSync(bootReceiverPath), false, 'BootReceiver.kt should be removed');
+    const mainSrc = fs.readFileSync(mainActivityPath, 'utf8');
+    assert.match(mainSrc, /cancelUniqueWork\("SpendSenseReminderWork"\)/);
   });
 
-  test('BootReceiver.kt handles BOOT_COMPLETED, QUICKBOOT_POWERON, and MY_PACKAGE_REPLACED', () => {
-    const receiverSrc = fs.readFileSync(bootReceiverPath, 'utf8');
-
-    assert.match(receiverSrc, /Intent\.ACTION_BOOT_COMPLETED/);
-    assert.match(receiverSrc, /android\.intent\.action\.QUICKBOOT_POWERON/);
-    assert.match(receiverSrc, /Intent\.ACTION_MY_PACKAGE_REPLACED/);
-    assert.match(receiverSrc, /@JvmStatic\s+fun schedulePeriodicWork\(context:\s*Context\)/);
-    assert.match(
-      receiverSrc,
-      /ExistingPeriodicWorkPolicy\.(KEEP|UPDATE)/,
-      'Must use ExistingPeriodicWorkPolicy.KEEP or UPDATE'
-    );
-  });
-
-  test('ReminderWorker.kt + ReminderPolicyLogic.kt implement parity quiet-hours & 7-day cooldown helpers', () => {
-    const workerSrc = fs.readFileSync(reminderWorkerPath, 'utf8');
+  test('ReminderPolicyLogic.kt implements parity quiet-hours & 7-day cooldown helpers', () => {
     const logicPath = path.resolve(
       __dirname,
       '../../../../android/app/src/main/java/com/spendsense/app/logic/ReminderPolicyLogic.kt'
     );
     const logicSrc = fs.readFileSync(logicPath, 'utf8');
 
-    assert.match(workerSrc, /fun isQuietHours\(/);
-    assert.match(workerSrc, /fun isCooldownActive\(/);
-    assert.match(workerSrc, /fun canSendReminder\(/);
-    assert.match(workerSrc, /ReminderPolicyLogic\.isQuietHours/);
+    assert.match(logicSrc, /fun isQuietHours\(/);
+    assert.match(logicSrc, /fun isCooldownActive\(/);
+    assert.match(logicSrc, /fun canSendReminder\(/);
     assert.match(logicSrc, /startMinutes\s*>\s*endMinutes/);
     assert.match(logicSrc, /currentMinutes\s*>=\s*startMinutes\s*\|\|\s*currentMinutes\s*<\s*endMinutes/);
     assert.match(logicSrc, /currentMinutes\s*>=\s*startMinutes\s*&&\s*currentMinutes\s*<\s*endMinutes/);

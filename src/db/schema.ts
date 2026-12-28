@@ -155,7 +155,9 @@ CREATE TABLE IF NOT EXISTS sms_inbox (
   parsed_at INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
   raw_body TEXT,
-  account_last4 TEXT
+  account_last4 TEXT,
+  linked_type TEXT,
+  linked_id TEXT
 );
 
 CREATE TABLE IF NOT EXISTS merchant_map (
@@ -238,6 +240,7 @@ CREATE TABLE IF NOT EXISTS quick_add_queue_meta (
 
 CREATE INDEX IF NOT EXISTS idx_sms_inbox_status ON sms_inbox(status);
 CREATE INDEX IF NOT EXISTS idx_sms_inbox_parsed_at ON sms_inbox(parsed_at);
+CREATE INDEX IF NOT EXISTS idx_sms_inbox_linked ON sms_inbox(linked_type, linked_id);
 CREATE INDEX IF NOT EXISTS idx_merchant_map_category ON merchant_map(category_id);
 CREATE INDEX IF NOT EXISTS idx_reminder_rules_lending ON reminder_rules(lending_id);
 CREATE INDEX IF NOT EXISTS idx_reminder_log_lending ON reminder_log(lending_id);

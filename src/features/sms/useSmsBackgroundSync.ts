@@ -17,12 +17,17 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** "Added from SMS: 2 spends, 1 repayment", with a button to the right screen. */
-export function autoAddedMessage({ expenses, repayments }: SmsAutoAddedDetail): { text: string; tab: 'expenses' | 'lend' } {
+/** "Added from SMS: 2 spends, 1 repayment", pointing to the SMS activity view. */
+export function autoAddedMessage({ expenses, repayments }: SmsAutoAddedDetail): {
+  text: string;
+  tab: 'expenses';
+  subView: 'sms';
+  section: 'auto';
+} {
   const parts: string[] = [];
   if (expenses > 0) parts.push(plural(expenses, 'spend', 'spends'));
   if (repayments > 0) parts.push(plural(repayments, 'repayment', 'repayments'));
-  return { text: `Added from SMS: ${parts.join(', ')}`, tab: expenses > 0 ? 'expenses' : 'lend' };
+  return { text: `Added from SMS: ${parts.join(', ')}`, tab: 'expenses', subView: 'sms', section: 'auto' };
 }
 
 /** Tells you when SMS were added on their own, wherever you are in the app. */
@@ -31,13 +36,19 @@ export function useSmsAutoAddedNotice(): void {
     const onAdded = (e: Event) => {
       const detail = (e as CustomEvent<SmsAutoAddedDetail>).detail;
       if (!detail || detail.expenses + detail.repayments <= 0) return;
-      const { text, tab } = autoAddedMessage(detail);
+      const { text, tab, subView, section } = autoAddedMessage(detail);
+      const highlightIds = Array.isArray(detail.highlightIds) ? detail.highlightIds : [];
       toast.show(text, {
         variant: 'success',
-        duration: 4000,
+        duration: 6000,
         action: {
           label: 'View',
-          onClick: () => window.dispatchEvent(new CustomEvent('spendsense:open-tab', { detail: { tab } })),
+          onClick: () =>
+            window.dispatchEvent(
+              new CustomEvent('spendsense:open-tab', {
+                detail: { tab, subView, section, highlightIds, closeOverlays: true },
+              })
+            ),
         },
       });
     };

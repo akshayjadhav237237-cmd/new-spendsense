@@ -6,7 +6,7 @@
 
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { getConnection } from '../../db/connection';
-import type { SmsInboxItem, SmsStatus } from '../../db/types';
+import type { SmsInboxItem, SmsLinkedType, SmsStatus } from '../../db/types';
 import type { ParsedSmsResult, SmsDirection } from './parser/types';
 
 /**
@@ -34,6 +34,8 @@ export interface UpdateSmsItemInput {
   merchant?: string | null;
   status?: SmsStatus;
   account_last4?: string | null;
+  linked_type?: SmsLinkedType | null;
+  linked_id?: string | null;
 }
 
 export interface DuplicateCheckCandidate {
@@ -332,11 +334,35 @@ export class SmsInboxRepository {
   }
 
   /**
+   * Retrieves auto-added SMS items newest first.
+   */
+  async getAutoAdded(txDb?: SQLiteDBConnection): Promise<SmsInboxItem[]> {
+    return this.getAll('auto_added', txDb);
+  }
+
+  /**
    * Updates an item's review status (pending -> approved | rejected | auto_added).
    */
   async updateStatus(id: string, status: SmsStatus, txDb?: SQLiteDBConnection): Promise<void> {
     const db = await this.getClient(txDb);
     await db.run('UPDATE sms_inbox SET status = ? WHERE id = ?;', [status, id]);
+  }
+
+  /**
+   * Updates an item's status and linked ledger record atomically.
+   */
+  async setLink(
+    id: string,
+    status: SmsStatus,
+    linkedType: SmsLinkedType | null,
+    linkedId: string | null,
+    txDb?: SQLiteDBConnection
+  ): Promise<void> {
+    const db = await this.getClient(txDb);
+    await db.run(
+      'UPDATE sms_inbox SET status = ?, linked_type = ?, linked_id = ? WHERE id = ?;',
+      [status, linkedType, linkedId, id]
+    );
   }
 
   /**
@@ -362,6 +388,14 @@ export class SmsInboxRepository {
     if (updates.account_last4 !== undefined) {
       setClauses.push('account_last4 = ?');
       params.push(updates.account_last4);
+    }
+    if (updates.linked_type !== undefined) {
+      setClauses.push('linked_type = ?');
+      params.push(updates.linked_type);
+    }
+    if (updates.linked_id !== undefined) {
+      setClauses.push('linked_id = ?');
+      params.push(updates.linked_id);
     }
 
     if (setClauses.length === 0) return;

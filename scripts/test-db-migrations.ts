@@ -220,18 +220,20 @@ async function runScenario1(): Promise<void> {
     );
   }
   await runMigrations(db);
-  assert.deepEqual(await getAppliedVersions(db), [1, 2, 3], '_migrations must record [1, 2, 3]');
+  assert.deepEqual(await getAppliedVersions(db), [1, 2, 3, 4], '_migrations must record [1, 2, 3, 4]');
   assert.deepEqual(
     (await db.query('SELECT id, raw_body FROM sms_inbox ORDER BY id;')).values,
     [{ id: 'sms_a', raw_body: 'scan' }, { id: 'sms_b', raw_body: null }],
     'v3 must keep only the scan marker'
   );
+  const colsAtV4 = ((await db.query("PRAGMA table_info('sms_inbox');")).values || []).map((c: any) => String(c.name));
+  assert.ok(colsAtV4.includes('linked_type') && colsAtV4.includes('linked_id'), 'v4 must add linked_type and linked_id');
   const snapshot = await (await getFileFromWebStore('bkp_premigration_v3.json'))!.blob.text();
   assert.ok(snapshot.includes('sms_a') && !snapshot.includes('debited'), 'The snapshot taken before v3 must not hold message text');
-  logger.pass('v3 removes message text from the database and from its own snapshot');
+  logger.pass('v3 removes message text and v4 adds sms_inbox link columns');
 
   await runMigrations(db);
-  assert.deepEqual(await getAppliedVersions(db), [1, 2, 3], '_migrations remains [1, 2, 3] on no-op run');
+  assert.deepEqual(await getAppliedVersions(db), [1, 2, 3, 4], '_migrations remains [1, 2, 3, 4] on no-op run');
   logger.pass('runMigrations is cleanly idempotent on an up-to-date database');
 
   const elapsed = Date.now() - t0;
@@ -781,8 +783,8 @@ async function runScenario3(): Promise<void> {
   await runMigrations(db);
 
   const migrationsAfterRecovery = await getAppliedVersions(db);
-  assert.deepEqual(migrationsAfterRecovery, [1, 2, 3], '_migrations must record [1, 2, 3] after recovery');
-  logger.pass('_migrations records [1, 2, 3] successfully after clean resume');
+  assert.deepEqual(migrationsAfterRecovery, [1, 2, 3, 4], '_migrations must record [1, 2, 3, 4] after recovery');
+  logger.pass('_migrations records [1, 2, 3, 4] successfully after clean resume');
 
   const tablesAfterRecovery = await getTableNames(db);
   for (const table of ALL_APPLICATION_TABLES) {

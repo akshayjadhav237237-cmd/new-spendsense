@@ -97,10 +97,38 @@ export const NavShell: React.FC<NavShellProps> = ({
     const onDeepLink = (ev: Event) => {
       applyDeepLink((ev as CustomEvent).detail);
     };
+    const closeOpenSheets = () => {
+      window.dispatchEvent(new CustomEvent('spendsense:close-overlays'));
+      const sheets = document.querySelectorAll('[data-sheet-root="true"]');
+      sheets.forEach((sheet) => {
+        const closeBtn = sheet.querySelector<HTMLButtonElement>(
+          'button[aria-label="Close sheet"], button[aria-label="Close"], button[aria-label="Dismiss"], [data-ss-close]'
+        );
+        if (closeBtn) {
+          closeBtn.click();
+        } else {
+          sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        }
+      });
+    };
+
     const onOpenTab = (ev: Event) => {
-      const tab = (ev as CustomEvent).detail?.tab;
+      const detail = (ev as CustomEvent)?.detail || {};
+      const tab = detail.tab;
+      if (detail.closeOverlays || detail.subView === 'sms') {
+        closeOpenSheets();
+      }
       if (tab === 'home' || tab === 'expenses' || tab === 'lend' || tab === 'summary' || tab === 'chat') {
         handleTabChange(tab as TabId);
+      }
+      if (detail.subView === 'sms') {
+        const smsView = {
+          section: detail.section === 'review' ? 'review' : 'auto',
+          highlightIds: Array.isArray(detail.highlightIds) ? detail.highlightIds : [],
+          ts: Date.now(),
+        };
+        (window as any).__SpendSensePendingSmsView__ = smsView;
+        window.dispatchEvent(new CustomEvent('spendsense:open-sms-activity', { detail: smsView }));
       }
     };
     window.addEventListener('spendsense:deep-link', onDeepLink);

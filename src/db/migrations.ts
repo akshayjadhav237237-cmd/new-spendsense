@@ -55,6 +55,26 @@ export const migrations: Migration[] = [
       );
     },
   },
+  {
+    version: 4,
+    name: '004_sms_links',
+    up: async (db: SQLiteDBConnection) => {
+      const info = await db.query("PRAGMA table_info('sms_inbox');");
+      const cols = new Set(
+        ((info.values || []) as Array<{ name?: string }>).map((c) => String(c.name || ''))
+      );
+      if (!cols.has('linked_type')) {
+        await db.execute('ALTER TABLE sms_inbox ADD COLUMN linked_type TEXT;', false);
+      }
+      if (!cols.has('linked_id')) {
+        await db.execute('ALTER TABLE sms_inbox ADD COLUMN linked_id TEXT;', false);
+      }
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sms_inbox_linked ON sms_inbox(linked_type, linked_id);',
+        false
+      );
+    },
+  },
 ];
 
 export interface RunMigrationsOptions {

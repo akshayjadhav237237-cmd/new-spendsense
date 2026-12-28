@@ -24,9 +24,9 @@ import type {
   SmsQueueAckResult,
 } from './parser/types';
 import type { DuplicateCheckCandidate } from './smsInboxRepo';
-import type { Account, Category, LendingWithDetails, SmsInboxItem, SmsStatus } from '../../db/types';
+import type { Account, Category, LendingWithDetails, SmsInboxItem, SmsLinkedType, SmsStatus } from '../../db/types';
 import { SMS_PAYMENT_NOTE } from '../statement/ledgerCalculator';
-import { autoRepaymentTarget } from './repaymentMatch';
+import { autoRepaymentTarget, looksLikePersonTransfer } from './repaymentMatch';
 
 export const SMS_LAST_SCAN_SETTING_KEY = 'sms_last_scan_ts';
 export const SMS_AUTO_ADD_SINCE_SETTING_KEY = 'sms_auto_add_since';
@@ -87,6 +87,13 @@ export interface SmsNativeBridge {
 export interface SmsSyncRepoLike {
   findDuplicate(candidate: DuplicateCheckCandidate, txDb?: SQLiteDBConnection): Promise<SmsInboxItem | null>;
   updateStatus(id: string, status: SmsStatus, txDb?: SQLiteDBConnection): Promise<void>;
+  setLink?(
+    id: string,
+    status: SmsStatus,
+    linkedType: SmsLinkedType | null,
+    linkedId: string | null,
+    txDb?: SQLiteDBConnection
+  ): Promise<void>;
   insert(parsed: ParsedSmsResult, status?: SmsStatus, txDb?: SQLiteDBConnection): Promise<boolean>;
   findSameAmount(
     amount: number,
@@ -129,6 +136,10 @@ export interface SmsSyncDependencies {
     get(key: string, txDb?: SQLiteDBConnection): Promise<string | null>;
     set(key: string, value: string, txDb?: SQLiteDBConnection): Promise<void>;
   };
+  /** Optional: when given, debits to known people in Lend are sent to Needs review. */
+  borrowersRepo?: {
+    getAll(txDb?: SQLiteDBConnection): Promise<Array<{ id: string; name: string }>>;
+  };
   /** Optional: when given, auto-add also records money received from someone who owes you. */
   lendingsRepo?: {
     getAll(status?: 'pending', txDb?: SQLiteDBConnection): Promise<LendingWithDetails[]>;
@@ -158,6 +169,8 @@ export interface DrainQueueResult {
   autoAdded: number;
   /** Repayments recorded automatically from credit SMS. */
   autoRepaid: number;
+  autoAddedIds?: string[];
+  autoRepaidIds?: string[];
   ackedIds: string[];
 }
 
@@ -167,6 +180,8 @@ export interface ScanInboxResult {
   duplicates: number;
   autoAdded: number;
   autoRepaid: number;
+  autoAddedIds?: string[];
+  autoRepaidIds?: string[];
 }
 
 export interface SyncNativeSmsResult {
@@ -176,6 +191,8 @@ export interface SyncNativeSmsResult {
   duplicates: number;
   autoAdded: number;
   autoRepaid: number;
+  autoAddedIds?: string[];
+  autoRepaidIds?: string[];
 }
 
 /** Fired once per sync that added something on its own, so the app can say so. */
@@ -183,6 +200,7 @@ export const SMS_AUTO_ADDED_EVENT = 'spendsense:sms-auto-added';
 export interface SmsAutoAddedDetail {
   expenses: number;
   repayments: number;
+  highlightIds?: string[];
 }
 
 const SmsReaderNative = registerPlugin<SmsReaderPluginNative>('SmsReader');
@@ -431,13 +449,14 @@ class OpenLoans {
     return near.length > 0 ? 'maybe' : 'none';
   }
 
-  async record(item: ParsedSmsResult, lending: LendingWithDetails): Promise<void> {
-    await this.deps.paymentsRepo!.create(
+  async record(item: ParsedSmsResult, lending: LendingWithDetails): Promise<string | null> {
+    const created = (await this.deps.paymentsRepo!.create(
       { lending_id: lending.id, amount: item.amount, payment_date: item.date, note: SMS_PAYMENT_NOTE },
       this.txDb
-    );
+    )) as { id?: string } | null | undefined;
     lending.total_paid = (lending.total_paid ?? 0) + item.amount;
     lending.remaining_amount = Math.max(0, (lending.remaining_amount ?? lending.amount) - item.amount);
+    return created && typeof created.id === 'string' ? created.id : null;
   }
 }
 
@@ -569,7 +588,10 @@ class SmsImporter {
   duplicates = 0;
   autoAdded = 0;
   autoRepaid = 0;
+  autoAddedIds: string[] = [];
+  autoRepaidIds: string[] = [];
   private openLoans: OpenLoans;
+  private knownPeople: Array<{ id: string; name: string }> | null = null;
 
   private constructor(
     private deps: SmsSyncDependencies,
@@ -609,6 +631,32 @@ class SmsImporter {
     );
   }
 
+  private async getKnownPeople(): Promise<Array<{ id: string; name: string }>> {
+    if (this.knownPeople) return this.knownPeople;
+    const people: Array<{ id: string; name: string }> = [];
+    const seen = new Set<string>();
+    if (this.deps.borrowersRepo) {
+      const borrowers = await this.deps.borrowersRepo.getAll(this.txDb);
+      for (const b of borrowers) {
+        if (!seen.has(b.id) && b.name) {
+          seen.add(b.id);
+          people.push({ id: b.id, name: b.name });
+        }
+      }
+    }
+    if (this.deps.lendingsRepo) {
+      const lendings = await this.deps.lendingsRepo.getAll(undefined, this.txDb);
+      for (const l of lendings) {
+        if (!seen.has(l.borrower_id) && l.borrower_name) {
+          seen.add(l.borrower_id);
+          people.push({ id: l.borrower_id, name: l.borrower_name });
+        }
+      }
+    }
+    this.knownPeople = people;
+    return people;
+  }
+
   async add(parsed: ParsedSmsResult): Promise<void> {
     const { deps, txDb } = this;
     const existing = await deps.smsInboxRepo.findDuplicate(duplicateCandidate(parsed), txDb);
@@ -631,12 +679,18 @@ class SmsImporter {
       return;
     }
 
+    // Never auto-add a debit that looks like money going to a person (could be a loan).
+    const maybePerson =
+      item.direction === 'debit' &&
+      looksLikePersonTransfer(item.merchant, await this.getKnownPeople()).isPerson;
+
     // The arrival time decides, not the date in the text: a message that was already on
     // the phone when auto-add was switched on is never added on its own.
     const canAutoAdd =
       this.isAutoAdd &&
       !item.needsReview &&
       !isForeign &&
+      !maybePerson &&
       ledger.kind === 'none' &&
       item.receivedAt !== null &&
       item.receivedAt >= this.autoAddSinceTs;
@@ -661,10 +715,14 @@ class SmsImporter {
     this.inserted++;
 
     if (repayTo) {
-      await this.openLoans.record(item, repayTo);
+      const paymentId = await this.openLoans.record(item, repayTo);
+      if (paymentId && deps.smsInboxRepo.setLink) {
+        await deps.smsInboxRepo.setLink(item.id, 'auto_added', 'payment', paymentId, txDb);
+      }
       this.autoRepaid++;
+      this.autoRepaidIds.push(item.id);
     } else if (status === 'auto_added') {
-      await deps.expensesRepo.create(
+      const created = (await deps.expensesRepo.create(
         {
           account_id: resolveAccountId(item.accountLast4, this.accounts),
           category_id: resolveCategoryId(item.categoryHint, item.merchant, this.categories),
@@ -674,8 +732,13 @@ class SmsImporter {
           payment_mode: 'upi',
         },
         txDb
-      );
+      )) as { id?: string } | null | undefined;
+      const expenseId = created && typeof created.id === 'string' ? created.id : null;
+      if (expenseId && deps.smsInboxRepo.setLink) {
+        await deps.smsInboxRepo.setLink(item.id, 'auto_added', 'expense', expenseId, txDb);
+      }
       this.autoAdded++;
+      this.autoAddedIds.push(item.id);
     }
   }
 }
@@ -776,7 +839,8 @@ export async function drainPendingSmsQueue(
   let discarded = 0;
 
   const now = options.nowMs ?? Date.now();
-  const { inserted, duplicates, autoAdded, autoRepaid } = await deps.runInTransaction(async (txDb) => {
+  const { inserted, duplicates, autoAdded, autoRepaid, autoAddedIds, autoRepaidIds } =
+    await deps.runInTransaction(async (txDb) => {
     const importer = await SmsImporter.open(deps, txDb, now);
 
     for (let i = 0; i < rawQueue.length; i++) {
@@ -813,6 +877,8 @@ export async function drainPendingSmsQueue(
     discarded,
     autoAdded,
     autoRepaid,
+    autoAddedIds,
+    autoRepaidIds,
     ackedIds: processedQueueIds,
   };
 }
@@ -827,12 +893,12 @@ export async function scanNativeSmsInbox(
   options: { forceFullWindow?: boolean; nowMs?: number } = {}
 ): Promise<ScanInboxResult> {
   if (!deps.bridge.isNativeAvailable()) {
-    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0, autoRepaid: 0 };
+    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0, autoRepaid: 0, autoAddedIds: [], autoRepaidIds: [] };
   }
 
   const hasPermission = await deps.bridge.checkReadPermission();
   if (!hasPermission) {
-    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0, autoRepaid: 0 };
+    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0, autoRepaid: 0, autoAddedIds: [], autoRepaidIds: [] };
   }
 
   const now = options.nowMs ?? Date.now();
@@ -872,7 +938,8 @@ export async function scanNativeSmsInbox(
   }
   valid.reverse(); // oldest first
 
-  const { inserted, duplicates, autoAdded, autoRepaid } = await deps.runInTransaction(async (txDb) => {
+  const { inserted, duplicates, autoAdded, autoRepaid, autoAddedIds, autoRepaidIds } =
+    await deps.runInTransaction(async (txDb) => {
     const importer = await SmsImporter.open(deps, txDb, now);
     for (const item of valid) await importer.add(item);
     await deps.settingsRepo.set(SMS_LAST_SCAN_SETTING_KEY, String(maxMsgTs), txDb);
@@ -887,6 +954,8 @@ export async function scanNativeSmsInbox(
     duplicates,
     autoAdded,
     autoRepaid,
+    autoAddedIds,
+    autoRepaidIds,
   };
 }
 
@@ -906,6 +975,8 @@ export function syncNativeSms(
       forceFullWindow: options.forceFullWindow,
       nowMs: options.nowMs,
     });
+    const autoAddedIds = [...(drainRes.autoAddedIds || []), ...(scanRes.autoAddedIds || [])];
+    const autoRepaidIds = [...(drainRes.autoRepaidIds || []), ...(scanRes.autoRepaidIds || [])];
     const result: SyncNativeSmsResult = {
       drained: drainRes.drained,
       scanned: scanRes.scanned,
@@ -913,9 +984,15 @@ export function syncNativeSms(
       duplicates: drainRes.duplicates + scanRes.duplicates,
       autoAdded: drainRes.autoAdded + scanRes.autoAdded,
       autoRepaid: drainRes.autoRepaid + scanRes.autoRepaid,
+      autoAddedIds,
+      autoRepaidIds,
     };
     if (result.autoAdded + result.autoRepaid > 0 && typeof window !== 'undefined') {
-      const detail: SmsAutoAddedDetail = { expenses: result.autoAdded, repayments: result.autoRepaid };
+      const detail: SmsAutoAddedDetail = {
+        expenses: result.autoAdded,
+        repayments: result.autoRepaid,
+        highlightIds: [...autoAddedIds, ...autoRepaidIds],
+      };
       window.dispatchEvent(new CustomEvent(SMS_AUTO_ADDED_EVENT, { detail }));
     }
     return result;

@@ -10,9 +10,18 @@
     <exclude domain="database" path="spendsense_v2-wal" />
     <exclude domain="database" path="spendsense_v2-shm" />
     <exclude domain="database" path="." />
-    <!-- Exclude private user receipts directory and logs -->
+    <!-- Exclude private user receipts, backups, logs, and all app files -->
     <exclude domain="file" path="receipts" />
     <exclude domain="file" path="logs" />
+    <exclude domain="file" path="backups" />
+    <exclude domain="file" path="." />
+    <!-- Exclude external app files -->
+    <exclude domain="external" path="." />
+    <!-- Exclude device-protected storage domains -->
+    <exclude domain="device_root" path="." />
+    <exclude domain="device_file" path="." />
+    <exclude domain="device_database" path="." />
+    <exclude domain="device_sharedpref" path="." />
     <!-- Exclude shared preferences containing queues, tokens, and credentials -->
     <exclude domain="sharedpref" path="SpendSensePrefs.xml" />
     <exclude domain="sharedpref" path="SpendSensePrefs_de.xml" />

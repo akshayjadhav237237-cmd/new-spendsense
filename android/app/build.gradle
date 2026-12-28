@@ -14,8 +14,8 @@ android {
         applicationId "com.sovane.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 34
-        versionName "2.13.1"
+        versionCode 35
+        versionName "2.14.0"
         resourceConfigurations += ['en', 'hi', 'en_IN']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

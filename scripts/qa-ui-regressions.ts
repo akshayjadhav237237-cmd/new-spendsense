@@ -338,6 +338,42 @@ check('With reduced motion the voice wave stands still', async (qa) => {
   await phone.close();
 });
 
+check('SMS View button closes Settings and opens SMS activity', async (qa) => {
+  const phone = await qa.openPhone();
+  // 1. Open Settings, trigger auto-add notice, tap View
+  await phone.page.locator('button[aria-label*="Settings" i]').first().click();
+  await phone.page.waitForSelector('[data-settings-scroll]');
+  await phone.page.evaluate(() => {
+    window.dispatchEvent(
+      new CustomEvent('spendsense:sms-auto-added', {
+        detail: { expenses: 1, repayments: 0, highlightIds: ['sms_test_view'] },
+      })
+    );
+  });
+  await phone.page.locator('button:has-text("View")').first().click();
+  await phone.page.waitForSelector('h2:has-text("SMS activity")', { timeout: 5000 });
+  assert.equal(await phone.page.locator('[data-settings-scroll]').count(), 0, 'Settings closed after tapping View');
+  assert.equal(
+    await phone.page.locator('main[data-active-tab]').getAttribute('data-active-tab'),
+    'expenses',
+    'Switched to expenses tab'
+  );
+
+  // 2. Switch to Expenses list while already on Expenses, trigger again, tap View
+  await phone.page.locator('[role="tablist"][aria-label="Expenses view"] [role="tab"]:has-text("Expenses")').click();
+  await phone.page.waitForSelector('h2:has-text("SMS activity")', { state: 'detached' });
+  await phone.page.evaluate(() => {
+    window.dispatchEvent(
+      new CustomEvent('spendsense:sms-auto-added', {
+        detail: { expenses: 1, repayments: 0, highlightIds: ['sms_test_view_2'] },
+      })
+    );
+  });
+  await phone.page.locator('button:has-text("View")').first().click();
+  await phone.page.waitForSelector('h2:has-text("SMS activity")', { timeout: 5000 });
+  await phone.close();
+});
+
 async function main() {
   const only = process.argv[2];
   const qa = await QaBrowser.start(4186);

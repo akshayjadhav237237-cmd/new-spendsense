@@ -7,7 +7,7 @@ import { useLendings } from '../../core/data/useLendings';
 import { PrivacyAmount } from './PrivacyAmount';
 import { FitMoney } from '../../ui/FitMoney';
 import { useMoneyText } from '../../core/privacy';
-import { readMonthlyBudget } from './monthlyBudget';
+import { getMonthlyBudget } from '../budgets/monthlyBudget';
 import type { SafeToSpendResult } from '../recap/types';
 import { GLASS_CARD_BASE_CLASS, GLASS_CARD_INTERACTIVE_CLASS } from './homeStyles';
 import { cn } from '../../ui/utils';
@@ -36,7 +36,7 @@ export const HomeStats: React.FC<HomeStatsProps> = ({
   const { expenses } = useExpenses();
   const { summary } = useLendings();
 
-  const monthlyBudget = readMonthlyBudget(getSetting);
+  const monthlyBudget = getMonthlyBudget(getSetting);
   // Until settings load, keep the budget layout so the card doesn't jump for people who have one.
   const showsBudget = settingsLoading || monthlyBudget !== null;
 

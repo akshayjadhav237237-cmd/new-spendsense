@@ -42,6 +42,8 @@ Sovane was called SpendSense until version 2.13.1. The Android app ID is now `co
 ### Bank and UPI SMS
 - Finds payment alerts on the phone and lists them for you to approve. Recognises 11 Indian banks and four payment apps by name, and reads other senders that use a similar format.
 - Checks new messages as they arrive, even when the app is closed. Auto-add is off until you turn it on.
+- Debits that look like payments to a person (someone in Lend, a personal UPI ID, or a plain name) wait in **Needs review** instead of being added as expenses.
+- Open **Expenses -> SMS** to see **Needs review** and **Added automatically**, move entries between Expenses and Lend without double counting, or undo them.
 - Ignores personal phone numbers, OTPs and offers. The message text is never stored.
 - No SMS permission? Paste a bank message instead.
 

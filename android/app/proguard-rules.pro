@@ -33,8 +33,6 @@
 -keep class com.spendsense.app.plugins.quickadd.QuickAddPlugin { *; }
 -keep class com.spendsense.app.plugins.quickadd.QuickAddNotificationReceiver { *; }
 -keep class com.spendsense.app.plugins.quickadd.SpendSenseWidgetProvider { *; }
--keep class com.spendsense.app.plugins.reminders.BootReceiver { *; }
--keep class com.spendsense.app.plugins.reminders.ReminderWorker { *; }
 
 # ==============================================================================
 # AndroidX WorkManager & JobScheduler

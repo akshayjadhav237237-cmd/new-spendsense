@@ -214,8 +214,14 @@ const AppContent: React.FC = () => {
         }
       });
 
+    const onCloseOverlays = () => {
+      setIsSettingsOpen(false);
+    };
+    window.addEventListener('spendsense:close-overlays', onCloseOverlays);
+
     return () => {
       mounted = false;
+      window.removeEventListener('spendsense:close-overlays', onCloseOverlays);
       cancelers.forEach((cancel) => cancel());
     };
   }, []);

@@ -66,7 +66,8 @@ object StorageAndSecurityLogic {
         s = s.replace(Regex("""(?i)(?:₹|Rs\.?|INR|USD|\$|EUR|€|GBP|£|AED|CAD|AUD)\s*[\d,]+(?:\.\d+)?"""), "[AMOUNT REDACTED]")
         s = s.replace(Regex("""(?i)\b(amount|amt|spent|spend|paid|pay|debited|debit|credited|credit|balance|bal|total|cost|price|limit|fee)\s*[:=]?\s*(?:₹|Rs\.?|\$|€|£|INR)?\s*[\d,]+(?:\.\d+)?\b"""), "$1: [AMOUNT REDACTED]")
         s = s.replace(Regex("""(?i)\b(smsBody|smsText|messageBody|rawSms|sms_body|sms)\s*[:=]\s*(['"][^'"]*['"]|[^\n,;]{2,})"""), "$1: [SMS TEXT REDACTED]")
-        s = s.replace(Regex("""(?i)\b(borrowerName|borrower_name|borrower|contactName|contact_name|contact|userName|user_name|fullName|full_name)\s*[:=]\s*(['"][^'"]*['"]|[^\n,;]{2,})"""), "$1: [NAME REDACTED]")
+        s = s.replace(Regex("""(?i)\b(borrowerName|borrower_name|borrower|contactName|contact_name|contact|userName|user_name|fullName|full_name|payee|merchant|shop|shopName|shop_name|vendor|recipient|note|notes|memo|description)\s*[:=]\s*(['"][^'"]*['"]|[^\n,;]{2,})"""), "$1: [NAME REDACTED]")
+        s = s.replace(Regex("""(?i)\b[A-Za-z0-9._-]{2,}@(?:okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|upi|apl|fbl|icici|hdfcbank|sbi|kotak|axisbank|indus|airtel|jio|waicici|waaxis|wahdfcbank|wasbi|barodampay|pnb|boi|canara|federal|idbi|idfcfirst|indianbank|kvb|rbl|sib|unionbank|yesbank|hsbc|citi|scb|slice|jupiteraxis|fi|naviaxis|postbank|fam|freecharge|mobikwik|gpay)\b"""), "[UPI REDACTED]")
         s = s.replace(Regex("""\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"""), "[EMAIL REDACTED]")
         return s
     }

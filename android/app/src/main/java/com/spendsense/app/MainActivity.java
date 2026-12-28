@@ -121,8 +121,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ContactPickerPlugin.class);
         registerPlugin(DownloadsPlugin.class);
 
-        // Schedule periodic daily backup & reminder work surviving reboot
-        com.spendsense.app.plugins.reminders.BootReceiver.Companion.schedulePeriodicWork(this);
+        // Cancel the removed no-op daily background job left over from earlier installs
+        try {
+            androidx.work.WorkManager.getInstance(this).cancelUniqueWork("SpendSenseReminderWork");
+        } catch (Exception ignored) {}
 
         super.onCreate(savedInstanceState);
 

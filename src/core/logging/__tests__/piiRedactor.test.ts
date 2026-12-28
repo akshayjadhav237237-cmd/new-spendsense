@@ -65,11 +65,27 @@ function runTests() {
   const testName = redactPii('borrowerName: "Rajesh Sharma"');
   assert(testName.includes('[NAME REDACTED]'), 'Redacts borrowerName');
 
+  // 4b. UPI IDs, notes, shop names, merchants, payees
+  const testUpi = redactPii('Transfer failed for rahul.k@okaxis ref 12345');
+  assert(testUpi.includes('[UPI REDACTED]'), 'Redacts UPI ID');
+  assert(!testUpi.includes('rahul.k@okaxis'), 'Does not leak UPI ID');
+
+  const testPayee = redactPii('payee: "Sharma Kirana", note: "rent for mom"');
+  assert(!testPayee.includes('Sharma Kirana'), 'Redacts payee');
+  assert(!testPayee.includes('rent for mom'), 'Redacts note');
+
+  const testShop = redactPii('merchant=BigBazaar shop: "Fresh Mart"');
+  assert(!testShop.includes('BigBazaar'), 'Redacts merchant');
+  assert(!testShop.includes('Fresh Mart'), 'Redacts shop');
+
   // 5. Context Sanitizer
   const contextObj = {
     amount: 500,
     phone: '9876543210',
     borrower: 'Amit Kumar',
+    upiId: 'amit@ybl',
+    merchant: 'Chai Point',
+    note: 'paid for lunch',
     status: 'failed',
     nested: {
       accountNumber: '1234567890',
@@ -81,6 +97,9 @@ function runTests() {
   assert(sanitized.amount === '[AMOUNT REDACTED]', 'Sanitizes amount field in object');
   assert(sanitized.phone === '[PHONE REDACTED]', 'Sanitizes phone field in object');
   assert(sanitized.borrower === '[NAME REDACTED]', 'Sanitizes borrower field in object');
+  assert(sanitized.upiId === '[UPI REDACTED]', 'Sanitizes upiId field in object');
+  assert(sanitized.merchant === '[NAME REDACTED]', 'Sanitizes merchant field in object');
+  assert(sanitized.note === '[NAME REDACTED]', 'Sanitizes note field in object');
   assert(sanitized.status === 'failed', 'Preserves harmless status');
   assert(sanitized.nested.accountNumber === '[ACCT REDACTED]', 'Sanitizes nested account');
   assert(sanitized.nested.smsText === '[SMS TEXT REDACTED]', 'Sanitizes nested SMS');

@@ -67,6 +67,7 @@ const unitSuites: TestSuite[] = [
   { name: 'Backup contents and import rules', script: 'src/features/data/__tests__/backupContents.test.ts' },
   { name: 'Erase everything', script: 'src/features/data/__tests__/eraseEverything.test.ts' },
   { name: 'SMS audit regressions', script: 'src/features/sms/__tests__/smsAuditRegressions.test.ts' },
+  { name: 'SMS activity, person guard & undo', script: 'src/features/sms/__tests__/smsActivity.test.ts' },
 ];
 
 async function runAllUnit() {

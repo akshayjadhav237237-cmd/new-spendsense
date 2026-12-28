@@ -43,19 +43,12 @@ function main() {
     }
   }
 
-  // WorkManager cadence in BootReceiver.kt
-  const bootReceiver = fs.readFileSync(
-    path.resolve('android/app/src/main/java/com/spendsense/app/plugins/reminders/BootReceiver.kt'),
-    'utf8'
-  );
-  const wmMatch = bootReceiver.match(/PeriodicWorkRequestBuilder<ReminderWorker>\(\s*(\d+)\s*,\s*TimeUnit\.(\w+)\s*\)/);
-  assert(wmMatch, '[C5 FAIL] Expected PeriodicWorkRequestBuilder<ReminderWorker> in BootReceiver.kt');
-  const intervalValue = Number(wmMatch![1]);
-  const intervalUnit = wmMatch![2];
-  const intervalMinutes =
-    intervalUnit === 'HOURS' ? intervalValue * 60 : intervalUnit === 'DAYS' ? intervalValue * 1440 : intervalValue;
-  assert(intervalMinutes >= 15, `[C5 FAIL] WorkManager interval ${intervalMinutes}m must be >= 15m`);
-  console.log(`[PASS] C5 WorkManager interval verified: ${intervalValue} ${intervalUnit} (${intervalMinutes}m >= 15m), 0 WakeLocks, 0 ForegroundService, 0 ExactAlarms`);
+  // Verify removed no-op daily background job (BootReceiver / ReminderWorker) is gone and cancelled
+  const bootReceiverPath = path.resolve('android/app/src/main/java/com/spendsense/app/plugins/reminders/BootReceiver.kt');
+  const reminderWorkerPath = path.resolve('android/app/src/main/java/com/spendsense/app/plugins/reminders/ReminderWorker.kt');
+  assert(!fs.existsSync(bootReceiverPath), '[C5 FAIL] BootReceiver.kt should be removed');
+  assert(!fs.existsSync(reminderWorkerPath), '[C5 FAIL] ReminderWorker.kt should be removed');
+  console.log('[PASS] C5 No-op daily background job removed, 0 WakeLocks, 0 ForegroundService, 0 ExactAlarms');
 
   // Widget updatePeriodMillis in widget_info.xml
   const widgetXml = fs.readFileSync(path.resolve('android/app/src/main/res/xml/widget_info.xml'), 'utf8');
@@ -74,14 +67,23 @@ function main() {
     .split('\n')
     .filter((line) => !line.includes('tools:node="remove"'))
     .join('\n');
-  assert(!/FOREGROUND_SERVICE|SCHEDULE_EXACT_ALARM|WAKE_LOCK/.test(activeManifestLines),
-    '[C8 FAIL] Manifest must not request FOREGROUND_SERVICE, SCHEDULE_EXACT_ALARM, or WAKE_LOCK');
-  assert(/android:allowBackup="true"/.test(manifest) && /android:fullBackupContent="@xml\/backup_rules"/.test(manifest) && /android:dataExtractionRules="@xml\/data_extraction_rules"/.test(manifest),
-    '[C8 FAIL] Manifest allowBackup must pair with backup_rules & data_extraction_rules');
+  assert(!/FOREGROUND_SERVICE|SCHEDULE_EXACT_ALARM|WAKE_LOCK|RECEIVE_BOOT_COMPLETED/.test(activeManifestLines),
+    '[C8 FAIL] Manifest must not request FOREGROUND_SERVICE, SCHEDULE_EXACT_ALARM, WAKE_LOCK, or RECEIVE_BOOT_COMPLETED');
+  assert(/android:allowBackup="false"/.test(manifest) && /android:fullBackupContent="@xml\/backup_rules"/.test(manifest) && /android:dataExtractionRules="@xml\/data_extraction_rules"/.test(manifest),
+    '[C8 FAIL] Manifest allowBackup must be false and paired with backup_rules & data_extraction_rules');
 
   const backupRules = fs.readFileSync(path.resolve('android/app/src/main/res/xml/backup_rules.xml'), 'utf8');
   const dataExtractionRules = fs.readFileSync(path.resolve('android/app/src/main/res/xml/data_extraction_rules.xml'), 'utf8');
-  for (const requiredExclude of ['spendsense_v2', 'receipts', 'logs', 'SpendSensePrefs.xml', 'SpendSensePrefs_de.xml']) {
+  for (const requiredExclude of [
+    'spendsense_v2',
+    'receipts',
+    'logs',
+    'SpendSensePrefs.xml',
+    'SpendSensePrefs_de.xml',
+    'domain="file" path="."',
+    'domain="external" path="."',
+    'domain="device_file" path="."',
+  ]) {
     assert(backupRules.includes(requiredExclude), `[C8 FAIL] backup_rules.xml missing exclude for ${requiredExclude}`);
     assert(dataExtractionRules.includes(requiredExclude), `[C8 FAIL] data_extraction_rules.xml missing exclude for ${requiredExclude}`);
   }
@@ -92,7 +94,6 @@ function main() {
     '.MainActivity',
     'com.spendsense.app.MainActivity',
     'com.spendsense.app.plugins.sms.SmsReceiver',
-    'com.spendsense.app.plugins.reminders.BootReceiver',
     'com.spendsense.app.plugins.quickadd.SpendSenseWidgetProvider',
   ]);
   for (const m of exportedMatches) {
@@ -103,7 +104,7 @@ function main() {
   }
   assert(/SmsReceiver"[\s\S]{0,160}android:permission="android\.permission\.BROADCAST_SMS"/.test(manifest),
     '[C8 FAIL] SmsReceiver must require BROADCAST_SMS permission');
-  console.log('[PASS] C8 Manifest allowBackup exclusions, exported components, and permission protections verified');
+  console.log('[PASS] C8 Manifest allowBackup=false, backup exclusions, exported components, and permission protections verified');
 
   // FLAG_SECURE native wiring check
   const privacyPlugin = fs.readFileSync(

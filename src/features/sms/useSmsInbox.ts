@@ -10,6 +10,7 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   expensesRepo,
   accountsRepo,
+  borrowersRepo,
   categoriesRepo,
   lendingsRepo,
   paymentsRepo,
@@ -98,6 +99,7 @@ export const DEFAULT_SYNC_DEPS: SmsSyncDependencies = {
   smsInboxRepo,
   expensesRepo,
   accountsRepo,
+  borrowersRepo,
   categoriesRepo,
   settingsRepo,
   lendingsRepo,

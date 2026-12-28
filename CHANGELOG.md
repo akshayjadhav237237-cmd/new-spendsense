@@ -1,6 +1,26 @@
 # Changelog
 
-Notable changes to SpendSense. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Notable changes to Sovane (formerly SpendSense). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.14.0] — December 2026
+
+### Changed
+- Renamed app to **Sovane** (`com.sovane.app`). Existing database, key names and backup format markers stay compatible.
+- Consolidated monthly budget lookup into `src/features/budgets/monthlyBudget.ts` and removed the unused `BootReceiver` / `ReminderWorker` daily background job (legacy `SpendSenseReminderWork` is cancelled on launch).
+- Added Play Store listing docs (`docs/play-store/`), privacy policy entry in Settings, voice notice before first microphone request, and SMS setup card on Home.
+
+### Added
+- **SMS activity view** inside Expenses (`Expenses | SMS` switch) with **Needs review** and **Added automatically** sections.
+- Debit-to-person guard: bank debits matching a Lend contact, personal UPI ID, or plain person name wait in **Needs review** instead of being auto-added as expenses.
+- Linked SMS records (`linked_type`, `linked_id` via migration `004_sms_links`) with atomic **Move to Lend / Borrowed / Expense / Repayment**, **Ignore**, and **Undo** actions so money is never counted twice. Included in backup and restore.
+- "Paste a bank message" box in SMS review, and **Turn on SMS import** when SMS access is off.
+
+### Fixed
+- **View** button on the auto-add SMS notice now closes open sheets/Settings, opens `Expenses -> SMS -> Added automatically`, and highlights the new entries even if you were already on Expenses.
+- Sideways drag across a lending card no longer fires a synthetic click that opens the borrower profile sheet (Bug 12).
+- Android backup hardening: `android:allowBackup="false"`, full `file`, `external`, and `device_*` exclusions in `backup_rules.xml` and `data_extraction_rules.xml`.
+- Redacted UPI IDs, merchants, payees, shop names, and free-text notes in logs (`piiRedactor.ts` and `StorageAndSecurityLogic.kt`).
+- Money, backup, restore, erase, SMS parser, and UI audit fixes inherited from `handoff-wip` (see `HANDOFF.md`).
 
 ## [2.13.1] — December 2026
 

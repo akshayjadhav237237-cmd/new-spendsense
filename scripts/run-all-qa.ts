@@ -19,6 +19,7 @@ const sections: MasterSection[] = [
   { title: 'Theme Matrix & Visual Contrast (Q-1)', command: 'npx tsx scripts/test-theme-matrix.ts' },
   { title: 'Unit & Mathematical Logic (Q-9, Q-10, Q-14, Q-15, Q-5)', command: 'npx tsx scripts/run-all-unit.ts' },
   { title: 'E2E & Integration Suites (Q-3, Q-4, Q-6, Q-7, Q-11, Q-12)', command: 'npx tsx scripts/run-all-e2e.ts' },
+  { title: 'UI Screen Regressions', command: 'npx tsx scripts/qa-ui-regressions.ts' },
   { title: 'Accessibility & WCAG 2.1 AA (Q-2)', command: 'npx tsx scripts/run-all-a11y.ts' },
 ];
 

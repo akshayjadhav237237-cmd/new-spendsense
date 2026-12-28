@@ -547,6 +547,7 @@ export interface MigrationRecord {
 
 export type SmsStatus = 'pending' | 'approved' | 'rejected' | 'auto_added';
 export type SmsDirection = 'debit' | 'credit';
+export type SmsLinkedType = 'expense' | 'lending' | 'payment';
 
 export interface SmsInboxItem {
   id: string;
@@ -560,6 +561,8 @@ export interface SmsInboxItem {
   status: SmsStatus;
   raw_body?: string | null;
   account_last4?: string | null;
+  linked_type?: SmsLinkedType | null;
+  linked_id?: string | null;
 }
 
 export interface MerchantMapItem {

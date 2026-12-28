@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Check,
   Bell,
@@ -57,6 +57,8 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
 }) => {
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
   const [isSettling, setIsSettling] = useState(false);
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const didDragRef = useRef(false);
 
   const originalAmount = item.amount || 0;
   const totalPaid = item.total_paid || 0;
@@ -207,7 +209,32 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
             <button
               type="button"
               data-testid="borrower-profile-btn"
-              onClick={() => onOpenProfile?.(item.borrower_id)}
+              onPointerDown={(e) => {
+                dragStartRef.current = { x: e.clientX, y: e.clientY };
+                didDragRef.current = false;
+              }}
+              onPointerMove={(e) => {
+                const start = dragStartRef.current;
+                if (!start) return;
+                if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
+                  didDragRef.current = true;
+                }
+              }}
+              onPointerUp={() => {
+                dragStartRef.current = null;
+              }}
+              onPointerCancel={() => {
+                dragStartRef.current = null;
+                didDragRef.current = false;
+              }}
+              onClick={(e) => {
+                if (didDragRef.current) {
+                  didDragRef.current = false;
+                  e.preventDefault();
+                  return;
+                }
+                onOpenProfile?.(item.borrower_id);
+              }}
               className="group flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-[14px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <span aria-hidden="true" className="shrink-0">

@@ -1582,7 +1582,19 @@ export async function mergeImportData(
         // Also keyed by body_hash, and what the user already decided about a message stands
         onConflict: 'ON CONFLICT DO NOTHING',
         accept: (r) => isSaneAmount(r.amount) && typeof r.body_hash === 'string',
-        adjust: (r) => ({ ...r, raw_body: r.raw_body == null ? null : SMS_RAW_BODY_MARKER }),
+        adjust: (r) => {
+          const validType =
+            r.linked_type === 'expense' || r.linked_type === 'lending' || r.linked_type === 'payment'
+              ? r.linked_type
+              : null;
+          const validId = validType && typeof r.linked_id === 'string' && r.linked_id.trim() ? r.linked_id : null;
+          return {
+            ...r,
+            raw_body: r.raw_body == null ? null : SMS_RAW_BODY_MARKER,
+            linked_type: validId ? validType : null,
+            linked_id: validId,
+          };
+        },
       },
     };
     for (const table of BACKUP_EXTRA_TABLES) {

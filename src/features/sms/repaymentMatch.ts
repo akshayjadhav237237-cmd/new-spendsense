@@ -98,3 +98,75 @@ export function autoRepaymentTarget(credit: CreditLike, lendings: LendingWithDet
     .sort((a, b) => a.created_at - b.created_at);
   return fits[0] ?? null;
 }
+
+const KNOWN_SHOP_TOKEN =
+  /^(?:swiggy|zomato|blinkit|zepto|instamart|bigbasket|amazon|flipkart|myntra|ajio|nykaa|meesho|uber|ola|rapido|irctc|makemytrip|goibibo|redbus|indigo|airindia|vistara|netflix|spotify|hotstar|prime|youtube|apple|google|microsoft|adobe|openai|jio|airtel|vodafone|bsnl|act|bescom|tata|reliance|dmart|croma|decathlon|starbucks|mcdonalds|kfc|dominos|pizzahut|subway|burgerking|haldiram|chai|bakery|petrol|fuel|hpcl|bpcl|iocl|shell|fastag|bookmyshow|district|apollo|pharmeasy|1mg|medplus|urban|cred|razorpay|cashfree|payu|bharatpe|billdesk|bbps|electricity|water|gas|broadband|wifi|insurance|emi|loan|tax|gst|municipal|pos|merchant|ecom|online|retail|supermarket|hypermarket|kirana|traders?|stores?|enterprises?|shop|mart|pvt|private|ltd|limited|llp|foods?|agency|agencies|services?|solutions|industries|hotel|cafe|restaurant|bar|bank|finance|medicals?|pharmacy|hospital|clinic|textiles?|electronics?|motors?|auto|garage|co|company|inc|mall|cinema|theatre|theater|metro|railways?|bus|cab|parking|toll|salon|spa|gym|fitness|club|school|college|university|academy|institute|foundation|trust|labs?|studio|press|books?|stationery|opticals?|jewellers?)$/;
+
+const PERSONAL_UPI_HANDLE =
+  /(?:okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|apl|fbl|waicici|waaxis|wahdfcbank|wasbi|upi|fam|barodampay)$/i;
+
+const MERCHANT_UPI_PREFIX = /^(?:paytmqr|q\d+|bharatpe|gpay-|merchant|pos|pay|bill|care|help|orders?|support|billing|refund|txn|collect|ez|rzp)/i;
+
+export interface PersonTransferSignal {
+  isPerson: boolean;
+  reason: 'known_person' | 'personal_upi' | 'person_name' | null;
+  borrowerId?: string;
+  borrowerName?: string;
+}
+
+/**
+ * Checks whether a debit SMS payee looks like money sent to a person (possible loan
+ * or personal transfer) rather than a shop. When unsure, returns isPerson: true so
+ * the entry waits in Needs review instead of being silently added as an expense.
+ */
+export function looksLikePersonTransfer(
+  merchant: string | null | undefined,
+  knownPeople: ReadonlyArray<{ id: string; name: string }>
+): PersonTransferSignal {
+  const raw = (merchant || '').trim();
+  if (!raw) return { isPerson: false, reason: null };
+
+  // 1. Direct match against anyone in Lend (even if they already settled earlier loans).
+  for (const person of knownPeople) {
+    if (person.name && nameMatches({ amount: 0, merchant: raw }, person.name)) {
+      return {
+        isPerson: true,
+        reason: 'known_person',
+        borrowerId: person.id,
+        borrowerName: person.name,
+      };
+    }
+  }
+
+  // 2. UPI ID analysis.
+  const at = raw.indexOf('@');
+  if (at > 0 && !/\s/.test(raw)) {
+    const local = raw.slice(0, at);
+    const handle = raw.slice(at + 1);
+    if (MERCHANT_UPI_PREFIX.test(local)) return { isPerson: false, reason: null };
+    const localTokens = local.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    if (localTokens.some((t) => KNOWN_SHOP_TOKEN.test(t) || BUSINESS.test(t))) {
+      return { isPerson: false, reason: null };
+    }
+    if (PERSONAL_UPI_HANDLE.test(handle)) {
+      // Personal UPI handles (name@okaxis, 9876543210@ybl) can be friends or small shops: ask.
+      return { isPerson: true, reason: 'personal_upi' };
+    }
+    return { isPerson: false, reason: null };
+  }
+
+  // 3. Plain payee name: contains digits or business/shop tokens -> likely a shop.
+  if (/\d/.test(raw)) return { isPerson: false, reason: null };
+  const tokens = words(raw);
+  if (tokens.length === 0) return { isPerson: false, reason: null };
+  if (tokens.some((t) => KNOWN_SHOP_TOKEN.test(t) || BUSINESS.test(t))) {
+    return { isPerson: false, reason: null };
+  }
+
+  // 2–3 alphabetic words with no shop keywords look like a person's full name ("ROHIT VERMA").
+  if (tokens.length >= 2 && tokens.length <= 3 && tokens.every((t) => t.length >= 2 && t.length <= 18)) {
+    return { isPerson: true, reason: 'person_name' };
+  }
+
+  return { isPerson: false, reason: null };
+}

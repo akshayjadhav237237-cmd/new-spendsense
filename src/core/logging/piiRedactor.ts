@@ -16,10 +16,16 @@ const REDACTION_PATTERNS = [
     replacement: '$1: [SMS TEXT REDACTED]',
   },
 
-  // 2. Personal names in key-value contexts
+  // 2. Personal names, merchants, payees, and free-text notes in key-value contexts
   {
-    regex: /\b(borrowerName|borrower_name|borrower|contactName|contact_name|contact|userName|user_name|fullName|full_name)\s*[:=]\s*(['"][^'"]*['"]|[^\n,;]{2,})/gi,
+    regex: /\b(borrowerName|borrower_name|borrower|contactName|contact_name|contact|userName|user_name|fullName|full_name|payee|merchant|shop|shopName|shop_name|vendor|recipient|note|notes|memo|description)\s*[:=]\s*(['"][^'"]*['"]|[^\n,;]{2,})/gi,
     replacement: '$1: [NAME REDACTED]',
+  },
+
+  // 2b. UPI IDs (e.g. name@okaxis, 9876543210@ybl, shop.upi@paytm)
+  {
+    regex: /\b[A-Za-z0-9._-]{2,}@(?:okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|upi|apl|fbl|icici|hdfcbank|sbi|kotak|axisbank|indus|airtel|jio|waicici|waaxis|wahdfcbank|wasbi|barodampay|pnb|boi|canara|federal|idbi|idfcfirst|indianbank|kvb|rbl|sib|unionbank|yesbank|hsbc|citi|scb|slice|jupiteraxis|fi|naviaxis|postbank|fam|freecharge|mobikwik|gpay)\b/gi,
+    replacement: '[UPI REDACTED]',
   },
 
   // 3. Email addresses
@@ -146,9 +152,20 @@ export function sanitizeContext(data: unknown): unknown {
       ) {
         cleanObj[key] = '[SMS TEXT REDACTED]';
       } else if (
+        lowerKey.includes('upi') ||
+        lowerKey === 'vpa'
+      ) {
+        cleanObj[key] = '[UPI REDACTED]';
+      } else if (
         lowerKey.includes('borrower') ||
         lowerKey.includes('name') ||
-        lowerKey.includes('person')
+        lowerKey.includes('person') ||
+        lowerKey.includes('merchant') ||
+        lowerKey.includes('payee') ||
+        lowerKey.includes('shop') ||
+        lowerKey.includes('vendor') ||
+        lowerKey.includes('note') ||
+        lowerKey.includes('memo')
       ) {
         cleanObj[key] = '[NAME REDACTED]';
       } else {
