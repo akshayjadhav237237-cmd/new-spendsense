@@ -275,7 +275,7 @@ async function main(): Promise<void> {
     const p = parseSms({ sender: 'VM-HDFCBK', body: 'Rs.99 debited from A/c XX1234 to GYM. Ref 635512345600', date: at(2, 9) });
     await smsInboxRepo.insert(p, 'approved');
     const find = (date: number) =>
-      smsInboxRepo.findDuplicate({ ...p, id: 'x', hash: 'x', legacyHash: undefined, sender: 'JD-HDFCBK', date });
+      smsInboxRepo.findDuplicate({ ...p, id: 'x', hash: 'x', legacyHash: undefined, sender: 'JD-HDFCBK', date, hasRawBody: true });
     assert.ok(await find(at(4, 9)));
     assert.equal(await find(at(12, 9)), null);
   });
