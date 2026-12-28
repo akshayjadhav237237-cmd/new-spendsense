@@ -2,12 +2,17 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WarningCircle, Database, ArrowCounterClockwise } from '@/ui/icons';
 import { Button } from './button';
-import { restoreFromLatestBackup } from '@/features/data/backupsEngine';
+import { restoreFromLatestBackup, restoreNewestBackup } from '@/features/data/backupsEngine';
 import { toast } from './useToast';
 import { logError } from '@/core/logging';
+import { formatIndianDate } from '@/core/format/date';
 
 export interface DatabaseIntegrityModalProps {
   isOpen: boolean;
+  /** Why the dialog is shown. 'slow' only offers a reload: the data itself may be fine. */
+  reason?: 'damaged' | 'slow' | 'found-backup';
+  /** The backup on offer when reason is 'found-backup' */
+  backup?: { createdAt: number; itemCount: number };
   errorMessage?: string;
   onClose: () => void;
   onRestored?: () => void;
@@ -15,6 +20,8 @@ export interface DatabaseIntegrityModalProps {
 
 export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
   isOpen,
+  reason = 'damaged',
+  backup,
   errorMessage,
   onClose,
   onRestored,
@@ -22,12 +29,42 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
   const [isRestoring, setIsRestoring] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  const isDamaged = reason === 'damaged';
+  const copy = {
+    damaged: {
+      badge: "Something's wrong with your data",
+      title: "Sovane couldn't read part of your data",
+      text: "Some of your data couldn't be read. Restore your last backup to get it back. Anything added after that backup will be lost.",
+      action: 'Restore last backup',
+      dismiss: 'Dismiss',
+    },
+    slow: {
+      badge: 'Taking too long',
+      title: "Your data isn't open yet",
+      text: 'Sovane is still trying to open your data. Nothing has been deleted. Keep waiting, or reload the app to try again.',
+      action: 'Reload',
+      dismiss: 'Keep waiting',
+    },
+    'found-backup': {
+      badge: 'Backup found',
+      title: 'Restore your earlier data?',
+      text: `Sovane is empty, but this phone has a backup${
+        backup ? ` from ${formatIndianDate(backup.createdAt, 'medium')} with ${backup.itemCount} ${backup.itemCount === 1 ? 'item' : 'items'}` : ''
+      }. You can also restore it later from Settings.`,
+      action: 'Restore',
+      dismiss: 'Not now',
+    },
+  }[reason];
+
   const handleRestore = async () => {
+    if (reason === 'slow') {
+      window.location.reload();
+      return;
+    }
     setIsRestoring(true);
-    setStatusMessage('Scanning storage for latest verified backup...');
+    setStatusMessage('Restoring...');
     try {
-      setStatusMessage('Restoring tables and validating integrity...');
-      await restoreFromLatestBackup();
+      await (isDamaged ? restoreFromLatestBackup() : restoreNewestBackup());
       toast.success('Restored from backup');
       if (onRestored) {
         onRestored();
@@ -35,8 +72,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
       onClose();
     } catch (err: any) {
       void logError('APP', err, { where: 'DatabaseIntegrityModal.handleRestore' });
-      toast.error(`Restore failed: ${err?.message || 'Unknown recovery error'}`);
-      setStatusMessage(`Recovery error: ${err?.message || String(err)}`);
+      setStatusMessage(err?.message || "Couldn't restore the backup.");
     } finally {
       setIsRestoring(false);
     }
@@ -74,21 +110,21 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
               </div>
               <div>
                 <span className="type-caption !font-bold text-[var(--semantic-expense-fg)] bg-[var(--semantic-expense-subtle)] px-2 py-0.5 rounded-full border border-[var(--semantic-expense-border)]">
-                  Something's wrong with your data
+                  {copy.badge}
                 </span>
                 <h2 id="integrity-modal-title" className="type-title !font-bold text-[var(--text-primary)] mt-1 leading-tight">
-                  Sovane couldn't read part of your data
+                  {copy.title}
                 </h2>
               </div>
             </div>
 
             {/* Description */}
             <p className="type-footnote text-[var(--text-secondary)] mb-4 leading-relaxed font-normal">
-              Some of your data couldn't be read. Restore your last backup to get it back. Anything added after that backup will be lost.
+              {copy.text}
             </p>
 
             {/* Details Box */}
-            {errorMessage && (
+            {isDamaged && errorMessage && (
               <div className="mb-5 rounded-lg bg-[var(--semantic-expense-subtle)] border border-[var(--semantic-expense-border)] p-3 type-caption text-[var(--semantic-expense-fg)] break-words max-h-24 overflow-y-auto">
                 <div className="flex items-center gap-1.5 font-bold text-[var(--semantic-expense-fg)] mb-1">
                   <Database size={14} /> Details
@@ -98,7 +134,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             )}
 
             {statusMessage && (
-              <div className="mb-4 type-caption !font-semibold text-[var(--semantic-warning-fg)] animate-pulse">
+              <div className="mb-4 type-caption !font-semibold text-[var(--semantic-warning-fg)]" role="status">
                 {statusMessage}
               </div>
             )}
@@ -106,14 +142,18 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-3 mt-6">
               <Button
-                variant="destructive"
-                className="w-full justify-center bg-[var(--semantic-expense)] hover:opacity-90 text-[var(--semantic-expense-foreground)] font-semibold py-2.5 shadow-sm"
+                variant={isDamaged ? 'destructive' : 'primary'}
+                className={
+                  isDamaged
+                    ? 'w-full justify-center bg-[var(--semantic-expense)] hover:opacity-90 text-[var(--semantic-expense-foreground)] font-semibold py-2.5 shadow-sm'
+                    : 'w-full justify-center'
+                }
                 onClick={handleRestore}
                 isLoading={isRestoring}
                 leftIcon={!isRestoring ? <ArrowCounterClockwise size={18} weight="bold" /> : undefined}
                 data-testid="restore-last-backup-btn"
               >
-                {isRestoring ? 'Restoring...' : 'Restore last backup'}
+                {isRestoring ? 'Restoring...' : copy.action}
               </Button>
               <Button
                 variant="secondary"
@@ -121,7 +161,7 @@ export const DatabaseIntegrityModal: React.FC<DatabaseIntegrityModalProps> = ({
                 onClick={onClose}
                 disabled={isRestoring}
               >
-                Dismiss
+                {copy.dismiss}
               </Button>
             </div>
           </motion.div>

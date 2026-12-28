@@ -31,6 +31,7 @@ import {
   importDataFromString,
   countUserRecords,
   readBackupFileText,
+  unreadableReceiptsNote,
   formatBytes,
 } from './exportImport';
 import {
@@ -812,7 +813,7 @@ export async function createManualBackup(): Promise<BackupRecord> {
       created_at: timestamp,
     });
 
-    toast.success(`Manual backup created (${formatBytes(sizeInBytes)})`);
+    toast.success(`Manual backup created (${formatBytes(sizeInBytes)})${unreadableReceiptsNote(payload)}`);
 
     return record;
   } catch (err: any) {
@@ -1549,7 +1550,7 @@ export async function findLatestBackupSnapshot(): Promise<LatestBackupSnapshotIn
 }
 
 /** Lists snapshots that are on disk but not in the backups table, as after a database reset. */
-async function recordSnapshotsFoundOnDisk(): Promise<void> {
+export async function recordSnapshotsFoundOnDisk(): Promise<void> {
   try {
     const known = new Set((await backupsRepo.getAll()).map((b) => b.id));
     for (const f of await listStoredSnapshotFiles()) {
@@ -1574,6 +1575,22 @@ async function recordSnapshotsFoundOnDisk(): Promise<void> {
   } catch {
     void logWarn('APP', '[Backups] Could not list earlier backups:', { where: 'backupsEngine.recordSnapshotsFoundOnDisk' });
   }
+}
+
+/**
+ * Brings the newest usable backup on this phone back. A readable database keeps what it has and
+ * gets the backup's items added; only a damaged one is replaced.
+ */
+export async function restoreNewestBackup(): Promise<void> {
+  const { checkDatabaseIntegrity } = await import('@/db');
+  if (!(await checkDatabaseIntegrity()).ok) {
+    await restoreFromLatestBackup();
+    return;
+  }
+  const latest = await findLatestBackupSnapshot();
+  if (!latest) throw new Error('There is no backup on this phone.');
+  await restoreBackupFromJsonString(latest.jsonString, { requireChecksum: true });
+  await recordSnapshotsFoundOnDisk();
 }
 
 /**

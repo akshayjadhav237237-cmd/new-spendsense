@@ -31,11 +31,13 @@ import { BottomSheet } from '@/ui/BottomSheet';
 import { IconButton } from '@/ui/IconButton';
 import { SelectMenu } from '@/ui/SelectMenu';
 import { hapticImpact } from '@/core/haptics';
+import { usePrivacy } from '@/core/privacy';
 import {
   saveReceipt,
   readReceipt,
   readReceiptAsDataUrl,
   deleteReceipt,
+  discardCapturedPhoto,
 } from '@/core/files';
 import {
   captureReceiptDetailed,
@@ -411,7 +413,12 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
     }
 
     if (captureResult.status === 'success' && captureResult.file) {
-      await processFileAndScan(captureResult.file);
+      try {
+        await processFileAndScan(captureResult.file);
+      } finally {
+        // The scan works on its own saved copy
+        await discardCapturedPhoto(captureResult.file);
+      }
     }
   };
 
@@ -507,6 +514,10 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
     onSave(prefilledData);
     onClose();
   };
+
+  // The receipt's own text is full of prices, so "Hide amounts" covers its digits too
+  const { isAmountsHidden, isPeeking } = usePrivacy();
+  const shownRawText = isAmountsHidden && !isPeeking ? ocrRawText.replace(/\d/g, '•') : ocrRawText;
 
   const isLowConfidence = (score: number) => score < 0.8;
 
@@ -771,7 +782,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     </div>
                     <div className="border-b border-dashed border-[var(--border-hairline)] my-2" />
                     <pre className="whitespace-pre-wrap type-caption opacity-75 overflow-x-hidden font-tabular">
-                      {ocrRawText || 'No receipt image attached — enter details below.'}
+                      {shownRawText || 'No receipt image attached — enter details below.'}
                     </pre>
                   </div>
                 )}
@@ -844,7 +855,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
+                  <label htmlFor="scan-amount" className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                     <CurrencyInr size={14} weight="regular" className="text-[var(--accent)]" />
                     <span>Total amount ({getActiveCurrencySymbol()})</span>
                   </label>
@@ -861,7 +872,9 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                   )}
                 </div>
                 <input
+                  id="scan-amount"
                   type="number"
+                  inputMode="decimal"
                   step="0.01"
                   min="0"
                   value={amountStr}
@@ -880,7 +893,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
+                  <label htmlFor="scan-merchant" className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                     <Buildings size={14} weight="regular" className="text-[var(--accent)]" />
                     <span>Paid to</span>
                   </label>
@@ -897,6 +910,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                   )}
                 </div>
                 <input
+                  id="scan-merchant"
                   type="text"
                   value={merchant}
                   onChange={(e) => setMerchant(e.target.value)}
@@ -915,7 +929,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
+                    <label htmlFor="scan-date" className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                       <Calendar size={14} weight="regular" className="text-[var(--accent)]" />
                       <span>Date</span>
                     </label>
@@ -926,6 +940,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
                     )}
                   </div>
                   <input
+                    id="scan-date"
                     type="date"
                     value={dateStr}
                     onChange={(e) => setDateStr(e.target.value)}
@@ -935,10 +950,10 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
 
                 <div className="p-3.5 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)]">
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
+                    <span className="type-caption font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                       <Tag size={14} weight="regular" className="text-[var(--accent)]" />
                       <span>Category</span>
-                    </label>
+                    </span>
                     <span className="type-caption text-[var(--text-secondary)]">Auto</span>
                   </div>
                   <SelectMenu
@@ -963,7 +978,7 @@ export const ScanReceiptModal: React.FC<ScanReceiptModalProps> = ({
               </button>
               {showRawText && (
                 <div className="mt-2 p-3 rounded-[16px] glass-flat type-caption whitespace-pre-wrap max-h-36 overflow-y-auto font-tabular">
-                  {ocrRawText || 'No raw text'}
+                  {shownRawText || 'No raw text'}
                 </div>
               )}
             </div>

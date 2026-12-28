@@ -19,6 +19,7 @@ export {
   clearSimulatedCorruption,
 } from './connection';
 export type { DatabaseInitResult, IntegrityCheckResult } from './connection';
+export { openDatabase, SLOW_START_MS } from './startup';
 
 // Types
 export * from './types';

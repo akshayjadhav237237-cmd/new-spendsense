@@ -24,15 +24,8 @@ import {
 } from './icons';
 import { Button } from './button';
 import { logError, logWarn } from '@/core/logging';
-import type { BackupRecord } from '@/features/data/types';
-
-function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-  const val = bytes / 1024 ** i;
-  return `${val >= 10 || i === 0 ? val.toFixed(0) : val.toFixed(1)} ${units[i]}`;
-}
+import { formatDateTime } from '@/core/format/date';
+import { isChunkLoadError, saveEmergencyBackup } from './errorRecovery';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
@@ -46,26 +39,12 @@ interface ErrorBoundaryState {
   errorInfo: ErrorInfo | null;
   showResetModal: boolean;
   isLoadingBackups: boolean;
-  backupsList: BackupRecord[];
+  latestBackup: { createdAt: number; itemCount: number } | null;
   isRestoring: boolean;
   isResetting: boolean;
   isExporting: boolean;
   confirmFactoryReset: boolean;
   actionMessage: { type: 'success' | 'error' | 'info'; text: string } | null;
-}
-
-function formatBackupDate(timestamp: number): string {
-  try {
-    return new Intl.DateTimeFormat('en-IN', {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }).format(new Date(timestamp));
-  } catch {
-    return new Date(timestamp).toLocaleDateString();
-  }
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -77,7 +56,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       errorInfo: null,
       showResetModal: false,
       isLoadingBackups: false,
-      backupsList: [],
+      latestBackup: null,
       isRestoring: false,
       isResetting: false,
       isExporting: false,
@@ -99,6 +78,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   handleTryAgain = (): void => {
+    if (isChunkLoadError(this.state.error)) {
+      window.location.reload();
+      return;
+    }
     this.setState({
       hasError: false,
       error: null,
@@ -121,16 +104,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     });
 
     try {
-      const { listBackups } = await import('@/features/data/backupsEngine');
-      const backups = await listBackups();
+      // Checks the files themselves, so a backup the database doesn't know about is offered too
+      const { findLatestBackupSnapshot } = await import('@/features/data/backupsEngine');
+      const found = await findLatestBackupSnapshot();
       this.setState({
-        backupsList: backups || [],
+        latestBackup: found && { createdAt: found.createdAt, itemCount: found.userRecordCount },
         isLoadingBackups: false,
       });
     } catch (err) {
       void logWarn('APP', '[ErrorBoundary] Failed to query local backups:', { where: 'ErrorBoundary.module' });
       this.setState({
-        backupsList: [],
+        latestBackup: null,
         isLoadingBackups: false,
       });
     }
@@ -146,14 +130,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   };
 
   handleRestoreLatestBackup = async (): Promise<void> => {
-    if (this.state.backupsList.length === 0) return;
-    const latest = this.state.backupsList[0];
+    if (!this.state.latestBackup) return;
 
     this.setState({ isRestoring: true, actionMessage: null });
 
     try {
-      const { restoreBackup } = await import('@/features/data/backupsEngine');
-      await restoreBackup(latest.id);
+      const { restoreNewestBackup } = await import('@/features/data/backupsEngine');
+      await restoreNewestBackup();
       this.setState({
         isRestoring: false,
         actionMessage: {
@@ -191,7 +174,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isResetting: false,
         actionMessage: {
           type: 'success',
-          text: 'Database reset to factory defaults. Reloading...',
+          text: 'Everything is erased',
         },
       });
 
@@ -208,7 +191,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isResetting: false,
         actionMessage: {
           type: 'error',
-          text: err?.message || "Couldn't reset database.",
+          text: err?.message || "Couldn't erase your data.",
         },
       });
     }
@@ -218,24 +201,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.setState({ isExporting: true, actionMessage: null });
 
     try {
-      const { generateManifestPayload } = await import('@/features/data/exportImport');
-      const payload = await generateManifestPayload();
-      const jsonStr = JSON.stringify(payload, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sovane_emergency_backup_${Date.now()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      await saveEmergencyBackup();
 
       this.setState({
         isExporting: false,
         actionMessage: {
           type: 'success',
-          text: 'Emergency backup downloaded to device.',
+          text: 'Backup saved to your phone',
         },
       });
     } catch (err: any) {
@@ -243,7 +215,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         isExporting: false,
         actionMessage: {
           type: 'error',
-          text: err?.message || "Couldn't export emergency backup.",
+          text: err?.message || "Couldn't save a backup.",
         },
       });
     }
@@ -356,13 +328,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         className="type-body !font-bold text-[var(--text-primary)]"
                       >
                         {this.state.confirmFactoryReset
-                          ? 'Confirm reset'
-                          : 'App Recovery & Reset'}
+                          ? 'Erase everything?'
+                          : 'Reset app'}
                       </h3>
                       <p className="type-caption text-[var(--text-secondary)]">
                         {this.state.confirmFactoryReset
-                          ? 'This action cannot be undone'
-                          : 'Safely recover your Sovane data'}
+                          ? "This can't be undone"
+                          : 'Get your data back or start over'}
                       </p>
                     </div>
                   </div>
@@ -391,11 +363,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                       <AlertTriangle className="w-5 h-5 text-[var(--semantic-expense-fg)] shrink-0 mt-0.5" />
                       <div>
                         <p className="font-semibold text-[var(--semantic-expense-fg)]">
-                          Erase everything?
+                          Your data and backups will be deleted
                         </p>
                         <p className="mt-1 text-[var(--semantic-expense-fg)] leading-relaxed">
-                          This will permanently delete all expenses, loans, receipts,
-                          and settings. Default seeds will be restored.
+                          This deletes every expense, loan, receipt, setting and backup
+                          kept in the app. Files you saved to Documents or Downloads stay.
                         </p>
                       </div>
                     </div>
@@ -419,14 +391,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         disabled={this.state.isResetting}
                         data-testid="confirm-factory-reset-btn"
                       >
-                        {this.state.isResetting ? 'Erasing...' : 'Confirm reset'}
+                        {this.state.isResetting ? 'Erasing...' : 'Erase'}
                       </Button>
                     </div>
                   </div>
                 ) : (
                   /* Standard Recovery Options */
                   <div className="py-4 space-y-3.5">
-                    {this.state.backupsList.length > 0 ? (
+                    {this.state.latestBackup ? (
                       <>
                         {/* Option 1: Restore last backup (Recommended) */}
                         <div className="rounded-[24px] bg-[var(--semantic-success-subtle)] border border-[var(--semantic-success-border)] p-4 relative overflow-hidden">
@@ -436,7 +408,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             </span>
                             <span className="type-caption text-[var(--text-muted)] flex items-center gap-1">
                               <ClockCounterClockwise className="w-3.5 h-3.5" />
-                              {formatBackupDate(this.state.backupsList[0].created_at)}
+                              {formatDateTime(this.state.latestBackup.createdAt)}
                             </span>
                           </div>
 
@@ -446,9 +418,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                           </h4>
 
                           <p className="mt-1 type-caption text-[var(--text-secondary)] leading-relaxed">
-                            Restores backup ({this.state.backupsList[0].record_count} records,{' '}
-                            {formatBytes(this.state.backupsList[0].size)}). Resets corrupted transient
-                            state without losing your financial history.
+                            Brings back {this.state.latestBackup.itemCount}{' '}
+                            {this.state.latestBackup.itemCount === 1 ? 'item' : 'items'} from your last backup.
                           </p>
 
                           <Button
@@ -462,7 +433,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                             leftIcon={<ClockCounterClockwise className="w-4 h-4" />}
                           >
                             {this.state.isRestoring
-                              ? 'Restoring Backup...'
+                              ? 'Restoring...'
                               : 'Restore last backup'}
                           </Button>
                         </div>

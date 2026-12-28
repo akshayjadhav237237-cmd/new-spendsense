@@ -379,19 +379,38 @@ export async function saveExpenseReceipt(
 }
 
 /**
+ * Swaps an expense's receipt for a new one. The new one is saved first, so when that
+ * fails (full storage, unreadable photo) the expense still has its old receipt.
+ */
+export async function replaceExpenseReceipts(
+  expenseId: string,
+  fileOrBlobOrUri: Blob | File | string,
+  options?: SaveReceiptOptions
+): Promise<Receipt> {
+  const old = await receiptsRepo.getByExpenseId(expenseId);
+  const receipt = await saveExpenseReceipt(expenseId, fileOrBlobOrUri, options);
+  await deleteReceipts(old.filter((r) => r.file_path !== receipt.file_path));
+  emitDataChange('expenses:changed', { expenseId, receiptId: receipt.id });
+  return receipt;
+}
+
+/**
  * Deletes all receipts attached to an expense.
  */
 export async function deleteExpenseReceipts(expenseId: string): Promise<void> {
-  const existing = await receiptsRepo.getByExpenseId(expenseId);
-  for (const rcpt of existing) {
+  await deleteReceipts(await receiptsRepo.getByExpenseId(expenseId));
+  emitDataChange('expenses:changed', { expenseId });
+}
+
+async function deleteReceipts(receipts: Receipt[]): Promise<void> {
+  for (const rcpt of receipts) {
     try {
       await deleteReceipt(rcpt.file_path);
     } catch (err) {
-      void logWarn('APP', '[receiptHelper] Could not delete receipt file:', { where: 'receiptHelper.deleteExpenseReceipts' });
+      void logWarn('APP', '[receiptHelper] Could not delete receipt file:', { where: 'receiptHelper.deleteReceipts' });
     }
     await receiptsRepo.delete(rcpt.id);
   }
-  emitDataChange('expenses:changed', { expenseId });
 }
 
 /**
