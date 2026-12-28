@@ -712,7 +712,7 @@ export const SMS_CORPUS: TestCase[] = [
       amount: 240,
       direction: 'debit',
       accountLast4: '3456',
-      merchantContains: 'ola@icici',
+      merchantContains: 'OLA CABS',
       bank: 'IDFC',
     },
   },

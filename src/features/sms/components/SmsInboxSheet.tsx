@@ -5,7 +5,7 @@
  * Liquid Glass styling with tokens and Phosphor icons.
  */
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowClockwise,
   Tray,
@@ -20,6 +20,8 @@ import { PermissionRationaleModal } from '../../../core/permissions/PermissionRa
 import { useSmsInbox } from '../useSmsInbox';
 import { RepaymentSuggestionCard } from './RepaymentSuggestionCard';
 import { SmsItemCard } from './SmsItemCard';
+import { PasteMessageBox } from './PasteMessageBox';
+import { foreignCurrencyOf } from '../foreignCurrency';
 import { logError } from '@/core/logging';
 
 export interface SmsInboxSheetProps {
@@ -47,12 +49,21 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
     recordRepayment,
     rescanInbox,
     toggleAutoAdd,
+    addPastedMessage,
+    possibleDuplicateIds,
   } = useSmsInbox();
 
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
   const [isBulkApproving, setIsBulkApproving] = useState(false);
 
-  const pendingDebits = items.filter((i) => i.direction === 'debit');
+  // Auto-add was tapped before SMS access was allowed
+  const wantsAutoAdd = useRef(false);
+
+  const smsOff = permissionStatus !== 'granted';
+  // Foreign-currency payments and possible duplicates are left for a tap each.
+  const pendingDebits = items.filter(
+    (i) => i.direction === 'debit' && !foreignCurrencyOf(i) && !possibleDuplicateIds.has(i.id)
+  );
   const activeSuggestions = repaymentSuggestions.filter(
     (s) => !dismissedSuggestions.has(s.smsItem.id)
   );
@@ -87,7 +98,13 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
     setShowPermissionModal(false);
     const granted = await requestSmsAccessAndScan();
     if (!granted) {
+      wantsAutoAdd.current = false;
       toast.show('SMS access is off. You can still add expenses yourself.', { variant: 'info' });
+      return;
+    }
+    if (wantsAutoAdd.current) {
+      wantsAutoAdd.current = false;
+      await toggleAutoAdd(true);
     }
   };
 
@@ -124,8 +141,8 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
               </div>
               <div className="min-w-0">
                 <div className="type-subhead font-semibold text-[var(--text-primary)] truncate">Auto-add</div>
-                <p className="type-caption text-[var(--text-secondary)] truncate">
-                  {autoAddEnabled ? 'Spends, and repayments from people who owe you' : 'Review first'}
+                <p className="type-caption text-[var(--text-secondary)]">
+                  {autoAddEnabled ? 'Clear bank payments are added. Check them now and then.' : 'Off. You approve each one.'}
                 </p>
               </div>
             </div>
@@ -133,9 +150,10 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
             <div className="flex items-center gap-2 shrink-0">
               <Switch
                 checked={autoAddEnabled}
-                ariaLabel="Toggle auto add mode"
+                ariaLabel="Auto-add"
                 onChange={(next) => {
                   if (next && permissionStatus !== 'granted') {
+                    wantsAutoAdd.current = true;
                     setShowPermissionModal(true);
                     return;
                   }
@@ -207,6 +225,7 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                   onApprove={approveItem}
                   onReject={rejectItem}
                   openLoans={openLoans}
+                  mayBeDuplicate={possibleDuplicateIds.has(item.id)}
                   onRecordRepayment={recordRepayment}
                 />
               ))}
@@ -219,9 +238,13 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
               </div>
 
               <div className="max-w-xs space-y-1">
-                <h3 className="type-headline font-semibold text-[var(--text-primary)]">All caught up</h3>
+                <h3 className="type-headline font-semibold text-[var(--text-primary)]">
+                  {smsOff ? 'SMS import is off' : 'All caught up'}
+                </h3>
                 <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  No pending bank or UPI messages to review.
+                  {smsOff
+                    ? 'Turn it on to find payments in your bank and UPI messages.'
+                    : 'No bank or UPI messages to review.'}
                 </p>
               </div>
 
@@ -230,14 +253,16 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
                   variant="primary"
                   onClick={handleRescanClick}
                   isLoading={scanning}
-                  leftIcon={<ArrowClockwise size={20} weight="regular" />}
+                  leftIcon={smsOff ? undefined : <ArrowClockwise size={20} weight="regular" />}
                   className="w-full min-h-[44px] rounded-[16px]"
                 >
-                  Check again
+                  {smsOff ? 'Turn on SMS import' : 'Check again'}
                 </Button>
               </div>
             </div>
           )}
+
+          <PasteMessageBox onCheck={addPastedMessage} />
         </div>
       </BottomSheet>
 
@@ -247,7 +272,10 @@ export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose })
         permission="sms"
         isPermanentlyDenied={smsAccessBlocked}
         onConfirm={handlePermissionConfirm}
-        onCancel={() => setShowPermissionModal(false)}
+        onCancel={() => {
+          wantsAutoAdd.current = false;
+          setShowPermissionModal(false);
+        }}
       />
     </>
   );

@@ -9,6 +9,26 @@ import { getConnection } from '../../db/connection';
 import type { SmsInboxItem, SmsStatus } from '../../db/types';
 import type { ParsedSmsResult, SmsDirection } from './parser/types';
 
+/**
+ * Stored in raw_body for messages read from the phone's inbox. The SMS text itself is
+ * never stored; NULL means the row came from the background receiver.
+ */
+export const SCANNED_MARKER = 'scan';
+
+/** Sender shown for a message the user pasted in. */
+export const PASTED_SENDER = 'Pasted message';
+
+const REFERENCE_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+const PASTED_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** An expense already in the app that might be the same payment as an SMS. */
+export interface SameAmountExpense {
+  id: string;
+  date: number;
+  note: string | null;
+  is_recurring: number;
+}
+
 export interface UpdateSmsItemInput {
   amount?: number;
   merchant?: string | null;
@@ -19,6 +39,8 @@ export interface UpdateSmsItemInput {
 export interface DuplicateCheckCandidate {
   id?: string;
   hash: string;
+  /** Hash used by 2.13.1 and older for the same message. */
+  legacyHash?: string;
   sender: string;
   amount: number;
   direction: SmsDirection;
@@ -34,6 +56,12 @@ function normalizeMerchantForDedup(value: string | null | undefined): string {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '')
     .trim();
+}
+
+function merchantsAgree(a: string | null | undefined, b: string | null | undefined): boolean {
+  const x = normalizeMerchantForDedup(a);
+  const y = normalizeMerchantForDedup(b);
+  return !x || !y || x.includes(y) || y.includes(x);
 }
 
 export class SmsInboxRepository {
@@ -87,10 +115,11 @@ export class SmsInboxRepository {
   /**
    * Checks whether an incoming parsed SMS or queued metadata item already exists in `sms_inbox`.
    * Checks:
-   * 1. Exact body_hash / id match.
-   * 2. Reference number (sms_id) + amount + direction match when sms_id is present.
+   * 1. Exact body_hash / id match, or the hash an older version stored for it.
+   * 2. Reference number (sms_id) + amount + direction match within 3 days.
    * 3. Cross-source semantic match (PII-free queue row without raw_body vs Telephony inbox
    *    scan row with raw_body) within a 2-minute window when timestamps differ slightly.
+   * 4. A message the user already pasted in.
    */
   async findDuplicate(
     candidate: DuplicateCheckCandidate,
@@ -100,8 +129,8 @@ export class SmsInboxRepository {
 
     // 1. Exact hash or primary key match
     const hashRes = await db.query(
-      'SELECT * FROM sms_inbox WHERE body_hash = ? OR id = ? LIMIT 1;',
-      [candidate.hash, candidate.id || candidate.hash]
+      'SELECT * FROM sms_inbox WHERE body_hash = ? OR id = ? OR body_hash = ? LIMIT 1;',
+      [candidate.hash, candidate.id || candidate.hash, candidate.legacyHash || candidate.hash]
     );
     if (hashRes.values && hashRes.values.length > 0) {
       return hashRes.values[0] as SmsInboxItem;
@@ -110,8 +139,14 @@ export class SmsInboxRepository {
     // 2. Reference / UTR match
     if (candidate.referenceNumber && candidate.referenceNumber.trim().length >= 6) {
       const refRes = await db.query(
-        'SELECT * FROM sms_inbox WHERE sms_id = ? AND ABS(amount - ?) < 0.01 AND direction = ? LIMIT 1;',
-        [candidate.referenceNumber.trim(), candidate.amount, candidate.direction]
+        'SELECT * FROM sms_inbox WHERE sms_id = ? AND ABS(amount - ?) < 0.01 AND direction = ? AND ABS(parsed_at - ?) <= ? LIMIT 1;',
+        [
+          candidate.referenceNumber.trim(),
+          candidate.amount,
+          candidate.direction,
+          candidate.date,
+          REFERENCE_WINDOW_MS,
+        ]
       );
       if (refRes.values && refRes.values.length > 0) {
         return refRes.values[0] as SmsInboxItem;
@@ -146,30 +181,87 @@ export class SmsInboxRepository {
     ]);
 
     const rows = (crossRes.values || []) as SmsInboxItem[];
-    if (rows.length === 0) return null;
+    const crossMatch = rows.find((row) => merchantsAgree(candidate.merchant, row.merchant));
+    if (crossMatch) return crossMatch;
 
-    const candMerchant = normalizeMerchantForDedup(candidate.merchant);
-    for (const row of rows) {
-      const rowMerchant = normalizeMerchantForDedup(row.merchant);
-      if (!candMerchant || !rowMerchant) {
-        return row;
-      }
-      if (
-        candMerchant === rowMerchant ||
-        candMerchant.includes(rowMerchant) ||
-        rowMerchant.includes(candMerchant)
-      ) {
-        return row;
-      }
-    }
+    // 4. Pasted by hand before the real message was read, or the other way round
+    const near = await this.findSameAmount(
+      candidate.amount,
+      candidate.direction,
+      candidate.date - PASTED_WINDOW_MS,
+      candidate.date + PASTED_WINDOW_MS,
+      db
+    );
+    return (
+      near.find(
+        (row) =>
+          (row.sender === PASTED_SENDER) !== (candidate.sender === PASTED_SENDER) &&
+          (row.account_last4 || '') === normLast4 &&
+          merchantsAgree(candidate.merchant, row.merchant)
+      ) ?? null
+    );
+  }
 
-    return null;
+  /** Inbox rows for the same amount and direction in a time window. */
+  async findSameAmount(
+    amount: number,
+    direction: SmsDirection,
+    from: number,
+    to: number,
+    txDb?: SQLiteDBConnection
+  ): Promise<SmsInboxItem[]> {
+    const db = await this.getClient(txDb);
+    const res = await db.query(
+      `SELECT * FROM sms_inbox WHERE ABS(amount - ?) < 0.01 AND direction = ? AND parsed_at BETWEEN ? AND ?;`,
+      [amount, direction, from, to]
+    );
+    return (res.values || []) as SmsInboxItem[];
+  }
+
+  /**
+   * Pending payments that look like one already in the app: an expense for the same
+   * amount within a day, or another SMS for the same amount within 10 minutes.
+   */
+  async getPossibleDuplicateIds(): Promise<string[]> {
+    const db = await this.getClient();
+    const res = await db.query(
+      `SELECT s.id AS id FROM sms_inbox s
+       WHERE s.status = 'pending' AND s.direction = 'debit' AND (
+         EXISTS (
+           SELECT 1 FROM expenses e
+           WHERE e.date BETWEEN s.parsed_at - 86400000 AND s.parsed_at + 86400000
+             AND ABS(e.amount - s.amount) < 0.01
+         ) OR EXISTS (
+           SELECT 1 FROM sms_inbox o
+           WHERE o.rowid < s.rowid AND o.status <> 'rejected' AND o.direction = 'debit'
+             AND ABS(o.amount - s.amount) < 0.01
+             AND ABS(o.parsed_at - s.parsed_at) <= 600000
+             AND (o.sms_id IS NULL OR s.sms_id IS NULL OR o.sms_id = s.sms_id)
+         )
+       );`
+    );
+    return ((res.values || []) as Array<{ id: string }>).map((r) => r.id);
+  }
+
+  /** Expenses for the same amount in a time window, whoever added them. */
+  async findSameAmountExpenses(
+    amount: number,
+    from: number,
+    to: number,
+    txDb?: SQLiteDBConnection
+  ): Promise<SameAmountExpense[]> {
+    const db = await this.getClient(txDb);
+    const res = await db.query(
+      `SELECT id, date, note, is_recurring FROM expenses WHERE ABS(amount - ?) < 0.01 AND date BETWEEN ? AND ?;`,
+      [amount, from, to]
+    );
+    return (res.values || []) as SameAmountExpense[];
   }
 
   /**
    * Idempotent insert of a single parsed SMS item.
    * If `body_hash` already exists, insertion is safely ignored.
-   * For PII-free queued items where `parsed.body` is empty, stores `raw_body = null`.
+   * The SMS text is never stored: raw_body only says where the message came from.
    */
   async insert(
     parsed: ParsedSmsResult,
@@ -193,7 +285,7 @@ export class SmsInboxRepository {
       parsed.direction,
       parsed.date,
       status,
-      parsed.body ? parsed.body : null,
+      parsed.body ? SCANNED_MARKER : null,
       parsed.accountLast4 || null,
     ]);
 
@@ -218,6 +310,7 @@ export class SmsInboxRepository {
         {
           id: item.id,
           hash: item.hash,
+          legacyHash: item.legacyHash,
           sender: item.sender,
           amount: item.amount,
           direction: item.direction,

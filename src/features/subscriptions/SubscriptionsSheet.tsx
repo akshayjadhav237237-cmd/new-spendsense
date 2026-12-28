@@ -115,7 +115,7 @@ export const SubscriptionsSheet: React.FC<SubscriptionsSheetProps> = ({
     >
       <div className="space-y-4 pb-6">
         {/* Monthly Cost & Summary Pill */}
-        <div className="flex items-center justify-between p-4 rounded-[24px] glass-flat">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-[24px] glass-flat">
           <div>
             <div className="type-caption font-medium text-[var(--text-secondary)]">
               Monthly cost

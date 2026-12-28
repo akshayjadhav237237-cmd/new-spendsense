@@ -115,6 +115,9 @@ class SimulatedDeviceStorage {
         date: parsed.date,
         category: parsed.categoryHint || 'cat_other',
         referenceNumber: parsed.referenceNumber || undefined,
+        received_at: parsed.receivedAt,
+        currency: parsed.currency || undefined,
+        needs_review: parsed.needsReview,
       });
       arr.push(meta);
       added.push(meta);
@@ -207,12 +210,12 @@ class SimulatedDeviceStorage {
 
         return { removed, remaining };
       },
-      getInboxMessages: async (since: number, limit = 200) => {
+      getInboxMessages: async (since: number, limit = 200, before = Infinity) => {
         if (!hasReadPerm) throw new Error('READ_SMS permission not granted');
         return inbox
           .filter((m) => {
             const ts = typeof m.date === 'number' ? m.date : 0;
-            return since <= 0 || ts >= since;
+            return (since <= 0 || ts >= since) && ts <= before;
           })
           .sort((a, b) => Number(b.date || 0) - Number(a.date || 0))
           .slice(0, limit);
@@ -285,7 +288,7 @@ class SimulatedSqliteDb {
 
         if (normalized.startsWith('SELECT * FROM sms_inbox WHERE body_hash = ? OR id = ?')) {
           const [hash, id] = params;
-          const hit = db.smsInbox.find((r) => r.body_hash === hash || r.id === id);
+          const hit = db.smsInbox.find((r) => r.body_hash === hash || r.id === id || r.body_hash === params[2]);
           return { values: hit ? [hit] : [] };
         }
 
@@ -332,6 +335,28 @@ class SimulatedSqliteDb {
               Math.abs(r.parsed_at - Number(dateMs)) <= 120000
           );
           return { values: hits };
+        }
+
+        if (normalized.startsWith('SELECT * FROM sms_inbox WHERE ABS(amount - ?) < 0.01')) {
+          const [amount, direction, from, to] = params;
+          return {
+            values: db.smsInbox.filter(
+              (r) =>
+                Math.abs(r.amount - Number(amount)) < 0.01 &&
+                r.direction === direction &&
+                r.parsed_at >= from &&
+                r.parsed_at <= to
+            ),
+          };
+        }
+
+        if (normalized.startsWith('SELECT id, date, note, is_recurring FROM expenses')) {
+          const [amount, from, to] = params;
+          return {
+            values: db.expenses.filter(
+              (e) => Math.abs(e.amount - Number(amount)) < 0.01 && e.date >= from && e.date <= to
+            ),
+          };
         }
 
         if (normalized.startsWith('SELECT * FROM sms_inbox')) {
@@ -682,14 +707,14 @@ async function main() {
     storage.simulateReceiverBroadcast([
       {
         displayOriginatingAddress: 'VM-HDFCBK',
-        displayMessageBody: 'Rs. 450.00 debited from HDFC Bank A/c **1234 on 21-Nov-26 to SWIGGY.',
+        displayMessageBody: 'Rs. 450.00 debited from HDFC Bank A/c **1234 on 14-Nov-23 to SWIGGY.',
         timestampMillis: 1700001100000,
       },
     ]);
     storage.simulateReceiverBroadcast([
       {
         displayOriginatingAddress: 'VK-SBIINB',
-        displayMessageBody: 'Dear SBI User, your A/c ending 4567 debited by Rs 320.00 on 21-Nov-26 by UPI to ZOMATO.',
+        displayMessageBody: 'Dear SBI User, your A/c ending 4567 debited by Rs 320.00 on 14-Nov-23 by UPI to ZOMATO.',
         timestampMillis: 1700001200000,
       },
     ]);
@@ -731,7 +756,7 @@ async function main() {
     storage.simulateReceiverBroadcast([
       {
         displayOriginatingAddress: 'VM-HDFCBK',
-        displayMessageBody: 'Rs. 450.00 debited from HDFC Bank A/c **1234 on 21-Nov-26 to SWIGGY.',
+        displayMessageBody: 'Rs. 450.00 debited from HDFC Bank A/c **1234 on 14-Nov-23 to SWIGGY.',
         timestampMillis: 1700001300000,
       },
     ]);
@@ -961,8 +986,8 @@ async function main() {
       storage.createBridge({
         readPermission: true,
         inboxMessages: [
-          { id: '61', sender: 'VM-HDFCBK', body: 'Rs 500.00 credited to HDFC Bank A/c **1234 on 21-Nov-26 by UPI/321456987123/Ravi Kumar/ravi@okaxis.', date: 1700006000000 },
-          { id: '62', sender: 'VM-HDFCBK', body: 'Rs 900.00 credited to HDFC Bank A/c **1234 on 21-Nov-26 by UPI/321456987999/Unknown Person/xyz@okaxis.', date: 1700006100000 },
+          { id: '61', sender: 'VM-HDFCBK', body: 'Rs 500.00 credited to HDFC Bank A/c **1234 on 14-Nov-23 by UPI/321456987123/Ravi Kumar/ravi@okaxis.', date: 1700006000000 },
+          { id: '62', sender: 'VM-HDFCBK', body: 'Rs 900.00 credited to HDFC Bank A/c **1234 on 14-Nov-23 by UPI/321456987999/Unknown Person/xyz@okaxis.', date: 1700006100000 },
         ],
       })
     );

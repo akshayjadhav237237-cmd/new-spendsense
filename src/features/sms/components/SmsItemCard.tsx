@@ -5,7 +5,7 @@
  * Liquid Glass styling with tokens, Phosphor icons, and font-tabular numbers.
  */
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import {
   Check,
   X,
@@ -14,12 +14,15 @@ import {
 import { Button } from '../../../ui/button';
 import { Input } from '../../../ui/Input';
 import { SelectMenu } from '../../../ui/SelectMenu';
-import { formatINR, getActiveCurrencySymbol } from '../../../core/format/currency';
+import { getActiveCurrencySymbol } from '../../../core/format/currency';
 import { Money } from '../../../ui/Money';
 import { formatDateTime } from '../../../core/format/date';
 import type { SmsInboxItem, Account, Category, LendingWithDetails } from '../../../db';
 import type { ApproveItemOverrides } from '../useSmsInbox';
 import { logError } from '@/core/logging';
+import { useMoneyText, usePrivacy } from '@/core/privacy';
+import { foreignCurrencyOf } from '../foreignCurrency';
+import { inferCategory } from '../parser/patterns';
 
 interface SmsItemCardProps {
   item: SmsInboxItem;
@@ -29,6 +32,8 @@ interface SmsItemCardProps {
   onReject: (id: string) => Promise<void>;
   /** Loans you gave that are still open; money received can be recorded against one. */
   openLoans?: LendingWithDetails[];
+  /** The same amount is already in the app around this time. */
+  mayBeDuplicate?: boolean;
   onRecordRepayment?: (item: SmsInboxItem, lendingId: string) => Promise<void>;
 }
 
@@ -39,6 +44,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
   onApprove,
   onReject,
   openLoans = [],
+  mayBeDuplicate = false,
   onRecordRepayment,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -47,10 +53,21 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
 
+  const fieldId = useId();
+  const moneyText = useMoneyText();
+  const { isAmountsHidden, isPeeking } = usePrivacy();
+
+  // 45 dollars is not 45 rupees: the user types what they were charged.
+  const foreign = foreignCurrencyOf(item);
+  const payee = foreign?.payee ?? item.merchant;
+
   // Form edit states
-  const [amountStr, setAmountStr] = useState(item.amount.toString());
-  const [merchant, setMerchant] = useState(item.merchant || '');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>(categories[0]?.id || '');
+  const [amountStr, setAmountStr] = useState(foreign ? '' : item.amount.toString());
+  const [merchant, setMerchant] = useState(payee || '');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>(() => {
+    const inferred = inferCategory(payee, '');
+    return (categories.find((c) => c.id === inferred) ?? categories[0])?.id || '';
+  });
   const [selectedAccountId, setSelectedAccountId] = useState<string>(() => {
     if (item.account_last4) {
       const match = accounts.find((a) => a.name.includes(item.account_last4!));
@@ -61,6 +78,8 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
   const [note, setNote] = useState('');
 
   const isDebit = item.direction === 'debit';
+  const typedAmount = parseFloat(amountStr);
+  const hasAmount = Number.isFinite(typedAmount) && typedAmount > 0;
 
   const handleQuickApprove = async () => {
     try {
@@ -74,12 +93,12 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
   };
 
   const handleSaveEdit = async () => {
+    if (!hasAmount) return;
     try {
       setIsApproving(true);
-      const parsedAmount = parseFloat(amountStr) || item.amount;
       await onApprove(item, {
-        amount: parsedAmount,
-        merchant: merchant || item.merchant || undefined,
+        amount: typedAmount,
+        merchant: merchant || payee || undefined,
         categoryId: selectedCategoryId || undefined,
         accountId: selectedAccountId || undefined,
         note: note || (merchant ? `SMS: ${merchant}` : undefined),
@@ -139,14 +158,25 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
                 isDebit ? 'text-[var(--text-primary)]' : 'text-[var(--semantic-success)]'
               }`}
             >
-              <Money amount={item.amount} showDecimals prefix={isDebit ? '-' : '+'} />
+              {foreign ? (
+                `${isDebit ? '-' : '+'}${foreign.code} ${isAmountsHidden && !isPeeking ? '••••' : item.amount.toFixed(2)}`
+              ) : (
+                <Money amount={item.amount} showDecimals prefix={isDebit ? '-' : '+'} />
+              )}
             </span>
 
           </div>
 
           <p className="type-subhead font-medium text-[var(--text-primary)] truncate mt-1">
-            {item.merchant || 'Unknown merchant'}
+            {payee || 'Unknown merchant'}
           </p>
+          {isDebit && (foreign || mayBeDuplicate) && (
+            <p className="type-caption text-[var(--text-secondary)] mt-1">
+              {foreign
+                ? `Tap Edit and enter the amount in ${getActiveCurrencySymbol()}.`
+                : 'You may have added this already.'}
+            </p>
+          )}
 
         </div>
       </div>
@@ -154,12 +184,13 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
       {/* Inline Edit Form */}
       {isEditing && (
         <div className="mt-2 p-3.5 rounded-[20px] bg-[var(--bg-glass-elevated)] space-y-3">
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
             <div>
-              <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
+              <label htmlFor={`${fieldId}-amount`} className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
                 Amount ({getActiveCurrencySymbol()})
               </label>
               <Input
+                id={`${fieldId}-amount`}
                 type="number"
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}
@@ -168,10 +199,11 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
             </div>
 
             <div>
-              <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
+              <label htmlFor={`${fieldId}-payee`} className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
                 Paid to
               </label>
               <Input
+                id={`${fieldId}-payee`}
                 type="text"
                 value={merchant}
                 onChange={(e) => setMerchant(e.target.value)}
@@ -181,11 +213,11 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
             <div>
-              <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
+              <span className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
                 Category
-              </label>
+              </span>
               <SelectMenu
                 ariaLabel="Category"
                 value={selectedCategoryId}
@@ -196,9 +228,9 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
             </div>
 
             <div>
-              <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
+              <span className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
                 Wallet
-              </label>
+              </span>
               <SelectMenu
                 ariaLabel="Wallet"
                 value={selectedAccountId}
@@ -210,10 +242,11 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
           </div>
 
           <div>
-            <label className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
+            <label htmlFor={`${fieldId}-note`} className="type-caption font-medium text-[var(--text-secondary)] block mb-1">
               Note (optional)
             </label>
             <Input
+              id={`${fieldId}-note`}
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -235,6 +268,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
               variant="primary"
               size="sm"
               onClick={handleSaveEdit}
+              disabled={!hasAmount}
               isLoading={isApproving}
               className="min-h-[44px] type-footnote rounded-[16px]"
             >
@@ -260,7 +294,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
                 {l.borrower_name || 'Someone'}
               </span>
               <span className="type-caption text-[var(--text-secondary)] font-tabular shrink-0">
-                {recordingLoanId === l.id ? 'Saving…' : `owes ${formatINR(l.remaining_amount ?? l.amount)}`}
+                {recordingLoanId === l.id ? 'Saving…' : `owes ${moneyText(l.remaining_amount ?? l.amount)}`}
               </span>
             </button>
           ))}
@@ -268,7 +302,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
       )}
 
       {!isDebit && !isEditing && (
-        <div className="pt-1 flex items-center justify-between gap-2">
+        <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -297,7 +331,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
 
       {/* Action Footer Buttons (min-h-[44px] touch target compliant) */}
       {isDebit && !isEditing && (
-        <div className="pt-1 flex items-center justify-between gap-2">
+        <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -323,7 +357,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
             <Button
               variant="primary"
               size="sm"
-              onClick={handleQuickApprove}
+              onClick={foreign ? () => setIsEditing(true) : handleQuickApprove}
               isLoading={isApproving}
               leftIcon={<Check size={16} weight="bold" />}
               className="min-h-[44px] type-footnote px-4 rounded-[16px]"

@@ -61,13 +61,25 @@ class SmsReaderPlugin : Plugin() {
         }
 
         val since = call.getDouble("since")?.toLong() ?: call.getLong("since") ?: 0L
+        // Optional upper bound, so the caller can page back through a long inbox.
+        val before = call.getDouble("before")?.toLong() ?: call.getLong("before") ?: 0L
         val limit = (call.getInt("limit") ?: 100).coerceIn(1, 500)
 
         val messages = JSArray()
         val uri = Uri.parse("content://sms/inbox")
-        val projection = arrayOf("_id", "address", "body", "date")
-        val selection = if (since > 0L) "date >= ?" else null
-        val selectionArgs = if (since > 0L) arrayOf(since.toString()) else null
+        val projection = arrayOf("_id", "address", "body", "date", "date_sent")
+        val clauses = mutableListOf<String>()
+        val args = mutableListOf<String>()
+        if (since > 0L) {
+            clauses.add("date >= ?")
+            args.add(since.toString())
+        }
+        if (before > 0L) {
+            clauses.add("date <= ?")
+            args.add(before.toString())
+        }
+        val selection = if (clauses.isEmpty()) null else clauses.joinToString(" AND ")
+        val selectionArgs = if (args.isEmpty()) null else args.toTypedArray()
         // Avoid inline LIMIT inside sortOrder because some OEM TelephonyProviders reject it
         val sortOrder = "date DESC"
 
@@ -85,6 +97,7 @@ class SmsReaderPlugin : Plugin() {
                 val addressIdx = it.getColumnIndex("address")
                 val bodyIdx = it.getColumnIndex("body")
                 val dateIdx = it.getColumnIndex("date")
+                val dateSentIdx = it.getColumnIndex("date_sent")
 
                 var count = 0
                 while (it.moveToNext() && count < limit) {
@@ -93,6 +106,8 @@ class SmsReaderPlugin : Plugin() {
                     item.put("sender", if (addressIdx >= 0) it.getString(addressIdx) ?: "" else "")
                     item.put("body", if (bodyIdx >= 0) it.getString(bodyIdx) ?: "" else "")
                     item.put("date", if (dateIdx >= 0) it.getLong(dateIdx) else 0L)
+                    // When the bank sent it. SmsReceiver uses the same time, so both sides agree.
+                    item.put("dateSent", if (dateSentIdx >= 0) it.getLong(dateSentIdx) else 0L)
                     messages.put(item)
                     count++
                 }
@@ -302,6 +317,11 @@ class SmsReaderPlugin : Plugin() {
         }
         out.put("timestamp", ts)
         out.put("date", ts)
+        if (rawObj.has("received_at")) out.put("received_at", rawObj.optLong("received_at", 0L))
+        // Items queued by an older version have no verdict, so the user decides.
+        out.put("needs_review", rawObj.optBoolean("needs_review", true))
+        val currency = rawObj.optString("currency", "")
+        if (currency.isNotEmpty()) out.put("currency", currency)
 
         val category = rawObj.optString("category", "cat_other")
         out.put("category", category)
