@@ -63,6 +63,9 @@ const unitSuites: TestSuite[] = [
   { name: 'Money text', script: 'src/core/privacy/__tests__/moneyText.test.ts' },
   { name: 'Loans, splits and recurring expenses', script: 'src/db/__tests__/moneyFixes.test.ts' },
   { name: 'Money rules', script: 'src/features/budgets/__tests__/moneyRules.test.ts' },
+  { name: 'Recovery on a phone', script: 'src/features/data/__tests__/recovery.test.ts' },
+  { name: 'Backup contents and import rules', script: 'src/features/data/__tests__/backupContents.test.ts' },
+  { name: 'Erase everything', script: 'src/features/data/__tests__/eraseEverything.test.ts' },
 ];
 
 async function runAllUnit() {

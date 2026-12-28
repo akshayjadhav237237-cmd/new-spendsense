@@ -21,12 +21,17 @@ const LazyDatabaseIntegrityModal = lazy(() =>
 import { useQuickAddDrainer } from './features/quickadd';
 import { useSmsBackgroundSync } from './features/sms/useSmsBackgroundSync';
 import { useDueReminderNudge } from './features/reminders/useDueReminderNudge';
-import { initDatabase, checkDatabaseIntegrity } from './db';
+import { openDatabase, checkDatabaseIntegrity } from './db';
 import { logError, logWarn } from './core/logging';
 import { subscribeDataChange } from './core/data/dataEvents';
 import { setActiveCurrencySymbol } from './core/format/currency';
 import { settingsRepo } from './db/repositories/settings';
 import { Capacitor } from '@capacitor/core';
+import type { DatabaseIntegrityModalProps } from './ui/DatabaseIntegrityModal';
+
+/** Set while the user still has to answer whether to restore a backup found on this phone. */
+const RESTORE_OFFER_KEY = 'spendsense_restore_offer';
+const APP_START = Date.now();
 
 // Test harness bridge for browser end-to-end tests. Never loaded inside the Android app.
 if (typeof window !== 'undefined' && !Capacitor.isNativePlatform()) {
@@ -40,6 +45,8 @@ const AppContent: React.FC = () => {
   const [dbStatus, setDbStatus] = useState<'initializing' | 'ready' | 'error'>('initializing');
   const [isIntegrityAlertOpen, setIsIntegrityAlertOpen] = useState(false);
   const [integrityError, setIntegrityError] = useState<string | undefined>(undefined);
+  const [integrityReason, setIntegrityReason] = useState<DatabaseIntegrityModalProps['reason']>('damaged');
+  const [foundBackup, setFoundBackup] = useState<DatabaseIntegrityModalProps['backup']>(undefined);
 
   // W2-15 Quick-Add Queue Drainer: drains staged queue into SQLite on mount and resume
   useQuickAddDrainer();
@@ -69,10 +76,32 @@ const AppContent: React.FC = () => {
   }, [dbStatus]);
   useDueReminderNudge(dbStatus === 'ready');
 
+  // Onboarding is loaded only for people who haven't finished it. It hides itself afterwards.
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  useEffect(() => {
+    if (dbStatus !== 'ready') return;
+    let active = true;
+    const load = () => {
+      settingsRepo
+        .get('has_completed_onboarding')
+        .then((done) => {
+          if (active && done !== 'true') setNeedsOnboarding(true);
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const unsubscribe = subscribeDataChange('settings:changed', load);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [dbStatus]);
+
   useEffect(() => {
     // Test hooks for the browser E2E suite only; never attached inside the Android app
     if (Capacitor.isNativePlatform()) return;
     (window as any).__SpendSenseTriggerIntegrityAlert = (errMsg?: string) => {
+      setIntegrityReason('damaged');
       setIntegrityError(errMsg || 'Simulated corruption detected');
       setIsIntegrityAlertOpen(true);
     };
@@ -98,10 +127,44 @@ const AppContent: React.FC = () => {
       }
     };
 
-    initDatabase()
-      .then(async () => {
+    let slowAlertShown = false;
+    openDatabase(() => {
+      if (!mounted) return;
+      slowAlertShown = true;
+      setIntegrityReason('slow');
+      setIntegrityError(undefined);
+      setIsIntegrityAlertOpen(true);
+    })
+      .then(async ({ isNew, isFallback }) => {
         if (!mounted) return;
         setDbStatus('ready');
+        if (slowAlertShown) setIsIntegrityAlertOpen(false);
+
+        // An empty database next to earlier backups means the data was lost, so offer them
+        if (Capacitor.isNativePlatform() && !isFallback) {
+          if (isNew) localStorage.setItem(RESTORE_OFFER_KEY, '1');
+          if (localStorage.getItem(RESTORE_OFFER_KEY)) {
+            import('./features/data/backupsEngine')
+              .then(async ({ findLatestBackupSnapshot, recordSnapshotsFoundOnDisk }) => {
+                const found = await findLatestBackupSnapshot();
+                // Lists them in Settings, for people who answer "Not now"
+                if (found) await recordSnapshotsFoundOnDisk();
+                return found;
+              })
+              .then((found) => {
+                if (!found) {
+                  localStorage.removeItem(RESTORE_OFFER_KEY);
+                } else if (mounted) {
+                  setFoundBackup({ createdAt: found.createdAt, itemCount: found.userRecordCount });
+                  setIntegrityReason('found-backup');
+                  setIsIntegrityAlertOpen(true);
+                }
+              })
+              .catch((err) => {
+                void logError('APP', err, { where: 'App.offerRestore' });
+              });
+          }
+        }
 
         // Defer non-critical startup checks past first Home paint
         scheduleIdle(() => {
@@ -109,6 +172,7 @@ const AppContent: React.FC = () => {
           checkDatabaseIntegrity()
             .then((integrity) => {
               if (!integrity.ok && mounted) {
+                setIntegrityReason('damaged');
                 setIntegrityError(integrity.error || 'Integrity anomaly detected');
                 setIsIntegrityAlertOpen(true);
               }
@@ -129,6 +193,9 @@ const AppContent: React.FC = () => {
 
         const backupTimer = window.setTimeout(() => {
           if (!mounted) return;
+          import('./core/files')
+            .then(({ sweepCapturedPhotos }) => sweepCapturedPhotos(APP_START))
+            .catch(() => undefined);
           import('./features/data/backupsEngine')
             .then(({ runAutoBackup }) => runAutoBackup())
             .catch(() => {
@@ -141,6 +208,7 @@ const AppContent: React.FC = () => {
         void logError('APP', err, { where: 'App.AppContent' });
         if (mounted) {
           setDbStatus('error');
+          setIntegrityReason('damaged');
           setIntegrityError(err?.message || 'Database failed to initialize');
           setIsIntegrityAlertOpen(true);
         }
@@ -178,23 +246,29 @@ const AppContent: React.FC = () => {
       )}
 
       {/* First-Run Onboarding Wizard & Permission Primer (lazy-loaded) */}
-      <Suspense fallback={null}>
-        <LazyOnboardingModal />
-      </Suspense>
+      {needsOnboarding && (
+        <Suspense fallback={null}>
+          <LazyOnboardingModal />
+        </Suspense>
+      )}
 
       {/* Database Corruption & Integrity Check Critical Alert Modal */}
       {isIntegrityAlertOpen && (
         <Suspense fallback={null}>
           <LazyDatabaseIntegrityModal
             isOpen={isIntegrityAlertOpen}
-        errorMessage={integrityError}
-        onClose={() => setIsIntegrityAlertOpen(false)}
-          onRestored={() => {
-            setIsIntegrityAlertOpen(false);
-            setDbStatus('ready');
-            setIntegrityError(undefined);
-          }}
-        />
+            reason={integrityReason}
+            backup={foundBackup}
+            errorMessage={integrityError}
+            onClose={() => {
+              if (integrityReason === 'found-backup') localStorage.removeItem(RESTORE_OFFER_KEY);
+              setIsIntegrityAlertOpen(false);
+            }}
+            onRestored={() => {
+              setDbStatus('ready');
+              setIntegrityError(undefined);
+            }}
+          />
         </Suspense>
       )}
 

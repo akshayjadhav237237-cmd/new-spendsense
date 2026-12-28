@@ -175,7 +175,7 @@ async function runQ6Suite() {
 
   // Seed data across every table
   await db.run(
-    `INSERT INTO settings (key, value, updated_at) VALUES ('test_setting_key', 'test_value_123', ?);`,
+    `INSERT INTO settings (key, value, updated_at) VALUES ('user_name', 'test_value_123', ?);`,
     [Date.now()]
   );
 
@@ -260,7 +260,7 @@ async function runQ6Suite() {
       DELETE FROM expenses;
       DELETE FROM borrowers;
       DELETE FROM goals;
-      DELETE FROM settings WHERE key = 'test_setting_key';
+      DELETE FROM settings WHERE key = 'user_name';
     `);
   });
 

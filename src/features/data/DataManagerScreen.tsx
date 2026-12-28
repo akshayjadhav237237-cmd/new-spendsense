@@ -33,7 +33,7 @@ import { SegmentedControl } from '@/ui/SegmentedControl';
 import { useSettings } from '@/core/data/useSettings';
 import { toast } from '@/ui/useToast';
 import { formatDateTime, formatIndianDate } from '@/core/format/date';
-import { formatINR } from '@/core/format/currency';
+import { Money } from '@/ui/Money';
 import { checkFreeStorage } from '@/core/files';
 import { cn } from '@/ui/utils';
 import {
@@ -42,6 +42,7 @@ import {
   validateBackupPayload,
   inspectImportPreview,
   formatBytes,
+  readBackupFileText,
 } from './exportImport';
 import { getLogsSummary, exportLogs, clearAllLogs, logError, logWarn } from '@/core/logging';
 import {
@@ -298,7 +299,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
       if (result) {
         toast.success(`Backup saved (${formatBytes(result.size)})`);
       } else {
-        toast.info('Backed up');
+        toast.info('No backup was made');
       }
       setRefreshTrigger((prev) => prev + 1);
     } catch {
@@ -488,10 +489,10 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
     if (!file) return;
 
     try {
-      const text = await file.text();
+      const text = await readBackupFileText(file);
       await openRestorePreviewFromJson(text, file.name);
-    } catch {
-      toast.error("Couldn't read that file.");
+    } catch (err) {
+      toast.error((err instanceof Error && err.message) || "Couldn't read that file.");
     } finally {
       inputEl.value = '';
     }
@@ -786,7 +787,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                         size="md"
                       />
 
-                      <div className="grid grid-cols-3 gap-2 pt-1 type-caption">
+                      <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 pt-1 type-caption">
                         <div className="p-2.5 rounded-lg bg-[color-mix(in_oklab,var(--text-primary)_6%,transparent)] border border-[var(--border-subtle)] flex flex-col justify-between">
                           <span className="text-[var(--text-secondary)]">Data</span>
                           <span className="font-semibold text-[var(--text-primary)] font-tabular mt-1">
@@ -1016,7 +1017,7 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                   <h3 className="type-body font-semibold text-[var(--text-primary)]">
                     Restore this backup?
                   </h3>
-                  <p className="type-caption text-[var(--text-secondary)] truncate max-w-[220px]">
+                  <p className="type-caption text-[var(--text-secondary)] truncate">
                     {previewFileName}
                   </p>
                 </div>
@@ -1079,19 +1080,19 @@ export const DataManagerScreen: React.FC<DataManagerScreenProps> = ({
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Expenses</span>
                   <span className="font-semibold font-tabular text-[var(--text-primary)]">
-                    {formatINR(previewSummary.reconciliation.totalExpensesAmount)}
+                    <Money amount={previewSummary.reconciliation.totalExpensesAmount} showDecimals />
                   </span>
                 </div>
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Lent</span>
                   <span className="font-semibold font-tabular text-[var(--text-primary)]">
-                    {formatINR(previewSummary.reconciliation.totalLendingsPrincipal)}
+                    <Money amount={previewSummary.reconciliation.totalLendingsPrincipal} showDecimals />
                   </span>
                 </div>
                 <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Paid back</span>
                   <span className="font-semibold font-tabular text-[var(--text-primary)]">
-                    {formatINR(previewSummary.reconciliation.totalPaymentsAmount)}
+                    <Money amount={previewSummary.reconciliation.totalPaymentsAmount} showDecimals />
                   </span>
                 </div>
               </div>

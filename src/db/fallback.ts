@@ -9,6 +9,15 @@ import { logError, logWarn } from '@/core/logging';
 
 const STORAGE_KEY_PREFIX = 'spendsense_fallback_db_';
 
+/** Removes the saved copy of the temporary database. */
+export function clearFallbackStorage(dbName: string): void {
+  try {
+    if (typeof window !== 'undefined') window.localStorage?.removeItem(`${STORAGE_KEY_PREFIX}${dbName}`);
+  } catch {
+    void logWarn('APP', '[DB Fallback] Could not clear localStorage:', { where: 'fallback.clearFallbackStorage' });
+  }
+}
+
 export class FallbackSQLiteDBConnection {
   private dbName: string;
   private db: SqlJsDatabase | null = null;
@@ -39,7 +48,7 @@ export class FallbackSQLiteDBConnection {
           if (!isBrowser) {
             return `./node_modules/sql.js/dist/${file}`;
           }
-          return `/${file}`;
+          return `/assets/${file}`;
         },
       });
       let savedData: Uint8Array | null = null;

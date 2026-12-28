@@ -21,6 +21,7 @@ import {
   getAllFilesFromWebStore,
   getAllFileIdsFromWebStore,
 } from '@/core/files/webStore';
+import { normalizeReceiptPath } from '@/core/files/fileService';
 import type { Receipt } from '@/db/types';
 import type { BackupManifestReceiptRef } from './types';
 import { logWarn } from '@/core/logging';
@@ -118,6 +119,19 @@ export function inferExtension(mimeType?: string, filePath?: string): string {
   return 'jpg';
 }
 
+function mimeTypeForExtension(ext: string): string {
+  if (ext === 'png') return 'image/png';
+  if (ext === 'webp') return 'image/webp';
+  if (ext === 'pdf') return 'application/pdf';
+  return 'image/jpeg';
+}
+
+/** The file name of a receipt mentioned in a backup, stripped of any folders. */
+function receiptFileName(ref: BackupManifestReceiptRef, ext: string): string {
+  const name = String(ref.file_name || ref.file_path || '').split(/[?#]/)[0].split(/[\\/]/).pop() || '';
+  return name && name !== '.' && name !== '..' ? name : `${ref.sha256}.${ext}`;
+}
+
 /**
  * Reads binary bytes, mime type, and filename from an active receipt location.
  */
@@ -153,11 +167,8 @@ export async function getActiveReceiptBytes(
   // 3. Native Capacitor Filesystem
   if (Capacitor.isNativePlatform()) {
     try {
-      const relativePath = filePath.startsWith('receipts/')
-        ? filePath
-        : filePath.includes('/receipts/')
-        ? filePath.substring(filePath.indexOf('receipts/'))
-        : `receipts/${filePath}`;
+      const normalized = normalizeReceiptPath(filePath);
+      const relativePath = normalized.startsWith('receipts/') ? normalized : `receipts/${fileName}`;
 
       const res = await Filesystem.readFile({
         path: relativePath,
@@ -167,7 +178,7 @@ export async function getActiveReceiptBytes(
       if (typeof res.data === 'string') {
         const data = base64ToUint8Array(res.data);
         const ext = inferExtension(undefined, relativePath);
-        const mimeType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+        const mimeType = mimeTypeForExtension(ext);
         return { data, mimeType, fileName };
       } else if (res.data instanceof Blob) {
         const buf = await res.data.arrayBuffer();
@@ -232,15 +243,15 @@ export async function saveReceiptToPool(
   if (isNative) {
     const relativePath = `${RECEIPT_POOL_DIR}/${poolFileName}`;
     try {
-      // Check if file already exists in native pool
-      await Filesystem.stat({
+      // Already in the pool, unless an interrupted write left only part of it behind
+      const existing = await Filesystem.stat({
         path: relativePath,
         directory: Directory.Data,
       });
-      // Already present in pool - deduplicated!
-      return relativePath;
+      if (existing.size === data.byteLength) return relativePath;
+      throw new Error('Incomplete pool file');
     } catch {
-      // File does not exist yet, write it
+      // Missing or incomplete, write it
       try {
         await Filesystem.writeFile({
           path: relativePath,
@@ -258,7 +269,7 @@ export async function saveReceiptToPool(
   // Web Browser / In-Memory Fallback
   const poolId = `pool_${poolFileName}`;
   const existing = await getFileFromWebStore(poolId);
-  if (!existing) {
+  if (!existing || existing.blob.size !== data.byteLength) {
     const blob = new Blob([data as unknown as BlobPart], { type: mimeType });
     await saveFileToWebStore({
       id: poolId,
@@ -294,7 +305,7 @@ export async function getReceiptFromPool(
             directory: Directory.Data,
           });
           const data = typeof res.data === 'string' ? base64ToUint8Array(res.data) : new Uint8Array(await (res.data as Blob).arrayBuffer());
-          const mimeType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+          const mimeType = mimeTypeForExtension(ext);
           return { data, mimeType, fileName: `${sha256}.${ext}` };
         } catch {
           // Fall through to readdir search
@@ -321,7 +332,7 @@ export async function getReceiptFromPool(
         });
         const data = typeof res.data === 'string' ? base64ToUint8Array(res.data) : new Uint8Array(await (res.data as Blob).arrayBuffer());
         const fileExt = name.split('.').pop() || 'jpg';
-        const mimeType = fileExt === 'png' ? 'image/png' : 'image/jpeg';
+        const mimeType = mimeTypeForExtension(fileExt);
         return { data, mimeType, fileName: name };
       }
     } catch (err) {
@@ -495,6 +506,9 @@ export async function backupActiveReceiptsToPool(
 export async function restoreReceiptFromPool(
   ref: BackupManifestReceiptRef
 ): Promise<{ success: boolean; filePath: string }> {
+  if (!/^[0-9a-f]{64}$/.test(String(ref.sha256))) {
+    throw new Error(`Receipt "${ref.id}" has no usable checksum.`);
+  }
   const ext = inferExtension(ref.mime_type, ref.file_name || ref.file_path);
   const poolEntry = await getReceiptFromPool(ref.sha256, ext);
 
@@ -516,9 +530,7 @@ export async function restoreReceiptFromPool(
   let activePath: string;
 
   if (isNative) {
-    const relativePath = ref.file_path.startsWith('receipts/')
-      ? ref.file_path
-      : `receipts/${ref.file_name}`;
+    const relativePath = `receipts/${receiptFileName(ref, ext)}`;
 
     await Filesystem.writeFile({
       path: relativePath,
@@ -529,7 +541,7 @@ export async function restoreReceiptFromPool(
     activePath = relativePath;
   } else {
     // Web / Test fallback: save to WebStore
-    const fileId = ref.file_name || ref.file_path.replace(/^idb:\/\/(receipts|backups)\//, '');
+    const fileId = receiptFileName(ref, ext);
     const blob = new Blob([poolEntry.data as unknown as BlobPart], { type: ref.mime_type });
     await saveFileToWebStore({
       id: fileId,
@@ -539,7 +551,7 @@ export async function restoreReceiptFromPool(
       size: poolEntry.data.byteLength,
       createdAt: Date.now(),
     });
-    activePath = ref.file_path.startsWith('idb://') ? ref.file_path : `idb://receipts/${fileId}`;
+    activePath = `idb://receipts/${fileId}`;
   }
 
   // Byte-identical verification on restored active file
@@ -581,9 +593,6 @@ export async function garbageCollectReceiptPool(
         void logWarn('APP', `[ReceiptPool GC] Failed to remove unreferenced pool file ${file.fileName}:`, { where: 'receiptPool.garbageCollectReceiptPool' });
       }
     }
-  }
-
-  if (deletedCount > 0) {
   }
 
   return { deletedCount, freedBytes };

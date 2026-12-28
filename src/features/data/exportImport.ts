@@ -29,6 +29,17 @@ import type {
   SettingItem,
 } from '@/db/types';
 import type { CategoryBudget } from '@/features/budgets/types';
+import {
+  MAX_BACKUP_FILE_BYTES,
+  isImportableSetting,
+  isSaneAmount,
+  isSaneDate,
+  mergeAccountMetadata,
+  mergeTransfers,
+  safeReceiptPath,
+} from './importRules';
+import { ACCOUNTS_METADATA_KEY, TRANSFERS_SETTINGS_KEY } from '@/features/accounts/accountsEngine';
+import { SMS_RAW_BODY_MARKER } from '@/db/migrations';
 import type {
   SpendSenseExportPayload,
   ExportPayloadReceiptAttachment,
@@ -39,7 +50,10 @@ import type {
   MonthlyReconciliationTotal,
   BorrowerReconciliationTotal,
   ImportResult,
+  BackupExtraTable,
+  SpendSenseBackupData,
 } from './types';
+import { BACKUP_EXTRA_TABLES } from './types';
 import { logWarn } from '@/core/logging';
 
 export interface ExportRuntime {
@@ -70,6 +84,33 @@ export function formatBytes(bytes: number, decimals: number = 1): string {
   const sizes = ['B', 'KB', 'MB', 'GB'];
   const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+}
+
+/**
+ * Counts what the user entered. Default categories, the starter Cash wallet and settings exist in
+ * every fresh database, so a backup holding only those is an empty one.
+ */
+export function countUserRecords(data: Partial<SpendSenseBackupData> | undefined): number {
+  if (!data) return 0;
+  const rows = (key: keyof SpendSenseBackupData): any[] =>
+    Array.isArray(data[key]) ? (data[key] as any[]) : [];
+  const always: Array<keyof SpendSenseBackupData> = [
+    'expenses', 'receipts', 'borrowers', 'lendings', 'payments', 'recurring', 'goals', 'chat', 'budgets',
+    'split_groups', 'split_shares', 'subscriptions', 'reminder_rules',
+  ];
+  return (
+    always.reduce((sum, key) => sum + rows(key).length, 0) +
+    rows('accounts').filter((a) => a?.id !== 'acc_default_cash' || Number(a?.balance || 0) !== 0).length +
+    rows('categories').filter((c) => !c?.is_default).length
+  );
+}
+
+/** Reads a picked backup file, refusing files far larger than any real backup. */
+export async function readBackupFileText(file: File): Promise<string> {
+  if (file.size > MAX_BACKUP_FILE_BYTES) {
+    throw new Error('That file is too big to be a Sovane backup.');
+  }
+  return await file.text();
 }
 
 /**
@@ -154,33 +195,58 @@ export async function generateBackupPayload(options?: {
   mode?: 'manifest' | 'bundle';
 }): Promise<SpendSenseExportPayload> {
   const mode = options?.mode || 'bundle';
-  const db = await getDb();
-
-  // Query each SQLite table in order
-  const settings = ((await db.query('SELECT * FROM settings;')).values || []) as SettingItem[];
-  const accounts = ((await db.query('SELECT * FROM accounts;')).values || []) as Account[];
-  const categories = ((await db.query('SELECT * FROM categories;')).values || []) as Category[];
-  const expenses = ((await db.query('SELECT * FROM expenses;')).values || []) as Expense[];
-  const receipts = ((await db.query('SELECT * FROM receipts;')).values || []) as Receipt[];
-  const borrowers = ((await db.query('SELECT * FROM borrowers;')).values || []) as Borrower[];
-  const lendings = ((await db.query('SELECT * FROM lendings;')).values || []) as Lending[];
-  const payments = ((await db.query('SELECT * FROM payments;')).values || []) as Payment[];
-  const recurring = ((await db.query('SELECT * FROM recurring;')).values || []) as RecurringTransaction[];
-  const goals = ((await db.query('SELECT * FROM goals;')).values || []) as Goal[];
-  const chat = ((await db.query('SELECT * FROM chat;')).values || []) as ChatMessage[];
-  let budgets: CategoryBudget[] = [];
-  try {
-    budgets = ((await db.query('SELECT * FROM category_budgets;')).values || []) as CategoryBudget[];
-  } catch {
-    // category_budgets table may not exist in freshly initialized older schemas
+  // Every table is read inside one transaction, so a save happening at the same moment is either
+  // in the backup completely or not at all. Receipt files are read afterwards.
+  const tables = await runInTransaction(async (db) => {
+    const read = async <T>(table: string): Promise<T[]> =>
+      ((await db.query(`SELECT * FROM ${table};`)).values || []) as T[];
+    const present = new Set(
+      ((await db.query("SELECT name FROM sqlite_master WHERE type='table';")).values || []).map((r: any) =>
+        String(r.name)
+      )
+    );
+    const extras: Partial<Record<BackupExtraTable, Array<Record<string, unknown>>>> = {};
+    for (const table of BACKUP_EXTRA_TABLES) {
+      if (present.has(table)) extras[table] = await read<Record<string, unknown>>(table);
+    }
+    return {
+      settings: await read<SettingItem>('settings'),
+      accounts: await read<Account>('accounts'),
+      categories: await read<Category>('categories'),
+      expenses: await read<Expense>('expenses'),
+      receipts: await read<Receipt>('receipts'),
+      borrowers: await read<Borrower>('borrowers'),
+      lendings: await read<Lending>('lendings'),
+      payments: await read<Payment>('payments'),
+      recurring: await read<RecurringTransaction>('recurring'),
+      goals: await read<Goal>('goals'),
+      chat: await read<ChatMessage>('chat'),
+      budgets: present.has('category_budgets') ? await read<CategoryBudget>('category_budgets') : [],
+      ...extras,
+    };
+  });
+  const { settings, accounts, categories, expenses, receipts, borrowers, lendings, payments, recurring, goals, chat, budgets } = tables;
+  const extraTables: Partial<Record<BackupExtraTable, Array<Record<string, unknown>>>> = {};
+  const extraCounts: Partial<Record<BackupExtraTable, number>> = {};
+  for (const table of BACKUP_EXTRA_TABLES) {
+    const rows = tables[table];
+    if (!rows) continue;
+    // The text of a message never leaves the phone, only the fact that one was scanned
+    extraTables[table] =
+      table === 'sms_inbox'
+        ? rows.map((r) => ({ ...r, raw_body: r.raw_body == null ? null : SMS_RAW_BODY_MARKER }))
+        : rows;
+    extraCounts[table] = rows.length;
   }
 
+  let unreadableReceipts = 0;
   let receiptAttachments: ExportPayloadReceiptAttachment[] = [];
   let receiptRefs: BackupManifestReceiptRef[] | undefined = undefined;
 
   if (mode === 'manifest') {
     // Deduplicated receipt pool storage
     receiptRefs = await backupActiveReceiptsToPool(receipts);
+    unreadableReceipts = receipts.filter((r) => r.file_path).length - receiptRefs.length;
   } else {
     // Read and encode all receipt attachments as base64 (standalone bundle)
     for (const rcpt of receipts) {
@@ -195,6 +261,8 @@ export async function generateBackupPayload(options?: {
             file_size: rcpt.file_size || 0,
             data: dataUrl,
           });
+        } else {
+          unreadableReceipts++;
         }
       }
     }
@@ -213,7 +281,8 @@ export async function generateBackupPayload(options?: {
     recurring.length +
     goals.length +
     chat.length +
-    budgets.length;
+    budgets.length +
+    Object.values(extraCounts).reduce((sum, n) => sum + n, 0);
 
   const payload: SpendSenseExportPayload = {
     version: 2,
@@ -238,7 +307,9 @@ export async function generateBackupPayload(options?: {
         goals: goals.length,
         chat: chat.length,
         budgets: budgets.length,
+        ...extraCounts,
       },
+      ...(unreadableReceipts > 0 ? { unreadableReceipts } : {}),
     },
     data: {
       settings,
@@ -253,6 +324,7 @@ export async function generateBackupPayload(options?: {
       goals,
       chat,
       budgets,
+      ...extraTables,
     },
     receiptRefs,
     attachments: {
@@ -261,6 +333,13 @@ export async function generateBackupPayload(options?: {
   };
 
   return payload;
+}
+
+/** Tells the user when some receipt photos could not be read and are missing from the file. */
+export function unreadableReceiptsNote(payload: SpendSenseExportPayload): string {
+  const n = payload.metadata.unreadableReceipts || 0;
+  if (n === 0) return '';
+  return `. ${n} receipt ${n === 1 ? "photo couldn't be read and isn't" : "photos couldn't be read and aren't"} included`;
 }
 
 /**
@@ -430,7 +509,7 @@ export async function exportAllData(options?: {
         }
       }
 
-      toast.success(`Exported ${filename} (${formatBytes(sizeInBytes)})`);
+      toast.success(`Exported ${filename} (${formatBytes(sizeInBytes)})${unreadableReceiptsNote(payload)}`);
       return {
         filename,
         size: sizeInBytes,
@@ -468,7 +547,7 @@ export async function exportAllData(options?: {
             text: `Sovane JSON backup (${formatBytes(sizeInBytes)})`,
             files: [file],
           });
-          toast.success(`Exported ${filename} (${formatBytes(sizeInBytes)})`);
+          toast.success(`Exported ${filename} (${formatBytes(sizeInBytes)})${unreadableReceiptsNote(payload)}`);
           return {
             filename,
             size: sizeInBytes,
@@ -493,7 +572,7 @@ export async function exportAllData(options?: {
     const exportFn = options?.runtime?.exportToDevice ?? exportToDevice;
     await exportFn(filename, jsonString, 'application/json');
 
-    toast.success(`Exported ${filename} (${formatBytes(sizeInBytes)})`);
+    toast.success(`Exported ${filename} (${formatBytes(sizeInBytes)})${unreadableReceiptsNote(payload)}`);
 
     return {
       filename,
@@ -510,16 +589,6 @@ export async function exportAllData(options?: {
 }
 
 const IGNORED_V2_XP_TABLE_KEYS = new Set(['xp', 'badges', 'rewards', 'achievements']);
-const IGNORED_LEGACY_XP_SETTING_KEYS = new Set([
-  'xp',
-  'ss_xp',
-  'user_level',
-  'level',
-  'badges',
-  'rewards',
-  'confetti',
-]);
-
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
@@ -724,6 +793,7 @@ export function validateBackupPayload(
     'goals',
     'chat',
     'budgets',
+    ...BACKUP_EXTRA_TABLES,
   ] as const;
 
   const hasRecognizedSignature =
@@ -798,6 +868,8 @@ export function validateBackupPayload(
     chatCount +
     budgetsCount;
 
+  const extraCount = BACKUP_EXTRA_TABLES.reduce((sum, t) => sum + (data[t]?.length || 0), 0);
+
   const typedPayload = payload as SpendSenseExportPayload;
   const reconciliation = computePayloadReconciliation(typedPayload);
   const dateRange = computePayloadDateRange(typedPayload);
@@ -806,7 +878,7 @@ export function validateBackupPayload(
   const summary: ImportSummary = {
     version: payload.version || 2,
     exportedAt: payload.exportedAt || payload.metadata?.exportTimestamp || Date.now(),
-    totalRecords,
+    totalRecords: totalRecords + extraCount,
     settingsCount,
     accountsCount,
     categoriesCount,
@@ -942,11 +1014,18 @@ export async function mergeImportData(
   restoredCount: number;
   skippedDuplicates: number;
   autoCreatedCategories: number;
+  /** Rows left out because a value made no sense or the record they belong to is missing. */
+  skippedInvalid: number;
+  /** Receipt photos the backup mentions that could not be brought back. */
+  missingReceipts: number;
 }> {
   const receiptPathMap = new Map<string, string>(); // old receipt ID -> new local filePath
 
+  let missingReceipts = 0;
+
   // 1a. Re-create local receipt image files from deduplicated pool if manifest references exist
   if (payload.receiptRefs && Array.isArray(payload.receiptRefs) && payload.receiptRefs.length > 0) {
+    const attachedIds = new Set((payload.attachments?.receipts || []).map((a) => a?.id));
     for (const ref of payload.receiptRefs) {
       try {
         const restored = await restoreReceiptFromPool(ref);
@@ -954,6 +1033,7 @@ export async function mergeImportData(
           receiptPathMap.set(ref.id, restored.filePath);
         }
       } catch (err) {
+        if (!attachedIds.has(ref.id)) missingReceipts++;
         void logWarn('APP', `[Import] Failed to restore receipt "${ref.id}" from pool:`, { where: 'exportImport.mergeImportData' });
       }
     }
@@ -962,11 +1042,13 @@ export async function mergeImportData(
   // 1b. Re-create local receipt image files from encoded attachments (standalone bundle)
   if (payload.attachments?.receipts && Array.isArray(payload.attachments.receipts)) {
     for (const att of payload.attachments.receipts) {
-      if (att.data && att.expense_id) {
+      // Only embedded data is accepted: a path or web address here would be read from the phone or fetched
+      if (typeof att?.data === 'string' && att.data.startsWith('data:') && att.expense_id) {
         try {
-          const saved = await saveReceipt(att.data, att.expense_id, { preserveOriginal: true });
+          const saved = await saveReceipt(att.data, String(att.expense_id), { preserveOriginal: true });
           receiptPathMap.set(att.id, saved.filePath);
         } catch (err) {
+          missingReceipts++;
           void logWarn('APP', `[Import] Failed to re-create receipt file "${att.id}":`, { where: 'exportImport.mergeImportData' });
         }
       }
@@ -975,6 +1057,7 @@ export async function mergeImportData(
 
   let skippedDuplicates = 0;
   let autoCreatedCategories = 0;
+  let skippedInvalid = 0;
   const totalWork =
     (payload.data.settings?.length || 0) +
     (payload.data.accounts?.length || 0) +
@@ -987,7 +1070,8 @@ export async function mergeImportData(
     (payload.data.recurring?.length || 0) +
     (payload.data.goals?.length || 0) +
     (payload.data.chat?.length || 0) +
-    (payload.data.budgets?.length || 0);
+    (payload.data.budgets?.length || 0) +
+    BACKUP_EXTRA_TABLES.reduce((sum, t) => sum + (payload.data[t]?.length || 0), 0);
   let processed = 0;
 
   const maybeYield = async () => {
@@ -1018,17 +1102,37 @@ export async function mergeImportData(
     const existingRecurring = await loadExistingSet('recurring');
     const existingGoals = await loadExistingSet('goals');
 
-    // 2.1 Settings (ignore removed legacy XP/gamification settings)
+    const spentByAccount = async (): Promise<Map<string, number>> => {
+      const r = await db.query('SELECT account_id AS id, SUM(amount) AS total FROM expenses GROUP BY account_id;');
+      return new Map((r.values || []).map((row: any) => [String(row.id), Number(row.total) || 0]));
+    };
+    const readSetting = async (key: string): Promise<string | null> => {
+      const r = await db.query('SELECT value FROM settings WHERE key = ?;', [key]);
+      return r.values?.[0]?.value ?? null;
+    };
+
+    // What the phone holds before the merge. A wallet balance is a running total, so it can only be
+    // corrected by what the merge changes; copying the older total over it would be wrong.
+    const accountsBefore = new Map<string, any>(
+      ((await db.query('SELECT * FROM accounts;')).values || []).map((a: any) => [String(a.id), a])
+    );
+    const spentBefore = await spentByAccount();
+    const transfersBefore = await readSetting(TRANSFERS_SETTINGS_KEY);
+    const metadataBefore = await readSetting(ACCOUNTS_METADATA_KEY);
+    const isStarterDatabase =
+      existingExpenses.size === 0 &&
+      existingLendings.size === 0 &&
+      [...accountsBefore.values()].every((a) => a.id === 'acc_default_cash' && Number(a.balance) === 0);
+    const defaultBefore = [...accountsBefore.values()].find((a) => a.is_default)?.id;
+
+    // 2.1 Settings (only known ones, and never the permission to add messages on its own)
     if (Array.isArray(payload.data.settings)) {
       for (const item of payload.data.settings) {
-        if (!item?.key) continue;
-        if (IGNORED_LEGACY_XP_SETTING_KEYS.has(String(item.key).toLowerCase())) {
-          continue;
-        }
+        if (!item?.key || !isImportableSetting(item.key)) continue;
         await db.run(
           `INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;`,
-          [item.key, item.value || '', item.updated_at || Date.now()]
+          [item.key, String(item.value ?? ''), item.updated_at || Date.now()]
         );
         await maybeYield();
       }
@@ -1046,7 +1150,6 @@ export async function mergeImportData(
            ON CONFLICT(id) DO UPDATE SET
              name = excluded.name,
              type = excluded.type,
-             balance = excluded.balance,
              currency = excluded.currency,
              is_default = excluded.is_default,
              created_at = excluded.created_at,
@@ -1055,7 +1158,7 @@ export async function mergeImportData(
             acc.id,
             acc.name || 'Account',
             acc.type || 'cash',
-            acc.balance ?? 0,
+            Number.isFinite(Number(acc.balance)) ? Number(acc.balance) : 0,
             acc.currency || '₹',
             acc.is_default ? 1 : 0,
             acc.created_at || Date.now(),
@@ -1157,6 +1260,10 @@ export async function mergeImportData(
     if (Array.isArray(payload.data.expenses)) {
       for (const exp of payload.data.expenses) {
         if (!exp?.id || !exp.account_id || !exp.category_id) continue;
+        if (!isSaneAmount(exp.amount) || !isSaneDate(exp.date)) {
+          skippedInvalid++;
+          continue;
+        }
         await ensureAccountExists(exp.account_id);
         await ensureCategoryExists(exp.category_id);
         if (existingExpenses.has(exp.id)) skippedDuplicates++;
@@ -1178,9 +1285,9 @@ export async function mergeImportData(
             exp.id,
             exp.account_id,
             exp.category_id,
-            exp.amount,
+            Number(exp.amount),
             exp.note ?? null,
-            exp.date,
+            Number(exp.date),
             exp.payment_mode || 'cash',
             exp.is_recurring ? 1 : 0,
             exp.created_at || exp.date,
@@ -1195,7 +1302,11 @@ export async function mergeImportData(
     if (Array.isArray(payload.data.receipts)) {
       for (const rcpt of payload.data.receipts) {
         if (!rcpt?.id || !rcpt.expense_id) continue;
-        const localFilePath = receiptPathMap.get(rcpt.id) || rcpt.file_path;
+        const localFilePath = receiptPathMap.get(rcpt.id) || safeReceiptPath(rcpt.file_path);
+        if (!existingExpenses.has(rcpt.expense_id) || !localFilePath) {
+          skippedInvalid++;
+          continue;
+        }
         await db.run(
           `INSERT INTO receipts (id, expense_id, file_path, mime_type, file_size, created_at)
            VALUES (?, ?, ?, ?, ?, ?)
@@ -1222,6 +1333,10 @@ export async function mergeImportData(
     if (Array.isArray(payload.data.lendings)) {
       for (const lend of payload.data.lendings) {
         if (!lend?.id || !lend.borrower_id) continue;
+        if (!isSaneAmount(lend.amount) || !existingBorrowers.has(lend.borrower_id)) {
+          skippedInvalid++;
+          continue;
+        }
         if (existingLendings.has(lend.id)) skippedDuplicates++;
         existingLendings.add(lend.id);
         await db.run(
@@ -1232,14 +1347,14 @@ export async function mergeImportData(
              amount = excluded.amount,
              type = excluded.type,
              due_date = excluded.due_date,
-             status = excluded.status,
+             status = CASE WHEN lendings.updated_at > excluded.updated_at THEN lendings.status ELSE excluded.status END,
              note = excluded.note,
              created_at = excluded.created_at,
              updated_at = excluded.updated_at;`,
           [
             lend.id,
             lend.borrower_id,
-            lend.amount,
+            Number(lend.amount),
             lend.type || 'lent',
             lend.due_date ?? null,
             lend.status || 'pending',
@@ -1256,6 +1371,10 @@ export async function mergeImportData(
     if (Array.isArray(payload.data.payments)) {
       for (const pay of payload.data.payments) {
         if (!pay?.id || !pay.lending_id) continue;
+        if (!isSaneAmount(pay.amount) || !existingLendings.has(pay.lending_id)) {
+          skippedInvalid++;
+          continue;
+        }
         if (existingPayments.has(pay.id)) skippedDuplicates++;
         existingPayments.add(pay.id);
         await db.run(
@@ -1270,7 +1389,7 @@ export async function mergeImportData(
           [
             pay.id,
             pay.lending_id,
-            pay.amount,
+            Number(pay.amount),
             pay.payment_date || Date.now(),
             pay.note ?? null,
             pay.created_at || Date.now(),
@@ -1284,6 +1403,10 @@ export async function mergeImportData(
     if (Array.isArray(payload.data.recurring)) {
       for (const rec of payload.data.recurring) {
         if (!rec?.id || !rec.account_id || !rec.category_id) continue;
+        if (!isSaneAmount(rec.amount)) {
+          skippedInvalid++;
+          continue;
+        }
         await ensureAccountExists(rec.account_id);
         await ensureCategoryExists(rec.category_id);
         if (existingRecurring.has(rec.id)) skippedDuplicates++;
@@ -1296,7 +1419,7 @@ export async function mergeImportData(
              category_id = excluded.category_id,
              amount = excluded.amount,
              frequency = excluded.frequency,
-             next_due_date = excluded.next_due_date,
+             next_due_date = MAX(recurring.next_due_date, excluded.next_due_date),
              is_active = excluded.is_active,
              note = excluded.note,
              created_at = excluded.created_at;`,
@@ -1306,7 +1429,7 @@ export async function mergeImportData(
             rec.category_id,
             rec.amount,
             rec.frequency || 'monthly',
-            rec.next_due_date || Date.now(),
+            isSaneDate(rec.next_due_date) ? Number(rec.next_due_date) : Date.now(),
             rec.is_active ? 1 : 0,
             rec.note ?? null,
             rec.created_at || Date.now(),
@@ -1320,6 +1443,10 @@ export async function mergeImportData(
     if (Array.isArray(payload.data.goals)) {
       for (const g of payload.data.goals) {
         if (!g?.id) continue;
+        if (!isSaneAmount(g.target_amount) || !isSaneAmount(g.current_amount ?? 0)) {
+          skippedInvalid++;
+          continue;
+        }
         if (existingGoals.has(g.id)) skippedDuplicates++;
         existingGoals.add(g.id);
         await db.run(
@@ -1390,6 +1517,10 @@ export async function mergeImportData(
       const existingBudgets = await loadExistingSet('category_budgets');
       for (const b of payload.data.budgets) {
         if (!b?.id || !b.category_id) continue;
+        if (!isSaneAmount(b.limit)) {
+          skippedInvalid++;
+          continue;
+        }
         await ensureCategoryExists(b.category_id);
         if (existingBudgets.has(b.id)) skippedDuplicates++;
         existingBudgets.add(b.id);
@@ -1414,6 +1545,116 @@ export async function mergeImportData(
         await maybeYield();
       }
     }
+
+    // 2.13 Tables added after the first release (parents before children)
+    const existingSplitGroups = await loadExistingSet('split_groups');
+    const extraRules: Record<
+      BackupExtraTable,
+      { onConflict: string; accept: (row: any) => boolean; adjust?: (row: any) => any }
+    > = {
+      split_groups: {
+        onConflict: 'ON CONFLICT(id) DO UPDATE SET total = excluded.total, mode = excluded.mode',
+        accept: (r) => existingExpenses.has(r.expense_id) && isSaneAmount(r.total),
+      },
+      split_shares: {
+        onConflict:
+          'ON CONFLICT(id) DO UPDATE SET borrower_id = excluded.borrower_id, share = excluded.share, lending_id = excluded.lending_id',
+        accept: (r) => existingSplitGroups.has(r.group_id) && isSaneAmount(r.share),
+        adjust: (r) => (r.lending_id && !existingLendings.has(r.lending_id) ? { ...r, lending_id: null } : r),
+      },
+      subscriptions: {
+        onConflict:
+          'ON CONFLICT(id) DO UPDATE SET merchant = excluded.merchant, amount = excluded.amount, interval_days = excluded.interval_days, next_due = MAX(subscriptions.next_due, excluded.next_due), status = CASE WHEN subscriptions.updated_at > excluded.updated_at THEN subscriptions.status ELSE excluded.status END, category_id = excluded.category_id',
+        accept: (r) => isSaneAmount(r.amount) && isSaneDate(r.next_due) && Number(r.interval_days ?? 30) > 0,
+      },
+      merchant_map: {
+        onConflict:
+          'ON CONFLICT(token) DO UPDATE SET category_id = excluded.category_id, hits = excluded.hits, last_used = excluded.last_used WHERE excluded.last_used > merchant_map.last_used',
+        accept: (r) => existingCategories.has(r.category_id),
+      },
+      reminder_rules: {
+        onConflict:
+          'ON CONFLICT(id) DO UPDATE SET enabled = excluded.enabled, weekday = excluded.weekday, time_hhmm = excluded.time_hhmm, consent_confirmed = excluded.consent_confirmed, last_sent_at = MAX(COALESCE(reminder_rules.last_sent_at, 0), COALESCE(excluded.last_sent_at, 0))',
+        accept: (r) => existingLendings.has(r.lending_id) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(r.time_hhmm ?? '10:00')),
+      },
+      reminder_log: { onConflict: 'ON CONFLICT DO NOTHING', accept: (r) => existingLendings.has(r.lending_id) },
+      sms_inbox: {
+        // Also keyed by body_hash, and what the user already decided about a message stands
+        onConflict: 'ON CONFLICT DO NOTHING',
+        accept: (r) => isSaneAmount(r.amount) && typeof r.body_hash === 'string',
+        adjust: (r) => ({ ...r, raw_body: r.raw_body == null ? null : SMS_RAW_BODY_MARKER }),
+      },
+    };
+    for (const table of BACKUP_EXTRA_TABLES) {
+      const rows = payload.data[table];
+      if (!Array.isArray(rows) || rows.length === 0) continue;
+      // Only columns this version knows, so files from other versions still import
+      const columns = ((await db.query(`PRAGMA table_info('${table}');`)).values || []) as Array<{
+        name: string;
+        notnull: number;
+        dflt_value: unknown;
+        pk: number;
+      }>;
+      if (columns.length === 0) continue;
+      const rule = extraRules[table];
+      for (const raw of rows) {
+        const row = raw && typeof raw === 'object' && rule.accept(raw) ? (rule.adjust?.(raw) ?? raw) : null;
+        const usable =
+          row &&
+          columns.every((c) => row[c.name] != null || ((!c.notnull || c.dflt_value != null) && !c.pk));
+        if (!usable) {
+          skippedInvalid++;
+          continue;
+        }
+        const present = columns.map((c) => c.name).filter((name) => row[name] != null);
+        await db.run(
+          `INSERT INTO ${table} (${present.join(', ')}) VALUES (${present.map(() => '?').join(', ')}) ${rule.onConflict};`,
+          present.map((name) => (typeof row[name] === 'object' ? JSON.stringify(row[name]) : row[name]))
+        );
+        if (table === 'split_groups') existingSplitGroups.add(row.id);
+        await maybeYield();
+      }
+    }
+
+    // 2.14 Payments made since the backup still settle their loans
+    await db.run(
+      `UPDATE lendings SET status = 'settled'
+       WHERE status <> 'settled' AND amount > 0
+         AND (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.lending_id = lendings.id) >= amount;`
+    );
+
+    // 2.15 Wallet transfers and balances
+    const transfers = mergeTransfers(transfersBefore, await readSetting(TRANSFERS_SETTINGS_KEY));
+    if (transfersBefore && transfers.json) {
+      await db.run('UPDATE settings SET value = ? WHERE key = ?;', [transfers.json, TRANSFERS_SETTINGS_KEY]);
+    }
+    if (metadataBefore) {
+      const merged = mergeAccountMetadata(metadataBefore, await readSetting(ACCOUNTS_METADATA_KEY));
+      await db.run('UPDATE settings SET value = ? WHERE key = ?;', [merged, ACCOUNTS_METADATA_KEY]);
+    }
+    const spentAfter = await spentByAccount();
+    for (const acc of payload.data.accounts || []) {
+      const before = acc?.id ? accountsBefore.get(acc.id) : undefined;
+      if (!before) continue;
+      // A wallet with no activity on this phone has no running total of its own to protect
+      const isUnused = !spentBefore.has(acc.id) && !transfers.usedOnPhone.has(acc.id);
+      const balance = isUnused
+        ? Number(acc.balance) || 0
+        : (Number(before.balance) || 0) -
+          ((spentAfter.get(acc.id) || 0) - (spentBefore.get(acc.id) || 0)) +
+          (transfers.addedByAccount.get(acc.id) || 0);
+      await db.run('UPDATE accounts SET balance = ? WHERE id = ?;', [round2(balance), acc.id]);
+    }
+    const defaults = ((await db.query('SELECT id FROM accounts WHERE is_default = 1;')).values || []).map(
+      (r: any) => String(r.id)
+    );
+    const keepDefault =
+      (!isStarterDatabase && defaultBefore) ||
+      (payload.data.accounts || []).find((a) => a?.is_default)?.id ||
+      defaultBefore;
+    if (keepDefault && (defaults.length !== 1 || defaults[0] !== keepDefault)) {
+      await db.run('UPDATE accounts SET is_default = CASE WHEN id = ? THEN 1 ELSE 0 END;', [keepDefault]);
+    }
   });
 
   // 3. Emit reactive data change events ONLY after transaction commits
@@ -1430,6 +1671,8 @@ export async function mergeImportData(
     restoredCount: receiptPathMap.size,
     skippedDuplicates,
     autoCreatedCategories,
+    skippedInvalid,
+    missingReceipts,
   };
 }
 
@@ -1437,7 +1680,9 @@ export async function mergeImportData(
  * Escapes a single CSV cell per RFC 4180.
  */
 function csvCell(value: unknown): string {
-  const str = value === null || value === undefined ? '' : String(value);
+  let str = value === null || value === undefined ? '' : String(value);
+  // Spreadsheet apps run a cell that starts with one of these as a formula
+  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -1542,13 +1787,23 @@ export async function importDataFromString(jsonStr: string): Promise<ImportResul
   }
 
   try {
-    const { restoredCount } = await mergeImportData(validation.payload);
+    const { restoredCount, skippedInvalid, missingReceipts } = await mergeImportData(validation.payload);
     toast.success('Imported');
+    const problems: string[] = [];
+    if (skippedInvalid > 0) {
+      problems.push(`${skippedInvalid} damaged ${skippedInvalid === 1 ? 'item was' : 'items were'} skipped`);
+    }
+    if (missingReceipts > 0) {
+      problems.push(`${missingReceipts} receipt ${missingReceipts === 1 ? 'photo' : 'photos'} couldn't be brought back`);
+    }
+    if (problems.length > 0) toast.info(`${problems.join('. ')}.`);
     return {
       success: true,
       importedAt: Date.now(),
       summary: validation.summary,
       restoredReceiptsCount: restoredCount,
+      skippedCount: skippedInvalid,
+      missingReceiptsCount: missingReceipts,
     };
   } catch (err: any) {
     const errorMsg = err?.message || 'Database error occurred during import.';
@@ -1562,8 +1817,7 @@ export async function importDataFromString(jsonStr: string): Promise<ImportResul
  */
 export async function importDataFromFile(file: File): Promise<ImportResult> {
   try {
-    const text = await file.text();
-    return await importDataFromString(text);
+    return await importDataFromString(await readBackupFileText(file));
   } catch (err: any) {
     const errorMsg = err?.message || "Couldn't read backup file.";
     toast.error(errorMsg);

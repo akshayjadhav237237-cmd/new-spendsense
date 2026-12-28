@@ -12,9 +12,9 @@ import {
   Receipt as ReceiptIcon,
 } from '@/ui/icons';
 import { Button, IconButton, ConfirmDialog, toast } from '@/ui';
-import { formatINR } from '@/core/format';
 import type { ExpenseWithDetails, Receipt } from '@/db';
-import { readReceiptBlob } from '@/core/files';
+import { Money } from '@/ui/Money';
+import { discardCapturedPhoto, readReceiptBlob } from '@/core/files';
 import { PdfPreview } from './PdfPreview';
 import {
   getExpenseReceipt,
@@ -22,7 +22,7 @@ import {
   getReceiptDataUrlFallback,
   exportReceiptToDevice,
   deleteExpenseReceipts,
-  saveExpenseReceipt,
+  replaceExpenseReceipts,
   captureReceiptDetailed,
   pickFileFallback,
   openReceiptPermissionSettings,
@@ -220,8 +220,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
     if (!expense) return;
     setIsUpdating(true);
     try {
-      await deleteExpenseReceipts(expense.id);
-      await saveExpenseReceipt(expense.id, fileOrUri);
+      await replaceExpenseReceipts(expense.id, fileOrUri);
       setPermissionPrompt(null);
       toast.success('Receipt updated');
       await loadReceipt();
@@ -262,7 +261,11 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
         return;
       }
 
-      await applyNewReceiptFile(captureResult.file);
+      try {
+        await applyNewReceiptFile(captureResult.file);
+      } finally {
+        await discardCapturedPhoto(captureResult.file);
+      }
     } catch (err) {
       void logError('APP', err, { where: 'ReceiptViewer.handleChangePhoto' });
       toast.error("Couldn't update receipt");
@@ -334,7 +337,11 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
                   {expense?.note || expense?.category_name || 'Receipt'}
                 </h3>
                 <p className="type-footnote text-[var(--text-secondary)] font-tabular truncate">
-                  {expense ? `${formatINR(expense.amount)} · ${expense.payment_mode.toUpperCase()}` : ''}
+                  {expense && (
+                    <>
+                      <Money amount={expense.amount} showDecimals /> · {expense.payment_mode.toUpperCase()}
+                    </>
+                  )}
                 </p>
               </div>
             </div>

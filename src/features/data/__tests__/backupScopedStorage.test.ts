@@ -289,6 +289,9 @@ async function runTests() {
     await factoryResetDatabase();
     const wipedExpenses = await expensesRepo.getAll();
     assert(wipedExpenses.length === 0, 'Database wiped cleanly before restore tests');
+    assert((await listDeviceFolderBackups()).files.length === 0, 'Erasing also clears the copies kept in browser storage');
+    // On a phone the file in Documents belongs to the user and survives, so put it back
+    await exportBackupToDeviceFolder('test_scoped_bkp.json', readViaName);
 
     // Invalid JSON and tampered checksum MUST fail BEFORE mutating DB
     await assertThrows(
