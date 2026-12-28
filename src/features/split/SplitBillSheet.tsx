@@ -14,7 +14,7 @@
  */
 
 import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Users,
   Check,
@@ -35,7 +35,9 @@ import { Pill } from '../../ui/Pill';
 import { Avatar } from '../../ui/Avatar';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/useToast';
-import { formatINR } from '../../core/format';
+import { Money } from '../../ui/Money';
+import { usePrivacy, useMoneyText } from '../../core/privacy';
+import { hideAmountsInText } from '../../core/format/hideAmounts';
 import { borrowersRepo } from '../../db/repositories/borrowers';
 import {
   calculateSplit,
@@ -97,6 +99,10 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
   // Existing split state for Edit/Undo
   const [existingSplit, setExistingSplit] = useState<SplitDetails | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const savingRef = useRef(false);
+  const addingFriendRef = useRef(false);
+  const money = useMoneyText();
+  const { isAmountsHidden, isPeeking } = usePrivacy();
 
   // Undo confirmation dialog
   const [showUndoConfirm, setShowUndoConfirm] = useState<boolean>(false);
@@ -115,6 +121,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       return;
     }
 
+    savingRef.current = false;
     let isMounted = true;
 
     async function loadInitialData() {
@@ -236,7 +243,8 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
   const handleCreateFriend = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = newFriendName.trim();
-    if (!trimmedName) return;
+    if (!trimmedName || addingFriendRef.current) return;
+    addingFriendRef.current = true;
 
     try {
       setIsSavingFriend(true);
@@ -256,6 +264,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       void logError('APP', err, { where: 'SplitBillSheet.handleCreateFriend' });
       toast.error("Couldn't add friend");
     } finally {
+      addingFriendRef.current = false;
       setIsSavingFriend(false);
     }
   };
@@ -266,6 +275,8 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       return;
     }
 
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
       setIsSubmitting(true);
       await executeSplit({
@@ -279,12 +290,13 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
       toast.success(
         existingSplit
           ? 'Split updated'
-          : `Split ${formatINR(expenseTotal)} with ${selectedFriendIds.length} ${selectedFriendIds.length === 1 ? 'friend' : 'friends'}`
+          : `Split ${money(expenseTotal, { showDecimals: true })} with ${selectedFriendIds.length} ${selectedFriendIds.length === 1 ? 'friend' : 'friends'}`
       );
 
       onSuccess?.();
       onClose();
     } catch (err: any) {
+      savingRef.current = false;
       void logError('APP', err, { where: 'SplitBillSheet.handleConfirmSplit' });
       toast.error(err.message || "Couldn't split expense");
     } finally {
@@ -352,7 +364,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
               </h2>
               <p className="type-caption text-[var(--text-secondary)] truncate">
                 {expense.note?.trim() ? expense.note : expense.category_name || 'Expense'} •{' '}
-                <span className="font-semibold text-[var(--text-primary)] font-tabular">{formatINR(expenseTotal)}</span>
+                <span className="font-semibold text-[var(--text-primary)] font-tabular"><Money amount={expenseTotal} showDecimals /></span>
               </p>
             </div>
           </div>
@@ -362,8 +374,8 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             {/* Real-time sum validation pill */}
             <div className="flex items-center justify-between px-1 type-footnote">
               <span className="text-[var(--text-secondary)]">
-                Allocated: <strong className="text-[var(--text-primary)] font-tabular">{formatINR(calculation.sum)}</strong>{' '}
-                of <span className="font-tabular">{formatINR(expenseTotal)}</span>
+                Allocated: <strong className="text-[var(--text-primary)] font-tabular"><Money amount={calculation.sum} showDecimals /></strong>{' '}
+                of <span className="font-tabular"><Money amount={expenseTotal} showDecimals /></span>
               </span>
 
               {calculation.discrepancy === 0 ? (
@@ -372,11 +384,11 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                 </Pill>
               ) : calculation.discrepancy > 0 ? (
                 <Pill variant="warning" size="sm" className="font-tabular">
-                  {formatINR(calculation.discrepancy)} remaining
+                  {money(calculation.discrepancy, { showDecimals: true })} remaining
                 </Pill>
               ) : (
                 <Pill variant="danger" size="sm" className="font-tabular">
-                  {formatINR(Math.abs(calculation.discrepancy))} over
+                  {money(Math.abs(calculation.discrepancy), { showDecimals: true })} over
                 </Pill>
               )}
             </div>
@@ -411,7 +423,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                   ? 'Update split'
                   : friendsCount === 0
                   ? 'Select friends'
-                  : `Confirm (${formatINR(expenseTotal)})`}
+                  : `Confirm (${money(expenseTotal, { showDecimals: true })})`}
               </Button>
             </div>
           </div>
@@ -455,6 +467,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Input
                     placeholder="Friend's name *"
+                    aria-label="Friend's name"
                     value={newFriendName}
                     onChange={(e) => setNewFriendName(e.target.value)}
                     required
@@ -462,6 +475,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                   />
                   <Input
                     placeholder="Phone (optional)"
+                    aria-label="Phone (optional)"
                     type="tel"
                     value={newFriendPhone}
                     onChange={(e) => setNewFriendPhone(e.target.value)}
@@ -557,7 +571,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
               </label>
               {calculation.payerShare.remainderPaise ? (
                 <span className="type-caption text-[var(--accent)] font-medium font-tabular">
-                  +{formatINR(calculation.payerShare.remainderPaise / 100)} remainder
+                  <Money amount={calculation.payerShare.remainderPaise / 100} showDecimals prefix="+" /> remainder
                 </span>
               ) : null}
             </div>
@@ -582,7 +596,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                           </span>
                         </div>
                         {mode === 'percentage' ? (
-                          <p className="type-caption text-[var(--text-secondary)] truncate font-tabular">{formatINR(share.amount)}</p>
+                          <p className="type-caption text-[var(--text-secondary)] truncate font-tabular"><Money amount={share.amount} showDecimals /></p>
                         ) : share.phone ? (
                           <p className="type-caption text-[var(--text-secondary)] truncate font-tabular">{share.phone}</p>
                         ) : null}
@@ -594,7 +608,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
                       {mode === 'equal' && (
                         <div className="text-right">
                           <span className="type-body font-bold text-[var(--text-primary)] font-tabular">
-                            {formatINR(share.amount)}
+                            <Money amount={share.amount} showDecimals />
                           </span>
                         </div>
                       )}
@@ -673,7 +687,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             {!calculation.isValid && calculation.validationMessage && (
               <div className="p-2.5 rounded-[16px] bg-[var(--semantic-expense-subtle)] border border-[color:color-mix(in_oklab,var(--semantic-expense)_25%,transparent)] text-[var(--semantic-expense)] type-footnote font-medium flex items-center gap-2">
                 <WarningCircle size={16} weight="fill" className="shrink-0" />
-                <span>{calculation.validationMessage}</span>
+                <span>{isAmountsHidden && !isPeeking ? hideAmountsInText(calculation.validationMessage) : calculation.validationMessage}</span>
               </div>
             )}
           </div>
@@ -695,7 +709,7 @@ export const SplitBillSheet: React.FC<SplitBillSheetProps> = ({
             </p>
             <p className="mt-1 type-caption text-[var(--text-secondary)]">
               All linked friend loans ({existingSplit?.friendShares.length || 0}) will be deleted.
-              The original expense of {formatINR(expenseTotal)} will remain in your expenses.
+              The original expense of <Money amount={expenseTotal} showDecimals /> will remain in your expenses.
             </p>
           </div>
         }

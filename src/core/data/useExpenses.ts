@@ -116,6 +116,8 @@ export function useExpenses(filters?: ExpenseFilters): UseExpensesResult {
     });
     emitDataChange('expenses:changed', updated);
     emitDataChange('accounts:changed');
+    // The amount may have changed what friends owe on a split.
+    emitDataChange('lendings:changed', { expenseId: input.id });
     return updated;
   }, []);
 
@@ -125,6 +127,7 @@ export function useExpenses(filters?: ExpenseFilters): UseExpensesResult {
     });
     emitDataChange('expenses:changed', { id });
     emitDataChange('accounts:changed');
+    emitDataChange('lendings:changed', { expenseId: id });
   }, []);
 
   const bulkDeleteExpenses = useCallback(async (ids: string[]): Promise<void> => {
@@ -136,6 +139,7 @@ export function useExpenses(filters?: ExpenseFilters): UseExpensesResult {
     });
     emitDataChange('expenses:changed', { ids });
     emitDataChange('accounts:changed');
+    emitDataChange('lendings:changed');
   }, []);
 
   const getMonthlyStats = useCallback(async (year: number, month: number): Promise<MonthlyStats> => {

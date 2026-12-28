@@ -22,7 +22,8 @@ export interface StatementSummary {
   totalLent: number;
   totalPaid: number;
   outstandingBalance: number;
-  settlementStatus: 'settled' | 'pending' | 'overdue';
+  /** 'none': no money was lent, so there is nothing to settle. */
+  settlementStatus: 'none' | 'settled' | 'pending' | 'overdue';
 }
 
 export interface StatementBorrower {

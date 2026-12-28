@@ -12,14 +12,14 @@
     <string name="quickadd_notification_title">Sovane quick add</string>
     <string name="quickadd_notification_text">Tap to open or reply to log expense</string>
     <string name="quickadd_empty_input">Enter an amount and note (e.g. 200 chai)</string>
-    <string name="quickadd_logged_amount">Logged ₹%1$s (%2$s) — reply to add another</string>
-    <string name="quickadd_logged_note_only">Logged \"%1$s\" (₹0) — reply to add another</string>
+    <string name="quickadd_logged_amount">Logged %1$s (%2$s) — reply to add another</string>
+    <string name="quickadd_logged_note_only">Logged \"%1$s\" with no amount — reply to add another</string>
     <string name="widget_today_compact">Today: %1$s</string>
     <string name="widget_spent_today">Spent today: %1$s</string>
     <string name="widget_month">Month: %1$s</string>
     <string name="widget_add_compact">+ Add</string>
     <string name="widget_add_expense">+ Expense</string>
-    <string name="widget_spent_today_default">Spent today: ₹0</string>
+    <string name="widget_spent_today_default">Spent today</string>
     <string name="widget_action_expense">Expense</string>
     <string name="widget_action_expense_desc">Add expense</string>
     <string name="widget_action_voice">Voice</string>

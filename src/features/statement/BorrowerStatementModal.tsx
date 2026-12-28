@@ -4,7 +4,7 @@
  * on-device generation, 44px touch targets, and native Share / Downloads integration.
  */
 
-import { getActiveCurrencySymbol } from '@/core/format/currency';
+import { formatFit, getActiveCurrencySymbol } from '@/core/format/currency';
 import { STATEMENT_ROWS_PER_PAGE } from './statementGenerator';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -34,7 +34,9 @@ import type {
   StatementDrawOptions,
 } from './types';
 import { useBorrowerStatement } from './useBorrowerStatement';
-import { formatCurrencyString } from './statementGenerator';
+import { Money } from '../../ui/Money';
+import { usePrivacy } from '../../core/privacy';
+import { hideAmountsInText } from '../../core/format/hideAmounts';
 import { logWarn } from '@/core/logging';
 
 export interface BorrowerStatementModalProps {
@@ -47,6 +49,8 @@ export interface BorrowerStatementModalProps {
   defaultFormat?: StatementFormat;
   customNote?: string;
 }
+
+const fitTotal = (amount: number) => formatFit(amount, 10);
 
 export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
   isOpen,
@@ -183,6 +187,13 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
   };
 
   const previewContainerRef = useRef<HTMLDivElement>(null);
+  // The picture shows real amounts, so it stays covered while amounts are hidden.
+  const { isAmountsHidden, isPeeking } = usePrivacy();
+  const [showAnyway, setShowAnyway] = useState(false);
+  useEffect(() => {
+    if (isOpen) setShowAnyway(false);
+  }, [isOpen]);
+  const isHidden = isAmountsHidden && !isPeeking;
 
   const isOutstanding = statementData.summary.outstandingBalance > 0;
   const isSettled = statementData.summary.settlementStatus === 'settled';
@@ -239,12 +250,12 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             options={[
               {
                 value: 'png',
-                label: 'Image (PNG)',
+                label: 'Image',
                 icon: <ImageIcon className="w-4 h-4 stroke-[2]" />,
               },
               {
                 value: 'pdf',
-                label: 'PDF document',
+                label: 'PDF',
                 icon: <FileText className="w-4 h-4 stroke-[2]" />,
               },
             ]}
@@ -304,7 +315,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               Total lent
             </span>
             <div className="type-caption !font-bold text-lend mt-0.5 tabular-nums">
-              {formatCurrencyString(statementData.summary.totalLent, getActiveCurrencySymbol())}
+              <Money amount={statementData.summary.totalLent} formatter={fitTotal} />
             </div>
           </div>
           <div>
@@ -312,7 +323,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
               Total paid
             </span>
             <div className="type-caption !font-bold text-income mt-0.5 tabular-nums">
-              {formatCurrencyString(statementData.summary.totalPaid, getActiveCurrencySymbol())}
+              <Money amount={statementData.summary.totalPaid} formatter={fitTotal} />
             </div>
           </div>
           <div>
@@ -325,7 +336,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
                 isOutstanding ? 'text-borrow' : 'text-income'
               )}
             >
-              {formatCurrencyString(statementData.summary.outstandingBalance, getActiveCurrencySymbol())}
+              <Money amount={statementData.summary.outstandingBalance} formatter={fitTotal} />
             </div>
           </div>
         </div>
@@ -355,6 +366,14 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
                 <Skeleton className="h-3 w-full" />
                 <Skeleton className="h-3 w-3/4 mx-auto" />
               </div>
+            </div>
+          ) : isHidden && !showAnyway && generatedImage ? (
+            <div className="flex flex-col items-center justify-center h-full gap-2 py-12 text-center">
+              <p className="type-subhead font-medium text-[var(--text-primary)]">Amounts are hidden</p>
+              <p className="type-footnote text-[var(--text-secondary)]">What you save or share shows the real amounts.</p>
+              <Button type="button" variant="outline" className="min-h-[44px]" onClick={() => setShowAnyway(true)}>
+                Show preview
+              </Button>
             </div>
           ) : activeFormat === 'png' && generatedImage ? (
             <div
@@ -387,7 +406,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
                       <FileText size={20} />
                       PDF ready
                     </span>
-                    <span className="type-caption text-[var(--text-secondary)] tabular-nums">
+                    <span className="min-w-0 truncate pl-3 type-caption text-[var(--text-secondary)] tabular-nums">
                       {generatedPdf.filename}
                     </span>
                   </div>
@@ -437,7 +456,7 @@ export const BorrowerStatementModal: React.FC<BorrowerStatementModalProps> = ({
             <Clock className="w-4 h-4 shrink-0 mt-0.5" />
           )}
           <p className="leading-relaxed">
-            {statementData.settlementNote}
+            {isHidden ? hideAmountsInText(statementData.settlementNote) : statementData.settlementNote}
           </p>
         </div>
         {activeFormat === 'png' && statementData.items.length > STATEMENT_ROWS_PER_PAGE + 4 && (

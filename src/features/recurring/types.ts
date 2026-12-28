@@ -12,6 +12,8 @@ export interface RecurringRule {
   frequency: RecurringFrequency;
   start_date: number;
   next_due_date: number;
+  /** Day of month the rule was set for, when next_due_date is clamped to a shorter month. */
+  anchor_day?: number;
   note?: string | null;
   is_active: number; // 1 = active, 0 = paused
   created_at?: number;

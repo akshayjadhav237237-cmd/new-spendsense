@@ -4,6 +4,7 @@
  * notes (emoji-only, RTL, 60+ chars, 500+ chars), categories, accounts, and dates.
  */
 
+import { getActiveCurrencySymbol } from '../../core/format/currency';
 import {
   formatReason,
   formatLongNote,
@@ -113,7 +114,7 @@ export function validateExpenseAmount(amount: any): AmountValidationResult {
     return {
       isValid: false,
       parsedAmount: 0,
-      error: 'Please enter an amount greater than ₹0',
+      error: `Please enter an amount greater than ${getActiveCurrencySymbol()}0`,
     };
   }
 
@@ -124,7 +125,7 @@ export function validateExpenseAmount(amount: any): AmountValidationResult {
     return {
       isValid: false,
       parsedAmount: rounded,
-      error: `Minimum transaction amount is ₹${MIN_EXPENSE_AMOUNT.toFixed(2)}`,
+      error: `Minimum transaction amount is ${getActiveCurrencySymbol()}${MIN_EXPENSE_AMOUNT.toFixed(2)}`,
     };
   }
 
@@ -132,7 +133,7 @@ export function validateExpenseAmount(amount: any): AmountValidationResult {
     return {
       isValid: false,
       parsedAmount: rounded,
-      error: 'Amount exceeds maximum allowable limit of ₹999,999,999,999',
+      error: `Amount exceeds maximum allowable limit of ${getActiveCurrencySymbol()}999,999,999,999`,
     };
   }
 

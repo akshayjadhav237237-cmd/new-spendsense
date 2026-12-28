@@ -5,7 +5,7 @@
  * Strictly idempotent: subsequent invocations add zero duplicate records.
  */
 
-import { getDaysInMonth, isLeapYear } from '../../core/formatters/dateFormatter';
+import { getDaysInMonth } from '../../core/formatters/dateFormatter';
 import { getNextMonthlyOccurrence } from './monthEndRules';
 import type { RecurringRule, MissedOccurrence, CatchUpResult, RecurringFrequency } from './types';
 
@@ -36,15 +36,8 @@ export function stepNextDueDate(
       const curYear = date.getFullYear();
       const nextYear = curYear + 1;
       const month = date.getMonth();
-      const day = date.getDate();
-
-      // Handle leap year Feb 29 rollover
-      let nextDay = day;
-      if (month === 1 && day === 29) {
-        nextDay = isLeapYear(nextYear) ? 29 : 28;
-      } else {
-        nextDay = Math.min(day, getDaysInMonth(nextYear, month));
-      }
+      // 29 Feb becomes 28 Feb in short years and comes back in leap years.
+      const nextDay = Math.min(anchorDayOfMonth ?? date.getDate(), getDaysInMonth(nextYear, month));
 
       const nextDate = new Date(
         nextYear,
@@ -61,6 +54,33 @@ export function stepNextDueDate(
       date.setDate(date.getDate() + 1);
       return date.getTime();
   }
+}
+
+/** The first due date after `after`, without creating anything for the ones skipped. */
+export function nextDueDateAfter(
+  dueDate: number,
+  frequency: RecurringFrequency,
+  after: number,
+  anchorDay: number = new Date(dueDate).getDate()
+): number {
+  let next = dueDate;
+  while (next <= after) next = stepNextDueDate(next, frequency, anchorDay);
+  return next;
+}
+
+/** How many times a rule falls due after `from`, up to and including `to`. */
+export function countOccurrences(
+  dueDate: number,
+  frequency: RecurringFrequency,
+  from: number,
+  to: number,
+  anchorDay: number = new Date(dueDate).getDate()
+): number {
+  let count = 0;
+  for (let due = dueDate; due <= to; due = stepNextDueDate(due, frequency, anchorDay)) {
+    if (due >= from) count++;
+  }
+  return count;
 }
 
 /**
@@ -80,13 +100,14 @@ export function calculateMissedOccurrences(
     return { missedDates: [], nextDueDate: rule.next_due_date };
   }
 
-  const startDate = new Date(rule.start_date || rule.next_due_date);
-  const anchorDay = startDate.getDate();
+  const anchorDay =
+    rule.anchor_day ??
+    (rule.frequency === 'monthly' ? new Date(rule.start_date || rule.next_due_date).getDate() : undefined);
 
   const missedDates: number[] = [];
   let runner = rule.next_due_date;
 
-  // Maximum loop guard to prevent infinite loops (up to 500 occurrences)
+  // A daily rule can catch up more than a year at once; anything older follows on the next check.
   const MAX_CATCHUP_ITEMS = 500;
   let count = 0;
 

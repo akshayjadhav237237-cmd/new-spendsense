@@ -20,7 +20,7 @@ import {
   CircleNotch,
 } from '@/ui/icons';
 import type { WeeklyRecapResult, SafeToSpendResult } from './types';
-import { getActiveCurrencySymbol } from '../../core/format/currency';
+import { formatFit, getActiveCurrencySymbol } from '../../core/format/currency';
 import { Money } from '../../ui/Money';
 import { renderRecapToCanvas, shareRecapImage } from './canvasShare';
 import { cn } from '../../ui/utils';
@@ -155,9 +155,9 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                 Spent this week
               </span>
 
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="type-large-title font-tabular text-[var(--text-primary)]">
-                  <Money amount={recap.thisWeekTotal} />
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="min-w-0 type-large-title font-tabular text-[var(--text-primary)]">
+                  <Money amount={recap.thisWeekTotal} formatter={formatFit} />
                 </span>
 
                 {/* % Change Pill */}
@@ -224,7 +224,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
                       className="flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-0"
                     >
                       {/* Bar Value Tooltip / Label */}
-                      <span className="shrink-0 type-caption leading-tight font-tabular text-[var(--text-muted)] max-w-full tabular-nums">
+                      <span className="shrink-0 type-caption leading-tight font-tabular text-[var(--text-muted)] max-w-full tabular-nums whitespace-nowrap">
                         {item.amount > 0 ? (
                           <Money amount={item.amount} compact />
                         ) : (
@@ -334,7 +334,7 @@ export const WeeklyRecapModal: React.FC<WeeklyRecapModalProps> = ({
 
             {/* 4. Safe-to-Spend Context Footnote */}
             {safeToSpend && (
-              <div className="flex items-center justify-between p-3 rounded-[16px] glass-flat type-caption">
+              <div className="flex flex-wrap items-center justify-between gap-1 p-3 rounded-[16px] glass-flat type-caption">
                 <div className="flex items-center gap-2">
                   <CalendarBlank className="w-4 h-4 text-[var(--text-secondary)]" />
                   <span className="text-[var(--text-secondary)] font-medium">

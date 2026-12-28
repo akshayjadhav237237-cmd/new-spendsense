@@ -7,7 +7,7 @@ import { getDb, saveStoreIfWeb } from '../connection';
 import type { Payment, CreatePaymentInput } from '../types';
 import { LENDING_DB_STATUS } from '../types';
 import { generateId } from '../utils';
-import { formatINR } from '../../core/format/currency';
+import { roundMoney } from '../../core/format/currency';
 
 export const paymentsRepo = {
   async getByLendingId(lendingId: string, db?: SQLiteDBConnection): Promise<Payment[]> {
@@ -33,7 +33,8 @@ export const paymentsRepo = {
     const now = Date.now();
     const id = input.id || generateId('pmt');
 
-    if (input.amount <= 0) {
+    const amount = roundMoney(input.amount);
+    if (amount <= 0) {
       throw new Error(`Payment amount must be greater than zero, received: ${input.amount}`);
     }
 
@@ -51,18 +52,16 @@ export const paymentsRepo = {
       [input.lending_id]
     );
     const totalPaidBefore = Number(paidRes.values?.[0]?.total_paid ?? 0);
-    const remaining = Math.max(0, lendingAmount - totalPaidBefore);
+    const remaining = Math.max(0, roundMoney(lendingAmount - totalPaidBefore));
 
-    if (input.amount > remaining + 0.0001) {
-      throw new Error(
-        `Payment amount (${formatINR(input.amount, { showDecimals: !Number.isInteger(input.amount) })}) exceeds remaining balance of ${formatINR(remaining, { showDecimals: !Number.isInteger(remaining) })}`
-      );
+    if (amount > remaining) {
+      throw new Error("Payment exceeds remaining balance. You can't pay back more than is left.");
     }
 
     const payment: Payment = {
       id,
       lending_id: input.lending_id,
-      amount: input.amount,
+      amount,
       payment_date: input.payment_date ?? now,
       note: input.note ?? null,
       created_at: input.created_at || now,
@@ -82,8 +81,7 @@ export const paymentsRepo = {
     );
 
     // Auto-update lending status to 'settled' if fully paid
-    const totalPaidAfter = totalPaidBefore + input.amount;
-    if (totalPaidAfter >= lendingAmount - 0.0001) {
+    if (roundMoney(remaining - amount) <= 0) {
       await conn.run(
         `UPDATE lendings SET status = '${LENDING_DB_STATUS.SETTLED}', updated_at = ? WHERE id = ?;`,
         [now, payment.lending_id]
@@ -113,7 +111,7 @@ export const paymentsRepo = {
         );
         const totalPaid = Number(paidRes.values?.[0]?.total_paid ?? 0);
 
-        if (totalPaid < lendingAmount && lendingRes.values[0].status === LENDING_DB_STATUS.SETTLED) {
+        if (roundMoney(lendingAmount - totalPaid) > 0 && lendingRes.values[0].status === LENDING_DB_STATUS.SETTLED) {
           await conn.run(
             `UPDATE lendings SET status = '${LENDING_DB_STATUS.PENDING}', updated_at = ? WHERE id = ?;`,
             [now, existing.lending_id]

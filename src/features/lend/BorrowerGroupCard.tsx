@@ -8,6 +8,7 @@ import { Bell, CaretDown, Check, FileText, Plus, User } from '@/ui/icons';
 import { Avatar } from '../../ui/Avatar';
 import { RowActionMenu } from '../../ui/RowActionMenu';
 import { Money } from '../../ui/Money';
+import { formatFit, formatFitShort } from '../../core/format/currency';
 import { cn } from '../../ui/utils';
 import type { LendingWithDetails } from '../../db/types';
 import { LendingCard, type LendingCardProps } from './LendingCard';
@@ -104,7 +105,8 @@ export const BorrowerGroupCard: React.FC<BorrowerGroupCardProps> = React.memo(
           id: 'statement',
           label: 'Statement',
           icon: <FileText size={16} weight="regular" />,
-          disabled: !loanHandlers.onOpenStatement || !group.borrowerId,
+          // A statement lists what they owe you, so there's none for money you borrowed.
+          disabled: !loanHandlers.onOpenStatement || !group.borrowerId || group.type === 'borrowed',
           onSelect: () => loanHandlers.onOpenStatement?.(group.borrowerId),
         },
         {
@@ -157,7 +159,7 @@ export const BorrowerGroupCard: React.FC<BorrowerGroupCardProps> = React.memo(
             </button>
             <div className="shrink-0 pl-1 text-right">
               <div className="type-subhead font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
-                <Money amount={shown} showDecimals={!Number.isInteger(shown)} />
+                <Money amount={shown} formatter={formatFit} />
               </div>
               <div
                 className={cn(
@@ -198,8 +200,8 @@ export const BorrowerGroupCard: React.FC<BorrowerGroupCardProps> = React.memo(
                 />
               </div>
               <div className="truncate type-caption text-[var(--text-tertiary)] font-tabular">
-                <Money amount={group.lent - group.remaining} /> of{' '}
-                <Money amount={group.lent} /> back
+                <Money amount={group.lent - group.remaining} formatter={formatFitShort} /> of{' '}
+                <Money amount={group.lent} formatter={formatFitShort} /> back
               </div>
             </div>
 
@@ -218,7 +220,7 @@ export const BorrowerGroupCard: React.FC<BorrowerGroupCardProps> = React.memo(
                 <button
                   type="button"
                   onClick={() => onPersonPayment?.(group)}
-                  aria-label={`Record payment from ${group.name}`}
+                  aria-label={`Record payment ${group.type === 'borrowed' ? 'to' : 'from'} ${group.name}`}
                   className="flex min-h-[44px] items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 type-footnote font-semibold text-[var(--accent-foreground)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:scale-95"
                 >
                   <Plus size={14} weight="bold" />

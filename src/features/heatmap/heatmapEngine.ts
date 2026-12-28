@@ -5,6 +5,7 @@
  * full Monday-Sunday padded calendar grid data, and accessible summaries.
  */
 
+import { formatINR } from '@/core/format/currency';
 import { spentAmount } from '@/core/format/spent';
 import type { ExpenseWithDetails, Expense } from '@/db/types';
 
@@ -377,13 +378,14 @@ export function generateHeatmapSummary(
   });
 
   // Construct readable summary sentence
-  const formattedTotal = `₹${Math.round(totalMonthSpend).toLocaleString('en-IN')}`;
-  const formattedAvg = `₹${dailyAverageSpend.toLocaleString('en-IN')}`;
+  const money = (n: number) => formatINR(n, { showDecimals: false });
+  const formattedTotal = money(totalMonthSpend);
+  const formattedAvg = money(dailyAverageSpend);
 
   let summaryText = `${monthName} ${year}: total spending of ${formattedTotal} across ${activeSpendingDaysCount} active spending days (out of ${totalDaysInMonth} days). Daily average was ${formattedAvg}.`;
 
   if (peakSpendDay && peakSpendDay.amount > 0) {
-    const formattedPeak = `₹${Math.round(peakSpendDay.amount).toLocaleString('en-IN')}`;
+    const formattedPeak = money(peakSpendDay.amount);
     summaryText += ` Peak spending occurred on ${peakSpendDay.weekdayName}, ${peakSpendDay.dayOfMonth} ${monthName} with ${formattedPeak}.`;
   } else {
     summaryText += ' No expenses were recorded for this month.';
@@ -391,7 +393,7 @@ export function generateHeatmapSummary(
 
   const weeklyParts = weeklySummaries
     .filter((w) => w.totalSpend > 0)
-    .map((w) => `${w.weekLabel}: ₹${Math.round(w.totalSpend).toLocaleString('en-IN')}`);
+    .map((w) => `${w.weekLabel}: ${money(w.totalSpend)}`);
 
   if (weeklyParts.length > 0) {
     summaryText += ` Weekly breakdown: ${weeklyParts.join(', ')}.`;

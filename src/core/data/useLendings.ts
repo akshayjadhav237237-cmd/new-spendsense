@@ -6,18 +6,17 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   lendingsRepo,
-  paymentsRepo,
   runInTransaction,
   LENDING_DB_STATUS,
   mapUiStatusToDbStatus,
   type Lending,
   type LendingWithDetails,
   type CreateLendingInput,
-  type UpdateLendingInput,
   type LendingSummary,
   type LendingDbStatus,
   type LendingUiStatus,
 } from '../../db';
+import type { LendingUpdate } from '../../db/repositories/lendings';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
 import { logError } from '@/core/logging';
@@ -29,9 +28,11 @@ export interface UseLendingsResult {
   error: Error | null;
   refresh: () => Promise<void>;
   addLending: (input: CreateLendingInput) => Promise<Lending>;
-  updateLending: (input: UpdateLendingInput) => Promise<Lending>;
+  updateLending: (input: LendingUpdate) => Promise<Lending>;
   deleteLending: (id: string) => Promise<void>;
   markReturned: (id: string, note?: string) => Promise<void>;
+  /** Settles several loans together: all of them, or none if one fails. */
+  markAllReturned: (ids: string[], note?: string) => Promise<void>;
   undoReturned: (id: string) => Promise<void>;
 }
 
@@ -131,7 +132,7 @@ export function useLendings(status?: LendingDbStatus | LendingUiStatus): UseLend
     return created;
   }, []);
 
-  const updateLending = useCallback(async (input: UpdateLendingInput): Promise<Lending> => {
+  const updateLending = useCallback(async (input: LendingUpdate): Promise<Lending> => {
     const updated = await runInTransaction(async (txDb) => {
       return await lendingsRepo.update(input, txDb);
     });
@@ -151,38 +152,25 @@ export function useLendings(status?: LendingDbStatus | LendingUiStatus): UseLend
 
   const markReturned = useCallback(async (id: string, note?: string): Promise<void> => {
     await runInTransaction(async (txDb) => {
-      const lending = await lendingsRepo.getById(id, txDb);
-      if (!lending) {
-        throw new Error(`Lending with id ${id} not found`);
-      }
-
-      // Check current payments
-      const payments = await paymentsRepo.getByLendingId(id, txDb);
-      const totalPaid = payments.reduce((acc, p) => acc + p.amount, 0);
-      const remaining = Math.max(0, lending.amount - totalPaid);
-
-      if (remaining > 0) {
-        // Record final settlement payment
-        await paymentsRepo.create(
-          {
-            lending_id: id,
-            amount: remaining,
-            note: note || 'Settlement payment (marked as returned)',
-            payment_date: Date.now(),
-          },
-          txDb
-        );
-      }
-
-      await lendingsRepo.update({ id, status: LENDING_DB_STATUS.SETTLED }, txDb);
+      await lendingsRepo.settle(id, note, txDb);
     });
     emitDataChange('lendings:changed', { id, status: LENDING_DB_STATUS.SETTLED });
     emitDataChange('payments:changed', { lending_id: id });
   }, []);
 
+  const markAllReturned = useCallback(async (ids: string[], note?: string): Promise<void> => {
+    await runInTransaction(async (txDb) => {
+      for (const id of ids) await lendingsRepo.settle(id, note, txDb);
+    });
+    for (const id of ids) {
+      emitDataChange('lendings:changed', { id, status: LENDING_DB_STATUS.SETTLED });
+      emitDataChange('payments:changed', { lending_id: id });
+    }
+  }, []);
+
   const undoReturned = useCallback(async (id: string): Promise<void> => {
     await runInTransaction(async (txDb) => {
-      await lendingsRepo.update({ id, status: LENDING_DB_STATUS.PENDING }, txDb);
+      await lendingsRepo.undoSettle(id, txDb);
     });
     emitDataChange('lendings:changed', { id, status: LENDING_DB_STATUS.PENDING });
     emitDataChange('payments:changed', { lending_id: id });
@@ -198,6 +186,7 @@ export function useLendings(status?: LendingDbStatus | LendingUiStatus): UseLend
     updateLending,
     deleteLending,
     markReturned,
+    markAllReturned,
     undoReturned,
   };
 }

@@ -14,7 +14,10 @@ import { sendWhatsAppMessage } from '../lend/reminders';
 import { Button } from '../../ui/button';
 import { Switch } from '../../ui/Switch';
 import { toast } from '../../ui/useToast';
-import { formatINR } from '../../core/format/currency';
+import { formatFit } from '../../core/format/currency';
+import { hideAmountsInText } from '../../core/format/hideAmounts';
+import { usePrivacy } from '../../core/privacy';
+import { Money } from '../../ui/Money';
 import {
   reminderRulesRepo,
   isQuietHours,
@@ -81,6 +84,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
   }, [lending]);
   const isSettled = remainingBalance === 0;
 
+  const { isAmountsHidden, isPeeking } = usePrivacy();
   const preview = useMemo(
     () => (lending ? buildItemizedReminderMessage(lending, template) : ''),
     [lending, template]
@@ -210,7 +214,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
             {lending.borrower_name || 'Someone'} owes you
           </div>
           <div className="type-large-title font-semibold text-[var(--text-primary)] font-tabular">
-            {formatINR(remainingBalance, { showDecimals: false })}
+            <Money amount={remainingBalance} formatter={formatFit} />
           </div>
           {isSettled && (
             <div className="type-footnote text-[var(--semantic-success)] mt-1">All paid back</div>
@@ -233,7 +237,7 @@ export const LendingReminderSheet: React.FC<LendingReminderSheetProps> = ({
             )}
           </div>
           <div className="type-subhead text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap select-text">
-            {preview}
+            {isAmountsHidden && !isPeeking ? hideAmountsInText(preview) : preview}
           </div>
           <details className="group">
             <summary className="type-footnote text-[var(--accent)] cursor-pointer list-none min-h-[44px] flex items-center">

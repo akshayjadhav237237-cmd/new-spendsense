@@ -19,6 +19,7 @@ import {
   AlertTriangle,
 } from '../../ui/icons';
 import { Button, ConfirmDialog, CategoryIcon } from '../../ui';
+import { Money } from '../../ui/Money';
 import { useRecurring } from '../../core/data/useRecurring';
 import { useAccounts } from '../../core/data/useAccounts';
 import { categoriesRepo, type Category, type RecurringTransaction } from '../../db';
@@ -264,8 +265,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                   {/* Right: Amount */}
                   <div className="text-right shrink-0">
                     <div className="type-footnote !font-bold text-[var(--text-primary)]">
-                      {currencySymbol}
-                      {item.amount.toLocaleString('en-IN')}
+                      <Money amount={item.amount} showDecimals={!Number.isInteger(item.amount)} />
                     </div>
                     <div className="type-caption text-[var(--text-secondary)] capitalize">
                       per {item.frequency === 'daily' ? 'day' : item.frequency === 'weekly' ? 'week' : item.frequency === 'yearly' ? 'year' : 'month'}
@@ -309,7 +309,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                     {/* Toggle Pause / Resume */}
                     <button
                       type="button"
-                      aria-label={isPaused ? 'Resume recurring rule' : 'Pause recurring rule'}
+                      aria-label={`${isPaused ? 'Resume' : 'Pause'} ${item.note || cat?.name || 'recurring expense'}`}
                       title={isPaused ? 'Resume rule' : 'Pause rule'}
                       onClick={() => handleToggleActive(item)}
                       className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border transition-colors ${
@@ -328,7 +328,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                     {/* Edit */}
                     <button
                       type="button"
-                      aria-label="Edit recurring rule"
+                      aria-label={`Edit ${item.note || cat?.name || 'recurring expense'}`}
                       title="Edit rule"
                       onClick={() => handleOpenEdit(item)}
                       className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--accent-subtle)] hover:text-[var(--text-primary)] transition-colors"
@@ -339,7 +339,7 @@ export const RecurringSection: React.FC<RecurringSectionProps> = ({
                     {/* Delete */}
                     <button
                       type="button"
-                      aria-label="Delete recurring rule"
+                      aria-label={`Delete ${item.note || cat?.name || 'recurring expense'}`}
                       title="Delete rule"
                       onClick={() => setItemToDelete(item)}
                       className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--semantic-expense-fg)] hover:bg-[var(--semantic-expense-subtle)] hover:border-[var(--semantic-expense-border)] transition-colors"

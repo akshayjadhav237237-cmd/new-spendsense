@@ -4,7 +4,7 @@
  */
 
 import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Wallet, CreditCard, Money, Bank, Check } from '../../ui/icons';
 import { BottomSheet, Button, Input } from '../../ui';
 import type { Account, CreateAccountInput, UpdateAccountInput } from '../../db';
@@ -39,10 +39,12 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
   const [balance, setBalance] = useState<string>('0');
   const [isDefault, setIsDefault] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const savingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
+      savingRef.current = false;
       setError(null);
       if (initialData) {
         setName(initialData.name);
@@ -74,6 +76,8 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
       return;
     }
 
+    if (savingRef.current) return;
+    savingRef.current = true;
     setIsSubmitting(true);
     try {
       if (isEditing && initialData) {
@@ -96,6 +100,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
       }
       onClose();
     } catch (err) {
+      savingRef.current = false;
       void logError('APP', err, { where: 'AccountFormSheet.handleSubmit' });
       setError(err instanceof Error ? err.message : "Couldn't save wallet.");
     } finally {
@@ -164,6 +169,7 @@ export const AccountFormSheet: React.FC<AccountFormSheetProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setType(t.id)}
+                  aria-pressed={isSelected}
                   className={`p-3 rounded-[16px] border text-left flex items-start gap-2.5 transition-all ${
                     isSelected
                       ? 'border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] text-[var(--accent)] ring-1 ring-[var(--accent)]'

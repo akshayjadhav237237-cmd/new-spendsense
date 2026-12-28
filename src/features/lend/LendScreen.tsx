@@ -30,7 +30,7 @@ const LazyBorrowerStatementModal = lazy(() => import('../statement').then((m) =>
 
 export const LendScreen: React.FC = () => {
   useErrorInjection('lend');
-  const { lendings, loading, error, refresh, markReturned, undoReturned, deleteLending } = useLendings();
+  const { lendings, loading, error, refresh, markReturned, markAllReturned, undoReturned, deleteLending } = useLendings();
 
   // Dialog & Sheet States
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
@@ -81,17 +81,16 @@ export const LendScreen: React.FC = () => {
   const handleSettleAll = useCallback(
     async (group: BorrowerGroup) => {
       try {
-        for (const loan of group.loans) {
-          if (isLendingSettled(loan)) continue;
-          if ((loan.remaining_amount ?? loan.amount) <= 0) continue;
-          await markReturned(loan.id, 'Settled');
-        }
+        const open = group.loans.filter(
+          (loan) => !isLendingSettled(loan) && (loan.remaining_amount ?? loan.amount) > 0
+        );
+        await markAllReturned(open.map((loan) => loan.id), 'Settled');
         toast.success(`All settled with ${group.name}`);
       } catch (err: any) {
         toast.error(err?.message || "Couldn't settle");
       }
     },
-    [markReturned]
+    [markAllReturned]
   );
 
   // W2-19 Profile State

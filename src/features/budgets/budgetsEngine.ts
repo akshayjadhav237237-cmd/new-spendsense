@@ -11,7 +11,8 @@ import { categoriesRepo } from '../../db/repositories/categories';
 import { expensesRepo } from '../../db/repositories/expenses';
 import type { Category } from '../../db/types';
 import { toast } from '../../ui/useToast';
-import { formatINR } from '../../core/format/currency';
+import { roundMoney } from '../../core/format/currency';
+import { moneyText } from '../../core/privacy/moneyText';
 import { hapticNotification } from '../../core/haptics/haptics';
 import type {
   BudgetPeriod,
@@ -292,7 +293,8 @@ export function filterExpensesByPeriod<T extends { date: number }>(
  * - Over budget: >100% with excess amount
  */
 export function calculateBudgetStatus(spent: number, limit: number): BudgetStatusResult {
-  const safeSpent = Math.max(0, spent);
+  // Rounded, so three amounts that add up to exactly the limit don't read as over it.
+  const safeSpent = Math.max(0, roundMoney(spent));
   const safeLimit = Math.max(0, limit);
 
   // If limit is 0 or unassigned
@@ -572,11 +574,11 @@ export function checkExpensePushingOverBudget(
   limit: number;
   excess: number;
 } {
-  const safePrev = Math.max(0, previousSpent);
+  const safePrev = Math.max(0, roundMoney(previousSpent));
   const safeAmount = Math.max(0, newExpenseAmount);
   const safeLimit = Math.max(0, limit);
 
-  const newSpent = safePrev + safeAmount;
+  const newSpent = roundMoney(safePrev + safeAmount);
 
   if (safeLimit <= 0) {
     return {
@@ -678,9 +680,9 @@ export async function checkExpenseOverBudget(
 
   // If budget was exceeded or just crossed, trigger alert
   if (check.isOverBudget && (check.justCrossed || previousSpent <= budget.limit)) {
-    const formattedExcess = formatINR(check.excess, { showDecimals: false });
-    const formattedLimit = formatINR(check.limit, { showDecimals: false });
-    const formattedSpent = formatINR(check.newSpent, { showDecimals: false });
+    const formattedExcess = moneyText(check.excess);
+    const formattedLimit = moneyText(check.limit);
+    const formattedSpent = moneyText(check.newSpent);
 
     // Haptic feedback
     try {

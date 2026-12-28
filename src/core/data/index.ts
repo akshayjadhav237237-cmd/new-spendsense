@@ -47,7 +47,7 @@ export { useSettings } from './useSettings';
 export type { UseSettingsResult } from './useSettings';
 
 export { useRecurring } from './useRecurring';
-export type { UseRecurringResult, ProcessRecurringResult } from './useRecurring';
+export type { UseRecurringResult } from './useRecurring';
 
 export { useAccounts } from './useAccounts';
 export type { UseAccountsResult } from './useAccounts';

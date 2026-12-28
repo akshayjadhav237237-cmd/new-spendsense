@@ -1,5 +1,5 @@
 import { getActiveCurrencySymbol } from '@/core/format/currency';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Camera,
   Image as ImageIcon,
@@ -10,7 +10,10 @@ import {
   Scan,
 } from '@/ui/icons';
 import { BottomSheet, Button, Input, toast, CategoryIcon, SegmentedControl } from '@/ui';
-import { formatINR, toLocalDateInputValue } from '@/core/format';
+import { toLocalDateInputValue } from '@/core/format';
+import { useMoneyText } from '@/core/privacy';
+import { SplitAlreadyPaidError } from '@/db/repositories/splits';
+import { replaceExpenseReceipts } from './replaceReceipt';
 import { hapticImpact, hapticNotification, hapticSelection } from '@/core/haptics';
 import { useExpenses, useAccounts } from '@/core/data';
 import { VoiceEntryModal } from '@/features/voice';
@@ -69,6 +72,8 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
   // Validation & status
   const [errors, setErrors] = useState<{ amount?: string; category?: string; account?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const savingRef = useRef(false);
+  const money = useMoneyText();
 
   // Quick Input Modals
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState<boolean>(false);
@@ -93,6 +98,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
   // Initialize or reset form when sheet opens or initialExpense changes
   useEffect(() => {
     if (!isOpen) return;
+    savingRef.current = false;
 
     if (initialExpense) {
       setAmount(String(initialExpense.amount));
@@ -211,6 +217,19 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
     }
   };
 
+  // The expense is already saved by now, so a receipt problem must not look like
+  // a failed save (saving again would add the expense twice).
+  const saveReceiptChanges = async (change: () => Promise<void>): Promise<boolean> => {
+    try {
+      await change();
+      return true;
+    } catch (err) {
+      void logError('APP', err, { where: 'ExpenseFormSheet.saveReceiptChanges' });
+      toast.error("Expense saved, but the receipt wasn't. Edit the expense to try again.");
+      return false;
+    }
+  };
+
   // Form Submit Handler
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -235,6 +254,9 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
       return;
     }
 
+    // Stays set after a save, so a second tap while the sheet closes adds nothing.
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
       setIsSubmitting(true);
 
@@ -257,16 +279,12 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         });
 
         // Handle receipt updates
-        if (removeExistingReceipt && existingReceipt) {
-          await deleteExpenseReceipts(initialExpense.id);
-        } else if (receiptFileOrUri) {
-          if (existingReceipt) {
-            await deleteExpenseReceipts(initialExpense.id);
-          }
-          await saveExpenseReceipt(initialExpense.id, receiptFileOrUri);
-        }
+        const receiptSaved = await saveReceiptChanges(async () => {
+          if (receiptFileOrUri) await replaceExpenseReceipts(initialExpense.id, receiptFileOrUri);
+          else if (removeExistingReceipt && existingReceipt) await deleteExpenseReceipts(initialExpense.id);
+        });
 
-        toast.success('Expense updated');
+        if (receiptSaved) toast.success('Expense updated');
       } else {
         // Create Expense
         savedExpense = await addExpense({
@@ -279,19 +297,20 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         });
 
         // Save attached receipt if any
-        if (receiptFileOrUri) {
-          await saveExpenseReceipt(savedExpense.id, receiptFileOrUri);
-        }
+        const receiptSaved = await saveReceiptChanges(async () => {
+          if (receiptFileOrUri) await saveExpenseReceipt(savedExpense.id, receiptFileOrUri);
+        });
 
-        toast.success('Expense added');
+        if (receiptSaved) toast.success('Expense added');
       }
 
       hapticNotification('success');
       onExpenseSaved?.(savedExpense);
       onClose();
     } catch (err) {
+      savingRef.current = false;
       void logError('APP', err, { where: 'ExpenseFormSheet.handleSubmit' });
-      toast.error("Couldn't save expense");
+      toast.error(err instanceof SplitAlreadyPaidError ? err.message : "Couldn't save expense");
       hapticNotification('error');
     } finally {
       setIsSubmitting(false);
@@ -364,7 +383,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             error={errors.amount}
             helperText={
               parsedAmount > 0
-                ? `${formatINR(parsedAmount)}`
+                ? money(parsedAmount, { showDecimals: true })
                 : undefined
             }
             autoFocus={!isEditMode}
@@ -393,7 +412,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
           </label>
 
           <div
-            className={`grid gap-1.5 ${categoryStyle === 'icons' ? 'grid-cols-6' : 'grid-cols-4'}`}
+            className={`grid gap-1.5 ${categoryStyle === 'icons' ? 'grid-cols-6' : 'grid-cols-3 min-[380px]:grid-cols-4'}`}
             role="radiogroup"
             aria-label="Category"
           >
@@ -434,7 +453,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
         {/* Description / Note (60 chars max with live counter) */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="type-footnote font-medium text-[var(--text-secondary)] select-none">
+            <label htmlFor="expense-note" className="type-footnote font-medium text-[var(--text-secondary)] select-none">
               Note
             </label>
             <span
@@ -446,6 +465,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
             </span>
           </div>
           <Input
+            id="expense-note"
             placeholder="What was it for?"
             value={note}
             maxLength={60}
@@ -537,7 +557,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                   type="button"
                   onClick={handleRemoveReceipt}
                   className="min-w-[44px] min-h-[44px] rounded-[8px] flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--semantic-expense)] hover:bg-[var(--semantic-expense-subtle)] transition-colors"
-                  aria-label="Remove receipt photo"
+                  aria-label="Remove receipt"
                 >
                   <X size={16} weight="regular" />
                 </button>
@@ -549,7 +569,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                 <ReceiptIcon size={16} weight="regular" />
                 <span>Add a receipt (optional)</span>
               </span>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1.5">
                 {[
                   { id: 'camera', label: 'Camera', icon: <Camera size={16} weight="regular" />, onClick: () => handlePickReceipt('camera') },
                   { id: 'gallery', label: 'Gallery', icon: <ImageIcon size={16} weight="regular" />, onClick: () => handlePickReceipt('photos') },
@@ -559,7 +579,7 @@ export const ExpenseFormSheet: React.FC<ExpenseFormSheetProps> = ({
                     key={b.id}
                     type="button"
                     onClick={b.onClick}
-                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-2 type-caption font-medium text-[var(--text-primary)] transition-transform active:scale-95"
+                    className="flex min-h-[44px] items-center justify-center gap-1 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-glass-elevated)] px-1 type-caption font-medium text-[var(--text-primary)] transition-transform active:scale-95"
                   >
                     <span className="shrink-0 text-[var(--accent)]">{b.icon}</span>
                     <span className="truncate">{b.label}</span>

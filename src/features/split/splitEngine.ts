@@ -2,7 +2,7 @@
  * SpendSense v2 - Split Engine
  * Modes: Equal, Custom amounts, Percentage, By Shares.
  * Exact paise/cent rounding: ensures the sum of all participant shares equals the expense total exactly;
- * any rounding remainder goes to the payer (user).
+ * any rounding remainder goes to the payer (user), or to a friend when the payer has no share.
  *
  * Transactional execution:
  * - Creates/links records in `split_groups` and `split_shares`.
@@ -31,6 +31,15 @@ import {
   type CanUndoSplitResult,
   type UndoSplitResult,
 } from './types';
+
+/** Adds leftover paise to the first person who has a share. */
+function giveRemainder(shares: SplitResultShare[], hasShare: (s: SplitResultShare) => boolean, paise: number): void {
+  const target = shares.find(hasShare);
+  if (!target || paise <= 0) return;
+  target.amountPaise += paise;
+  target.amount = Number((target.amountPaise / 100).toFixed(2));
+  target.remainderPaise = paise;
+}
 
 /**
  * Pure mathematical calculation engine for bill splitting.
@@ -123,7 +132,10 @@ export function calculateSplit(
         const pct = Number(p.percentage) || 0;
 
         if (!isPayer) {
-          const friendPaise = Math.round((pct / 100) * totalPaise);
+          // Rounded down, so friends together never owe more than the bill.
+          const friendPaise = isPercentSum100
+            ? Math.floor((pct / sumPercentages) * totalPaise + 1e-6)
+            : Math.round((pct / 100) * totalPaise);
           friendsPaiseSum += friendPaise;
           resultShares.push({
             borrowerId: p.borrowerId,
@@ -145,6 +157,11 @@ export function calculateSplit(
 
       if (isPercentSum100) {
         payerPaise = totalPaise - friendsPaiseSum;
+        if (payerPct <= 0) {
+          // You're paying nothing, so the odd paisa isn't yours either.
+          giveRemainder(resultShares, (s) => (s.percentage ?? 0) > 0, payerPaise);
+          payerPaise = 0;
+        }
         const expectedPayerPaise = Math.round((payerPct / 100) * totalPaise);
         payerRemainder = payerPaise - expectedPayerPaise;
       } else {
@@ -202,7 +219,11 @@ export function calculateSplit(
       const payer = participants[payerIndex];
       const payerWeight = totalShares > 0 ? Math.max(0, Number(payer.shares) || 0) : 1;
       const payerBasePaise = Math.floor((payerWeight / effectiveTotalShares) * totalPaise);
-      const remainderPaise = totalPaise - (payerBasePaise + friendsPaiseSum);
+      let remainderPaise = totalPaise - (payerBasePaise + friendsPaiseSum);
+      if (payerWeight <= 0) {
+        giveRemainder(tempFriendShares, (s) => (s.shares ?? 0) > 0, remainderPaise);
+        remainderPaise = 0;
+      }
       const payerPaise = payerBasePaise + remainderPaise;
 
       const payerShareObj: SplitResultShare = {
@@ -392,7 +413,7 @@ export async function canUndoSplit(
     const borrowerStr = paidBorrowers.length > 0 ? paidBorrowers.join(', ') : 'a friend';
     return {
       canUndo: false,
-      message: `Cannot undo split: Payments totaling ${formatINR(totalPaid, { showDecimals: true })} have already been recorded for ${borrowerStr}. Please delete or settle those payments before modifying or undoing this split.`,
+      message: `Cannot undo split: ${borrowerStr} already paid something back. Delete ${totalPayments === 1 ? 'that payment' : 'those payments'} in Lend first.`,
       paymentsCount: totalPayments,
       totalPaid,
       paidBorrowers,

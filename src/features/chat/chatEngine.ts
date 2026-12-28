@@ -13,6 +13,8 @@ import {
   isLendingSettled,
 } from '../../db';
 import { formatINR, formatIndianDate, MONTH_NAMES, spentAmount } from '../../core/format';
+import { getMonthlyBudget } from '../budgets/monthlyBudget';
+import { daysUntil, goalPercent, isGoalReached } from '../summary/goalProgress';
 
 export type ChatIntent =
   | 'compare_month'
@@ -154,6 +156,12 @@ async function handleSummarize(query: string): Promise<string> {
   );
 }
 
+function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}
+
 function plural(n: number, word: string): string {
   return `${n} ${n === 1 ? word : `${word}s`}`;
 }
@@ -166,14 +174,13 @@ async function handleSaveBudget(): Promise<string> {
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
 
-  const [stats, rawBudget] = await Promise.all([
+  const [stats, settings] = await Promise.all([
     expensesRepo.getMonthlyStats(currentYear, currentMonth),
-    settingsRepo.get('monthly_budget'),
+    settingsRepo.getAll(),
   ]);
   const money = (n: number) => formatINR(n, { showDecimals: false });
 
-  const hasBudget = Boolean(rawBudget && Number(rawBudget) > 0);
-  const budget = hasBudget ? Number(rawBudget) : 0;
+  const budget = getMonthlyBudget((key) => settings[key]);
   const spent = stats.total;
   const totalDaysInMonth = new Date(currentYear, currentMonth, 0).getDate();
   const daysLeft = Math.max(1, totalDaysInMonth - now.getDate() + 1);
@@ -183,10 +190,10 @@ async function handleSaveBudget(): Promise<string> {
   }
 
   let opening = '';
-  if (hasBudget) {
+  if (budget !== null) {
     const remaining = budget - spent;
     opening =
-      remaining > 0
+      remaining >= 0
         ? `You have **${money(remaining)}** left of your ${money(budget)} budget. That's about ${money(Math.round(remaining / daysLeft))} a day for the next ${plural(daysLeft, 'day')}.`
         : `You're **${money(Math.abs(remaining))}** over your ${money(budget)} budget this month.`;
   } else {
@@ -243,12 +250,17 @@ async function handleCompareMonth(): Promise<string> {
   const now = new Date();
   const monthName = MONTH_NAMES[now.getMonth()];
   const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const prevMonthName = MONTH_NAMES[prevDate.getMonth()];
+  const daysInPrev = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  const prevMonthName =
+    now.getDate() >= daysInPrev
+      ? MONTH_NAMES[prevDate.getMonth()]
+      : `${MONTH_NAMES[prevDate.getMonth()]} up to the ${ordinal(now.getDate())}`;
   const money = (n: number) => formatINR(n, { showDecimals: false });
 
   const [curr, prev] = await Promise.all([
     expensesRepo.getMonthlyStats(now.getFullYear(), now.getMonth() + 1),
-    expensesRepo.getMonthlyStats(prevDate.getFullYear(), prevDate.getMonth() + 1),
+    // Only up to the same day, so a part month isn't compared with a whole one.
+    expensesRepo.getMonthlyStats(prevDate.getFullYear(), prevDate.getMonth() + 1, undefined, now.getDate()),
   ]);
 
   if (curr.total === 0 && prev.total === 0) {
@@ -264,7 +276,7 @@ async function handleCompareMonth(): Promise<string> {
   if (diff === 0) return `${head}Exactly the same so far.`;
   return diff < 0
     ? `${head}You're **${money(Math.abs(diff))} lower** than ${prevMonthName} (${pct}% less). Nice.`
-    : `${head}You're **${money(diff)} higher** than ${prevMonthName} (${pct}% more). The month isn't over yet, though.`;
+    : `${head}You're **${money(diff)} higher** than ${prevMonthName} (${pct}% more).`;
 }
 
 /**
@@ -324,17 +336,16 @@ async function handleGoals(): Promise<string> {
     return "You don't have any savings goals yet. You can add one from Summary.";
   }
 
-  const now = Date.now();
   const lines = goals
     .map((g) => {
-      const pct = Math.min(100, Math.round((g.current_amount / Math.max(1, g.target_amount)) * 100));
+      const pct = goalPercent(g);
       const togo = Math.max(0, g.target_amount - g.current_amount);
       let when = '';
       if (g.deadline) {
-        const days = Math.ceil((g.deadline - now) / 86_400_000);
+        const days = daysUntil(g.deadline);
         when = days > 0 ? `, ${plural(days, 'day')} left` : days === 0 ? ', due today' : ', past the date';
       }
-      return togo === 0
+      return isGoalReached(g)
         ? `• ${g.name}: done`
         : `• ${g.name}: ${pct}%, ${money(togo)} to go${when}`;
     })

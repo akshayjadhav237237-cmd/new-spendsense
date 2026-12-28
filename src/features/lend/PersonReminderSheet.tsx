@@ -14,7 +14,10 @@ import { Button } from '../../ui/button';
 import { Switch } from '../../ui/Switch';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { toast } from '../../ui/useToast';
-import { formatINR } from '../../core/format/currency';
+import { formatFit, roundMoney } from '../../core/format/currency';
+import { usePrivacy } from '../../core/privacy';
+import { hideAmountsInText } from '../../core/format/hideAmounts';
+import { Money } from '../../ui/Money';
 import type { LendingWithDetails } from '../../db/types';
 import { sendWhatsAppMessage, copyToClipboard } from './reminders';
 import { sendViaSms, WEEKDAYS } from '../reminders/reminderEngine';
@@ -59,7 +62,8 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
   const [time, setTime] = useState<string>(existingNudge?.time ?? '10:00');
 
   const open = useMemo(() => openLentLoans(target.loans), [target.loans]);
-  const total = useMemo(() => open.reduce((s, l) => s + remainingOf(l), 0), [open]);
+  const total = useMemo(() => roundMoney(open.reduce((s, l) => s + remainingOf(l), 0)), [open]);
+  const { isAmountsHidden, isPeeking } = usePrivacy();
   const first = target.name.trim().split(/\s+/)[0] || 'them';
 
   useEffect(() => {
@@ -140,7 +144,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
             {target.name} owes you
           </div>
           <div className="type-large-title font-semibold text-[var(--text-primary)] font-tabular">
-            {formatINR(total, { showDecimals: !Number.isInteger(total) })}
+            <Money amount={total} formatter={formatFit} />
           </div>
           <div className="type-footnote text-[var(--text-tertiary)]">
             {open.length === 1 ? '1 open loan' : `${open.length} open loans`}
@@ -176,7 +180,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
             <button
               type="button"
               onClick={() => setIsEditing((v) => !v)}
-              className="type-footnote text-[var(--accent)] min-h-[44px] px-2 -mr-2"
+              className="type-footnote text-[var(--accent)] min-h-[44px] min-w-[44px] px-2 -mr-2"
             >
               {isEditing ? 'Done' : 'Edit'}
             </button>
@@ -191,7 +195,7 @@ export const PersonReminderSheet: React.FC<PersonReminderSheetProps> = ({ isOpen
             />
           ) : (
             <div className="type-subhead text-[var(--text-primary)] leading-relaxed whitespace-pre-wrap select-text max-h-[40vh] overflow-y-auto">
-              {message}
+              {isAmountsHidden && !isPeeking ? hideAmountsInText(message) : message}
             </div>
           )}
         </section>

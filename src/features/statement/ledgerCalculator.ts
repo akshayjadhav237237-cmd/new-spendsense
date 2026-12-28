@@ -4,6 +4,7 @@
  * running-balance itemized ledger with summaries.
  */
 
+import { getActiveCurrencySymbol, roundMoney } from '../../core/format/currency';
 import type { Lending, LendingWithDetails, Payment } from '../../db/types';
 import type {
   StatementBorrower,
@@ -49,7 +50,7 @@ export function buildStatementData({
   payments = [],
   statementDate = Date.now(),
   customNote,
-  currencySymbol = '₹',
+  currencySymbol = getActiveCurrencySymbol(),
 }: BuildStatementDataInput): StatementData {
   const rawEntries: Array<{
     id: string;
@@ -121,12 +122,12 @@ export function buildStatementData({
 
     if (raw.type === 'loan') {
       lentAmount = raw.amount;
-      totalLent += lentAmount;
-      runningBalance += lentAmount;
+      totalLent = roundMoney(totalLent + lentAmount);
+      runningBalance = roundMoney(runningBalance + lentAmount);
     } else {
       paidAmount = raw.amount;
-      totalPaid += paidAmount;
-      runningBalance -= paidAmount;
+      totalPaid = roundMoney(totalPaid + paidAmount);
+      runningBalance = roundMoney(runningBalance - paidAmount);
     }
 
     return {
@@ -158,7 +159,9 @@ export function buildStatementData({
   }
 
   const settlementStatus: StatementSummary['settlementStatus'] =
-    outstandingBalance <= 0
+    lentLoans.length === 0
+      ? 'none'
+      : outstandingBalance <= 0
       ? 'settled'
       : hasOverdue
       ? 'overdue'
@@ -167,7 +170,9 @@ export function buildStatementData({
   // 6. Generate friendly settlement note
   let settlementNote = customNote;
   if (!settlementNote) {
-    if (settlementStatus === 'settled') {
+    if (settlementStatus === 'none') {
+      settlementNote = 'No money lent, so there is nothing to show here.';
+    } else if (settlementStatus === 'settled') {
       settlementNote =
         "Everything's been paid back and we're fully settled. Thanks.";
     } else if (settlementStatus === 'overdue') {

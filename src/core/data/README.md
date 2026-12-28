@@ -172,7 +172,6 @@ const {
   updateRecurring,      // (input: UpdateRecurringInput) => Promise<RecurringTransaction>
   deleteRecurring,      // (id: string) => Promise<void>
   toggleActive,         // (id: string, isActive?: boolean) => Promise<RecurringTransaction>
-  processDueRecurring,  // () => Promise<{ processedCount: number; createdExpenses: Expense[] }>
 } = useRecurring();
 ```
 

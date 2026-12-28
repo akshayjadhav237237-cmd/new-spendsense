@@ -12,7 +12,7 @@ import {
   type CreatePaymentInput,
 } from '../../db';
 import { emitDataChange, subscribeDataChange } from './dataEvents';
-import { formatINR } from '../format/currency';
+import { roundMoney } from '../format/currency';
 import { getCachedData, coalesceQuery, isCacheFresh } from './queryCache';
 import { logError } from '@/core/logging';
 
@@ -22,6 +22,8 @@ export interface UsePaymentsResult {
   error: Error | null;
   refresh: () => Promise<void>;
   addPayment: (input: CreatePaymentInput) => Promise<Payment>;
+  /** Records several payments together: all of them, or none if one fails. */
+  addPayments: (inputs: CreatePaymentInput[]) => Promise<Payment[]>;
   deletePayment: (id: string) => Promise<void>;
 }
 
@@ -47,32 +49,37 @@ export async function addPaymentWithTx(
   input: CreatePaymentInput,
   deps: PaymentTxDeps = defaultPaymentTxDeps
 ): Promise<Payment> {
+  return (await addPaymentsWithTx([input], deps))[0];
+}
+
+/** Records one payment that covers several loans in a single transaction, so it's never half saved. */
+export async function addPaymentsWithTx(
+  inputs: CreatePaymentInput[],
+  deps: PaymentTxDeps = defaultPaymentTxDeps
+): Promise<Payment[]> {
   const created = await deps.runInTransaction(async (txDb) => {
-    // 1. Fetch parent lending to check balance
-    const lending = await deps.lendingsRepo.getById(input.lending_id, txDb);
-    if (!lending) {
-      throw new Error(`Lending record with id ${input.lending_id} not found.`);
+    const saved: Payment[] = [];
+    for (const input of inputs) {
+      const lending = await deps.lendingsRepo.getById(input.lending_id, txDb);
+      if (!lending) {
+        throw new Error(`Lending record with id ${input.lending_id} not found.`);
+      }
+      const existingPayments = await deps.paymentsRepo.getByLendingId(input.lending_id, txDb);
+      const paid = existingPayments.reduce((acc, p) => acc + p.amount, 0);
+      if (roundMoney(input.amount) > Math.max(0, roundMoney(lending.amount - paid))) {
+        throw new Error("Payment exceeds remaining balance. You can't pay back more than is left.");
+      }
+      // Creating the payment also settles the loan when nothing is left.
+      saved.push(await deps.paymentsRepo.create(input, txDb));
     }
-
-    // 2. Compute current total paid
-    const existingPayments = await deps.paymentsRepo.getByLendingId(input.lending_id, txDb);
-    const currentPaid = existingPayments.reduce((acc, p) => acc + p.amount, 0);
-    const remainingBalance = Math.max(0, lending.amount - currentPaid);
-
-    // 3. Block overpayment: payment amount cannot exceed remaining balance
-    if (input.amount > remainingBalance) {
-      throw new Error(
-        `Payment amount (${formatINR(input.amount, { showDecimals: !Number.isInteger(input.amount) })}) exceeds remaining balance of ${formatINR(remainingBalance, { showDecimals: !Number.isInteger(remainingBalance) })}. Overpayment is blocked.`
-      );
-    }
-
-    // 4. Create payment and auto-update lending status
-    return await deps.paymentsRepo.create(input, txDb);
+    return saved;
   });
 
   // Emit strictly after commit so native SQLite listeners do not interfere with tx commit
-  deps.emitDataChange('payments:changed', created);
-  deps.emitDataChange('lendings:changed', { id: input.lending_id });
+  for (const payment of created) {
+    deps.emitDataChange('payments:changed', payment);
+    deps.emitDataChange('lendings:changed', { id: payment.lending_id });
+  }
 
   return created;
 }
@@ -125,7 +132,7 @@ export function usePayments(lendingId?: string): UsePaymentsResult {
         const { getDb } = await import('../../db');
         const conn = await getDb();
         const res = await conn.query(
-          'SELECT * FROM payments ORDER BY payment_date DESC, created_at DESC LIMIT 100;'
+          'SELECT * FROM payments ORDER BY payment_date DESC, created_at DESC;'
         );
         return (res.values || []) as Payment[];
       });
@@ -178,6 +185,10 @@ export function usePayments(lendingId?: string): UsePaymentsResult {
     return await addPaymentWithTx(input);
   }, []);
 
+  const addPayments = useCallback(async (inputs: CreatePaymentInput[]): Promise<Payment[]> => {
+    return await addPaymentsWithTx(inputs);
+  }, []);
+
   const deletePayment = useCallback(async (id: string): Promise<void> => {
     await deletePaymentWithTx(id);
   }, []);
@@ -188,6 +199,7 @@ export function usePayments(lendingId?: string): UsePaymentsResult {
     error,
     refresh,
     addPayment,
+    addPayments,
     deletePayment,
   };
 }

@@ -15,6 +15,7 @@ import { RowActionMenu } from '../../ui/RowActionMenu';
 import { PaymentHistory } from './PaymentHistory';
 import { formatIndianDate } from '../../core/format/date';
 import { Money } from '../../ui/Money';
+import { formatFit, formatFitShort } from '../../core/format/currency';
 import { cn } from '../../ui/utils';
 import type { LendingWithDetails } from '../../db/types';
 import {
@@ -122,7 +123,8 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
         id: 'statement',
         label: 'Statement',
         icon: <FileText size={16} weight="regular" />,
-        disabled: !onOpenStatement,
+        // A statement lists what they owe you, so there's none for money you borrowed.
+        disabled: !onOpenStatement || item.type === 'borrowed',
         onSelect: () => onOpenStatement?.(item.borrower_id),
       },
       {
@@ -226,7 +228,7 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
             <div className="type-subhead font-bold font-tabular text-[var(--text-primary)] whitespace-nowrap">
               <Money
                 amount={isSettled ? originalAmount : remainingAmount}
-                showDecimals={!Number.isInteger(isSettled ? originalAmount : remainingAmount)}
+                formatter={formatFit}
               />
             </div>
             <div className={cn('type-caption font-medium', due?.tone === 'danger' ? DUE_TONE_CLASS.danger : statusTextClass)}>
@@ -253,7 +255,8 @@ export const LendingCard: React.FC<LendingCardProps> = React.memo(({
             <div className="truncate type-caption text-[var(--text-tertiary)] font-tabular">
               {totalPaid > 0 ? (
                 <>
-                  <Money amount={totalPaid} /> of <Money amount={originalAmount} /> back
+                  <Money amount={totalPaid} formatter={formatFitShort} /> of{' '}
+                  <Money amount={originalAmount} formatter={formatFitShort} /> back
                 </>
               ) : (
                 <>

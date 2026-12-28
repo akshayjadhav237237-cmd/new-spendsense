@@ -468,7 +468,9 @@ describe('Split Engine - Transactional Execution & Safe Undo Guard', () => {
     assert.equal(canUndo.canUndo, false);
     assert.equal(canUndo.totalPaid, 100.0);
     assert.equal(canUndo.paymentsCount, 1);
-    assert.match(canUndo.message || '', /Payments totaling ₹100\.00 have already been recorded/);
+    assert.match(canUndo.message || '', /already paid something back/);
+    // Shown in a toast, so it must not give away amounts that are hidden on screen.
+    assert.doesNotMatch(canUndo.message || '', /\d/);
     assert.match(canUndo.message || '', /Rohan Sharma/);
 
     // Attempting to undoSplit MUST throw an informative error!
@@ -477,7 +479,7 @@ describe('Split Engine - Transactional Execution & Safe Undo Guard', () => {
         await undoSplit(EXPENSE_ID, db);
       },
       (err: Error) => {
-        assert.match(err.message, /Cannot undo split: Payments totaling ₹100\.00 have already been recorded/);
+        assert.match(err.message, /Cannot undo split: .* already paid something back/);
         return true;
       }
     );

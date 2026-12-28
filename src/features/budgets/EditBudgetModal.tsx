@@ -11,7 +11,7 @@
  * - 7-step typography scale + .font-tabular
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Check,
   Trash,
@@ -20,6 +20,8 @@ import {
 } from '@/ui/icons';
 import { BottomSheet, Button, Input, Chip, CategoryIcon, SegmentedControl } from '../../ui';
 import { formatINR, getActiveCurrencySymbol } from '../../core/format/currency';
+import { useMoneyText } from '../../core/privacy';
+import { Money } from '../../ui/Money';
 import { hapticSelection, hapticNotification } from '../../core/haptics/haptics';
 import { toast } from '../../ui/useToast';
 import { calculateBudgetStatus } from './budgetsEngine';
@@ -56,12 +58,15 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
   const [period, setPeriod] = useState<BudgetPeriod>(initialPeriod);
   const [limitInput, setLimitInput] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const savingRef = useRef(false);
+  const money = useMoneyText();
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   // Sync state when modal opens or category changes
   useEffect(() => {
     if (isOpen) {
+      savingRef.current = false;
       setError(null);
       setPeriod(initialPeriod);
 
@@ -138,6 +143,8 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
       return;
     }
 
+    if (savingRef.current) return;
+    savingRef.current = true;
     try {
       setIsSubmitting(true);
       setError(null);
@@ -145,10 +152,11 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
       await onSave(targetCatId, numericLimit, period);
       hapticNotification('success');
       toast.success(
-        `Budget set: ${formatINR(numericLimit, { showDecimals: false })} / ${period}`
+        `Budget set: ${money(numericLimit)} per ${period === 'monthly' ? 'month' : 'week'}`
       );
       onClose();
     } catch (err) {
+      savingRef.current = false;
       void logError('APP', err, { where: 'EditBudgetModal.handleSubmit' });
       setError("Couldn't save budget limit.");
       hapticNotification('error');
@@ -248,7 +256,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
             >
               Category
             </label>
-            <div className="grid grid-cols-3 gap-2 max-h-36 overflow-y-auto p-1 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)]">
+            <div className="grid grid-cols-2 min-[400px]:grid-cols-3 gap-2 max-h-36 overflow-y-auto p-1 rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-glass)]">
               {allCategories.map((cat) => {
                 const isSelected = selectedCategoryId === cat.id;
                 return (
@@ -297,9 +305,9 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
           <Input
             label={`Limit (${getActiveCurrencySymbol()})`}
             type="number"
-            inputMode="numeric"
-            step="100"
-            min="1"
+            inputMode="decimal"
+            step="any"
+            min="0"
             placeholder="e.g. 5000"
             prefixText={getActiveCurrencySymbol()}
             value={limitInput}
@@ -310,7 +318,7 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
             error={error || undefined}
             helperText={
               numericLimit > 0
-                ? `${formatINR(numericLimit, { showDecimals: false })} per ${period === 'monthly' ? 'month' : 'week'}`
+                ? `${money(numericLimit)} per ${period === 'monthly' ? 'month' : 'week'}`
                 : 'Enter a realistic limit'
             }
             autoFocus
@@ -360,21 +368,21 @@ export const EditBudgetModal: React.FC<EditBudgetModalProps> = ({
             <p className="text-[var(--text-secondary)] leading-relaxed">
               Spent{' '}
               <strong className="text-[var(--text-primary)] font-tabular">
-                {formatINR(activeCategory.spent, { showDecimals: false })}
+                <Money amount={activeCategory.spent} />
               </strong>{' '}
               this {period === 'monthly' ? 'month' : 'week'}.{' '}
               {livePreview.isOverBudget ? (
                 <span className="text-[var(--semantic-expense)] font-semibold">
                   Over by{' '}
                   <span className="font-tabular">
-                    {formatINR(livePreview.excess, { showDecimals: false })}
+                    <Money amount={livePreview.excess} />
                   </span>
                 </span>
               ) : (
                 <span>
                   Remaining:{' '}
                   <strong className="text-[var(--text-primary)] font-tabular">
-                    {formatINR(livePreview.remaining, { showDecimals: false })}
+                    <Money amount={livePreview.remaining} />
                   </strong>
                   .
                 </span>
