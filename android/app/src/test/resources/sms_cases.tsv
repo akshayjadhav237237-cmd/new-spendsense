@@ -1,0 +1,100 @@
+name	sender	expected	amount	merchant	auto	body
+HDFC UPI sent	VM-HDFCBK-S	debit	250	RAHUL SHARMA	auto	Sent Rs.250.00\nFrom HDFC Bank A/C *1234\nTo RAHUL SHARMA\nOn 22/12/26\nRef 635512345682\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808
+HDFC UPI to VPA	VM-HDFCBK	debit	500	swiggy@icici	auto	Rs.500.00 debited from A/c XX1234 to VPA swiggy@icici on 21-12-26. Not you? Do not share OTP. Call 18002586161
+HDFC credit card	VK-HDFCBK-S	debit	500	SWIGGY	auto	Spent Rs.500 On HDFC Bank Card 1234 At SWIGGY On 2026-12-22:16:30:15 Not You? To Block+Reissue Call 18002586161/SMS BLOCK CC 1234 to 7308080808
+HDFC debit card	VM-HDFCBK	debit	1299	MYNTRA	auto	Rs.1,299.00 spent on HDFC Bank Card x1234 at MYNTRA on 2026-12-20:11:05:09.Not U? To Block & Reissue Call 18002586161
+HDFC NetBanking	VK-HDFCBK	debit	22000	RENT PAYMENT	auto	Your HDFC Bank A/c ending 9012 is debited with INR 22,000.00 on 01-Dec-26 towards RENT PAYMENT. Ref: 987654321.
+HDFC ATM	VM-HDFCBK	debit	5000	*	review	Rs.5000 withdrawn from HDFC Bank Card x1234 at +MG ROAD ATM on 2026-12-21:19:10:44 Not You? SMS BLOCK DC 1234 to 7308080808
+HDFC mandate notice	VM-HDFCBK	ignored	0	-	-	E-Mandate! Rs.649.00 will be deducted on 25/12/26 For Netflix mandate UMN 1234567890@hdfc. Maintain Balance -HDFC Bank
+HDFC mandate charge	VM-HDFCBK	debit	649	NETFLIX	auto	Rs.649.00 debited from HDFC Bank Card 1234 at NETFLIX on 21-12-26 for your e-mandate. UMN 1234567890
+HDFC card payment received	VM-HDFCBK	credit	5000	*	clear	Payment of Rs 5000 received on your HDFC Bank Credit Card ending 1234 on 21-12-26. Thank you.
+HDFC refund	VM-HDFCBK	credit	499	*	clear	Refund of Rs.499 for your purchase at AMAZON credited to HDFC Bank Card 1234 on 21-12-26
+HDFC credit by UPI	VM-HDFCBK	credit	2000	amma@okaxis	clear	Credit Alert!\nRs.2000.00 credited to HDFC Bank A/c XX1234 on 21-12-26 from VPA amma@okaxis (UPI 635512345681)
+HDFC salary	VM-HDFCBK	credit	82000	*	clear	Update! INR 82,000.00 deposited in HDFC Bank A/c XX1234 on 30-NOV-26 for SALARY NOV. Avl bal INR 95,410.22. Cheque deposits in A/C are subject to clearing
+HDFC declined	VM-HDFCBK	ignored	0	-	-	Your transaction of Rs 500 at AMAZON on HDFC Bank Card 1234 has been declined due to insufficient funds.
+HDFC UPI unsuccessful	VM-HDFCBK	ignored	0	-	-	Your UPI payment of Rs 500 to SWIGGY was not successful. A/c XX1234
+HDFC UPI failed	VM-HDFCBK	ignored	0	-	-	UPI txn of Rs 500 to SWIGGY failed. Amount debited, if any, will be refunded in 3 days. A/c XX1234
+HDFC could not complete	VM-HDFCBK	ignored	0	-	-	Txn of Rs 500 on HDFC Bank Card 1234 at AMAZON could not be completed
+HDFC OTP	VM-HDFCBK	ignored	0	-	-	123456 is the OTP for txn of INR 1,250.00 at ZOMATO on your HDFC Bank card ending 1234. Valid till 16:35. Do not share OTP with anyone.
+SBI UPI debit	AX-SBIUPI-S	debit	120	SWIGGY	auto	Dear UPI user A/C X1234 debited by 120.0 on date 22Dec26 trf to SWIGGY Refno 635512345682. If not u? call 1800111109. -SBI
+SBI UPI credit	AX-SBIUPI-S	credit	750	RAHUL KUMAR	clear	Dear SBI User, your A/c X1234-credited by Rs.750 on 21Dec26 transfer from RAHUL KUMAR Ref No 635512345683 -SBI
+SBI card spend	VM-SBICRD	debit	2499	CROMA	auto	Rs.2,499.00 spent on your SBI Credit Card ending 1234 at CROMA on 20/12/26. Trxn. not done by you? Report at https://sbicard.com/Dispute
+SBI ATM	BZ-SBIINB	debit	2000	*	review	Dear Customer, Rs.2000 withdrawn at SBI ATM S1BW000123 from A/c X1234 on 19Dec26 Txn# 4321. Avl Bal Rs 8,210.55.
+SBI autopay notice	SBIINB	ignored	0	-	-	Rs.649 to be debited from A/c XX1234 on 25-12-26 for NETFLIX autopay
+SBI card statement	VM-SBICRD	ignored	0	-	-	Your SBI Card statement is generated. Total due Rs 12,450.00, minimum due Rs 600. Pay by 05-Jan-27
+SBI card statement by mail	VM-SBICRD	ignored	0	-	-	E-statement of SBI Credit Card ending XX12 dated 18/12/2026 has been mailed to r***@gmail.com. Total Amt Due Rs 8,912; Min Amt Due Rs 445; Payable by 07/01/2027.
+SBI balance	SBIINB	ignored	0	-	-	Your account balance for a/c ending 4567 is INR 5,432.00. Thank you for banking with State Bank of India.
+ICICI UPI debit	JD-ICICIT-S	debit	240	SWIGGY	auto	ICICI Bank Acct XX123 debited for Rs 240.00 on 21-Dec-26; SWIGGY credited. UPI:635512345684. Call 18002662 for dispute. SMS BLOCK 123 to 9215676766.
+ICICI card spend	VM-ICICIB	debit	1250	RELIANCE DIGITAL	auto	INR 1,250.00 spent using ICICI Bank Card XX3344 on 21-Dec-26 on RELIANCE DIGITAL. Avl Limit: INR 85,000.00. If not you, call 1800 2662/SMS BLOCK 3344 to 9215676766.
+ICICI dollar spend	VM-ICICIB	debit	45	OPENAI	foreign	USD 45.00 spent on ICICI Bank Card XX1234 on 21-Dec-26 at OPENAI. Avl Lmt: INR 85,000
+ICICI yen spend	VM-ICICIB	debit	1200	LAWSON TOKYO	foreign	JPY 1,200 spent on ICICI Bank Card XX1234 on 21-Dec-26 at LAWSON TOKYO. Avl Lmt: INR 85,000
+ICICI credit	VM-ICICIB	credit	500	Rahul	clear	Dear Customer, Acct XX123 is credited with Rs 500.00 on 21-Dec-26 from Rahul. UPI:635512345678-ICICI Bank.
+ICICI autopay setup	VM-ICICIB	ignored	0	-	-	Your autopay mandate is successfully created towards SPOTIFY for INR 119.00 on your ICICI Bank Card XX1234
+ICICI card bill received	VM-ICICIB	credit	7800	*	clear	Dear Customer, Payment of Rs 7,800.00 has been received on your ICICI Bank Credit Card XX1234 through UPI on 19-DEC-26.
+ICICI not processed	ICICIB	ignored	0	-	-	Transaction of Rs 750 on ICICI Bank Card XX1234 at FLIPKART was not processed due to insufficient funds
+Axis UPI debit	AX-AXISBK-S	debit	500	SWIGGY	auto	INR 500.00 debited\nA/c no. XX1234\n22-12-26, 16:30:15\nUPI/P2M/635512345685/SWIGGY\nNot you? SMS BLOCKUPI Cust ID to 919951860002\nAxis Bank
+Axis card spend	AX-AXISBK	debit	899	BLINKIT	auto	Spent INR 899\nAxis Bank Card no. XX5678\n22-12-26 18:04:11 IST\nat BLINKIT\nAvl Limit: INR 91,101\nNot you? SMS BLOCK 5678 to 919951860002
+Axis credit	AX-AXISBK	credit	1500	NEHA	clear	INR 1500.00 credited to A/c no. XX1234 on 21-12-26 at 10:11:12 IST. Info: UPI/P2A/635512345686/NEHA/HDFC Bank - Axis Bank
+Axis reversal	AX-AXISBK	ignored	0	-	-	Reversal of INR 350.00 for txn at UBER on Axis Bank Card XX5678 is complete.
+Axis EMI due	AX-AXISBK	ignored	0	-	-	Reminder: EMI of Rs. 3,450.00 for your Personal Loan is due for payment on 07-Jan-27.
+Axis EMI debited	AX-AXISBK	debit	3450	*	auto	Rs 3,450.00 debited from Axis Bank A/c XX1234 on 07-12-26 towards EMI of Loan XX7788.
+Kotak UPI sent	VM-KOTAKB-S	debit	120	chaipoint@ybl	auto	Sent Rs.120.00 from Kotak Bank AC X1234 to chaipoint@ybl on 22-12-26.UPI Ref 635512345687. Not you, https://kotak.com/KBANKT/Fraud
+Kotak UPI received	VM-KOTAKB	credit	900	ravi@okicici	clear	Received Rs.900.00 in your Kotak Bank AC X1234 from ravi@okicici on 22-12-26.UPI Ref:635512345688.
+Kotak promo	VM-KOTAKB-P	ignored	0	-	-	Get Rs 500 cashback on spends of Rs 5000 with your Kotak Credit Card. T&C apply. Hurry!
+Kotak auto-debit notice	VM-KOTAKB	ignored	0	-	-	Rs 499 shall be auto-debited from your Kotak Bank AC X1234 on 28-12-26 for YOUTUBE PREMIUM.
+PNB debit	PNBSMS	debit	800	*	auto	Ac XXXXXXXX1234 Debited with Rs.800.00, 21-12-2026 14:22:10 thru UPI:635512345689.Aval Bal Rs.12,400.00 CR -PNB
+PNB credit	PNBSMS	credit	3000	*	clear	Ac XXXXXXXX1234 Credited with Rs.3000.00, 21-12-2026 09:12:01 thru UPI:635512345690.Aval Bal Rs.15,400.00 CR -PNB
+BoB debit	BOBSMS	debit	350	paytmqr28@paytm	auto	Rs.350.00 Dr. from A/C XXXXXX1234 and Cr. to paytmqr28@paytm. Ref:635512345691. AvlBal:Rs9120.10(2026:12:21 13:02:44). Not you? Call 18005700
+BoB credit	BOBSMS	credit	640	*	clear	Rs.640 Credited to A/c ...1234 thru UPI/635512345692 by kiran@ybl. Total Bal:Rs.9760.10CR. Avlbl Amt:Rs.9760.10(21-12-2026 15:10:02) - Bank of Baroda
+Canara debit	CANBNK	debit	210	*	auto	An amount of INR 210.00 has been DEBITED to your account XXX1234 on 21/12/2026. Total Avail.bal INR 5,610.00. - Canara Bank
+Union Bank debit	VM-UNIONB	debit	75	*	auto	A/c *1234 Debited for Rs:75.00 on 21-12-2026 13:44:09 by Mob Bk ref no 635512345693 Avl Bal Rs:4410.20. If not you, Call 1800222243 -Union Bank of India
+Paytm UPI	PAYTM	debit	199	JIO PREPAID	auto	Paid Rs.199 to JIO PREPAID from HDFC Bank A/c XX1234 via Paytm. UPI Ref: 635512345694.
+Paytm credit wording	PAYTMB	credit	500	Rahul	clear	Payment of Rs 500 received from Rahul in A/c XX1234. UPI Ref 635512345679
+Paytm request	PAYTM	ignored	0	-	-	RAMESH has requested Rs.300 from you on Paytm. Pay now at paytm.me/x. UPI Ref 635512345699
+PhonePe paid	VK-PHONEPE	debit	1499.5	BIGBASKET	auto	Paid Rs. 1,499.50 to BIGBASKET via PhonePe from SBI A/c XX4567. UTR: 635512345695.
+PhonePe collect request	VK-PHONEPE	ignored	0	-	-	SHARMA STORES is requesting money Rs 450. Approve the payment request on PhonePe. A/c XX4567
+GPay sent you	GPAY	credit	300	Priya	clear	Priya sent you Rs 300 on Google Pay. UPI Ref 635512345696
+CRED bill payment	AD-CREDIN	debit	12450	*	review	Rs 12,450 paid towards your HDFC Bank Credit Card bill XX1234 via CRED. UTR 635512345697
+Bank side of CRED	VM-HDFCBK	debit	12450	*	review	Rs.12450.00 debited from HDFC Bank A/c XX1234 to VPA cred.club@axisb on 20-12-26. Ref 635512345697
+CRED promo	AD-CREDIN	ignored	0	-	-	Pay your credit card bill on CRED and stand a chance to win Rs 25,000 jackpot!
+Amazon Pay	AMZPAY	debit	349	*	review	Rs 349.00 paid using Amazon Pay balance for your order. Txn successful.
+Loan offer	AD-HDFCBK-P	ignored	0	-	-	Congratulations! Pre-approved personal loan of Rs 5,00,000 on your HDFC Bank A/c XX1234. Apply now.
+Card limit offer	VM-SBICRD	ignored	0	-	-	Upgrade your credit card limit to Rs 3,50,000 today. Click here to apply.
+Debit with offer attached	VM-ICICIB	debit	18999	CROMA	review	Rs 18,999.00 spent on ICICI Bank Card XX1234 on 21-Dec-26 at CROMA. Special offer: convert to EMI now.
+Debit with a future line	VM-HDFCBK	debit	649	NETFLIX	review	Rs.649.00 debited from HDFC Bank A/c XX1234 at NETFLIX on 21-12-26. Next payment will be debited on 25-01-27.
+Loose card wording	VM-AXISBK	debit	640	DECATHLON	review	Transaction of Rs 640.00 made on Axis Bank Card XX5678 at DECATHLON on 21-12-26.
+Pre-auth hold	VM-HDFCBK	debit	1000	*	review	Rs 1000 debited on HDFC Bank Card 1234 at HPCL as pre-auth on 21-12-26.
+Cheque bounced	VM-HDFCBK	ignored	0	-	-	Cheque no 000123 for Rs 9,000 on A/c XX1234 has been returned unpaid.
+Balance before amount	VM-HDFCBK	debit	60	METRO	auto	Avl bal Rs 15,000.00 after Rs 60.00 debited from A/c XX1234 to METRO on 21-12-26.
+Unknown sender	VM-LOANZZ	debit	900	*	review	Rs 900 debited from A/c XX1234 for your loan ZX12345678.
+Friend's text	+919876543210	ignored	0	-	-	Bhai I paid Rs 500 to Ramesh for dinner yesterday
+Friend's text no plus	9876543210	ignored	0	-	-	Rs 500 debited from A/c XX1234 to SWIGGY. Ref 635512345698
+Hindi rupee sign	VM-SBIINB	debit	85	CHAI POINT	auto	₹85.00 debited from A/c XX4567 on 21-12-26 to CHAI POINT via UPI. Ref 635512345700
+Wallet delivery update	AD-FLPKRT	ignored	0	-	-	Your order worth Rs 1,299 has been shipped and will reach you by 24 Dec.
+Insurance reminder	AD-LICIND	ignored	0	-	-	Premium of Rs 4,120 for policy 123456789 is due on 28/12/2026. Pay online to avoid lapse.
+Lakh amount	VM-HDFCBK	debit	123456.78	RENT	auto	Rs 1,23,456.78 debited from A/c XX1234 on 21-12-26 to RENT
+Long reference word	VM-HDFCBK	debit	120	SWIGGY	auto	Rs.120 debited from A/c XX1234 on 21-12-26 to SWIGGY. Reference: 635512345680
+Dr Sharma paid you	VM-HDFCBK	credit	700	Dr. Sharma	clear	Rs 700 credited to your A/c XX1234 on 21-12-26 from Dr. Sharma via UPI. Ref 635512345701
+Refund mentioning debit	VM-HDFCBK	credit	499	*	review	Rs 499 debited earlier for AMAZON order has been credited back to your HDFC Bank Card 1234 on 21-12-26.
+Transfer to your account	VM-HDFCBK	credit	2500	*	clear	Rs 2,500 transferred to your HDFC Bank A/c XX1234 by SUNITA on 21-12-26. Ref 635512345702
+Spending summary	VM-HDFCBK	debit	45000	*	review	You have spent Rs 45,000 on your HDFC Bank Credit Card XX1234 this month.
+Points offer	VM-HDFCBK	debit	100	*	review	On every Rs 100 spent on your HDFC Bank Credit Card XX1234 get 5 reward points.
+Was this you	VM-ICICIB	debit	9999	*	review	Did you authorise Rs 9,999.00 spent on ICICI Bank Card XX1234 at STEAM? Reply YES or NO.
+Transfer to an account	VM-SBIINB	debit	5000	*	review	Rs 5000 debited from A/c XX4567 on 21-12-26 and credited to A/c XX9999. Ref 635512345703
+Paid by a friend	PAYTM	credit	500	RAHUL KUMAR	clear	Rs 500 paid by RAHUL KUMAR to your HDFC Bank A/c XX1234. UPI Ref 635512345704
+Received then paid	VK-PHONEPE	credit	450	*	review	You have received Rs 450. ANITA paid ₹450 to your A/c XX4567 on PhonePe.
+SBI debit by transfer	SBIINB	debit	1500	*	auto	Your A/C XXXXX124567 has a debit by transfer of Rs 1,500.00 on 21/12/26. Avl Bal Rs 3,210.00.-SBI
+SBI credit by transfer	SBIINB	credit	9000	*	clear	Your A/C XXXXX124567 has a credit by Transfer of Rs 9,000.00 on 21/12/26 by GOVT SCHOLARSHIP. Avl Bal Rs 12,210.00.-SBI
+Axis short debit	AX-AXISBK	debit	610	DMART	auto	Debit INR 610.00\nAxis Bank A/c XX1234\n21-12-26 19:20:11\nUPI/P2M/635512345705/DMART
+NACH presented later	VM-HDFCBK	ignored	0	-	-	NACH debit of Rs 4,500 for BAJAJ FINANCE on A/c XX1234 is scheduled on 05-01-27. Please maintain sufficient balance.
+Debit dated next month	VM-HDFCBK	debit	4500	*	review	Rs 4,500 debited from A/c XX1234 on 05-01-27 for BAJAJ FINANCE.
+Bank charges	VM-PNBSMS	debit	118	*	auto	Rs 118.00 debited from A/c XX1234 on 21-12-26 towards SMS charges. -PNB
+Card used	VM-IDFCFB	debit	2200	*	review	Your IDFC FIRST Bank Debit Card XX1234 was used for a purchase of Rs 2,200 at LIFESTYLE on 21-12-26.
+IPO block	VM-SBIINB	ignored	0	-	-	Rs 14,900 blocked in A/c XX4567 for IPO application no 12345678.
+Autopay cancelled	VM-HDFCBK	ignored	0	-	-	Your UPI AutoPay mandate for SPOTIFY of Rs 119 on A/c XX1234 has been cancelled.
+Refund on the way	AMZPAY	ignored	0	-	-	Your refund of Rs 899 will be credited to your HDFC Bank A/c XX1234 in 3-5 days.
+IndusInd card	VM-INDUSB	debit	760	DOMINOS	auto	INR 760.00 spent on IndusInd Bank Card XX7766 at DOMINOS on 21-12-26. Avl Lmt INR 1,49,240.
+Yes Bank UPI	VM-YESBNK	debit	55	TEA STALL	auto	INR 55.00 debited from YES BANK A/c X1234 on 21-Dec-26 to TEA STALL. UPI Ref 635512345706. Not you? Call 18001200
+FASTag toll	VM-IDFCFB	debit	65	*	auto	Rs 65.00 debited from IDFC FIRST Bank FASTag account 12345678 at KHED TOLL on 21-12-26 10:11:12.
+Euro spend	VM-AXISBK	debit	18.5	BERLIN CAFE	foreign	EUR 18.50 spent on Axis Bank Card XX5678 at BERLIN CAFE on 21-Dec-26. Avl Limit: INR 91,000
+Foreign with rupee figure	VM-HDFCBK	debit	20	GITHUB	review	You have spent USD 20.00 (INR 1,790.00) on HDFC Bank Card 1234 at GITHUB on 21-12-26

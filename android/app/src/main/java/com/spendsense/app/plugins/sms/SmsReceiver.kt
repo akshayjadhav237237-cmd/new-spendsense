@@ -20,7 +20,8 @@ import java.util.concurrent.Executors
  * Security & Privacy guarantee:
  * - Multi-part PDU SMS parts are concatenated in memory before parsing.
  * - ONLY parsed transaction metadata (queue_id, hash, sender, amount, direction,
- *   merchant, last4, timestamp, category, referenceNumber) is persisted.
+ *   merchant, last4, timestamp, received_at, category, referenceNumber, currency,
+ *   needs_review) is persisted.
  * - Raw SMS body text is NEVER written to SharedPreferences or logs.
  * - Uses goAsync() + synchronous SharedPreferences.commit() so writes survive
  *   immediate process kill.
@@ -44,7 +45,8 @@ class SmsReceiver : BroadcastReceiver() {
             try {
                 processIncomingParts(appContext, messages)
             } catch (t: Throwable) {
-                Log.e(TAG, "Error processing incoming SMS broadcast", t)
+                // The error type only: a parse error can quote the text it failed on.
+                Log.e(TAG, "Error processing incoming SMS broadcast: ${t.javaClass.simpleName}")
             } finally {
                 try {
                     pendingResult?.finish()
@@ -81,6 +83,7 @@ class SmsReceiver : BroadcastReceiver() {
             grouped.getOrPut(key) { mutableListOf() }.add(msg)
         }
 
+        val receivedAt = System.currentTimeMillis()
         val parsedPayloads = mutableListOf<JSONObject>()
         for ((sender, parts) in grouped) {
             val fullBody = com.spendsense.app.logic.SmsParsingLogic.concatenatePduBodies(
@@ -91,9 +94,9 @@ class SmsReceiver : BroadcastReceiver() {
             val fallbackTimestamp = parts
                 .map { it.timestampMillis }
                 .firstOrNull { it > 0L }
-                ?: System.currentTimeMillis()
+                ?: receivedAt
 
-            val metadata = parseTransactionalSmsToMetadata(sender, fullBody, fallbackTimestamp)
+            val metadata = parseTransactionalSmsToMetadata(sender, fullBody, fallbackTimestamp, receivedAt)
             if (metadata != null) {
                 parsedPayloads.add(metadata)
             }
@@ -192,7 +195,8 @@ class SmsReceiver : BroadcastReceiver() {
         internal fun parseTransactionalSmsToMetadata(
             rawSender: String,
             rawBody: String,
-            fallbackTimestamp: Long
+            fallbackTimestamp: Long,
+            receivedAt: Long
         ): JSONObject? {
             val meta = com.spendsense.app.logic.SmsParsingLogic.parseTransactionalSms(
                 rawSender = rawSender,
@@ -215,7 +219,13 @@ class SmsReceiver : BroadcastReceiver() {
             obj.put("account_last4", meta.accountLast4)
             obj.put("timestamp", meta.timestamp)
             obj.put("date", meta.timestamp)
+            // Auto-add compares this with the moment it was switched on.
+            obj.put("received_at", receivedAt)
+            obj.put("needs_review", meta.needsReview)
             obj.put("category", meta.category)
+            if (meta.currency != null) {
+                obj.put("currency", meta.currency)
+            }
             if (meta.referenceNumber != null) {
                 obj.put("referenceNumber", meta.referenceNumber)
             }

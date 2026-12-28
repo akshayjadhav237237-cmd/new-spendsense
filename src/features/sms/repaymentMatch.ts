@@ -18,32 +18,51 @@ export interface RepaymentMatch {
 
 export interface CreditLike {
   amount: number;
+  /** Who paid, as read from the SMS: a name or a UPI address. */
   merchant: string | null;
-  raw_body?: string | null;
-  body?: string | null;
 }
 
 function remainingOf(l: LendingWithDetails): number {
   return typeof l.remaining_amount === 'number' ? l.remaining_amount : l.amount - (l.total_paid ?? 0);
 }
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const TITLES = /^(?:mr|mrs|ms|miss|dr|shri|smt|sri)$/;
+const BUSINESS =
+  /^(?:traders?|stores?|enterprises?|shop|mart|pvt|private|ltd|limited|llp|foods?|agency|agencies|services?|solutions|industries|hotel|cafe|bank|finance|medicals?|textiles?|electronics?|co|company|inc)$/;
+
+/** Whole lower-case words, without a leading "Mr" or "Dr". */
+function words(text: string): string[] {
+  const list = text
+    .toLowerCase()
+    .split(/[^\p{L}\p{M}]+/u)
+    .filter(Boolean);
+  while (list.length > 1 && TITLES.test(list[0])) list.shift();
+  return list;
 }
 
+/**
+ * True when the payer is this person. Whole words only: "Raj" is not "RAJESH KUMAR", and
+ * "Ravi Kumar" is not "RAVI SHARMA". A first name alone or with initials ("RAVI", "RAVI K")
+ * is accepted for a longer name.
+ */
 function nameMatches(credit: CreditLike, borrowerName: string | undefined): boolean {
-  const name = (borrowerName || '').trim().toLowerCase();
-  if (name.length <= 2) return false;
-  const merchant = (credit.merchant || '').toLowerCase();
-  const raw = (credit.raw_body || credit.body || '').toLowerCase();
-  if (merchant.includes(name) || raw.includes(name)) return true;
-  // "Ravi Kumar" in the app, "RAVI" in the SMS: match on the first name when it is distinctive.
-  const first = name.split(/\s+/)[0];
-  if (first && first.length >= 4 && first !== name) {
-    const re = new RegExp('\\b' + escapeRegExp(first) + '\\b', 'i');
-    return re.test(merchant) || re.test(raw);
-  }
-  return false;
+  const name = words(borrowerName || '');
+  const compact = name.join('');
+  if (compact.length <= 2) return false;
+  const merchant = credit.merchant || '';
+  const at = merchant.indexOf('@');
+  const payer = words(at >= 0 ? merchant.slice(0, at) : merchant);
+  if (payer.length === 0 || payer.some((w) => BUSINESS.test(w))) return false;
+  if (payer.join('') === compact) return true;
+  // "Ravi" in the app, "RAVI KUMAR" in the SMS
+  if (name.length === 1) return payer[0] === name[0];
+  if (name.every((w) => payer.includes(w))) return true;
+  // "Ravi Kumar" in the app, "RAVI" or "RAVI K" in the SMS
+  return (
+    payer[0] === name[0] &&
+    name[0].length >= 4 &&
+    payer.slice(1).every((w) => w.length === 1 && name.slice(1).some((n) => n.startsWith(w)))
+  );
 }
 
 /** Best single suggestion for the inbox (looser: a matching amount alone is enough for ₹200+). */

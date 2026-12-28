@@ -13,7 +13,9 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { hashSms } from './parser/hash';
 import { identifyBank, inferCategory } from './parser/patterns';
-import { parseSmsBatch } from './parser/smsParser';
+import { parseSms } from './parser/smsParser';
+import { currencyCodeForSymbol, isForeignAmount, withForeignLabel } from './foreignCurrency';
+import { PASTED_SENDER, type SameAmountExpense } from './smsInboxRepo';
 import type {
   ParsedSmsResult,
   QueuedSmsMetadata,
@@ -30,6 +32,12 @@ export const SMS_LAST_SCAN_SETTING_KEY = 'sms_last_scan_ts';
 export const SMS_AUTO_ADD_SINCE_SETTING_KEY = 'sms_auto_add_since';
 export const DEFAULT_SCAN_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
 export const INCREMENTAL_SCAN_OVERLAP_MS = 5 * 60 * 1000;
+/** Messages are read in pages; the cap only matters for an inbox with 10,000 new SMS. */
+export const SCAN_PAGE_SIZE = 200;
+export const MAX_SCAN_PAGES = 50;
+
+const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 
 const LEGACY_CATEGORY_MAP: Record<string, string> = {
   food: 'cat_food',
@@ -62,7 +70,7 @@ export interface SmsReaderPluginNative {
   checkSmsPermission(): Promise<{ granted: boolean; readGranted?: boolean; receiveGranted?: boolean }>;
   /** Built into every Capacitor plugin; shows the Android prompt for the declared alias. */
   requestPermissions(options?: { permissions: string[] }): Promise<{ sms?: string }>;
-  getMessages(options: { since?: number; limit?: number }): Promise<{ messages: RawSmsMessage[] }>;
+  getMessages(options: { since?: number; before?: number; limit?: number }): Promise<{ messages: RawSmsMessage[] }>;
   getPendingQueue(): Promise<{ items: Array<Record<string, unknown>>; count?: number }>;
   ackPendingQueue(options: { ids?: string[]; hashes?: string[] }): Promise<SmsQueueAckResult>;
 }
@@ -72,12 +80,27 @@ export interface SmsNativeBridge {
   checkReadPermission(): Promise<boolean>;
   getPendingQueue(): Promise<Array<Record<string, unknown>>>;
   ackPendingQueue(ids: string[], hashes?: string[]): Promise<SmsQueueAckResult>;
-  getInboxMessages(since: number, limit?: number): Promise<RawSmsMessage[]>;
+  /** Newest first, received between `since` and `before` (both inclusive). */
+  getInboxMessages(since: number, limit?: number, before?: number): Promise<RawSmsMessage[]>;
 }
 
 export interface SmsSyncRepoLike {
   findDuplicate(candidate: DuplicateCheckCandidate, txDb?: SQLiteDBConnection): Promise<SmsInboxItem | null>;
+  updateStatus(id: string, status: SmsStatus, txDb?: SQLiteDBConnection): Promise<void>;
   insert(parsed: ParsedSmsResult, status?: SmsStatus, txDb?: SQLiteDBConnection): Promise<boolean>;
+  findSameAmount(
+    amount: number,
+    direction: SmsDirection,
+    from: number,
+    to: number,
+    txDb?: SQLiteDBConnection
+  ): Promise<SmsInboxItem[]>;
+  findSameAmountExpenses(
+    amount: number,
+    from: number,
+    to: number,
+    txDb?: SQLiteDBConnection
+  ): Promise<SameAmountExpense[]>;
 }
 
 export interface SmsSyncDependencies {
@@ -115,6 +138,10 @@ export interface SmsSyncDependencies {
       input: { lending_id: string; amount: number; payment_date: number; note?: string | null },
       txDb?: SQLiteDBConnection
     ): Promise<unknown>;
+    getByLendingId?(
+      lendingId: string,
+      txDb?: SQLiteDBConnection
+    ): Promise<Array<{ amount: number; payment_date: number; note?: string | null }>>;
   };
   runInTransaction<T>(fn: (txDb: SQLiteDBConnection) => Promise<T>): Promise<T>;
   emitDataChange(
@@ -211,9 +238,9 @@ export const capacitorSmsBridge: SmsNativeBridge = {
     return SmsReaderNative.ackPendingQueue({ ids, hashes });
   },
 
-  async getInboxMessages(since: number, limit = 200): Promise<RawSmsMessage[]> {
+  async getInboxMessages(since: number, limit = SCAN_PAGE_SIZE, before?: number): Promise<RawSmsMessage[]> {
     if (!this.isNativeAvailable()) return [];
-    const res = await SmsReaderNative.getMessages({ since, limit });
+    const res = await SmsReaderNative.getMessages(before ? { since, limit, before } : { since, limit });
     return Array.isArray(res?.messages) ? res.messages : [];
   },
 };
@@ -250,6 +277,9 @@ export function sanitizeQueuedMetadataForStorage(
     'date',
     'category',
     'referenceNumber',
+    'received_at',
+    'currency',
+    'needs_review',
   ] as const;
 
   for (const key of allowedKeys) {
@@ -294,6 +324,13 @@ export function normalizeQueuedMetadataItem(
       ? raw.referenceNumber.trim()
       : null;
 
+  const rawReceived = Number(raw.received_at ?? 0);
+  const received_at = Number.isFinite(rawReceived) && rawReceived > 0 ? rawReceived : null;
+  const currency =
+    typeof raw.currency === 'string' && /^[A-Z]{3}$/.test(raw.currency) ? raw.currency : null;
+  // Items queued by an older version carry no verdict, so the user decides.
+  const needs_review = raw.needs_review !== false;
+
   const rawHash = typeof raw.hash === 'string' ? raw.hash.trim() : '';
   const hash =
     rawHash ||
@@ -324,6 +361,9 @@ export function normalizeQueuedMetadataItem(
     date: timestamp,
     category,
     referenceNumber,
+    received_at,
+    currency,
+    needs_review,
   };
 }
 
@@ -343,14 +383,18 @@ export function queuedMetadataToParsedResult(item: QueuedSmsMetadata): ParsedSms
     sender: item.sender,
     body: '', // PII-free queue never holds raw SMS text
     amount: item.amount,
+    currency: item.currency ?? null,
     direction: item.direction,
     merchant: item.merchant,
     accountLast4,
     date: item.timestamp,
+    receivedAt: item.received_at ?? null,
+    hasSentTime: true,
     bank,
     referenceNumber: item.referenceNumber ?? null,
     isIgnored: false,
     ignoreReason: null,
+    needsReview: item.needs_review !== false,
     isRepaymentCandidate: item.direction === 'credit',
     categoryHint,
     confidence: Math.min(1.0, confidence),
@@ -372,10 +416,19 @@ class OpenLoans {
   async target(item: ParsedSmsResult): Promise<LendingWithDetails | null> {
     if (!this.enabled) return null;
     if (!this.list) this.list = await this.deps.lendingsRepo!.getAll('pending', this.txDb);
-    return autoRepaymentTarget(
-      { amount: item.amount, merchant: item.merchant, body: item.body },
-      this.list
+    return autoRepaymentTarget({ amount: item.amount, merchant: item.merchant }, this.list);
+  }
+
+  /** Whether this repayment looks like one that is already recorded against the loan. */
+  async match(item: ParsedSmsResult, lending: LendingWithDetails): Promise<'none' | 'maybe' | 'recorded'> {
+    const payments = (await this.deps.paymentsRepo?.getByLendingId?.(lending.id, this.txDb)) ?? [];
+    const near = payments.filter(
+      (p) => Math.abs(p.amount - item.amount) < 0.01 && Math.abs(p.payment_date - item.date) <= DAY_MS
     );
+    if (near.some((p) => p.note === SMS_PAYMENT_NOTE && Math.abs(p.payment_date - item.date) <= 2 * MINUTE_MS)) {
+      return 'recorded';
+    }
+    return near.length > 0 ? 'maybe' : 'none';
   }
 
   async record(item: ParsedSmsResult, lending: LendingWithDetails): Promise<void> {
@@ -438,6 +491,269 @@ async function resolveAutoAddCutoff(
   return { isAutoAdd, autoAddSinceTs };
 }
 
+/** Notes the app writes on expenses it makes from an SMS. */
+const SMS_EXPENSE_NOTE = /^(?:Auto-added SMS\b|Auto-added from SMS|SMS: |Auto-parsed from SMS|Bulk approved from SMS)/;
+
+function isLocalNoon(ts: number): boolean {
+  const d = new Date(ts);
+  return d.getHours() === 12 && d.getMinutes() === 0 && d.getSeconds() === 0;
+}
+
+function isSameLocalDay(a: number, b: number): boolean {
+  return new Date(a).toDateString() === new Date(b).toDateString();
+}
+
+/** Different bank references mean different payments, however alike they look. */
+function haveDifferentRefs(item: ParsedSmsResult, row: SmsInboxItem): boolean {
+  return Boolean(item.referenceNumber && row.sms_id && item.referenceNumber !== row.sms_id);
+}
+
+type LedgerMatch = { kind: 'none' } | { kind: 'maybe' } | { kind: 'recorded'; date: number };
+
+/**
+ * Whether this payment may already be in the user's expenses.
+ * - recorded: the app added it from this SMS before (e.g. a restored backup, which has
+ *   expenses but no SMS list). Nothing to do.
+ * - maybe: a hand-typed or recurring expense for the same amount, or a second SMS about
+ *   one payment (bank and payment app). Only the user can tell.
+ */
+async function matchLedger(
+  deps: SmsSyncDependencies,
+  item: ParsedSmsResult,
+  txDb: SQLiteDBConnection
+): Promise<LedgerMatch> {
+  const from = item.date - 3 * DAY_MS;
+  const to = item.date + 3 * DAY_MS;
+  const [expenses, rows] = await Promise.all([
+    deps.smsInboxRepo.findSameAmountExpenses(item.amount, from, to, txDb),
+    deps.smsInboxRepo.findSameAmount(item.amount, 'debit', from, to, txDb),
+  ]);
+
+  // An expense that belongs to another SMS in the list is accounted for.
+  const free = [...expenses];
+  for (const row of rows) {
+    if (row.status !== 'auto_added' && row.status !== 'approved') continue;
+    const at = free.findIndex((e) => Math.abs(e.date - row.parsed_at) < 1000);
+    if (at >= 0) free.splice(at, 1);
+  }
+
+  for (const e of free) {
+    const note = e.note || '';
+    if (!SMS_EXPENSE_NOTE.test(note)) continue;
+    // Older versions saved date-only messages as 12:00.
+    const sameTime =
+      Math.abs(e.date - item.date) <= 2 * MINUTE_MS ||
+      (isLocalNoon(e.date) && isSameLocalDay(e.date, item.date));
+    if (!sameTime) continue;
+    if (item.merchant && note.includes(':') && !note.toLowerCase().includes(item.merchant.toLowerCase())) continue;
+    return { kind: 'recorded', date: e.date };
+  }
+
+  const maybeTyped = free.some(
+    (e) => e.is_recurring === 1 || Math.abs(e.date - item.date) <= DAY_MS
+  );
+  const maybeSecondSms = rows.some((row) => {
+    if (row.status === 'rejected' || haveDifferentRefs(item, row)) return false;
+    const gap = Math.abs(row.parsed_at - item.date);
+    if (gap <= 10 * MINUTE_MS) return true;
+    // The inbox didn't say when this was sent, so it may be a late copy of a message
+    // the background receiver already saw.
+    return !item.hasSentTime && row.raw_body == null && row.sender === item.sender && gap <= DAY_MS;
+  });
+  return { kind: maybeTyped || maybeSecondSms ? 'maybe' : 'none' };
+}
+
+/** Adds parsed messages to the inbox, and to expenses or loans when that is safe. One per transaction. */
+class SmsImporter {
+  inserted = 0;
+  duplicates = 0;
+  autoAdded = 0;
+  autoRepaid = 0;
+  private openLoans: OpenLoans;
+
+  private constructor(
+    private deps: SmsSyncDependencies,
+    private txDb: SQLiteDBConnection,
+    private accounts: Account[],
+    private categories: Category[],
+    private isAutoAdd: boolean,
+    private autoAddSinceTs: number,
+    private currency: string
+  ) {
+    this.openLoans = new OpenLoans(deps, txDb);
+  }
+
+  static async open(deps: SmsSyncDependencies, txDb: SQLiteDBConnection, now: number): Promise<SmsImporter> {
+    const [autoAddSetting, autoAddSinceRaw, symbol, accounts, categories] = await Promise.all([
+      deps.settingsRepo.get('sms_auto_add', txDb),
+      deps.settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb),
+      deps.settingsRepo.get('currency_symbol', txDb),
+      deps.accountsRepo.getAll(txDb),
+      deps.categoriesRepo.getAll(txDb),
+    ]);
+    const { isAutoAdd, autoAddSinceTs } = await resolveAutoAddCutoff(
+      deps,
+      autoAddSetting,
+      autoAddSinceRaw,
+      now,
+      txDb
+    );
+    return new SmsImporter(
+      deps,
+      txDb,
+      accounts,
+      categories,
+      isAutoAdd,
+      autoAddSinceTs,
+      currencyCodeForSymbol(symbol)
+    );
+  }
+
+  async add(parsed: ParsedSmsResult): Promise<void> {
+    const { deps, txDb } = this;
+    const existing = await deps.smsInboxRepo.findDuplicate(duplicateCandidate(parsed), txDb);
+    if (existing) {
+      this.duplicates++;
+      return;
+    }
+
+    let item = parsed;
+    const isForeign = isForeignAmount(parsed, this.currency);
+    if (isForeign) {
+      item = { ...parsed, merchant: withForeignLabel(parsed.merchant, parsed.amount, parsed.currency) };
+    }
+
+    const ledger: LedgerMatch =
+      item.direction === 'debit' ? await matchLedger(deps, item, txDb) : { kind: 'none' };
+    if (ledger.kind === 'recorded') {
+      await deps.smsInboxRepo.insert({ ...item, date: ledger.date }, 'approved', txDb);
+      this.duplicates++;
+      return;
+    }
+
+    // The arrival time decides, not the date in the text: a message that was already on
+    // the phone when auto-add was switched on is never added on its own.
+    const canAutoAdd =
+      this.isAutoAdd &&
+      !item.needsReview &&
+      !isForeign &&
+      ledger.kind === 'none' &&
+      item.receivedAt !== null &&
+      item.receivedAt >= this.autoAddSinceTs;
+    let repayTo =
+      canAutoAdd && item.direction === 'credit' ? await this.openLoans.target(item) : null;
+    if (repayTo) {
+      const known = await this.openLoans.match(item, repayTo);
+      if (known === 'recorded') {
+        await deps.smsInboxRepo.insert(item, 'approved', txDb);
+        this.duplicates++;
+        return;
+      }
+      if (known === 'maybe') repayTo = null;
+    }
+    const status: SmsStatus =
+      canAutoAdd && (item.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
+
+    if (!(await deps.smsInboxRepo.insert(item, status, txDb))) {
+      this.duplicates++;
+      return;
+    }
+    this.inserted++;
+
+    if (repayTo) {
+      await this.openLoans.record(item, repayTo);
+      this.autoRepaid++;
+    } else if (status === 'auto_added') {
+      await deps.expensesRepo.create(
+        {
+          account_id: resolveAccountId(item.accountLast4, this.accounts),
+          category_id: resolveCategoryId(item.categoryHint, item.merchant, this.categories),
+          amount: item.amount,
+          note: item.merchant ? `Auto-added SMS: ${item.merchant}` : 'Auto-added from SMS',
+          date: item.date,
+          payment_mode: 'upi',
+        },
+        txDb
+      );
+      this.autoAdded++;
+    }
+  }
+}
+
+function duplicateCandidate(item: ParsedSmsResult): DuplicateCheckCandidate {
+  return {
+    id: item.id,
+    hash: item.hash,
+    legacyHash: item.legacyHash,
+    sender: item.sender,
+    amount: item.amount,
+    direction: item.direction,
+    accountLast4: item.accountLast4,
+    merchant: item.merchant,
+    date: item.date,
+    referenceNumber: item.referenceNumber,
+    hasRawBody: Boolean(item.body),
+  };
+}
+
+export type PasteResult =
+  | { status: 'added' }
+  /** Already in the review list, or already turned into an expense or repayment. */
+  | { status: 'duplicate'; reviewed: boolean }
+  | { status: 'not_found' };
+
+/**
+ * Checks one message the user pasted in and puts it in the review list. Needs no SMS
+ * permission, never adds an expense by itself and doesn't keep the text.
+ */
+export async function importPastedSms(
+  deps: SmsSyncDependencies,
+  text: string,
+  nowMs: number = Date.now()
+): Promise<PasteResult> {
+  const body = text.trim().slice(0, 2000);
+  if (!body) return { status: 'not_found' };
+  const read = parseSms({ sender: PASTED_SENDER, body, date: nowMs });
+  if (read.isIgnored) return { status: 'not_found' };
+  // The same text always gives the same id, whenever it is pasted.
+  const hash = hashSms(PASTED_SENDER, body, 0);
+  const parsed: ParsedSmsResult = { ...read, id: hash, hash, legacyHash: undefined };
+
+  return deps.runInTransaction(async (txDb): Promise<PasteResult> => {
+    const existing = await deps.smsInboxRepo.findDuplicate(duplicateCandidate(parsed), txDb);
+    if (existing) {
+      if (existing.status !== 'rejected') {
+        return { status: 'duplicate', reviewed: existing.status !== 'pending' };
+      }
+      // Dismissed earlier; pasting it says they want it after all.
+      await deps.smsInboxRepo.updateStatus(existing.id, 'pending', txDb);
+      return { status: 'added' };
+    }
+    const symbol = await deps.settingsRepo.get('currency_symbol', txDb);
+    const item = isForeignAmount(parsed, currencyCodeForSymbol(symbol))
+      ? { ...parsed, merchant: withForeignLabel(parsed.merchant, parsed.amount, parsed.currency) }
+      : parsed;
+    await deps.smsInboxRepo.insert(item, 'pending', txDb);
+    return { status: 'added' };
+  });
+}
+
+/** Imports messages handed over directly (tests and the browser preview's samples). */
+export async function importRawMessages(
+  deps: SmsSyncDependencies,
+  messages: RawSmsMessage[],
+  options: { nowMs?: number } = {}
+): Promise<{ inserted: number; autoAdded: number; autoRepaid: number }> {
+  const valid = messages.map((m) => parseSms(m)).filter((p) => !p.isIgnored);
+  const importer = await deps.runInTransaction(async (txDb) => {
+    const imp = await SmsImporter.open(deps, txDb, options.nowMs ?? Date.now());
+    for (const item of valid) await imp.add(item);
+    return imp;
+  });
+  emitAutoAddChanges(deps, importer.autoAdded, importer.autoRepaid);
+  return importer;
+}
+
 /**
  * Imports queued PII-free SMS metadata from SharedPreferences into SQLite inside a
  * single transaction, then atomically acknowledges ONLY committed items AFTER commit.
@@ -457,28 +773,11 @@ export async function drainPendingSmsQueue(
 
   const processedQueueIds: string[] = [];
   const processedHashes: string[] = [];
-  let inserted = 0;
-  let duplicates = 0;
   let discarded = 0;
-  let autoAdded = 0;
-  let autoRepaid = 0;
 
   const now = options.nowMs ?? Date.now();
-  await deps.runInTransaction(async (txDb) => {
-    const openLoans = new OpenLoans(deps, txDb);
-    const [autoAddSetting, autoAddSinceRaw, accounts, categories] = await Promise.all([
-      deps.settingsRepo.get('sms_auto_add', txDb),
-      deps.settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb),
-      deps.accountsRepo.getAll(txDb),
-      deps.categoriesRepo.getAll(txDb),
-    ]);
-    const { isAutoAdd, autoAddSinceTs } = await resolveAutoAddCutoff(
-      deps,
-      autoAddSetting,
-      autoAddSinceRaw,
-      now,
-      txDb
-    );
+  const { inserted, duplicates, autoAdded, autoRepaid } = await deps.runInTransaction(async (txDb) => {
+    const importer = await SmsImporter.open(deps, txDb, now);
 
     for (let i = 0; i < rawQueue.length; i++) {
       const rawItem = rawQueue[i] || {};
@@ -493,65 +792,11 @@ export async function drainPendingSmsQueue(
         continue;
       }
 
-      const parsed = queuedMetadataToParsedResult(normalized);
-      const existing = await deps.smsInboxRepo.findDuplicate(
-        {
-          id: parsed.id,
-          hash: parsed.hash,
-          sender: parsed.sender,
-          amount: parsed.amount,
-          direction: parsed.direction,
-          accountLast4: parsed.accountLast4,
-          merchant: parsed.merchant,
-          date: parsed.date,
-          referenceNumber: parsed.referenceNumber,
-          hasRawBody: false,
-        },
-        txDb
-      );
-
-      if (existing) {
-        duplicates++;
-        processedQueueIds.push(normalized.queue_id);
-        processedHashes.push(parsed.hash);
-        continue;
-      }
-
-      const canAutoAdd = isAutoAdd && parsed.date >= autoAddSinceTs;
-      const repayTo =
-        canAutoAdd && parsed.direction === 'credit' ? await openLoans.target(parsed) : null;
-      const status: SmsStatus =
-        canAutoAdd && (parsed.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
-      const didInsert = await deps.smsInboxRepo.insert(parsed, status, txDb);
-
-      if (didInsert) {
-        inserted++;
-        if (repayTo) {
-          await openLoans.record(parsed, repayTo);
-          autoRepaid++;
-        } else if (status === 'auto_added') {
-          const accId = resolveAccountId(parsed.accountLast4, accounts);
-          const catId = resolveCategoryId(parsed.categoryHint, parsed.merchant, categories);
-          await deps.expensesRepo.create(
-            {
-              account_id: accId,
-              category_id: catId,
-              amount: parsed.amount,
-              note: parsed.merchant ? `Auto-added SMS: ${parsed.merchant}` : 'Auto-added from SMS',
-              date: parsed.date,
-              payment_mode: 'upi',
-            },
-            txDb
-          );
-          autoAdded++;
-        }
-      } else {
-        duplicates++;
-      }
-
+      await importer.add(queuedMetadataToParsedResult(normalized));
       processedQueueIds.push(normalized.queue_id);
-      processedHashes.push(parsed.hash);
+      processedHashes.push(normalized.hash);
     }
+    return importer;
   });
 
   // SQLite commit succeeded — now atomically acknowledge processed items from SharedPreferences
@@ -599,117 +844,45 @@ export async function scanNativeSmsInbox(
       ? Math.max(0, now - DEFAULT_SCAN_LOOKBACK_MS)
       : Math.max(0, lastScanTs - INCREMENTAL_SCAN_OVERLAP_MS);
 
-  const rawMessages = await deps.bridge.getInboxMessages(since, 200);
-  // Keep the real message arrival time (body dates without a time default to 12:00 local).
-  const receivedTsById = new Map<string, number>();
+  // Pages run newest to oldest. The next page starts at the oldest time seen so far, and
+  // ids drop the messages that share it.
   const valid: ParsedSmsResult[] = [];
-  for (const rawMsg of rawMessages) {
-    const parsedOne = parseSmsBatch([rawMsg])[0];
-    if (!parsedOne || parsedOne.isIgnored) continue;
-    const rawTs =
-      typeof rawMsg.date === 'number'
-        ? rawMsg.date
-        : typeof rawMsg.timestamp === 'number'
-        ? rawMsg.timestamp
-        : parsedOne.date;
-    receivedTsById.set(parsedOne.id, rawTs);
-    valid.push(parsedOne);
-  }
-
-  let inserted = 0;
-  let duplicates = 0;
-  let autoAdded = 0;
-  let autoRepaid = 0;
-
-  await deps.runInTransaction(async (txDb) => {
-    const openLoans = new OpenLoans(deps, txDb);
-    const [autoAddSetting, autoAddSinceRaw, accounts, categories] = await Promise.all([
-      deps.settingsRepo.get('sms_auto_add', txDb),
-      deps.settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb),
-      deps.accountsRepo.getAll(txDb),
-      deps.categoriesRepo.getAll(txDb),
-    ]);
-    const { isAutoAdd, autoAddSinceTs } = await resolveAutoAddCutoff(
-      deps,
-      autoAddSetting,
-      autoAddSinceRaw,
-      now,
-      txDb
-    );
-
-    for (const item of valid) {
-      const existing = await deps.smsInboxRepo.findDuplicate(
-        {
-          id: item.id,
-          hash: item.hash,
-          sender: item.sender,
-          amount: item.amount,
-          direction: item.direction,
-          accountLast4: item.accountLast4,
-          merchant: item.merchant,
-          date: item.date,
-          referenceNumber: item.referenceNumber,
-          hasRawBody: true,
-        },
-        txDb
-      );
-
-      if (existing) {
-        duplicates++;
-        continue;
-      }
-
-      const msgTs = receivedTsById.get(item.id) ?? item.date;
-      const canAutoAdd = isAutoAdd && msgTs >= autoAddSinceTs;
-      const repayTo =
-        canAutoAdd && item.direction === 'credit' ? await openLoans.target(item) : null;
-      const status: SmsStatus =
-        canAutoAdd && (item.direction === 'debit' || repayTo) ? 'auto_added' : 'pending';
-      const didInsert = await deps.smsInboxRepo.insert(item, status, txDb);
-
-      if (didInsert) {
-        inserted++;
-        if (repayTo) {
-          await openLoans.record(item, repayTo);
-          autoRepaid++;
-        } else if (status === 'auto_added') {
-          const accId = resolveAccountId(item.accountLast4, accounts);
-          const catId = resolveCategoryId(item.categoryHint, item.merchant, categories);
-          await deps.expensesRepo.create(
-            {
-              account_id: accId,
-              category_id: catId,
-              amount: item.amount,
-              note: item.merchant ? `Auto-added SMS: ${item.merchant}` : 'Auto-added from SMS',
-              date: item.date,
-              payment_mode: 'upi',
-            },
-            txDb
-          );
-          autoAdded++;
-        }
-      } else {
-        duplicates++;
-      }
-    }
-
-    let maxMsgTs = now;
-    for (const m of rawMessages) {
-      const ts =
-        typeof m.date === 'number'
-          ? m.date
-          : typeof m.timestamp === 'number'
-          ? m.timestamp
-          : 0;
+  const seen = new Set<string>();
+  let scanned = 0;
+  let maxMsgTs = now;
+  let before: number | undefined;
+  for (let page = 0; page < MAX_SCAN_PAGES; page++) {
+    const messages = await deps.bridge.getInboxMessages(since, SCAN_PAGE_SIZE, before);
+    let oldest = Infinity;
+    let fresh = 0;
+    for (const message of messages) {
+      const ts = Number(message.date ?? message.timestamp ?? 0) || 0;
+      const key = message.id || `${ts}|${message.sender}|${message.body}`;
+      if (ts > 0) oldest = Math.min(oldest, ts);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      fresh++;
       if (ts > maxMsgTs) maxMsgTs = ts;
+      const parsed = parseSms(message);
+      if (!parsed.isIgnored) valid.push(parsed);
     }
+    scanned += fresh;
+    if (messages.length < SCAN_PAGE_SIZE || fresh === 0 || !Number.isFinite(oldest)) break;
+    before = oldest;
+  }
+  valid.reverse(); // oldest first
+
+  const { inserted, duplicates, autoAdded, autoRepaid } = await deps.runInTransaction(async (txDb) => {
+    const importer = await SmsImporter.open(deps, txDb, now);
+    for (const item of valid) await importer.add(item);
     await deps.settingsRepo.set(SMS_LAST_SCAN_SETTING_KEY, String(maxMsgTs), txDb);
+    return importer;
   });
 
   emitAutoAddChanges(deps, autoAdded, autoRepaid);
 
   return {
-    scanned: rawMessages.length,
+    scanned,
     inserted,
     duplicates,
     autoAdded,
@@ -753,6 +926,14 @@ export function syncNativeSms(
   }
 
   if (inFlightSyncPromise) {
+    // A quick sync already running doesn't answer a request to read the whole window
+    // (Rescan, or the first read right after SMS access is allowed).
+    if (options.forceFullWindow) {
+      return inFlightSyncPromise.then(
+        () => syncNativeSms(deps, options),
+        () => syncNativeSms(deps, options)
+      );
+    }
     return inFlightSyncPromise;
   }
 

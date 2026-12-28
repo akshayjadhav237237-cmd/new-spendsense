@@ -62,7 +62,7 @@ export const PermissionRationaleModal: React.FC<PermissionRationaleModalProps> =
             </Button>
           ) : (
             <Button variant="primary" onClick={onConfirm} className="w-full min-h-[48px]">
-              Continue
+              Allow
             </Button>
           )}
           <Button variant="ghost" onClick={onCancel} className="w-full min-h-[44px]">

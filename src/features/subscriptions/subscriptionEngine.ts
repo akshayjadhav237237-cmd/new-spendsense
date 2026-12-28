@@ -19,6 +19,7 @@ import {
   matchIntervalSequence,
   calculateNextDue,
 } from './intervalMatcher';
+import { foreignCurrencyOf } from '../sms/foreignCurrency';
 import type {
   Subscription,
   RawTransactionInput,
@@ -61,6 +62,15 @@ export function clusterTransactions(
   amountTolerance: number = 0.05
 ): TransactionCluster[] {
   const clusters: TransactionCluster[] = [];
+  // Comparing two names is slow and the same few shops repeat, so each pair is compared once.
+  const similar = new Map<string, Map<string, boolean>>();
+  const isSimilar = (clusterName: string, name: string): boolean => {
+    let row = similar.get(clusterName);
+    if (!row) similar.set(clusterName, (row = new Map()));
+    let result = row.get(name);
+    if (result === undefined) row.set(name, (result = isSimilarMerchant(clusterName, name, 0.7)));
+    return result;
+  };
 
   // Filter invalid transactions
   const valid = transactions.filter(
@@ -76,7 +86,7 @@ export function clusterTransactions(
 
     for (const cluster of clusters) {
       // 1. Merchant similarity
-      const nameMatches = isSimilarMerchant(cluster.merchant, rawName, 0.7);
+      const nameMatches = isSimilar(cluster.merchant, rawName);
       if (!nameMatches) continue;
 
       // 2. Amount proximity (check against current cluster average)
@@ -285,12 +295,13 @@ export const subscriptionEngine = {
     // 2. Fetch SMS inbox
     try {
       const smsRes = await conn.query(
-        "SELECT id, merchant, amount, parsed_at, direction, raw_body FROM sms_inbox WHERE direction = 'debit' AND amount > 0 ORDER BY parsed_at ASC;"
+        "SELECT id, merchant, amount, parsed_at FROM sms_inbox WHERE direction = 'debit' AND amount > 0 ORDER BY parsed_at ASC;"
       );
       if (smsRes.values) {
         for (const row of smsRes.values) {
-          const merchantName = (row.merchant || row.raw_body || '').trim();
-          if (merchantName) {
+          const merchantName = (row.merchant || '').trim();
+          // A foreign amount can't be compared with the amounts here
+          if (merchantName && !foreignCurrencyOf({ merchant: merchantName })) {
             txs.push({
               id: row.id,
               merchant: merchantName,

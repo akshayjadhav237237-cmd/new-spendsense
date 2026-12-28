@@ -192,14 +192,14 @@ export const PERMISSION_RATIONALES: Record<AppPermissionName, PermissionRational
   sms: {
     title: 'Read bank SMS',
     description:
-      'Sovane reads the SMS your bank and UPI apps send when money leaves your account, and turns them into expenses.',
+      'Sovane checks the SMS on this phone for bank and UPI messages, and lists the payments for you to approve.',
     benefits: [
-      'Card, UPI and ATM spends show up without typing',
-      'Repayments from friends get matched to their loans',
-      'Personal chats and OTPs are skipped',
+      'New messages are checked as they arrive, even when the app is closed',
+      'Auto-add is off unless you turn it on',
+      'Messages from people and OTPs are skipped',
     ],
     privacy:
-      'Messages are read on this phone only. Sovane has no internet access, so nothing is uploaded or shared.',
+      "Messages are checked on this phone and never uploaded. Sovane keeps the amount, date, payee, sender and last 4 account digits, not the message.",
   },
   sms_send: {
     title: 'Send reminders',
@@ -218,7 +218,8 @@ export const PERMISSION_RATIONALES: Record<AppPermissionName, PermissionRational
     title: 'Microphone',
     description: 'Say an expense out loud, like "200 chai" or "auto 80 kal".',
     benefits: ['English, Hindi and Hinglish', 'Understands amounts and days'],
-    privacy: 'Audio is processed by your phone and not saved.',
+    privacy:
+      "Your phone's speech service (Google on most phones) turns speech into text. It may go online unless you install an offline language pack. Sovane doesn't save the audio.",
   },
   notifications: {
     title: 'Notifications',

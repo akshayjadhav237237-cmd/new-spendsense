@@ -64,4 +64,56 @@ class Stage1S1SmsTest {
         assertEquals("q_21", bounded.first().queueId)
         assertEquals("q_520", bounded.last().queueId)
     }
+
+    /** 21-Dec-26 style dates in the cases are read against this moment. */
+    private val dec22 = java.util.Calendar.getInstance().apply {
+        clear()
+        set(2026, java.util.Calendar.DECEMBER, 22, 17, 0, 0)
+    }.timeInMillis
+
+    /**
+     * The same table that smsAuditRegressions.test.ts runs through the TypeScript parser,
+     * so the background receiver and the app agree on every message.
+     */
+    @Test
+    fun parsesRealisticBankMessagesLikeTheApp() {
+        val text = javaClass.classLoader!!.getResourceAsStream("sms_cases.tsv")!!
+            .bufferedReader(Charsets.UTF_8).readText()
+        val rows = text.split(Regex("\\r?\\n")).drop(1).filter { it.isNotEmpty() }
+        assertTrue("at least 60 cases", rows.size >= 60)
+        for (row in rows) {
+            val c = row.split("\t")
+            val name = c[0]
+            val parsed = SmsParsingLogic.parseTransactionalSms(c[1], c[6].replace("\\n", "\n"), dec22, "q")
+            if (c[2] == "ignored") {
+                assertNull(name, parsed)
+                continue
+            }
+            assertNotNull(name, parsed)
+            assertEquals(name, c[2], parsed!!.direction)
+            assertEquals(name, c[3].toDouble(), parsed.amount, 0.001)
+            if (c[4] != "*") assertEquals(name, c[4], parsed.merchant)
+            val foreign = parsed.currency != null && parsed.currency != "INR"
+            val auto = if (parsed.needsReview) "review" else if (foreign) "foreign" else
+                if (parsed.direction == "debit") "auto" else "clear"
+            assertEquals(name, c[5], auto)
+        }
+    }
+
+    @Test
+    fun readsIsoDateTimeSoADelayedMessageHashesTheSame() {
+        val body = "Spent Rs.500 On HDFC Bank Card 1234 At SWIGGY On 2026-12-22:16:30:15 Not You? Call 18002586161"
+        val onTime = SmsParsingLogic.parseTransactionalSms("VM-HDFCBK", body, dec22 - 30 * 60_000L)!!
+        val late = SmsParsingLogic.parseTransactionalSms("VM-HDFCBK", body, dec22 + 10 * 60_000L)!!
+        assertEquals(onTime.hash, late.hash)
+        assertEquals(onTime.timestamp, late.timestamp)
+    }
+
+    @Test
+    fun keepsTwoIdenticalPaymentsMadeAtDifferentTimesOfDay() {
+        val body = "Rs.20 debited from A/c XX1234 on 22-12-26 to METRO"
+        val morning = SmsParsingLogic.parseTransactionalSms("VM-HDFCBK", body, dec22 - 8 * 3_600_000L)!!
+        val evening = SmsParsingLogic.parseTransactionalSms("VM-HDFCBK", body, dec22 + 2 * 3_600_000L)!!
+        assertNotEquals(morning.hash, evening.hash)
+    }
 }

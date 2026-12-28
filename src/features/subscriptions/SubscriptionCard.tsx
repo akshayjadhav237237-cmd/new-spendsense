@@ -86,7 +86,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="type-body font-semibold tracking-tight truncate text-[var(--text-primary)]">
+            <h3 className="type-body font-semibold tracking-tight truncate max-w-full text-[var(--text-primary)]">
               {item.merchant}
             </h3>
 
@@ -135,7 +135,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
       </div>
 
       {/* Due Date Countdown Row */}
-      <div className="mt-3 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5">
         <div className="flex items-center gap-1.5 type-caption">
           <Clock className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
           <span className="text-[var(--text-secondary)]">Next payment:</span>

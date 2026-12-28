@@ -21,6 +21,7 @@ export type { UpdateSmsItemInput, DuplicateCheckCandidate } from './smsInboxRepo
 export {
   capacitorSmsBridge,
   drainPendingSmsQueue,
+  importPastedSms,
   scanNativeSmsInbox,
   syncNativeSms,
   normalizeQueuedMetadataItem,
@@ -37,6 +38,7 @@ export type {
   SmsSyncRepoLike,
   SmsSyncDependencies,
   DrainQueueResult,
+  PasteResult,
   ScanInboxResult,
   SyncNativeSmsResult,
 } from './smsQueueSync';

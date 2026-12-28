@@ -6,7 +6,7 @@
  */
 
 import { Capacitor } from '@capacitor/core';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   expensesRepo,
   accountsRepo,
@@ -23,22 +23,23 @@ import {
 import { emitDataChange } from '../../core/data/dataEvents';
 import { checkPermission } from '../../core/permissions/permissionHelper';
 import { smsInboxRepo } from './smsInboxRepo';
-import { parseSms, parseSmsBatch } from './parser/smsParser';
+import { foreignCurrencyOf } from './foreignCurrency';
 import { inferCategory } from './parser/patterns';
 import {
   capacitorSmsBridge,
+  importPastedSms,
+  importRawMessages,
   requestSmsReadAccess,
   syncNativeSms,
   syncNativeSmsAfterResume,
   SMS_AUTO_ADD_SINCE_SETTING_KEY,
-  SMS_LAST_SCAN_SETTING_KEY,
+  type PasteResult,
   type SmsSyncDependencies,
 } from './smsQueueSync';
 import { logPluginError, logError } from '@/core/logging';
 import type { RawSmsMessage } from './parser/types';
 import { suggestRepayment } from './repaymentMatch';
 import { SMS_PAYMENT_NOTE } from '../statement/ledgerCalculator';
-import { formatINR } from '../../core/format/currency';
 
 export interface RepaymentSuggestion {
   smsItem: SmsInboxItem;
@@ -63,6 +64,8 @@ export interface UseSmsInboxResult {
   accounts: Account[];
   categories: Category[];
   autoAddEnabled: boolean;
+  /** Pending payments that may already be in the app; Approve all leaves them out. */
+  possibleDuplicateIds: ReadonlySet<string>;
   loading: boolean;
   scanning: boolean;
   permissionStatus: 'granted' | 'denied' | 'prompt';
@@ -78,6 +81,8 @@ export interface UseSmsInboxResult {
   bulkApprove: (itemsToApprove?: SmsInboxItem[]) => Promise<number>;
   recordRepayment: (smsItem: SmsInboxItem, lendingId: string) => Promise<void>;
   rescanInbox: (customMessages?: RawSmsMessage[]) => Promise<{ scanned: number; newItems: number }>;
+  /** Checks one pasted message. Works without SMS access; the text isn't kept. */
+  addPastedMessage: (text: string) => Promise<PasteResult>;
   toggleAutoAdd: (enabled: boolean) => Promise<void>;
 }
 
@@ -143,26 +148,26 @@ export function useSmsInbox(): UseSmsInboxResult {
   const [showPermissionModal, setShowPermissionModal] = useState<boolean>(false);
   const [smsAccessBlocked, setSmsAccessBlocked] = useState<boolean>(false);
 
-  // Keep references to avoid race conditions
-  const autoAddRef = useRef(autoAddEnabled);
-  autoAddRef.current = autoAddEnabled;
+  const [possibleDuplicateIds, setPossibleDuplicateIds] = useState<ReadonlySet<string>>(new Set());
 
   const refresh = useCallback(async () => {
     try {
       setLoading(true);
 
       // Load settings, pending items, accounts, categories, and lendings concurrently
-      const [pendingList, settingVal, accList, catList, lendingsList] = await Promise.all([
+      const [pendingList, settingVal, accList, catList, lendingsList, duplicateIds] = await Promise.all([
         smsInboxRepo.getPending(),
         settingsRepo.get('sms_auto_add'),
         accountsRepo.getAll(),
         categoriesRepo.getAll(),
         lendingsRepo.getAll('pending'),
+        smsInboxRepo.getPossibleDuplicateIds(),
       ]);
 
       const isAutoAdd = settingVal === '1' || settingVal === 'true';
       setAutoAddEnabled(isAutoAdd);
       setItems(pendingList);
+      setPossibleDuplicateIds(new Set(duplicateIds));
       setAccounts(accList);
       setCategories(catList);
 
@@ -183,7 +188,7 @@ export function useSmsInbox(): UseSmsInboxResult {
           borrowerName: name,
           matchedReason:
             match.strength === 'exact'
-              ? `${formatINR(smsItem.amount)} from ${name}`
+              ? `Name and amount match ${name}`
               : match.strength === 'name'
                 ? `Name matches ${name}`
                 : `Same amount as ${name}'s loan`,
@@ -287,6 +292,10 @@ export function useSmsInbox(): UseSmsInboxResult {
     async (item: SmsInboxItem, overrides?: ApproveItemOverrides): Promise<void> => {
       // Money received is never an expense; it's recorded against a loan or dismissed.
       if (item.direction === 'credit') return;
+      const foreign = foreignCurrencyOf(item);
+      if (foreign && overrides?.amount === undefined) {
+        throw new Error('A foreign-currency payment needs the amount charged');
+      }
       await runInTransaction(async (txDb) => {
         // Resolve target account
         let targetAccountId = overrides?.accountId;
@@ -301,12 +310,10 @@ export function useSmsInbox(): UseSmsInboxResult {
           }
         }
 
-        // Resolve category (works both with raw_body and PII-free queued items where raw_body is null)
+        // Resolve category from the payee
         let targetCategoryId = overrides?.categoryId;
         if (!targetCategoryId) {
-          const inferredCatId = item.raw_body
-            ? parseSms(item.raw_body).categoryHint
-            : inferCategory(item.merchant, '');
+          const inferredCatId = inferCategory(foreign?.payee ?? item.merchant, '');
           if (inferredCatId) {
             const matchedCat = categories.find((c) => c.id === inferredCatId);
             if (matchedCat) targetCategoryId = matchedCat.id;
@@ -317,7 +324,7 @@ export function useSmsInbox(): UseSmsInboxResult {
         }
 
         const finalAmount = overrides?.amount ?? item.amount;
-        const effectiveMerchant = overrides?.merchant ?? item.merchant;
+        const effectiveMerchant = overrides?.merchant ?? foreign?.payee ?? item.merchant;
         const note =
           overrides?.note !== undefined
             ? overrides.note
@@ -361,11 +368,14 @@ export function useSmsInbox(): UseSmsInboxResult {
   );
 
   /**
-   * Bulk approves all pending debit transactions in a single transaction.
+   * Bulk approves pending debits in a single transaction. Leaves out the ones that need a
+   * decision: foreign currency, and payments that may already be in the app.
    */
   const bulkApprove = useCallback(
     async (itemsToApprove?: SmsInboxItem[]): Promise<number> => {
-      const candidates = (itemsToApprove || items).filter((i) => i.direction === 'debit');
+      const candidates = (itemsToApprove || items).filter(
+        (i) => i.direction === 'debit' && !foreignCurrencyOf(i) && !possibleDuplicateIds.has(i.id)
+      );
       if (candidates.length === 0) return 0;
 
       const defaultAcc = accounts.find((a) => a.is_default === 1) || accounts[0];
@@ -375,9 +385,7 @@ export function useSmsInbox(): UseSmsInboxResult {
       await runInTransaction(async (txDb) => {
         for (const item of candidates) {
           let catId = categories[0]?.id || 'cat_other';
-          const inferredCatId = item.raw_body
-            ? parseSms(item.raw_body).categoryHint
-            : inferCategory(item.merchant, '');
+          const inferredCatId = inferCategory(item.merchant, '');
           if (inferredCatId) {
             const foundCat = categories.find((c) => c.id === inferredCatId);
             if (foundCat) catId = foundCat.id;
@@ -411,7 +419,7 @@ export function useSmsInbox(): UseSmsInboxResult {
       await refresh();
       return count;
     },
-    [accounts, categories, items, refresh]
+    [accounts, categories, items, possibleDuplicateIds, refresh]
   );
 
   /**
@@ -466,93 +474,9 @@ export function useSmsInbox(): UseSmsInboxResult {
             : Capacitor.isNativePlatform()
               ? []
               : SAMPLE_SCAN_MESSAGES;
-        const parsed = parseSmsBatch(rawMessages);
-        const valid = parsed.filter((p) => !p.isIgnored);
-
-        let newInsertedCount = 0;
-        let autoAddedCount = 0;
-
-        await runInTransaction(async (txDb) => {
-          const [autoAddSetting, autoAddSinceRaw, dbAccounts, dbCategories] = await Promise.all([
-            settingsRepo.get('sms_auto_add', txDb),
-            settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb),
-            accountsRepo.getAll(txDb),
-            categoriesRepo.getAll(txDb),
-          ]);
-          const isAutoAdd =
-            autoAddSetting !== null
-              ? autoAddSetting === '1' || autoAddSetting === 'true'
-              : autoAddRef.current;
-          const now = Date.now();
-          let autoAddSinceTs = autoAddSinceRaw ? parseInt(autoAddSinceRaw, 10) : NaN;
-          if (isAutoAdd && (!Number.isFinite(autoAddSinceTs) || autoAddSinceTs <= 0)) {
-            autoAddSinceTs = now;
-            await settingsRepo.set(SMS_AUTO_ADD_SINCE_SETTING_KEY, String(now), txDb);
-          }
-
-          for (const item of valid) {
-            const existing = await smsInboxRepo.findDuplicate(
-              {
-                id: item.id,
-                hash: item.hash,
-                sender: item.sender,
-                amount: item.amount,
-                direction: item.direction,
-                accountLast4: item.accountLast4,
-                merchant: item.merchant,
-                date: item.date,
-                referenceNumber: item.referenceNumber,
-                hasRawBody: Boolean(item.body),
-              },
-              txDb
-            );
-
-            if (!existing) {
-              const status =
-                isAutoAdd && item.direction === 'debit' && item.date >= autoAddSinceTs
-                  ? 'auto_added'
-                  : 'pending';
-              const didInsert = await smsInboxRepo.insert(item, status, txDb);
-              if (didInsert) {
-                newInsertedCount++;
-
-                if (status === 'auto_added') {
-                  const matchedAcc = item.accountLast4
-                    ? dbAccounts.find((a) => a.name.includes(item.accountLast4!))
-                    : undefined;
-                  const defaultAcc = dbAccounts.find((a) => a.is_default === 1) || dbAccounts[0];
-                  const accId = matchedAcc?.id || defaultAcc?.id || 'acc_default_cash';
-                  const catId =
-                    dbCategories.find((c) => c.id === item.categoryHint)?.id ||
-                    item.categoryHint ||
-                    dbCategories[0]?.id ||
-                    'cat_other';
-
-                  await expensesRepo.create(
-                    {
-                      account_id: accId,
-                      category_id: catId,
-                      amount: item.amount,
-                      note: item.merchant ? `Auto-added SMS: ${item.merchant}` : 'Auto-added from SMS',
-                      date: item.date,
-                      payment_mode: 'upi',
-                    },
-                    txDb
-                  );
-                  autoAddedCount++;
-                }
-              }
-            }
-          }
-        });
-
-        if (autoAddedCount > 0) {
-          emitDataChange('expenses:changed');
-          emitDataChange('accounts:changed');
-        }
-
+        const { inserted } = await importRawMessages(DEFAULT_SYNC_DEPS, rawMessages);
         await refresh();
-        return { scanned: rawMessages.length, newItems: newInsertedCount };
+        return { scanned: rawMessages.length, newItems: inserted };
       } catch (scanErr) {
         logPluginError('SMS', scanErr, { context: 'rescanInbox' });
         throw scanErr;
@@ -574,12 +498,9 @@ export function useSmsInbox(): UseSmsInboxResult {
         const wasEnabled = prev === '1' || prev === 'true';
         await settingsRepo.set('sms_auto_add', enabled ? '1' : '0', txDb);
         if (enabled) {
-          const existingSince = await settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb);
-          const hasSince = existingSince !== null && Number(existingSince) > 0;
-          if (!hasSince) {
-            await settingsRepo.set(SMS_AUTO_ADD_SINCE_SETTING_KEY, now, txDb);
-            await settingsRepo.set(SMS_LAST_SCAN_SETTING_KEY, now, txDb);
-          } else if (!wasEnabled) {
+          const since = Number(await settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb));
+          // Only messages that arrive from now on; earlier ones still go to the review list.
+          if (!wasEnabled || !(since > 0)) {
             await settingsRepo.set(SMS_AUTO_ADD_SINCE_SETTING_KEY, now, txDb);
           }
         }
@@ -588,6 +509,15 @@ export function useSmsInbox(): UseSmsInboxResult {
       setAutoAddEnabled(enabled);
     },
     []
+  );
+
+  const addPastedMessage = useCallback(
+    async (text: string): Promise<PasteResult> => {
+      const result = await importPastedSms(DEFAULT_SYNC_DEPS, text);
+      if (result.status === 'added') await refresh();
+      return result;
+    },
+    [refresh]
   );
 
   const requestSmsAccessAndScan = useCallback(async (): Promise<boolean> => {
@@ -610,6 +540,7 @@ export function useSmsInbox(): UseSmsInboxResult {
     accounts,
     categories,
     autoAddEnabled,
+    possibleDuplicateIds,
     loading,
     scanning,
     permissionStatus,
@@ -623,6 +554,7 @@ export function useSmsInbox(): UseSmsInboxResult {
     bulkApprove,
     recordRepayment,
     rescanInbox,
+    addPastedMessage,
     toggleAutoAdd,
   };
 }

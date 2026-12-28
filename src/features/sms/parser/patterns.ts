@@ -107,6 +107,24 @@ export function identifyBank(sender: string, body: string): BankOrProvider {
   return 'OTHER';
 }
 
+// Every pattern below (sections 2 to 7) has an exact copy in SmsParsingLogic.kt, which
+// parses SMS while the app is closed. smsAuditRegressions.test.ts fails if they differ.
+
+/** A person's phone number. Banks and payment apps send from a name or short code. */
+export const PERSONAL_SENDER_REGEX = /^\+?\d{10,13}$/;
+
+/** Senders whose alerts are trusted enough for auto-add. Others are left for review. */
+export const TRUSTED_SENDER_REGEX =
+  /(?:HDFC|SBI|SBM|ICICI|AXIS|KOTAK|KKBK|PNB|BOB|BARODB|CANBNK|CANARA|CNRB|IDFC|YESBNK|YESBK|INDUS|PAYTM|PYTM|PHONEPE|PHNPE|GPAY|GOOG|AMZPAY|AMAZNP|UNIONB|IDBI|FEDBNK|INDBNK|IOBCHN|UCOBNK|CENTBK|BOIIND|MAHABK|RBLBNK|AUBANK|DBSBNK|HSBC|CITI|AMEX)/i;
+
+/** Sender headers ending in -P are registered as promotional. */
+export const PROMO_SENDER_REGEX = /^[a-z]{2}-[a-z0-9]+-p$/i;
+
+// Help text after the transaction ("Not you? Call 1800..."). Its numbers and words
+// must not be read as an account, payee or reference.
+export const HELP_TEXT_REGEX =
+  /\b(?:not (?:you|u|done by you|initiated by you)\b|if (?:not|this was not|you did not|you have not)\b|(?:do not|don't|never) share\b|(?:sms|send) block|(?:pls |please )?call (?:on |us )?\+?\d|to (?:report|dispute|block)\b|for (?:help|dispute|queries)\b)/i;
+
 // ==========================================
 // 2. Ignore Patterns (OTP, Promos, Bal-Only, Failed)
 // ==========================================
@@ -121,6 +139,13 @@ export const OTP_PATTERNS = [
   /\benter this code\b/i,
   /\bnever share your (?:otp|code|password|passcode)\b/i,
   /\bdo not disclose\b/i,
+];
+
+/** An actual code in the message, as opposed to a "never share your OTP" footer. */
+export const OTP_CODE_PATTERNS = [
+  /\b(?:otp|code|passcode|password|pin)\b\s*(?:is|:|-|=)?\s*\d{4,8}\b/i,
+  /\b(?:otp|code|passcode|password|pin)\b[^.]{0,80}?\bis\s*:?\s*\d{4,8}\b/i,
+  /\b\d{4,8}\b\s*(?:is|as|-)\b[^.]{0,40}\b(?:otp|code|passcode|password|pin)\b/i,
 ];
 
 export const PROMO_PATTERNS = [
@@ -145,8 +170,28 @@ export const PROMO_PATTERNS = [
 export const EMI_ANNOUNCEMENT_PATTERNS = [
   /\b(?:your emi of|emi for loan|upcoming emi)\b.*?\b(?:is due|is scheduled|payable on|due on)\b/i,
   /\b(?:is due on|scheduled for debit on|keep balance ready|please maintain balance)\b/i,
-  /\bwill be debited\b/i,
   /\b(?:is due for payment|reminder: emi of)\b/i,
+];
+
+/** Money that has not moved yet. Also cut out before looking for a completed payment. */
+export const FUTURE_DEBIT_REGEX =
+  /\b(?:will|shall|would|may|can|must|should|to|yet to)\s+(?:also\s+|now\s+)?(?:be|get)\s+(?:auto[\s-]*)?(?:debited|deducted|charged|paid|withdrawn|collected|presented)\b|\b(?:will|shall)\s+(?:auto[\s-]*)?(?:debit|deduct|charge)\b/i;
+export const FUTURE_CREDIT_REGEX =
+  /\b(?:will|shall|would|may|to)\s+(?:also\s+)?(?:be|get)\s+(?:auto[\s-]*)?(?:refunded|credited|reversed|received|returned|deposited)\b/i;
+
+/** Notices: bills, statements, payment requests and mandates being set up. */
+export const NOTICE_PATTERNS = [
+  FUTURE_DEBIT_REGEX,
+  /\b(?:total|min|minimum|amount|amt|payment|bill|balance)\s*(?:amount|amt)?\s*(?:is\s+)?due\b/i,
+  /\bdue (?:date|by|on)\b/i,
+  /\bstatement\b.{0,60}\b(?:generated|ready|available|sent|e-?mailed)\b/i,
+  /\bbill\b.{0,60}\b(?:generated|is ready)\b/i,
+  /\b(?:maintain|ensure|keep)\b.{0,30}\b(?:balance|funds?|funded)\b/i,
+  /\b(?:has|have|is|are) request(?:ed|ing)\b/i,
+  /\b(?:collect|payment|money) request\b/i,
+  /\brequest(?:ed|ing)?\s+(?:money|payment|rs|inr|of)\b/i,
+  /\b(?:mandate|auto\s?pay|standing instruction|e-?nach)\b.{0,80}\b(?:created|registered|set\s?up|activated|approved|revoked|paused|modified|scheduled)\b/i,
+  /\b(?:set\s?up|created|registered|activated)\b.{0,40}\b(?:mandate|auto\s?pay|standing instruction|e-?nach)\b/i,
 ];
 
 export const FAILED_OR_REVERSAL_PATTERNS = [
@@ -155,6 +200,9 @@ export const FAILED_OR_REVERSAL_PATTERNS = [
   /\b(?:declined due to|insufficient funds|limit exceeded)\b/i,
   /\b(?:reversal of|reversed|refund initiated for failed|technical issue at bank)\b/i,
   /\b(?:mandate failed|autopay failed)\b/i,
+  /\b(?:not|un)[\s-]*(?:been\s+)?(?:successful|processed|completed|debited|charged|honou?red|authori[sz]ed)\b/i,
+  /\b(?:could not|couldn't|cannot|can't|unable to|was not able to)\s+(?:be\s+)?(?:complete|process|debit|pay)/i,
+  /\b(?:timed out|bounced|returned unpaid|dishonou?red)\b/i,
 ];
 
 export const BALANCE_ONLY_PATTERNS = [
@@ -168,56 +216,79 @@ export const BALANCE_ONLY_PATTERNS = [
 // 3. Amount Extraction Patterns
 // ==========================================
 
+// A total takes priority when a message lists several figures ("Tax Rs 180. Total Rs 1180").
 export const TOTAL_AMOUNT_PATTERNS = [
-  // Total Rs 1180 debited / Total amount debited: Rs 1180 / Total: Rs 1180
-  /(?:total\s*(?:amount)?|grand\s*total|net\s*amount|final\s*amount)\s*(?:debited|paid|spent|charged)?\s*[:\s-]*\s*(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£|aed|cad|aud|sgd)?\s*([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)/i,
-  // debited with total of Rs 1180 / total Rs 1180 debited
-  /(?:debited|paid|spent|charged)\s+(?:by|for|with)?\s*(?:a\s+)?total\s*(?:amount)?\s*(?:of)?\s*(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£|aed|cad|aud|sgd)?\s*([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)/i,
+  /\b(?:total\s*(?:amount)?|grand\s*total|net\s*amount|final\s*amount)\s*(?:debited|paid|spent|charged)?\s*[:\s-]*\s*(rs\.?|inr|₹|usd|us\$|\$|eur|€|gbp|£|aed|cad|aud|sgd|jpy|¥|thb|myr|idr|chf|nzd|hkd|cny|lkr|npr|sar|qar|omr|kwd|bhd|krw|vnd|zar)\s*([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)/i,
+  /\b(?:debited|paid|spent|charged)\s+(?:by|for|with)?\s*(?:a\s+)?total\s*(?:amount)?\s*(?:of)?\s*(rs\.?|inr|₹|usd|us\$|\$|eur|€|gbp|£|aed|cad|aud|sgd|jpy|¥|thb|myr|idr|chf|nzd|hkd|cny|lkr|npr|sar|qar|omr|kwd|bhd|krw|vnd|zar)\s*([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)/i,
 ];
 
-export const AMOUNT_PATTERNS = [
-  // Total amounts take highest priority when multiple figures appear
-  ...TOTAL_AMOUNT_PATTERNS,
-  // Rs. 1,234.50 or USD 45.00 or EUR 18.50
-  /(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£|aed|cad|aud|sgd)\s*([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)/i,
-  // 1,234.50 INR / Rs / USD
-  /([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)\s*(?:inr|rs\.?|₹|usd|eur|gbp|aed|cad|aud|sgd)/i,
-  // debited by / for Rs / USD...
-  /(?:debited|credited|spent|withdrawn|paid|received|authorized|auth)\s+(?:by|for|with)?\s*(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£|aed|cad|aud|sgd)?\s*([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)/i,
-];
+/** "Rs. 1,234.50", "USD 45". Group 1 currency, group 2 number. */
+export const CURRENCY_AMOUNT_REGEX =
+  /(?:^|[^a-z])(rs\.?|inr|₹|usd|us\$|\$|eur|€|gbp|£|aed|cad|aud|sgd|jpy|¥|thb|myr|idr|chf|nzd|hkd|cny|lkr|npr|sar|qar|omr|kwd|bhd|krw|vnd|zar)[\s:.]*([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)/i;
+
+/** "1,234.50 INR". Group 1 number, group 2 currency. */
+export const AMOUNT_CURRENCY_REGEX =
+  /\b([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)\s*(rs|inr|₹|usd|\$|eur|€|gbp|£|aed|cad|aud|sgd|jpy|¥|thb|myr|idr|chf|nzd|hkd|cny|lkr|npr|sar|qar|omr|kwd|bhd|krw|vnd|zar)(?![a-z])/i;
+
+/** SBI style, no currency: "debited by 120.0 on date 22Dec26". */
+export const BARE_AMOUNT_REGEX =
+  /\b(?:debited|credited|spent|withdrawn|deducted|paid|received|sent)\s+(?:by|for|with|of)?\s*([0-9]+(?:,[0-9]+)*(?:\.[0-9]{1,2})?)(?![0-9,\/:*x-])/i;
+
+/** The figure that follows is a balance, limit or due, not what was paid. */
+export const BALANCE_BEFORE_REGEX =
+  /(?:\b(?:avl|avbl|aval|avail|tot)?(?:bal|balance|limit|lmt|outstanding|due)|\b(?:avl|avbl|avlbl|avail|available)\.? am(?:oun)?t)\b[^0-9]*(?:[x*]+[0-9]{3,4}[^0-9]*)?$/i;
 
 // ==========================================
 // 4. Direction Patterns
 // ==========================================
 
-export const DEBIT_PATTERNS = [
-  /\b(?:debited|debited by|debited with|spent|withdrawn|deducted)\b/i,
-  /\b(?:transferred to|purchase of|purchase at|autopay executed|mandate debited)\b/i,
+/** Money definitely left the account. */
+export const HARD_DEBIT_REGEX =
+  /\b(?:debited|spent|withdrawn|deducted|charged|autopay executed)\b|\bdr\.? from\b|\ba debit (?:by|of)\b|\bdebit (?:of )?(?:rs\.?|inr|₹)|\btransferred (?:to (?!you)|from (?:your|a\/c|ac|acct))|\b(?:paid|sent)\s+(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£)?\s*[0-9]|\b(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£)\s*[0-9][0-9,.]*\s+(?:(?:has been|have been|was|is)\s+)?(?:successfully\s+)?(?:paid|sent)\b(?! (?:to )?you| by (?!you\b|upi|card|debit|credit|net|neft|imps|cheque))|\bpaid\s+(?:successfully\s+)?to (?!you)/i;
+
+/** Probably a payment, but worded loosely. Never enough for auto-add. */
+export const WEAK_DEBIT_PATTERNS = [
   /\b(?:dr\.|dr)\b/i,
-  /\bpaid\s+(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£)?\s*[\d,.]+/i,
-  /\bsent\s+(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£)?\s*[\d,.]+/i,
-  /\bpaid\s+to\b/i,
   /\bsent\s+to\b/i,
-  /\bcharged\b/i,
+  /\b(?:payment|purchase|transaction|txn|authori[sz]ation)\s+(?:of|for|at)\b/i,
   /\bcard\s+transaction\b/i,
   /\bpos\s+(?:txn|transaction|debit)\b/i,
   /\batm\s+w\/d\b/i,
-  /\batm\s+withdrawal\b/i,
-  /\bcash\s+withdrawal\b/i,
-  /\bpayment\s+of\b/i,
-  /\bauthorized\s+for\b/i,
-  /\bauthorization\s+of\b/i,
+  /\b(?:atm|cash)\s+withdrawal\b/i,
+  /\bauthori[sz]ed\s+for\b/i,
+  /\bused (?:for|at)\b/i,
 ];
 
-export const CREDIT_PATTERNS = [
-  /\b(?:credited|credited to|credited with|received|deposited|added to|refunded)\b/i,
-  /\b(?:cr\.|cr)\b/i,
-  /\breceived from\b/i,
-  /\bcashback credited\b/i,
-  /\bsent you\b/i,
-  /\bmoney deposited\b/i,
-  /\bcredited\b/i,
-  /\breceived\s+(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£)?\s*[\d,.]+/i,
+export const CREDIT_REGEX =
+  /\b(?:credited|received|deposited|added to|refunded|sent you|paid you|paid to you|transferred to you(?:r)?)\b|\b(?:cr\.|cr)\b|\ba credit (?:by|of)\b|\bhas credit\b|\bcredit (?:of )?(?:rs\.?|inr|₹)|\b(?:paid|sent) by .{1,40}? to you/i;
+
+/** "credited to your A/c": the user's own account is the one credited. */
+export const CREDIT_TO_YOU_REGEX =
+  /\b(?:credited (?:to|in|into) (?:your|a\/c|ac |acct|account|hdfc|sbi|icici|axis|kotak)|sent you|paid (?:to )?you|transferred to you|you(?:'ve| have) received|received (?:rs|inr|₹))/i;
+
+/** A refund that has arrived, whatever else the message mentions. */
+export const REFUND_REGEX =
+  /\brefund(?:ed)?\b.{0,120}\b(?:credited|received|processed|added)\b|\b(?:credited|received)\b.{0,80}\brefund\b|\bcredited back\b|\brefunded\b/i;
+
+/** A completed payment stated outright: the verb and the amount side by side. */
+export const COMPLETED_DEBIT_PATTERNS = [
+  /(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£|aed|cad|aud|sgd)\s*[0-9][0-9,.]*\s+(?:(?:has been|have been|was|is)\s+)?(?:successfully\s+)?(?:debited|spent|withdrawn|deducted|charged|paid|sent)\b/i,
+  /\b(?:debited|spent|withdrawn|deducted|charged|paid|sent)\s*(?:by|for|with|of)?\s*(?:rs\.?|inr|₹|usd|\$|eur|€|gbp|£|aed|cad|aud|sgd)\s*[0-9]/i,
+  /\bdebited by [0-9]/i,
+  /(?:rs\.?|inr|₹)\s*[0-9][0-9,.]*\s+dr\.? from\b/i,
+];
+
+/** Real money movements that are not spending, or not certain yet. Left for review. */
+export const REVIEW_PATTERNS = [
+  /\b(?:atm|cash)\b.{0,20}\b(?:withdrawal|w\/d|wdl)\b|\bwithdrawn\b/i,
+  /\bcredit\s*card\s*(?:bill|payment|dues)\b|\bcard\s*bill\b|\bcred\b/i,
+  /\b(?:own account|self transfer|to self|fixed deposit|recurring deposit|add(?:ed)? money|wallet (?:load|top))\b/i,
+  /\b(?:pending|initiated|processing|in process|under process|on hold|blocked|pre-?auth|authori[sz]ed|authori[sz]ation)\b/i,
+  // Offers, spending summaries and "was this you" checks that mention a card and an amount
+  /\b(?:every|each|per|earn(?:ed)?|points|up\s?to|offer|voucher|cashback|win|(?:if|when|once) you|did you)\b|\?/i,
+  /\b(?:this|last|current|previous) (?:month|week|year|quarter|cycle)\b|\b(?:so far|monthly|weekly|summary|spends?)\b|\btotal spent\b/i,
+  // Money sent to an account number: could be your own
+  /\b(?:credited|transferred) to (?:a\/c|ac|acct|account|beneficiary)\b/i,
 ];
 
 // ==========================================
@@ -225,11 +296,13 @@ export const CREDIT_PATTERNS = [
 // ==========================================
 
 export const ACCOUNT_PATTERNS = [
-  /(?:a\/c|acct|account|card|crd)\s*(?:no\.?|ending with|ending in|ending|\*+|x+|xx)?\s*[:\.\s-]*([0-9]{4})\b/i,
-  /(?:\*+|x+|xx)([0-9]{4})\b/i,
-  /ending\s*(?:with|in)?\s*([0-9]{4})\b/i,
-  /card\s+([0-9]{4})\b/i,
+  /(?:a\/c|\bac|acct|account|card|crd)\s*(?:no\.?|ending with|ending in|ending)?\s*[:\.\s-]*(?:\*+|x+)?[\s-]*[0-9]{0,14}([0-9]{4})\b/i,
+  /(?:\*+|x+)([0-9]{4})\b/i,
+  /ending\s*(?:with|in)?\s*(?:\*+|x+)?([0-9]{4})\b/i,
 ];
+
+/** Any account or card mark, including banks that show three digits ("Acct XX123"). */
+export const HAS_ACCOUNT_REGEX = /(?:a\/c|\bac|acct|account|card)\b[^0-9]{0,24}[0-9]{3,}/i;
 
 // ==========================================
 // 6. Merchant / Payee Patterns
@@ -240,42 +313,41 @@ export const VPA_REGEX = /([a-zA-Z0-9.\-_]{2,}@[a-zA-Z0-9]{2,})/i;
 // Patterns for Debits (Payee / Merchant)
 export const DEBIT_MERCHANT_PATTERNS = [
   // at Merchant
-  /\bat\s+([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|bal|a\/c|ref|tx|utr|\.|\,|$)|(?:\s*[\.,]\s*$)|$)/i,
-  // to Payee / towards Payee
-  /\b(?:to|towards)\s+([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|bal|a\/c|ref|tx|utr|\.|\,|$)|(?:\s*[\.,]\s*$)|$)/i,
-  // Paid to Payee
-  /paid\s+to\s+([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|ref|via|\.|\,|$)|(?:\s*[\.,]\s*$)|$)/i,
+  /\bat\s+([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|avbl|avail|available|bal|balance|updated|a\/c|ac|acct|from|ref|refno|reference|rrn|utr|txn|tx|upi|info|thank|dear|as|(?:in|to) (?:your|you|a\/c|ac|acct))\b|\s*[,;:(\/|]|\s*\.?\s*$)/i,
+  // to Payee / towards Payee / Paid to Payee
+  /\b(?:to|towards)\s+([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|avbl|avail|available|bal|balance|updated|a\/c|ac|acct|from|ref|refno|reference|rrn|utr|txn|tx|upi|info|thank|dear|as|(?:in|to) (?:your|you|a\/c|ac|acct))\b|\s*[,;:(\/|]|\s*\.?\s*$)/i,
+  // on 21-Dec-26 on Merchant (ICICI cards)
+  /[0-9]\s+on\s+([A-Za-z][A-Za-z0-9\s&.'\-]{1,34}?)(?=\s+(?:on|dated|using|via|avl|avbl|avail|available|bal|balance|updated|a\/c|ac|acct|from|ref|refno|reference|rrn|utr|txn|tx|upi|info|thank|dear|as|(?:in|to) (?:your|you|a\/c|ac|acct))\b|\s*[,;:(\/|]|\s*\.?\s*$)/i,
   // for order at / for Payee
-  /for\s+(?:order\s+at\s+)?([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:using|on|dated|ref|via|\.|\,|$)|(?:\s*[\.,]\s*$)|$)/i,
+  /\bfor\s+(?:order\s+at\s+)?([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|avbl|avail|available|bal|balance|updated|a\/c|ac|acct|from|ref|refno|reference|rrn|utr|txn|tx|upi|info|thank|dear|as|(?:in|to) (?:your|you|a\/c|ac|acct))\b|\s*[,;:(\/|]|\s*\.?\s*$)/i,
   // MERCHANT credited (e.g. BLINKIT credited)
   /;\s*([A-Za-z0-9\s&.'\-]{2,30}?)\s+credited/i,
-  // UPI/ref/MerchantName/ (must contain alphabet letters)
-  /UPI\/(?:(?:P2M|P2P)\/)?(?:[0-9]+\/)?([A-Za-z][A-Za-z0-9\s&.'\-]{2,35}?)(?:\/|\s+(?:on|ref|avl|bal)|\.|$)/i,
+  // UPI/P2M/ref/MerchantName
+  /UPI[\/-](?:(?:P2M|P2P|P2A)[\/-])?(?:[0-9]+[\/-])?([A-Za-z][A-Za-z0-9\s&.'\-]{2,35}?)(?:\/|\s+(?:on|ref|avl|bal)\b|\.|$)/i,
   // Info: Payee
-  /info[:\s]+([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|ref|\.|\,|$)|(?:\s*[\.,]\s*$)|$)/i,
+  /\binfo[:\s]+([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|avbl|avail|available|bal|balance|updated|a\/c|ac|acct|from|ref|refno|reference|rrn|utr|txn|tx|upi|info|thank|dear|as|(?:in|to) (?:your|you|a\/c|ac|acct))\b|\s*[,;:(\/|]|\s*\.?\s*$)/i,
 ];
 
 // Patterns for Credits (Sender / Source of funds)
 export const CREDIT_MERCHANT_PATTERNS = [
   // from Payee (excluding from A/c or from Bank)
-  /\bfrom\s+(?!(?:a\/c|acct|account|card|hdfc|sbi|icici|axis|kotak|pnb|bob|canara|idfc|yes|indusind|paytm|phonepe))\s*([A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|bal|a\/c|ref|by|\.|\,|$))/i,
+  /\bfrom\s+(?!(?:a\/c|acct|account|card|hdfc|sbi|icici|axis|kotak|pnb|bob|canara|idfc|yes|indusind|paytm|phonepe)\b)([A-Za-z0-9\s&.'\-]{2,35}?)(?:(?=\s+by\b)|(?=\s+(?:on|dated|using|via|avl|avbl|avail|available|bal|balance|updated|a\/c|ac|acct|from|ref|refno|reference|rrn|utr|txn|tx|upi|info|thank|dear|as|(?:in|to) (?:your|you|a\/c|ac|acct))\b|\s*[,;:(\/|]|\s*\.?\s*$))/i,
   // Payee sent you
-  /^([A-Za-z0-9\s&.'\-]{2,30}?)\s+sent\s+you\b/i,
+  /^([A-Za-z0-9\s&.'\-]{2,30}?)\s+(?:sent|paid)\s+you\b/i,
   // UPI/ref/SenderName/
   /UPI\/[0-9]+\/([A-Za-z][A-Za-z0-9\s&.'\-]{2,35}?)\//i,
   // by UPI transfer from Payee / by UPI from Payee
-  /by\s+(?:UPI\s*(?:transfer\s*)?)?(?:ref\s*[\w\d]+\s*)?(?:from\s+)?([A-Za-z][A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|bal|a\/c|ref|\.|\,|$))/i,
-  // by Payee (excluding currency / numbers)
-  /\bby\s+(?!(?:rs\.?|inr|₹|\d|upi))\s*([A-Za-z][A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|bal|a\/c|ref|\.|\,|$))/i,
+  /\bby\s+(?:UPI\s*(?:transfer\s*)?)?(?:ref\s*[\w\d]+\s*)?(?:from\s+)?([A-Za-z][A-Za-z0-9\s&.'\-]{2,35}?)(?=\s+(?:on|dated|using|via|avl|avbl|avail|available|bal|balance|updated|a\/c|ac|acct|from|ref|refno|reference|rrn|utr|txn|tx|upi|info|thank|dear|as|(?:in|to) (?:your|you|a\/c|ac|acct))\b|\s*[,;:(\/|]|\s*\.?\s*$)/i,
 ];
 
 // ==========================================
 // 7. Reference Number (UTR / RRN) Patterns
 // ==========================================
 
+// A reference always has a digit in it, so words such as "successful" can't be one.
 export const REF_PATTERNS = [
-  /(?:ref\s*(?:no\.?)?|rrn|utr|txn\s*(?:id)?)\s*[:\s#]*([A-Za-z0-9]{6,22})/i,
-  /UPI\/(?:[A-Za-z0-9]+\/)?([0-9]{12})\//i,
+  /\b(?:ref(?:erence)?|rrn|utr|txn|transaction)(?:\s*(?:number|num|no|id))?\b[\s.:#-]*((?=[A-Za-z]*[0-9])[A-Za-z0-9]{6,22})\b/i,
+  /\bUPI[\/:\s-]+(?:(?:P2M|P2P|P2A)[\/-])?([0-9]{12})\b/i,
 ];
 
 // ==========================================
@@ -363,6 +435,7 @@ export const CATEGORY_RULES: CategoryRule[] = [
 
 export function inferCategory(merchant: string | null, rawBody: string): string {
   const text = `${merchant || ''} ${rawBody}`.toLowerCase();
+  if (text.includes('swiggy instamart')) return 'cat_shopping';
 
   for (const rule of CATEGORY_RULES) {
     if (rule.keywords.some((k) => text.includes(k))) {

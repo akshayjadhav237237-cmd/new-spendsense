@@ -35,7 +35,10 @@ export interface RawSmsMessage {
   id?: string;
   sender: string;
   body: string;
+  /** When the phone received it. */
   date?: number | string | Date;
+  /** When the bank sent it, if the phone knows. */
+  dateSent?: number | string | Date;
   timestamp?: number;
   address?: string;
 }
@@ -73,6 +76,11 @@ export interface QueuedSmsMetadata {
   date?: number;
   category: string;
   referenceNumber?: string | null;
+  /** When the phone received it. Missing on items queued by 2.13.1 and older. */
+  received_at?: number | null;
+  currency?: string | null;
+  /** True when it must not be added without asking. */
+  needs_review?: boolean;
 }
 
 export interface SmsQueueAckResult {
@@ -85,15 +93,25 @@ export interface ParsedSmsResult {
   hash: string;
   sender: string;
   body: string;
+  /** Hash stored by 2.13.1 and older, to recognise messages already in the inbox. */
+  legacyHash?: string;
   amount: number;
+  /** ISO code, or null when the message shows no currency. */
+  currency: string | null;
   direction: SmsDirection;
   merchant: string | null;
   accountLast4: string | null;
-  date: number; // Unix timestamp in ms
+  date: number; // When the payment happened, ms
+  /** When the phone received the SMS, ms. Null when unknown. */
+  receivedAt: number | null;
+  /** False when the inbox didn't say when the bank sent it, so `date` may be the arrival time. */
+  hasSentTime: boolean;
   bank: BankOrProvider;
   referenceNumber: string | null;
   isIgnored: boolean;
   ignoreReason: IgnoreReason | null;
+  /** Looks like a transaction but isn't clear-cut. Never added without asking. */
+  needsReview: boolean;
   isRepaymentCandidate: boolean;
   categoryHint: string | null;
   confidence: number;
