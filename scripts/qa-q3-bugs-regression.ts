@@ -6,7 +6,7 @@
  * 2.  Modal submit hidden behind bottom nav -> verify bottom sheet submit button is fully visible, elevated with safe-area padding above nav at 360x640 and with virtual keyboard open
  * 3.  Dark mode invisible text / light surfaces -> assert dark/amoled contrast across screens
  * 4.  Offline banner false on load -> verify offline banner absent when online; fires on window 'offline' event; hides on 'online' event
- * 5.  Filled icons in nav -> assert nav icons use stroke-only (`fill="none"`, stroke width 2)
+ * 5.  Nav icons -> all five draw at 24px in the theme colour, and only the open tab looks selected
  * 6.  AI chat freeze after chip tap -> tap prompt chips, assert response generated, input box remains enabled, can send subsequent message
  * 7.  Partial payments lost after refresh -> create lending with partial payments, reload/re-query repository, verify remaining balance and payment history intact
  * 8.  Returned lendings not remembered -> mark lending returned (settled), reload, verify present in 'Returned' filter with complete payment record
@@ -28,8 +28,8 @@ import { borrowersRepo } from '../src/db/repositories/borrowers';
 import { isLendingSettled, getLendingUiStatus, formatLendingStatusLabel } from '../src/core/data/status';
 import { computeThemeTokens, resolveMode } from '../src/theme/engine';
 import { ModeType } from '../src/theme/types';
-import { processUserQuery } from '../src/features/chat/chatEngine';
 import { saveFileToWebStore, getFileFromWebStore, deleteFileFromWebStore } from '../src/core/files/webStore';
+import { QaBrowser, insertExpense, insertLoan, sleep } from './qaBrowser';
 import { readReceipt } from '../src/core/files/fileService';
 import { cleanPhoneNumber } from '../src/features/lend/reminders';
 
@@ -122,6 +122,9 @@ async function runQ3BugRegression() {
   console.log('SPENDSENSE v2 — Q-3 BUG REGRESSION SUITE (12 HISTORICAL BUGS)');
   console.log('================================================================\n');
 
+  // The built app, for the checks that need to see it running
+  const qa = await QaBrowser.start(4187);
+
   // Initialize DB for repository tests
   await initDatabase();
 
@@ -164,24 +167,42 @@ async function runQ3BugRegression() {
     scanForHooksInLoops(path.join(srcDir, 'features'));
     scanForHooksInLoops(path.join(srcDir, 'core'));
 
-    // Verify extracted child components exist for all key lists
-    const requiredExtractedComponents = [
-      'src/features/expenses/ExpenseItemRow.tsx',
-      'src/features/lend/LendingCard.tsx',
-      'src/features/chat/MessageBubble.tsx',
-      'src/features/summary/GoalCard.tsx',
-      'src/core/nav/BottomNav.tsx',
+    // Every list goes from empty to full to empty while it is on screen. A hook inside a
+    // loop would change the hook count here and React would throw.
+    const phone = await qa.openPhone();
+    const now = Date.now();
+    const blankTabs: string[] = [];
+    const fill = [
+      ...[1, 2, 3].map((n) => insertExpense(`q3_e${n}`, n * 100, `Item ${n}`, now)),
+      ...[1, 2, 3].flatMap((n) => insertLoan(`q3_l${n}`, `Person ${n}`, n * 1000)),
     ];
-    const missingExtracted = requiredExtractedComponents.filter((p) => !fs.existsSync(path.resolve(process.cwd(), p)));
+    const clear: Array<[string, unknown[]?]> = [
+      ['DELETE FROM expenses;'],
+      ['DELETE FROM payments;'],
+      ['DELETE FROM lendings;'],
+      ['DELETE FROM borrowers;'],
+    ];
+    const rowOf = { home: 'Item 1', expenses: 'Item 1', lend: 'Person 1', summary: 'Food', chat: '' } as const;
+    for (const tab of Object.keys(rowOf) as Array<keyof typeof rowOf>) {
+      await phone.tab(tab);
+      await phone.run(fill, 'expenses:changed', 'lendings:changed');
+      const text = await phone.page.locator('#root').innerText();
+      if (rowOf[tab] && !text.includes(rowOf[tab])) blankTabs.push(`${tab}: "${rowOf[tab]}" not shown`);
+      await phone.run(clear, 'expenses:changed', 'lendings:changed');
+      if ((await phone.page.locator('#nav-tab-home').count()) === 0) blankTabs.push(`${tab}: blank after clearing`);
+    }
+    const hookErrors = phone.errors.filter((e) => /hook|Minified React error/i.test(e));
+    await phone.close();
 
-    const passed = detectedViolations.length === 0 && missingExtracted.length === 0;
+    const problems = [...detectedViolations, ...blankTabs, ...hookErrors];
+    const passed = problems.length === 0;
     record(
       1,
       'Hooks inside .map() prevention',
       passed,
       passed
-        ? `Zero hooks detected inside .map() callbacks across all features. Child list items properly extracted to isolated components (${requiredExtractedComponents.length} checked).`
-        : `Violations: ${detectedViolations.join('; ') || 'Missing: ' + missingExtracted.join(', ')}`
+        ? 'No hook calls inside .map()/.forEach(); every tab went empty -> full -> empty with its rows shown and no React errors.'
+        : `Violations: ${problems.join('; ')}`
     );
   } catch (err: any) {
     record(1, 'Hooks inside .map() prevention', false, `Exception: ${err.message}`);
@@ -426,21 +447,50 @@ async function runQ3BugRegression() {
   // Bug 5: Nav icon standardization (Material Symbols registry, zero lucide/Phosphor)
   // ===========================================================================
   try {
-    const bottomNavPath = path.resolve(process.cwd(), 'src/core/nav/BottomNav.tsx');
-    const bottomNavCode = fs.readFileSync(bottomNavPath, 'utf-8');
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf-8'));
+    const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+    const foreignIconSets = deps.filter((d) => d === 'lucide-react' || d.startsWith('@phosphor-icons/'));
 
-    const usesIconRegistry = bottomNavCode.includes("from '../../ui/icons'") && !bottomNavCode.includes('lucide-react') && !bottomNavCode.includes('@phosphor-icons');
-    const hasNoFilledClass = !bottomNavCode.includes('fill-current') && !bottomNavCode.includes('fill-primary');
-    const hasStandardSize = bottomNavCode.includes('size={24}') || bottomNavCode.includes('size={20}');
+    const phone = await qa.openPhone();
+    const readIcons = () =>
+      phone.page.evaluate(() =>
+        Array.from(document.querySelectorAll('nav[role="tablist"] [role="tab"]')).map((tab) => {
+          const svg = tab.querySelector('svg')!;
+          const box = svg.getBoundingClientRect();
+          return {
+            name: tab.getAttribute('aria-label'),
+            selected: tab.getAttribute('aria-selected') === 'true',
+            size: `${Math.round(box.width)}x${Math.round(box.height)}`,
+            textColor: getComputedStyle(svg).color,
+            paints: Array.from(svg.querySelectorAll('path, rect, circle'))
+              .flatMap((el) => [getComputedStyle(el).fill, getComputedStyle(el).stroke])
+              .filter((c) => c !== 'none'),
+          };
+        })
+      );
+    const problems: string[] = [];
+    for (const open of ['home', 'expenses', 'lend', 'summary', 'chat'] as const) {
+      await phone.tab(open);
+      const icons = await readIcons();
+      if (icons.length !== 5) problems.push(`${open}: ${icons.length} icons`);
+      const selected = icons.filter((i) => i.selected);
+      if (selected.length !== 1 || selected[0].name?.toLowerCase() !== open) problems.push(`${open}: wrong tab selected`);
+      for (const icon of icons) {
+        if (icon.size !== '24x24') problems.push(`${icon.name}: ${icon.size}`);
+        if (icon.paints.some((c) => c !== icon.textColor)) problems.push(`${icon.name}: not drawn in the text colour`);
+        if (!icon.selected && icon.textColor === selected[0]?.textColor) problems.push(`${icon.name}: looks selected`);
+      }
+    }
+    await phone.close();
 
-    const passed = usesIconRegistry && hasNoFilledClass && hasStandardSize;
+    const passed = foreignIconSets.length === 0 && problems.length === 0;
     record(
       5,
-      'Nav shell icon standardization (Material Symbols registry, zero lucide)',
+      'Nav icons: one icon set, 24px, theme colour, only the open tab highlighted',
       passed,
       passed
-        ? `BottomNav enforces local Material Symbols registry icons (size 20/24), zero lucide-react or @phosphor-icons imports, and zero fill-current/fill-primary overrides.`
-        : `Nav icons check failed: iconRegistry=${usesIconRegistry}, noFilledClass=${hasNoFilledClass}, standardSize=${hasStandardSize}`
+        ? 'All five icons measured in the running app on every tab; no lucide or Phosphor packages installed.'
+        : `Nav icons check failed: ${[...foreignIconSets, ...problems].join('; ')}`
     );
   } catch (err: any) {
     record(5, 'Nav shell stroke icons only', false, `Exception: ${err.message}`);
@@ -451,27 +501,39 @@ async function runQ3BugRegression() {
   // Tap prompt chips, assert response generated, input box remains enabled, can send subsequent message
   // ===========================================================================
   try {
-    const chatScreenPath = path.resolve(process.cwd(), 'src/features/chat/ChatScreen.tsx');
-    const chatInputPath = path.resolve(process.cwd(), 'src/features/chat/ChatInput.tsx');
-    const chatScreenCode = fs.readFileSync(chatScreenPath, 'utf-8');
-    const chatInputCode = fs.readFileSync(chatInputPath, 'utf-8');
+    const phone = await qa.openPhone();
+    await phone.run([insertExpense('q3_food', 250, 'Lunch', Date.now())], 'expenses:changed');
+    await phone.tab('chat');
+    const input = phone.page.locator('input[aria-label="Ask about your spending"]');
+    const answers = phone.page.locator('[aria-label="Message from Sovane"]');
+    const waitForAnswers = (n: number) =>
+      phone.page.waitForFunction(
+        (count) => document.querySelectorAll('[aria-label="Message from Sovane"]').length >= count,
+        n,
+        { timeout: 5000 }
+      );
 
-    // 1. Verify input box is NEVER disabled (prevents freeze)
-    const inputNeverDisabled = chatInputCode.includes('disabled={false}') || !chatInputCode.includes('disabled={isTyping}');
+    // Tap a suggestion, then type at once, while the answer is still being worked out.
+    await phone.page.locator('[role="log"] button').first().click();
+    const enabledWhileAnswering = await input.isEnabled();
+    await input.fill('How much did I spend on food?');
+    await waitForAnswers(1);
+    const keptText = await input.inputValue();
+    await input.press('Enter');
+    await waitForAnswers(2);
+    const followup = await answers.nth(1).innerText();
+    const cleared = (await input.inputValue()) === '' && (await input.isEnabled());
+    await phone.close();
 
-    // 2. Test follow-up custom query immediately
-    const followupQuery = 'How much did I spend on food?';
-    const followupResponse = await processUserQuery(followupQuery);
-    const followupSuccess = Boolean(followupResponse && followupResponse.length > 10);
-
-    const passed = inputNeverDisabled && followupSuccess;
+    const passed =
+      enabledWhileAnswering && keptText === 'How much did I spend on food?' && followup.includes('250') && cleared;
     record(
       6,
       'AI chat freeze prevention after chip tap',
       passed,
       passed
-        ? `ChatInput is never disabled during typing and follow-up queries processed successfully.`
-        : `Chat check failed: inputNeverDisabled=${inputNeverDisabled}, followup=${followupSuccess}`
+        ? 'Tapped a suggestion, typed while it was answering, and the follow-up got a correct answer.'
+        : `Chat check failed: enabled=${enabledWhileAnswering}, kept="${keptText}", cleared=${cleared}, followup="${followup.slice(0, 80)}"`
     );
   } catch (err: any) {
     record(6, 'AI chat freeze prevention after chip tap', false, `Exception: ${err.message}`);
@@ -795,29 +857,46 @@ async function runQ3BugRegression() {
   // Bug 12: Layout stability on mark returned (v2.3.0 flat static card + 3-dot RowActionMenu)
   // ===========================================================================
   try {
-    const lendCardPath = path.resolve(process.cwd(), 'src/features/lend/LendingCard.tsx');
-    const lendCardCode = fs.readFileSync(lendCardPath, 'utf-8');
+    const phone = await qa.openPhone();
+    await phone.run(
+      [...insertLoan('q3_pay', 'Meera', 2000), ...insertLoan('q3_stay', 'Kabir', 900)],
+      'lendings:changed'
+    );
+    await phone.tab('lend');
+    await phone.page.locator('[role="tab"]:has-text("All")').click();
+    const card = phone.page.locator('[data-lending-id="q3_pay"]');
+    await card.waitFor();
+    await sleep(500);
+    const shape = async () => {
+      const b = (await card.boundingBox())!;
+      const radius = await card.evaluate((el) => getComputedStyle(el).borderRadius);
+      return `${Math.round(b.x)},${Math.round(b.width)}x${Math.round(b.height)} r${radius}`;
+    };
+    const before = await shape();
 
-    // LendingCard must enforce:
-    // 1. Stable rounded geometry with fixed border/padding
-    const hasStableGeometry =
-      (lendCardCode.includes('rounded-[20px]') ||
-        lendCardCode.includes('rounded-[22px]') ||
-        lendCardCode.includes('rounded-[24px]')) &&
-      // Fixed padding (the compact card uses px-3 py-2.5; older cards used p-4)
-      (lendCardCode.includes('p-4') || (lendCardCode.includes('px-3') && lendCardCode.includes('py-2.5')));
-    // 2. Zero horizontal drag handlers (replaced by RowActionMenu + touch-pan-y)
-    const hasVerticalPanSafe = lendCardCode.includes('touch-pan-y') && !lendCardCode.includes('drag="x"');
-    const hasActionMenu = lendCardCode.includes('RowActionMenu');
+    // A sideways drag must not move the card (it used to fight with scrolling).
+    const box = (await card.boundingBox())!;
+    await phone.page.mouse.move(box.x + 200, box.y + 12);
+    await phone.page.mouse.down();
+    await phone.page.mouse.move(box.x + 60, box.y + 12, { steps: 6 });
+    const during = await shape();
+    await phone.page.mouse.up();
 
-    const passed = hasStableGeometry && hasVerticalPanSafe && hasActionMenu;
+    await card.locator('button[aria-label="Actions for Meera"]').click();
+    await phone.page.locator('[role="menuitem"]:has-text("Mark as paid")').click();
+    await card.locator('button[aria-label="Undo loan for Meera"]').waitFor({ timeout: 5000 });
+    await sleep(500);
+    const after = await shape();
+    await phone.close();
+
+    const passed = before === during && before === after;
     record(
       12,
       'Zero layout jump / swipe interference on LendingCard',
       passed,
       passed
-        ? `LendingCard enforces stable geometry (rounded-[22px], fixed padding), touch-pan-y with zero horizontal drag="x", and accessible 3-dot RowActionMenu.`
-        : `Layout stability check failed.`
+        ? `Card kept its place, size and corners (${before}) while dragged sideways and after "Mark as paid" from its menu.`
+        : `Layout moved: before=${before}, dragged=${during}, paid=${after}`
     );
   } catch (err: any) {
     record(12, 'Zero layout jump on mark returned', false, `Exception: ${err.message}`);
@@ -829,6 +908,8 @@ async function runQ3BugRegression() {
   console.log('================================================================');
   console.log('Q-3 HISTORICAL BUGS REGRESSION SUMMARY');
   console.log('================================================================\n');
+
+  await qa.stop();
 
   const totalPassed = results.filter((r) => r.passed).length;
   console.log(`Passed: ${totalPassed} / ${results.length}`);
