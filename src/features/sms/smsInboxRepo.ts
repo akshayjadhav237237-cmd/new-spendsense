@@ -333,11 +333,16 @@ export class SmsInboxRepository {
     return inserted;
   }
 
-  /**
-   * Retrieves auto-added SMS items newest first.
-   */
-  async getAutoAdded(txDb?: SQLiteDBConnection): Promise<SmsInboxItem[]> {
-    return this.getAll('auto_added', txDb);
+  /** Messages the app added something for, newest first. */
+  async getAdded(limit = 200): Promise<SmsInboxItem[]> {
+    const db = await this.getClient();
+    const res = await db.query(
+      `SELECT * FROM sms_inbox
+       WHERE status = 'auto_added' OR (status = 'approved' AND linked_id IS NOT NULL)
+       ORDER BY parsed_at DESC LIMIT ?;`,
+      [limit]
+    );
+    return (res.values || []) as SmsInboxItem[];
   }
 
   /**

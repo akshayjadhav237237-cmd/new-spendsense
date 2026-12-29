@@ -19,7 +19,8 @@ export type DataChangeEvent =
   | 'settings:changed'
   | 'recurring:changed'
   | 'accounts:changed'
-  | 'chat:changed';
+  | 'chat:changed'
+  | 'sms:changed';
 
 export interface DataChangePayload<T = any> {
   event: DataChangeEvent;

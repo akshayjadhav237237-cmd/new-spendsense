@@ -38,7 +38,9 @@ Expected: every feature works, and the log has nothing from Sovane.
 6. **Late open:** leave the app closed overnight with several bank messages arriving. None are missed or doubled.
 7. Send a text from a second phone: `Bhai I paid Rs 500 to Ramesh`. It must not appear.
 8. Receive an OTP and an offer. Neither appears.
-9. Turn on Auto-add. Older messages stay for review. Only a new alert is added by itself.
+9. Turn on Auto-add. Older messages stay for review. A new payment to a well-known shop, such as Swiggy, is added by itself.
+   - Send 1 rupee to a friend. It waits in Expenses → SMS and is **not** added as an expense. Tap **I lent this**, save, and check it is in Lend and not in Expenses. Tap **Undo**: it is in neither.
+   - When the notice "Added from SMS" shows, open Settings quickly and tap **View**. Settings closes and the new entry is outlined.
 10. Remove SMS permission in Android Settings. Reopen the app: no crash, and **Paste a bank message** works with the samples in [reviewer-instructions.md](play-store/app-access/reviewer-instructions.md).
 11. Two SIMs, and one long alert that arrives in several parts, if you can.
 

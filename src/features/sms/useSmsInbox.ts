@@ -17,11 +17,12 @@ import {
   settingsRepo,
   runInTransaction,
   type Account,
+  type Borrower,
   type Category,
   type LendingWithDetails,
   type SmsInboxItem,
 } from '../../db';
-import { emitDataChange } from '../../core/data/dataEvents';
+import { emitDataChange, subscribeDataChange } from '../../core/data/dataEvents';
 import { checkPermission } from '../../core/permissions/permissionHelper';
 import { smsInboxRepo } from './smsInboxRepo';
 import { foreignCurrencyOf } from './foreignCurrency';
@@ -39,8 +40,15 @@ import {
 } from './smsQueueSync';
 import { logPluginError, logError } from '@/core/logging';
 import type { RawSmsMessage } from './parser/types';
-import { suggestRepayment } from './repaymentMatch';
-import { SMS_PAYMENT_NOTE } from '../statement/ledgerCalculator';
+import { looksLikePersonTransfer, suggestRepayment } from './repaymentMatch';
+import {
+  moveSmsEntryToExpense,
+  moveSmsEntryToLending,
+  moveSmsEntryToRepayment,
+  undoSmsEntry,
+  type MoveToLendingInput,
+  type SmsActivityDeps,
+} from './smsActivityService';
 
 export interface RepaymentSuggestion {
   smsItem: SmsInboxItem;
@@ -60,7 +68,10 @@ export interface ApproveItemOverrides {
 export interface UseSmsInboxResult {
   items: SmsInboxItem[];
   repaymentSuggestions: RepaymentSuggestion[];
-  /** Loans you gave that are still open, for recording money received. */
+  /** What the app already added from messages, newest first. */
+  addedItems: SmsInboxItem[];
+  borrowers: Borrower[];
+  /** Open loans, both ways: money in pays back one you gave, money out one you took. */
   openLoans: LendingWithDetails[];
   accounts: Account[];
   categories: Category[];
@@ -81,6 +92,10 @@ export interface UseSmsInboxResult {
   rejectItem: (id: string) => Promise<void>;
   bulkApprove: (itemsToApprove?: SmsInboxItem[]) => Promise<number>;
   recordRepayment: (smsItem: SmsInboxItem, lendingId: string) => Promise<void>;
+  /** Saves a message as a loan, replacing whatever it had added before. */
+  saveAsLoan: (item: SmsInboxItem, input: MoveToLendingInput) => Promise<void>;
+  /** Takes back what a message added and puts it in the review list again. */
+  undoItem: (item: SmsInboxItem) => Promise<void>;
   rescanInbox: (customMessages?: RawSmsMessage[]) => Promise<{ scanned: number; newItems: number }>;
   /** Checks one pasted message. Works without SMS access; the text isn't kept. */
   addPastedMessage: (text: string) => Promise<PasteResult>;
@@ -102,6 +117,16 @@ export const DEFAULT_SYNC_DEPS: SmsSyncDependencies = {
   borrowersRepo,
   categoriesRepo,
   settingsRepo,
+  lendingsRepo,
+  paymentsRepo,
+  runInTransaction,
+  emitDataChange,
+};
+
+const ACTIVITY_DEPS: SmsActivityDeps = {
+  smsInboxRepo,
+  expensesRepo,
+  borrowersRepo,
   lendingsRepo,
   paymentsRepo,
   runInTransaction,
@@ -140,6 +165,8 @@ export const SAMPLE_SCAN_MESSAGES: RawSmsMessage[] = [
 export function useSmsInbox(): UseSmsInboxResult {
   const [items, setItems] = useState<SmsInboxItem[]>([]);
   const [repaymentSuggestions, setRepaymentSuggestions] = useState<RepaymentSuggestion[]>([]);
+  const [addedItems, setAddedItems] = useState<SmsInboxItem[]>([]);
+  const [borrowers, setBorrowers] = useState<Borrower[]>([]);
   const [openLoans, setOpenLoans] = useState<LendingWithDetails[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -157,25 +184,30 @@ export function useSmsInbox(): UseSmsInboxResult {
       setLoading(true);
 
       // Load settings, pending items, accounts, categories, and lendings concurrently
-      const [pendingList, settingVal, accList, catList, lendingsList, duplicateIds] = await Promise.all([
+      const [pendingList, settingVal, accList, catList, lendingsList, duplicateIds, added, people] = await Promise.all([
         smsInboxRepo.getPending(),
         settingsRepo.get('sms_auto_add'),
         accountsRepo.getAll(),
         categoriesRepo.getAll(),
         lendingsRepo.getAll('pending'),
         smsInboxRepo.getPossibleDuplicateIds(),
+        smsInboxRepo.getAdded(),
+        borrowersRepo.getAll(),
       ]);
 
       const isAutoAdd = settingVal === '1' || settingVal === 'true';
       setAutoAddEnabled(isAutoAdd);
       setItems(pendingList);
+      setAddedItems(added);
+      setBorrowers(people);
       setPossibleDuplicateIds(new Set(duplicateIds));
       setAccounts(accList);
       setCategories(catList);
 
       // Suggest a loan for each credit message (money received)
-      const lentOpen = lendingsList.filter((l) => l.type === 'lent' && (l.remaining_amount ?? l.amount) > 0.009);
-      setOpenLoans(lentOpen);
+      const open = lendingsList.filter((l) => (l.remaining_amount ?? l.amount) > 0.009);
+      const lentOpen = open.filter((l) => l.type === 'lent');
+      setOpenLoans(open);
       const suggestions: RepaymentSuggestion[] = [];
       for (const smsItem of pendingList) {
         if (smsItem.direction !== 'credit') continue;
@@ -287,6 +319,9 @@ export function useSmsInbox(): UseSmsInboxResult {
     };
   }, [refresh]);
 
+  // Another screen, or a message that just arrived, changed the list.
+  useEffect(() => subscribeDataChange('sms:changed', () => void refresh()), [refresh]);
+
   /**
    * Approves a detected transaction and creates an expense record.
    */
@@ -298,61 +333,20 @@ export function useSmsInbox(): UseSmsInboxResult {
       if (foreign && overrides?.amount === undefined) {
         throw new Error('A foreign-currency payment needs the amount charged');
       }
-      await runInTransaction(async (txDb) => {
-        // Resolve target account
-        let targetAccountId = overrides?.accountId;
-        if (!targetAccountId) {
-          if (item.account_last4) {
-            const matchedAcc = accounts.find((a) => a.name.includes(item.account_last4!));
-            if (matchedAcc) targetAccountId = matchedAcc.id;
-          }
-          if (!targetAccountId) {
-            const defaultAcc = accounts.find((a) => a.is_default === 1) || accounts[0];
-            targetAccountId = defaultAcc?.id || 'acc_default_cash';
-          }
-        }
+      let accountId = overrides?.accountId;
+      if (!accountId) {
+        const byCard = item.account_last4 ? accounts.find((a) => a.name.includes(item.account_last4!)) : undefined;
+        accountId = (byCard ?? accounts.find((a) => a.is_default === 1) ?? accounts[0])?.id || 'acc_default_cash';
+      }
+      let categoryId = overrides?.categoryId;
+      if (!categoryId) {
+        const guess = inferCategory(foreign?.payee ?? item.merchant, '');
+        categoryId = (categories.find((c) => c.id === guess) ?? categories[0])?.id || 'cat_other';
+      }
+      const payee = overrides?.merchant ?? foreign?.payee ?? item.merchant;
+      const note = overrides?.note ?? (payee ? `SMS: ${payee}` : 'Auto-parsed from SMS alert');
 
-        // Resolve category from the payee
-        let targetCategoryId = overrides?.categoryId;
-        if (!targetCategoryId) {
-          const inferredCatId = inferCategory(foreign?.payee ?? item.merchant, '');
-          if (inferredCatId) {
-            const matchedCat = categories.find((c) => c.id === inferredCatId);
-            if (matchedCat) targetCategoryId = matchedCat.id;
-          }
-          if (!targetCategoryId) {
-            targetCategoryId = categories[0]?.id || 'cat_other';
-          }
-        }
-
-        const finalAmount = overrides?.amount ?? item.amount;
-        const effectiveMerchant = overrides?.merchant ?? foreign?.payee ?? item.merchant;
-        const note =
-          overrides?.note !== undefined
-            ? overrides.note
-            : effectiveMerchant
-            ? `SMS: ${effectiveMerchant}`
-            : 'Auto-parsed from SMS alert';
-
-        // 1. Insert expense
-        await expensesRepo.create(
-          {
-            account_id: targetAccountId,
-            category_id: targetCategoryId,
-            amount: finalAmount,
-            note,
-            date: item.parsed_at,
-            payment_mode: 'upi',
-          },
-          txDb
-        );
-
-        // 2. Mark item as approved in sms_inbox
-        await smsInboxRepo.updateStatus(item.id, 'approved', txDb);
-      });
-
-      emitDataChange('expenses:changed');
-      emitDataChange('accounts:changed');
+      await moveSmsEntryToExpense(item.id, { accountId, categoryId, amount: overrides?.amount, note }, ACTIVITY_DEPS);
       await refresh();
     },
     [accounts, categories, refresh]
@@ -364,6 +358,7 @@ export function useSmsInbox(): UseSmsInboxResult {
   const rejectItem = useCallback(
     async (id: string): Promise<void> => {
       await smsInboxRepo.updateStatus(id, 'rejected');
+      emitDataChange('sms:changed');
       await refresh();
     },
     [refresh]
@@ -371,12 +366,17 @@ export function useSmsInbox(): UseSmsInboxResult {
 
   /**
    * Bulk approves pending debits in a single transaction. Leaves out the ones that need a
-   * decision: foreign currency, and payments that may already be in the app.
+   * decision: foreign currency, payments that may already be in the app, and money that
+   * may have gone to a person.
    */
   const bulkApprove = useCallback(
     async (itemsToApprove?: SmsInboxItem[]): Promise<number> => {
       const candidates = (itemsToApprove || items).filter(
-        (i) => i.direction === 'debit' && !foreignCurrencyOf(i) && !possibleDuplicateIds.has(i.id)
+        (i) =>
+          i.direction === 'debit' &&
+          !foreignCurrencyOf(i) &&
+          !possibleDuplicateIds.has(i.id) &&
+          !looksLikePersonTransfer(i.merchant, borrowers).isPerson
       );
       if (candidates.length === 0) return 0;
 
@@ -399,7 +399,7 @@ export function useSmsInbox(): UseSmsInboxResult {
             if (foundAcc) accId = foundAcc.id;
           }
 
-          await expensesRepo.create(
+          const expense = await expensesRepo.create(
             {
               account_id: accId,
               category_id: catId,
@@ -411,42 +411,40 @@ export function useSmsInbox(): UseSmsInboxResult {
             txDb
           );
 
-          await smsInboxRepo.updateStatus(item.id, 'approved', txDb);
+          await smsInboxRepo.setLink(item.id, 'approved', 'expense', expense.id, txDb);
           count++;
         }
       });
 
       emitDataChange('expenses:changed');
       emitDataChange('accounts:changed');
+      emitDataChange('sms:changed');
       await refresh();
       return count;
     },
-    [accounts, categories, items, possibleDuplicateIds, refresh]
+    [accounts, borrowers, categories, items, possibleDuplicateIds, refresh]
   );
 
-  /**
-   * Records a loan repayment matched from a credit SMS alert.
-   */
+  /** Records a message as a repayment on a loan. */
   const recordRepayment = useCallback(
     async (smsItem: SmsInboxItem, lendingId: string): Promise<void> => {
-      await runInTransaction(async (txDb) => {
-        // Record payment in payments table
-        await paymentsRepo.create(
-          {
-            lending_id: lendingId,
-            amount: smsItem.amount,
-            payment_date: smsItem.parsed_at,
-            note: SMS_PAYMENT_NOTE,
-          },
-          txDb
-        );
+      await moveSmsEntryToRepayment(smsItem.id, lendingId, ACTIVITY_DEPS);
+      await refresh();
+    },
+    [refresh]
+  );
 
-        // Mark SMS item as approved
-        await smsInboxRepo.updateStatus(smsItem.id, 'approved', txDb);
-      });
+  const saveAsLoan = useCallback(
+    async (item: SmsInboxItem, input: MoveToLendingInput): Promise<void> => {
+      await moveSmsEntryToLending(item.id, input, ACTIVITY_DEPS);
+      await refresh();
+    },
+    [refresh]
+  );
 
-      emitDataChange('lendings:changed', { id: lendingId });
-      emitDataChange('payments:changed', { lending_id: lendingId });
+  const undoItem = useCallback(
+    async (item: SmsInboxItem): Promise<void> => {
+      await undoSmsEntry(item.id, ACTIVITY_DEPS);
       await refresh();
     },
     [refresh]
@@ -538,6 +536,8 @@ export function useSmsInbox(): UseSmsInboxResult {
   return {
     items,
     repaymentSuggestions,
+    addedItems,
+    borrowers,
     openLoans,
     accounts,
     categories,
@@ -555,6 +555,8 @@ export function useSmsInbox(): UseSmsInboxResult {
     rejectItem,
     bulkApprove,
     recordRepayment,
+    saveAsLoan,
+    undoItem,
     rescanInbox,
     addPastedMessage,
     toggleAutoAdd,

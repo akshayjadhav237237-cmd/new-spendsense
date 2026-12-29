@@ -4,6 +4,8 @@ import type { ExpenseWithDetails } from '@/db';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { ExpensesList } from './ExpensesList';
 import { useErrorInjection } from '@/core/test/errorInjection';
+import { subscribeDataChange } from '@/core/data/dataEvents';
+import { logError } from '@/core/logging';
 import { smsInboxRepo } from '@/features/sms/smsInboxRepo';
 
 const LazyExpenseFormSheet = lazy(() =>
@@ -36,16 +38,20 @@ export const ExpensesScreen: React.FC = () => {
 
   useEffect(() => {
     let active = true;
-    smsInboxRepo
-      .getPending()
-      .then((rows) => {
-        if (active) setPendingSmsCount(rows.length);
-      })
-      .catch(() => {});
+    const count = () =>
+      void smsInboxRepo
+        .getPending()
+        .then((rows) => {
+          if (active) setPendingSmsCount(rows.length);
+        })
+        .catch((err) => logError('PLUGIN_SMS', err, { where: 'ExpensesScreen.pendingCount' }));
+    count();
+    const unsubscribe = subscribeDataChange('sms:changed', count);
     return () => {
       active = false;
+      unsubscribe();
     };
-  }, [subView]);
+  }, []);
 
   // Handlers
   const handleOpenAdd = useCallback(() => {
@@ -134,9 +140,10 @@ export const ExpensesScreen: React.FC = () => {
             {
               value: 'sms',
               label: 'SMS',
+              ariaLabel: pendingSmsCount > 0 ? `SMS, ${pendingSmsCount} to review` : 'SMS',
               badge:
                 pendingSmsCount > 0 ? (
-                  <span className="ml-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--accent-subtle)] px-1.5 type-caption font-semibold text-[var(--accent)] font-tabular">
+                  <span className="inline-flex min-w-[20px] items-center justify-center rounded-full border border-current px-1.5 type-caption font-semibold font-tabular">
                     {pendingSmsCount}
                   </span>
                 ) : undefined,
@@ -152,7 +159,6 @@ export const ExpensesScreen: React.FC = () => {
             <LazySmsActivityView
               focusSection={smsFocusSection}
               highlightIds={smsHighlightIds}
-              onPendingCountChange={setPendingSmsCount}
             />
           </Suspense>
         ) : (

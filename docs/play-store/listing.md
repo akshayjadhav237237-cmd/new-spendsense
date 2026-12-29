@@ -32,7 +32,8 @@ When a payment alert arrives, Sovane picks out the amount, the shop, the date, t
 - New alerts are picked up as they arrive, even when the app is closed
 - Messages from personal phone numbers, OTPs and offers are ignored
 - The text of your messages is not stored
-- Auto-add is off until you turn it on
+- Auto-add is off until you turn it on, and it only adds payments to shops
+- Sent money to a friend? Save it as a loan instead of an expense
 - Prefer not to give SMS access? Paste a bank message into the app instead
 
 Banks word their messages differently, so some may need a quick correction or be missed. You can edit any entry.
@@ -94,7 +95,8 @@ Sovane: खर्च और बिल का हिसाब
 - ऐप बंद हो, तब भी नए मैसेज आते ही जाँचे जाते हैं
 - निजी नंबरों से आए मैसेज, OTP और ऑफ़र छोड़ दिए जाते हैं
 - मैसेज का पूरा टेक्स्ट सेव नहीं होता
-- खर्च अपने आप जुड़ने की सुविधा (Auto-add) तभी चालू होती है जब आप उसे चालू करें
+- खर्च अपने आप जुड़ने की सुविधा (Auto-add) तभी चालू होती है जब आप उसे चालू करें, और यह सिर्फ़ दुकानों के पेमेंट जोड़ती है
+- दोस्त को पैसे भेजे? उसे खर्च की जगह उधार में दर्ज करें
 - SMS की अनुमति नहीं देना चाहते? बैंक का मैसेज कॉपी करके ऐप में पेस्ट कर दें
 
 हर बैंक के मैसेज की भाषा अलग होती है। इसलिए कभी-कभी कोई एंट्री सुधारनी पड़ सकती है या कोई मैसेज छूट सकता है।
@@ -155,7 +157,8 @@ Sovane: खर्च आणि बिलाचा हिशोब
 - ॲप बंद असलं तरी नवे मेसेज आल्याबरोबर तपासले जातात
 - खासगी नंबरवरून आलेले मेसेज, OTP आणि ऑफर्स वगळल्या जातात
 - मेसेजचा पूर्ण मजकूर साठवला जात नाही
-- खर्च आपोआप जोडण्याची सोय (Auto-add) तुम्ही सुरू केली तरच चालू होते
+- खर्च आपोआप जोडण्याची सोय (Auto-add) तुम्ही सुरू केली तरच चालू होते, आणि ती फक्त दुकानांचे पेमेंट जोडते
+- मित्राला पैसे पाठवले? ते खर्चाऐवजी उधारीत नोंदवा
 - SMS ची परवानगी द्यायची नाही? बँकेचा मेसेज कॉपी करून ॲपमध्ये पेस्ट करा
 
 प्रत्येक बँकेच्या मेसेजची भाषा वेगळी असते. त्यामुळे कधीतरी एखादी नोंद दुरुस्त करावी लागेल किंवा एखादा मेसेज सुटू शकतो.

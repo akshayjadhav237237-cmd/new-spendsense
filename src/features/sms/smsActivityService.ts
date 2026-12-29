@@ -1,5 +1,5 @@
 /**
- * Sovane - Atomic SMS activity actions (move, undo, ignore)
+ * Sovane - Atomic SMS activity actions (move, undo)
  *
  * Keeps `sms_inbox` linked to the exact expense, loan, or repayment it created
  * so moving an entry between Expenses and Lend never counts money twice.
@@ -8,14 +8,20 @@
 import type { SQLiteDBConnection } from '@capacitor-community/sqlite';
 import type { LendingType, SmsInboxItem, SmsLinkedType } from '../../db/types';
 import { SMS_PAYMENT_NOTE } from '../statement/ledgerCalculator';
+import { foreignCurrencyOf } from './foreignCurrency';
 
 const AUTO_SMS_EXPENSE_NOTE = /^(?:Auto-added SMS\b|Auto-added from SMS)/;
 const MINUTE_MS = 60 * 1000;
+
+/** A refusal the user can act on. Its message is shown as it is. */
+export class SmsActionError extends Error {}
 
 export type ResolvedLink =
   | { kind: 'linked'; type: SmsLinkedType; id: string }
   | { kind: 'legacy'; type: 'expense'; id: string }
   | { kind: 'ambiguous' }
+  /** The app added something for this SMS, but it can't tell what. */
+  | { kind: 'unknown' }
   | { kind: 'none' };
 
 export interface SmsActivityDeps {
@@ -65,9 +71,11 @@ export interface SmsActivityDeps {
       },
       txDb?: SQLiteDBConnection
     ): Promise<{ id: string }>;
+    getById(id: string, txDb?: SQLiteDBConnection): Promise<{ id: string; type: LendingType } | null>;
     delete(id: string, txDb?: SQLiteDBConnection): Promise<void>;
   };
   paymentsRepo: {
+    getByLendingId(lendingId: string, txDb?: SQLiteDBConnection): Promise<Array<{ id: string }>>;
     create(
       input: { lending_id: string; amount: number; payment_date: number; note?: string | null },
       txDb?: SQLiteDBConnection
@@ -76,7 +84,7 @@ export interface SmsActivityDeps {
   };
   runInTransaction<T>(fn: (txDb: SQLiteDBConnection) => Promise<T>): Promise<T>;
   emitDataChange(
-    event: 'expenses:changed' | 'accounts:changed' | 'lendings:changed' | 'payments:changed'
+    event: 'expenses:changed' | 'accounts:changed' | 'lendings:changed' | 'payments:changed' | 'sms:changed'
   ): void;
 }
 
@@ -97,9 +105,8 @@ export async function resolveLinkedRecord(
   if (item.linked_type && item.linked_id) {
     return { kind: 'linked', type: item.linked_type, id: item.linked_id };
   }
-  if (item.direction !== 'debit' || (item.status !== 'auto_added' && item.status !== 'approved')) {
-    return { kind: 'none' };
-  }
+  if (item.status !== 'auto_added' && item.status !== 'approved') return { kind: 'none' };
+  if (item.direction !== 'debit') return { kind: 'unknown' };
   const expenses = await deps.smsInboxRepo.findSameAmountExpenses(
     item.amount,
     item.parsed_at - 24 * 60 * MINUTE_MS,
@@ -114,7 +121,7 @@ export async function resolveLinkedRecord(
   if (matches.length === 1) {
     return { kind: 'legacy', type: 'expense', id: matches[0].id };
   }
-  return matches.length > 1 ? { kind: 'ambiguous' } : { kind: 'none' };
+  return { kind: matches.length > 1 ? 'ambiguous' : 'unknown' };
 }
 
 async function deleteResolvedLink(
@@ -124,13 +131,20 @@ async function deleteResolvedLink(
 ): Promise<'expense' | 'lending' | 'payment' | null> {
   if (link.kind === 'none') return null;
   if (link.kind === 'ambiguous') {
-    throw new Error('More than one matching expense was found. Remove the duplicate manually first.');
+    throw new SmsActionError('Two expenses match this SMS. Delete the wrong one in Expenses first.');
+  }
+  if (link.kind === 'unknown') {
+    throw new SmsActionError('Sovane can\u2019t find what this SMS added. Change it in Expenses or Lend.');
   }
   if (link.type === 'expense') {
     await deps.expensesRepo.delete(link.id, txDb);
     return 'expense';
   }
   if (link.type === 'lending') {
+    // Deleting a loan deletes its repayments too, and those are the user's own records.
+    if ((await deps.paymentsRepo.getByLendingId(link.id, txDb)).length > 0) {
+      throw new SmsActionError('This loan has repayments. Change it in Lend.');
+    }
     await deps.lendingsRepo.delete(link.id, txDb);
     return 'lending';
   }
@@ -145,6 +159,7 @@ function emitFor(
   deps: SmsActivityDeps,
   events: ReadonlySet<'expense' | 'lending' | 'payment' | 'borrower'>
 ): void {
+  deps.emitDataChange('sms:changed');
   if (events.has('expense')) {
     deps.emitDataChange('expenses:changed');
     deps.emitDataChange('accounts:changed');
@@ -156,11 +171,22 @@ function emitFor(
   }
 }
 
+/** 45 dollars is not 45 rupees: a foreign payment needs the amount that was charged. */
+function amountFor(item: SmsInboxItem, typed: number | undefined): number {
+  if (typed !== undefined) return typed;
+  if (foreignCurrencyOf(item)) throw new SmsActionError('Enter the amount you were charged first.');
+  return item.amount;
+}
+
+function payeeOf(item: SmsInboxItem): string | null {
+  return foreignCurrencyOf(item)?.payee ?? item.merchant;
+}
+
 export async function undoSmsEntry(smsId: string, deps: SmsActivityDeps): Promise<ResolvedLink> {
   const touched = new Set<'expense' | 'lending' | 'payment' | 'borrower'>();
   const link = await deps.runInTransaction(async (txDb) => {
     const item = await deps.smsInboxRepo.getById(smsId, txDb);
-    if (!item) throw new Error('SMS entry not found.');
+    if (!item) throw new SmsActionError('This SMS is no longer in the list.');
     const resolved = await resolveLinkedRecord(item, deps, txDb);
     const removed = await deleteResolvedLink(resolved, deps, txDb);
     if (removed) touched.add(removed);
@@ -171,23 +197,12 @@ export async function undoSmsEntry(smsId: string, deps: SmsActivityDeps): Promis
   return link;
 }
 
-export async function ignoreSmsEntry(smsId: string, deps: SmsActivityDeps): Promise<void> {
-  const touched = new Set<'expense' | 'lending' | 'payment' | 'borrower'>();
-  await deps.runInTransaction(async (txDb) => {
-    const item = await deps.smsInboxRepo.getById(smsId, txDb);
-    if (!item) throw new Error('SMS entry not found.');
-    const resolved = await resolveLinkedRecord(item, deps, txDb);
-    const removed = await deleteResolvedLink(resolved, deps, txDb);
-    if (removed) touched.add(removed);
-    await deps.smsInboxRepo.setLink(smsId, 'rejected', null, null, txDb);
-  });
-  emitFor(deps, touched);
-}
-
 export interface MoveToLendingInput {
   type: LendingType;
   borrowerId?: string;
   borrowerName?: string;
+  /** Needed for a payment in another currency. */
+  amount?: number;
   dueDate?: number | null;
   note?: string | null;
 }
@@ -200,12 +215,19 @@ export async function moveSmsEntryToLending(
   const touched = new Set<'expense' | 'lending' | 'payment' | 'borrower'>();
   const result = await deps.runInTransaction(async (txDb) => {
     const item = await deps.smsInboxRepo.getById(smsId, txDb);
-    if (!item) throw new Error('SMS entry not found.');
+    if (!item) throw new SmsActionError('This SMS is no longer in the list.');
+    // Money that went out can't be borrowed, and money that came in can't be lent.
+    if ((input.type === 'lent') !== (item.direction === 'debit')) {
+      throw new SmsActionError(
+        item.direction === 'debit' ? 'This money went out, so it can\u2019t be borrowed.' : 'This money came in, so it can\u2019t be lent.'
+      );
+    }
+    const amount = amountFor(item, input.amount);
 
     let borrowerId = input.borrowerId?.trim() || '';
     if (!borrowerId) {
       const cleanName = (input.borrowerName || '').trim();
-      if (!cleanName) throw new Error('Pick a person or enter a name.');
+      if (!cleanName) throw new SmsActionError('Pick a person or enter a name.');
       const existing = (await deps.borrowersRepo.getAll(txDb)).find(
         (b) => b.name.trim().toLowerCase() === cleanName.toLowerCase()
       );
@@ -225,10 +247,10 @@ export async function moveSmsEntryToLending(
     const lending = await deps.lendingsRepo.create(
       {
         borrower_id: borrowerId,
-        amount: item.amount,
+        amount,
         type: input.type,
         due_date: input.dueDate ?? null,
-        note: input.note ?? (item.merchant ? `From SMS: ${item.merchant}` : 'From SMS'),
+        note: input.note ?? (payeeOf(item) ? `From SMS: ${payeeOf(item)}` : 'From SMS'),
         created_at: item.parsed_at,
       },
       txDb
@@ -244,6 +266,7 @@ export async function moveSmsEntryToLending(
 export interface MoveToExpenseInput {
   accountId: string;
   categoryId: string;
+  amount?: number;
   note?: string;
 }
 
@@ -255,7 +278,9 @@ export async function moveSmsEntryToExpense(
   const touched = new Set<'expense' | 'lending' | 'payment' | 'borrower'>();
   const result = await deps.runInTransaction(async (txDb) => {
     const item = await deps.smsInboxRepo.getById(smsId, txDb);
-    if (!item) throw new Error('SMS entry not found.');
+    if (!item) throw new SmsActionError('This SMS is no longer in the list.');
+    if (item.direction !== 'debit') throw new SmsActionError('Money you received isn\u2019t an expense.');
+    const amount = amountFor(item, input.amount);
 
     const resolved = await resolveLinkedRecord(item, deps, txDb);
     const removed = await deleteResolvedLink(resolved, deps, txDb);
@@ -265,8 +290,8 @@ export async function moveSmsEntryToExpense(
       {
         account_id: input.accountId,
         category_id: input.categoryId,
-        amount: item.amount,
-        note: input.note ?? (item.merchant ? `SMS: ${item.merchant}` : 'Added from SMS'),
+        amount,
+        note: input.note ?? (payeeOf(item) ? `SMS: ${payeeOf(item)}` : 'Auto-parsed from SMS alert'),
         date: item.parsed_at,
         payment_mode: 'upi',
       },
@@ -288,7 +313,14 @@ export async function moveSmsEntryToRepayment(
   const touched = new Set<'expense' | 'lending' | 'payment' | 'borrower'>();
   const result = await deps.runInTransaction(async (txDb) => {
     const item = await deps.smsInboxRepo.getById(smsId, txDb);
-    if (!item) throw new Error('SMS entry not found.');
+    if (!item) throw new SmsActionError('This SMS is no longer in the list.');
+    const lending = await deps.lendingsRepo.getById(lendingId, txDb);
+    if (!lending) throw new SmsActionError('That loan is no longer there.');
+    // Money in pays back a loan you gave; money out pays back one you took.
+    if ((lending.type === 'lent') !== (item.direction === 'credit')) {
+      throw new SmsActionError('That loan goes the other way.');
+    }
+    const amount = amountFor(item, undefined);
 
     const resolved = await resolveLinkedRecord(item, deps, txDb);
     const removed = await deleteResolvedLink(resolved, deps, txDb);
@@ -297,7 +329,7 @@ export async function moveSmsEntryToRepayment(
     const payment = await deps.paymentsRepo.create(
       {
         lending_id: lendingId,
-        amount: item.amount,
+        amount,
         payment_date: item.parsed_at,
         note: SMS_PAYMENT_NOTE,
       },

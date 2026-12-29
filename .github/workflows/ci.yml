@@ -156,7 +156,7 @@ jobs:
           keytool -genkeypair -noprompt -storetype PKCS12 -keystore "$key" \
             -storepass "$pass" -keypass "$pass" -alias throwaway \
             -keyalg RSA -keysize 2048 -validity 2 \
-            -dname "CN=CI throwaway key, not for release"
+            -dname "CN=CI throwaway key"
           umask 077
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=throwaway\nkeyPassword=%s\n' \
             "$key" "$pass" "$pass" > android/keystore.properties

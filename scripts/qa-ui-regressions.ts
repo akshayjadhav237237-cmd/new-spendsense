@@ -351,7 +351,7 @@ check('SMS View button closes Settings and opens SMS activity', async (qa) => {
     );
   });
   await phone.page.locator('button:has-text("View")').first().click();
-  await phone.page.waitForSelector('h2:has-text("SMS activity")', { timeout: 5000 });
+  await phone.page.waitForSelector('h2:has-text("Added from SMS")', { timeout: 5000 });
   assert.equal(await phone.page.locator('[data-settings-scroll]').count(), 0, 'Settings closed after tapping View');
   assert.equal(
     await phone.page.locator('main[data-active-tab]').getAttribute('data-active-tab'),
@@ -361,7 +361,7 @@ check('SMS View button closes Settings and opens SMS activity', async (qa) => {
 
   // 2. Switch to Expenses list while already on Expenses, trigger again, tap View
   await phone.page.locator('[role="tablist"][aria-label="Expenses view"] [role="tab"]:has-text("Expenses")').click();
-  await phone.page.waitForSelector('h2:has-text("SMS activity")', { state: 'detached' });
+  await phone.page.waitForSelector('h2:has-text("Added from SMS")', { state: 'detached' });
   await phone.page.evaluate(() => {
     window.dispatchEvent(
       new CustomEvent('spendsense:sms-auto-added', {
@@ -370,7 +370,70 @@ check('SMS View button closes Settings and opens SMS activity', async (qa) => {
     );
   });
   await phone.page.locator('button:has-text("View")').first().click();
-  await phone.page.waitForSelector('h2:has-text("SMS activity")', { timeout: 5000 });
+  await phone.page.waitForSelector('h2:has-text("Added from SMS")', { timeout: 5000 });
+  await phone.close();
+});
+
+const smsRow = (
+  id: string,
+  amount: number,
+  merchant: string,
+  direction: 'debit' | 'credit',
+  status = 'pending'
+): [string, unknown[]] => [
+  `INSERT INTO sms_inbox (id, sender, body_hash, amount, merchant, direction, parsed_at, status)
+   VALUES (?, 'VM-HDFCBK', ?, ?, ?, ?, ?, ?);`,
+  [id, id, amount, merchant, direction, Date.now() - 60_000, status],
+];
+
+check('Money lent, seen in an SMS, goes to Lend and back without counting twice', async (qa) => {
+  const phone = await qa.openPhone({ width: 320, height: 800 });
+  const total = async (sql: string) => Number(((await phone.query(sql)) as any[])[0].n);
+  const spent = () => total('SELECT COALESCE(SUM(amount), 0) AS n FROM expenses;');
+  const lent = () => total("SELECT COALESCE(SUM(amount), 0) AS n FROM lendings WHERE type = 'lent';");
+  const balance = () => total('SELECT COALESCE(SUM(balance), 0) AS n FROM accounts;');
+  const start = await balance();
+
+  await phone.run([smsRow('s1', 1500, 'MEERA NAIR', 'debit')], 'sms:changed');
+  await phone.tab('expenses');
+  await phone.page.locator('[role="tab"][aria-label="SMS, 1 to review"]').click();
+  await phone.page.locator('button:has-text("I lent this")').click();
+  await phone.page.locator('button:has-text("Save as lent")').click();
+  const row = phone.page.locator('li[data-sms-id="s1"]');
+  await row.waitFor();
+  assert.deepEqual([await spent(), await lent(), await balance()], [0, 1500, start], 'lent');
+
+  await row.locator('button:has-text("Make it an expense")').click();
+  await row.locator('button:has-text("I lent this")').waitFor();
+  assert.deepEqual([await spent(), await lent(), await balance()], [1500, 0, start - 1500], 'moved to Expenses');
+
+  await row.locator('button:has-text("Undo")').click();
+  await row.waitFor({ state: 'detached' });
+  assert.deepEqual([await spent(), await lent(), await balance()], [0, 0, start], 'undone');
+  await phone.page.waitForSelector('[role="tab"][aria-label="SMS, 1 to review"]');
+  assert.deepEqual(await offscreen(phone), []);
+  await phone.close();
+});
+
+check('Money received is never offered as an expense, and shops can be added together', async (qa) => {
+  const phone = await qa.openPhone();
+  await phone.run(
+    [
+      smsRow('in', 700, 'MEERA NAIR', 'credit'),
+      smsRow('shop1', 450, 'SWIGGY', 'debit'),
+      smsRow('shop2', 320, 'ZOMATO', 'debit'),
+      smsRow('person', 900, 'KABIR SHAH', 'debit'),
+    ],
+    'sms:changed'
+  );
+  await phone.tab('expenses');
+  await phone.page.locator('[role="tab"][aria-label^="SMS"]').click();
+  await phone.page.locator('button:has-text("Add all as expenses")').click();
+  await phone.page.waitForSelector('[role="tab"][aria-label="SMS, 2 to review"]');
+  const rows = (await phone.query("SELECT id FROM sms_inbox WHERE status = 'pending' ORDER BY id;")) as any[];
+  assert.deepEqual(rows.map((r) => r.id), ['in', 'person'], 'people wait for the user');
+  assert.equal(await phone.page.getByRole('button', { name: 'Expense', exact: true }).count(), 1, 'only for money out');
+  assert.equal(await phone.page.getByRole('button', { name: 'I borrowed this' }).count(), 1);
   await phone.close();
 });
 

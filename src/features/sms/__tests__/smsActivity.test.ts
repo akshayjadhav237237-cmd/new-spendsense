@@ -5,15 +5,15 @@
 import assert from 'node:assert/strict';
 import { looksLikePersonTransfer } from '../repaymentMatch';
 import {
-  ignoreSmsEntry,
   moveSmsEntryToExpense,
   moveSmsEntryToLending,
   moveSmsEntryToRepayment,
   resolveLinkedRecord,
+  SmsActionError,
   undoSmsEntry,
   type SmsActivityDeps,
 } from '../smsActivityService';
-import { importRawMessages, type SmsSyncDependencies } from '../smsQueueSync';
+import { importPastedSms, importRawMessages, type SmsSyncDependencies } from '../smsQueueSync';
 import type { SmsInboxItem, SmsLinkedType, SmsStatus } from '../../../db/types';
 
 function makeStore() {
@@ -127,6 +127,9 @@ function makeStore() {
       lendings.set(rec.id, rec);
       return rec;
     },
+    async getById(id: string) {
+      return (lendings.get(id) as any) ?? null;
+    },
     async delete(id: string) {
       lendings.delete(id);
     },
@@ -137,6 +140,9 @@ function makeStore() {
       const rec = { id: nextId('pay'), ...input };
       payments.set(rec.id, rec);
       return rec;
+    },
+    async getByLendingId(id: string) {
+      return [...payments.values()].filter((p) => p.lending_id === id);
     },
     async delete(id: string) {
       payments.delete(id);
@@ -193,10 +199,17 @@ async function run() {
   const people = [{ id: 'b1', name: 'Rohan Kulkarni' }];
   check(looksLikePersonTransfer('ROHAN KULKARNI', people).reason === 'known_person', 'Flags known Lend contact name');
   check(looksLikePersonTransfer('rohan@okaxis', people).isPerson === true, 'Flags personal UPI ID');
-  check(looksLikePersonTransfer('MEERA NAIR', people).reason === 'person_name', 'Flags plain 2-word person name');
-  check(looksLikePersonTransfer('SWIGGY', people).isPerson === false, 'Allows known shop SWIGGY');
-  check(looksLikePersonTransfer('paytmqr281005@paytm', people).isPerson === false, 'Allows merchant QR UPI ID');
-  check(looksLikePersonTransfer('SHARMA KIRANA STORE', people).isPerson === false, 'Allows business keyword STORE');
+  // A payee is only a shop when something says so; everything else is asked about.
+  const asks = [
+    'MEERA NAIR', 'RAHUL', 'S KUMAR', 'A K SHARMA', 'ANITA DEVI RAM PRASAD', 'NICOLAS PAUL', 'BILLU SINGH', 'CARINA ROY',
+    'payal@okaxis', 'billu.k@ybl', 'meera@icici', 'rohan@sbi', '9876543210@ptsbi', 'nicolas@kotak', '9876543210', '', null,
+  ];
+  for (const payee of asks) check(looksLikePersonTransfer(payee, people).isPerson, `Asks about ${payee || 'a missing payee'}`);
+  const shops = [
+    'SWIGGY', 'ZOMATO LTD', 'UBER INDIA', 'AMAZON PAY', 'RELIANCE DIGITAL', 'SHARMA KIRANA STORE', 'BLUE TOKAI', 'APOLLO PHARMACY',
+    'paytmqr281005@paytm', 'q123456789@ybl', 'swiggystores@icici', 'bharatpe.90012@fbpe', 'airtel.payments@icici',
+  ];
+  for (const payee of shops) check(!looksLikePersonTransfer(payee, people).isPerson, `Adds ${payee} on its own`);
 
   // 2. Debit to known person is NOT auto-added; debit to shop IS auto-added & linked
   const st = makeStore();
@@ -242,13 +255,74 @@ async function run() {
   check(st.sms.get(swiggySms!.id)?.status === 'pending', 'Undo sets SMS back to pending');
   check(st.sms.get(swiggySms!.id)?.linked_id === null, 'Undo clears linked_id');
 
-  // 5. Move to Expense -> Repayment -> Ignore
+  // 5. Money out: an expense, a loan you gave or paying back one you took
+  const refuses = async (run: () => Promise<unknown>, label: string) => {
+    const before = JSON.stringify([[...st.expenses], [...st.lendings], [...st.payments], [...st.sms]]);
+    await assert.rejects(run, SmsActionError, label);
+    check(JSON.stringify([[...st.expenses], [...st.lendings], [...st.payments], [...st.sms]]) === before, label);
+  };
+  const loan = (id: string, type: string) =>
+    st.lendings.set(id, { id, borrower_id: 'b_rohan', amount: 5000, type, created_at: 1 });
+  loan('gave', 'lent');
+  loan('took', 'borrowed');
   const expRes = await moveSmsEntryToExpense(rohanSms!.id, { accountId: 'acc_1', categoryId: 'cat_food' }, st.activityDeps);
   check(st.expenses.has(expRes.expenseId), 'Move to Expense creates expense');
-  const repayRes = await moveSmsEntryToRepayment(rohanSms!.id, 'len_existing', st.activityDeps);
-  check(st.expenses.size === 0 && st.payments.has(repayRes.paymentId), 'Move to Repayment replaces expense with payment');
-  await ignoreSmsEntry(rohanSms!.id, st.activityDeps);
-  check(st.payments.size === 0 && st.sms.get(rohanSms!.id)?.status === 'rejected', 'Ignore deletes linked payment and marks rejected');
+  await refuses(() => moveSmsEntryToRepayment(rohanSms!.id, 'gave', st.activityDeps), 'Money out never pays back a loan you gave');
+  await refuses(
+    () => moveSmsEntryToLending(rohanSms!.id, { type: 'borrowed', borrowerId: 'b_rohan' }, st.activityDeps),
+    'Money out is never saved as borrowed'
+  );
+  const repayRes = await moveSmsEntryToRepayment(rohanSms!.id, 'took', st.activityDeps);
+  check(st.expenses.size === 0 && st.payments.has(repayRes.paymentId), 'Paying back a loan replaces the expense');
+  await undoSmsEntry(rohanSms!.id, st.activityDeps);
+  check(st.payments.size === 0, 'Undo removes the repayment');
+
+  // Money in: never an expense and never lent
+  const row = (id: string, over: Partial<SmsInboxItem>) =>
+    st.sms.set(id, {
+      id, sms_id: null, sender: 'VM-HDFCBK', body_hash: id, amount: 700, merchant: 'ROHAN KULKARNI',
+      direction: 'credit', parsed_at: ts, status: 'pending', linked_type: null, linked_id: null, ...over,
+    });
+  row('in', {});
+  await refuses(
+    () => moveSmsEntryToExpense('in', { accountId: 'acc_1', categoryId: 'cat_food' }, st.activityDeps),
+    'Money received is never an expense'
+  );
+  await refuses(
+    () => moveSmsEntryToLending('in', { type: 'lent', borrowerId: 'b_rohan' }, st.activityDeps),
+    'Money received is never saved as lent'
+  );
+  await refuses(() => moveSmsEntryToRepayment('in', 'took', st.activityDeps), 'Money in never pays back a loan you took');
+  await moveSmsEntryToRepayment('in', 'gave', st.activityDeps);
+  check(st.payments.size === 1, 'Money received pays back a loan you gave');
+
+  // A loan with repayments is the user's own record by now
+  row('out', { direction: 'debit' });
+  const lentRes = await moveSmsEntryToLending('out', { type: 'lent', borrowerId: 'b_rohan' }, st.activityDeps);
+  st.payments.set('p1', { id: 'p1', lending_id: lentRes.lendingId, amount: 100, payment_date: ts });
+  await refuses(() => undoSmsEntry('out', st.activityDeps), 'Undo keeps a loan that has repayments');
+
+  // 45 dollars is not 45 rupees
+  row('usd', { direction: 'debit', amount: 45, merchant: 'OPENAI (USD 45.00)' });
+  await refuses(
+    () => moveSmsEntryToExpense('usd', { accountId: 'acc_1', categoryId: 'cat_food' }, st.activityDeps),
+    'A foreign payment needs the amount charged'
+  );
+  await refuses(
+    () => moveSmsEntryToLending('usd', { type: 'lent', borrowerId: 'b_rohan' }, st.activityDeps),
+    'A foreign loan needs the amount charged'
+  );
+  const usd = await moveSmsEntryToExpense('usd', { accountId: 'acc_1', categoryId: 'cat_food', amount: 3990 }, st.activityDeps);
+  check(st.expenses.get(usd.expenseId)?.amount === 3990, 'A foreign payment saves the amount charged');
+
+  // Added by an older version, with nothing to point at: undoing could count it twice
+  row('old', { status: 'auto_added' });
+  await refuses(() => undoSmsEntry('old', st.activityDeps), 'Undo refuses when it cannot find what was added');
+
+  // The screens refresh when a message arrives or is pasted
+  st.events.length = 0;
+  await importPastedSms(st.syncDeps, 'Rs. 90.00 debited from A/c **1234 to ANIL via UPI/999888777666 on 20-Dec-26.', ts);
+  check(st.events.includes('sms:changed'), 'A new message tells the screens');
 
   // 6. Legacy unlinked row resolution (exact single match vs ambiguous)
   const legacyItem: SmsInboxItem = {

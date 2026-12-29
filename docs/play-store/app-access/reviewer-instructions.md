@@ -16,7 +16,7 @@ BANK SMS WITHOUT ANY BANK MESSAGES
 2. Tap the Settings icon at the top of Home, then Bank SMS.
 3. In "Paste a bank message", paste:
    Rs.450.00 debited from A/c XX1234 on 22-12-26 to CORNER CAFE via UPI. Ref 635612345678. -Demo Bank
-4. Sovane shows 450, Corner Cafe, account 1234. Approve it. It now appears in the Expenses tab.
+4. Sovane shows 450, Corner Cafe, account 1234. Tap **Expense**. It now appears in the Expenses tab.
    No SMS permission is needed for this.
 
 SMS PERMISSION

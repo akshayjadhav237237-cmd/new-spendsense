@@ -10,13 +10,13 @@ Notable changes to Sovane (formerly SpendSense). The format follows [Keep a Chan
 - Added Play Store listing docs (`docs/play-store/`), privacy policy entry in Settings, voice notice before first microphone request, and SMS setup card on Home.
 
 ### Added
-- **SMS activity view** inside Expenses (`Expenses | SMS` switch) with **Needs review** and **Added automatically** sections.
-- Debit-to-person guard: bank debits matching a Lend contact, personal UPI ID, or plain person name wait in **Needs review** instead of being auto-added as expenses.
-- Linked SMS records (`linked_type`, `linked_id` via migration `004_sms_links`) with atomic **Move to Lend / Borrowed / Expense / Repayment**, **Ignore**, and **Undo** actions so money is never counted twice. Included in backup and restore.
+- **SMS view** inside Expenses (`Expenses | SMS` switch): messages **To review**, and everything **Added from SMS** with ways to move or undo it. Settings → Bank SMS uses the same cards.
+- Auto-add only adds payments to clear shops. Money sent to a person, or to a payee the app does not recognise, waits for you. **Add all as expenses** leaves those out too.
+- A message can become an expense, a loan or a repayment, and can be moved or undone in one step, so money is never counted twice (`linked_type`, `linked_id`, migration `004_sms_links`; included in backups). Money received can't become an expense, foreign payments ask for the amount charged, and Undo keeps a loan that already has repayments.
 - "Paste a bank message" box in SMS review, and **Turn on SMS import** when SMS access is off.
 
 ### Fixed
-- **View** button on the auto-add SMS notice now closes open sheets/Settings, opens `Expenses -> SMS -> Added automatically`, and highlights the new entries even if you were already on Expenses.
+- **View** button on the auto-add SMS notice now closes open sheets/Settings, opens `Expenses -> SMS -> Added from SMS`, and highlights the new entries even if you were already on Expenses.
 - Sideways drag across a lending card no longer fires a synthetic click that opens the borrower profile sheet (Bug 12).
 - Android backup hardening: `android:allowBackup="false"`, full `file`, `external`, and `device_*` exclusions in `backup_rules.xml` and `data_extraction_rules.xml`.
 - Redacted UPI IDs, merchants, payees, shop names, and free-text notes in logs (`piiRedactor.ts` and `StorageAndSecurityLogic.kt`).

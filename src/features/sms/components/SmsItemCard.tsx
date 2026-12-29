@@ -9,7 +9,6 @@ import React, { useId, useState } from 'react';
 import {
   Check,
   X,
-  PencilSimple,
 } from '@/ui/icons';
 import { Button } from '../../../ui/button';
 import { Input } from '../../../ui/Input';
@@ -17,12 +16,15 @@ import { SelectMenu } from '../../../ui/SelectMenu';
 import { getActiveCurrencySymbol } from '../../../core/format/currency';
 import { Money } from '../../../ui/Money';
 import { formatDateTime } from '../../../core/format/date';
-import type { SmsInboxItem, Account, Category, LendingWithDetails } from '../../../db';
+import type { SmsInboxItem, Account, Borrower, Category, LendingWithDetails } from '../../../db';
 import type { ApproveItemOverrides } from '../useSmsInbox';
 import { logError } from '@/core/logging';
-import { useMoneyText, usePrivacy } from '@/core/privacy';
+import { usePrivacy } from '@/core/privacy';
 import { foreignCurrencyOf } from '../foreignCurrency';
 import { inferCategory } from '../parser/patterns';
+import { looksLikePersonTransfer } from '../repaymentMatch';
+import type { MoveToLendingInput } from '../smsActivityService';
+import { loansFor, SmsLoanList, SmsPersonForm } from './SmsLoanForms';
 
 interface SmsItemCardProps {
   item: SmsInboxItem;
@@ -30,11 +32,13 @@ interface SmsItemCardProps {
   categories: Category[];
   onApprove: (item: SmsInboxItem, overrides?: ApproveItemOverrides) => Promise<void>;
   onReject: (id: string) => Promise<void>;
-  /** Loans you gave that are still open; money received can be recorded against one. */
-  openLoans?: LendingWithDetails[];
+  borrowers: Borrower[];
+  /** Open loans, both ways. */
+  openLoans: LendingWithDetails[];
   /** The same amount is already in the app around this time. */
   mayBeDuplicate?: boolean;
-  onRecordRepayment?: (item: SmsInboxItem, lendingId: string) => Promise<void>;
+  onRecordRepayment: (item: SmsInboxItem, lendingId: string) => Promise<void>;
+  onSaveAsLoan: (item: SmsInboxItem, input: MoveToLendingInput) => Promise<void>;
 }
 
 export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
@@ -43,18 +47,18 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
   categories,
   onApprove,
   onReject,
-  openLoans = [],
+  borrowers,
+  openLoans,
   mayBeDuplicate = false,
   onRecordRepayment,
+  onSaveAsLoan,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [isPickingLoan, setIsPickingLoan] = useState(false);
-  const [recordingLoanId, setRecordingLoanId] = useState<string | null>(null);
+  const [picking, setPicking] = useState<'person' | 'loan' | null>(null);
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
 
   const fieldId = useId();
-  const moneyText = useMoneyText();
   const { isAmountsHidden, isPeeking } = usePrivacy();
 
   // 45 dollars is not 45 rupees: the user types what they were charged.
@@ -111,22 +115,19 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
     }
   };
 
-  // A loan can only take what is still owed on it.
-  const loansForCredit = openLoans.filter(
-    (l) => l.type === 'lent' && item.amount <= (l.remaining_amount ?? l.amount) + 0.0001
-  );
-
-  const handleRecordRepayment = async (lendingId: string) => {
-    if (!onRecordRepayment) return;
-    try {
-      setRecordingLoanId(lendingId);
-      await onRecordRepayment(item, lendingId);
-    } catch (err) {
-      void logError('PLUGIN_SMS', err, { where: 'SmsItemCard.handleRecordRepayment' });
-    } finally {
-      setRecordingLoanId(null);
-    }
-  };
+  const loans = loansFor(item, openLoans);
+  const person = isDebit ? looksLikePersonTransfer(payee, borrowers) : null;
+  const hint = !isDebit
+    ? null
+    : foreign
+      ? `Tap Edit and enter the amount in ${getActiveCurrencySymbol()}.`
+      : mayBeDuplicate
+        ? 'You may have added this already.'
+        : person?.reason === 'known_person'
+          ? `${person.borrowerName} is in Lend. Did you lend this?`
+          : person?.isPerson
+            ? 'Did you lend this, or spend it?'
+            : null;
 
   const handleReject = async () => {
     try {
@@ -170,14 +171,7 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
           <p className="type-subhead font-medium text-[var(--text-primary)] truncate mt-1">
             {payee || 'Unknown merchant'}
           </p>
-          {isDebit && (foreign || mayBeDuplicate) && (
-            <p className="type-caption text-[var(--text-secondary)] mt-1">
-              {foreign
-                ? `Tap Edit and enter the amount in ${getActiveCurrencySymbol()}.`
-                : 'You may have added this already.'}
-            </p>
-          )}
-
+          {hint && <p className="type-caption text-[var(--text-secondary)] mt-1">{hint}</p>}
         </div>
       </div>
 
@@ -278,92 +272,78 @@ export const SmsItemCard: React.FC<SmsItemCardProps> = React.memo(({
         </div>
       )}
 
-      {/* Money received: record it against a loan, never as an expense */}
-      {!isDebit && isPickingLoan && (
-        <div className="mt-1 mb-2 rounded-[20px] bg-[var(--bg-glass-elevated)] p-1.5" role="list" aria-label="Who paid you back?">
-          {loansForCredit.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              role="listitem"
-              disabled={recordingLoanId !== null}
-              onClick={() => handleRecordRepayment(l.id)}
-              className="w-full min-h-[44px] px-3 flex items-center justify-between gap-3 rounded-[14px] text-left active:bg-[var(--bg-glass)] disabled:opacity-60"
-            >
-              <span className="type-footnote font-semibold text-[var(--text-primary)] truncate">
-                {l.borrower_name || 'Someone'}
-              </span>
-              <span className="type-caption text-[var(--text-secondary)] font-tabular shrink-0">
-                {recordingLoanId === l.id ? 'Saving…' : `owes ${moneyText(l.remaining_amount ?? l.amount)}`}
-              </span>
-            </button>
-          ))}
-        </div>
+      {!isEditing && picking === 'loan' && (
+        <SmsLoanList loans={loans} onPick={(id) => onRecordRepayment(item, id)} />
+      )}
+      {!isEditing && picking === 'person' && (
+        <SmsPersonForm
+          item={item}
+          borrowers={borrowers}
+          onSave={(input) => onSaveAsLoan(item, input)}
+          onCancel={() => setPicking(null)}
+        />
       )}
 
-      {!isDebit && !isEditing && (
-        <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleReject}
-            isLoading={isRejecting}
-            leftIcon={<X size={16} weight="bold" />}
-            className="min-h-[44px] min-w-[44px] type-footnote text-[var(--text-secondary)] hover:text-[var(--semantic-expense)] px-3 rounded-[16px]"
-          >
-            Dismiss
-          </Button>
-          {loansForCredit.length > 0 && onRecordRepayment ? (
+      {!isEditing && picking !== 'person' && (
+        <div className="pt-1 space-y-2">
+          <div className="flex flex-wrap gap-2">
             <Button
-              variant={isPickingLoan ? 'outline' : 'primary'}
+              variant={person?.reason === 'known_person' ? 'primary' : 'outline'}
               size="sm"
-              onClick={() => setIsPickingLoan((v) => !v)}
-              leftIcon={isPickingLoan ? undefined : <Check size={16} weight="bold" />}
-              className="min-h-[44px] type-footnote px-4 rounded-[16px]"
+              onClick={() => setPicking('person')}
+              className="flex-1 min-h-[44px] type-footnote px-3 rounded-[16px] whitespace-nowrap"
             >
-              {isPickingLoan ? 'Cancel' : 'Paid back by…'}
+              {isDebit ? 'I lent this' : 'I borrowed this'}
             </Button>
-          ) : (
-            <span className="type-caption text-[var(--text-secondary)] text-right">Money received</span>
-          )}
-        </div>
-      )}
+            {loans.length > 0 && (
+              <Button
+                variant={isDebit || picking === 'loan' ? 'outline' : 'primary'}
+                size="sm"
+                onClick={() => setPicking((v) => (v === 'loan' ? null : 'loan'))}
+                className="flex-1 min-h-[44px] type-footnote px-3 rounded-[16px] whitespace-nowrap"
+              >
+                {picking === 'loan' ? 'Cancel' : isDebit ? 'I paid back…' : 'Paid back by…'}
+              </Button>
+            )}
+          </div>
 
-      {/* Action Footer Buttons (min-h-[44px] touch target compliant) */}
-      {isDebit && !isEditing && (
-        <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleReject}
-            isLoading={isRejecting}
-            leftIcon={<X size={16} weight="bold" />}
-            className="min-h-[44px] min-w-[44px] type-footnote text-[var(--text-secondary)] hover:text-[var(--semantic-expense)] px-3 rounded-[16px]"
-          >
-            Dismiss
-          </Button>
-
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2">
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={() => setIsEditing(true)}
-              leftIcon={<PencilSimple size={14} weight="regular" />}
-              className="min-h-[44px] type-footnote px-3 rounded-[16px]"
+              onClick={handleReject}
+              isLoading={isRejecting}
+              leftIcon={<X size={16} weight="bold" />}
+              className="min-h-[44px] min-w-[44px] type-footnote text-[var(--text-secondary)] hover:text-[var(--semantic-expense)] px-3 rounded-[16px]"
             >
-              Edit
+              Dismiss
             </Button>
 
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={foreign ? () => setIsEditing(true) : handleQuickApprove}
-              isLoading={isApproving}
-              leftIcon={<Check size={16} weight="bold" />}
-              className="min-h-[44px] type-footnote px-4 rounded-[16px]"
-            >
-              Approve
-            </Button>
+            {isDebit ? (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsEditing(true)}
+                  aria-label={`Edit ${payee || 'payment'}`}
+                  className="min-h-[44px] type-footnote px-3 rounded-[16px]"
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant={person?.reason === 'known_person' ? 'outline' : 'primary'}
+                  size="sm"
+                  onClick={foreign ? () => setIsEditing(true) : handleQuickApprove}
+                  isLoading={isApproving}
+                  leftIcon={<Check size={16} weight="bold" />}
+                  className="min-h-[44px] type-footnote px-4 rounded-[16px]"
+                >
+                  Expense
+                </Button>
+              </div>
+            ) : (
+              <span className="type-caption text-[var(--text-secondary)] text-right">Money received</span>
+            )}
           </div>
         </div>
       )}

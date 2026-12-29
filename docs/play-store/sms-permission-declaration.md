@@ -30,11 +30,11 @@ The change Google announced for 27 January 2027 is about `READ_CALL_LOG`. It doe
 ```
 Sovane is a personal expense tracker. Its core feature is building the user's spending record from the payment alerts that banks and UPI apps send by SMS.
 
-RECEIVE_SMS: when an SMS arrives, including while the app is closed, Sovane checks it on the phone. If it is a bank or UPI payment alert, the app takes out the amount, merchant, date, last digits of the account and reference number, and lists it for the user to approve as an expense.
+RECEIVE_SMS: when an SMS arrives, including while the app is closed, Sovane checks it on the phone. If it is a bank or UPI payment alert, the app takes out the amount, merchant, date, last digits of the account and reference number, and lists it for the user to save as an expense, a loan or a repayment.
 
 READ_SMS: when the user turns the feature on, or taps Rescan, Sovane checks messages received in the last 30 days, so the record does not start empty and alerts missed by the phone are found.
 
-Messages from personal phone numbers, OTPs and promotional messages are ignored. The message text is not stored. The app does not have the INTERNET permission and does not send SMS data anywhere. Automatic adding is off by default.
+Messages from personal phone numbers, OTPs and promotional messages are ignored. The message text is not stored. The app does not have the INTERNET permission and does not send SMS data anywhere. Automatic adding is off by default. When it is on, it adds payments to shops and repayments from people the user has lent to. Other payments wait for the user.
 
 Before the Android permission prompt, the app shows its own screen saying what is read, that new messages are checked even when the app is closed, and that nothing is uploaded. The user must tap Continue. The rest of the app works without the permission.
 ```
@@ -69,11 +69,11 @@ Use a real phone and the release build. Clear the app's data first. Hide other n
 | 0:14 | Tap the button that turns on SMS. Hold on Sovane's own explanation for 6 seconds so it can be read | Shown before the Android prompt |
 | 0:24 | Tap Continue, then **Allow** on the Android prompt | The user agrees |
 | 0:30 | The list fills with payment alerts. Point out amount, merchant and account digits | Read on the phone |
-| 0:38 | Approve one. Open Expenses and show it there | It becomes an expense |
+| 0:38 | Tap **Expense** on one. Open Expenses and show it there | It becomes an expense |
 | 0:46 | Close the app from Recents. Make a small UPI payment and show the bank SMS arriving. Open Sovane: the payment is listed | Checked while the app is closed |
 | 1:02 | Android Settings → Apps → Sovane → Permissions → SMS → Don't allow | Now without permission |
 | 1:10 | Back in Bank SMS, start again, and tap **Not now**. The app carries on | Refusing is fine |
-| 1:16 | Use **Paste a bank message** with a sample from [the reviewer notes](app-access/reviewer-instructions.md). Approve it | Works without permission |
+| 1:16 | Use **Paste a bank message** with a sample from [the reviewer notes](app-access/reviewer-instructions.md). Tap **Expense** | Works without permission |
 | 1:26 | Settings → Privacy policy | Policy inside the app |
 
 If the closed-app step is slow, cut the wait but keep both sides of it. Do not stage a result the app did not produce.

@@ -1,28 +1,9 @@
-/**
- * SpendSense v2 - Bank SMS BottomSheet
- * Review pending transactions, bulk approve, configure auto-add mode,
- * rescan inbox, and approve intelligent repayment matches.
- * Liquid Glass styling with tokens and Phosphor icons.
- */
+/** SpendSense v2 - Bank SMS sheet, opened from Settings and the Home suggestion. */
 
-import React, { useRef, useState } from 'react';
-import {
-  ArrowClockwise,
-  Tray,
-  Lightning,
-  Checks,
-} from '@/ui/icons';
+import React from 'react';
 import { BottomSheet } from '../../../ui/BottomSheet';
-import { Button } from '../../../ui/button';
-import { Switch } from '../../../ui/Switch';
-import { toast } from '../../../ui/useToast';
-import { PermissionRationaleModal } from '../../../core/permissions/PermissionRationaleModal';
 import { useSmsInbox } from '../useSmsInbox';
-import { RepaymentSuggestionCard } from './RepaymentSuggestionCard';
-import { SmsItemCard } from './SmsItemCard';
-import { PasteMessageBox } from './PasteMessageBox';
-import { foreignCurrencyOf } from '../foreignCurrency';
-import { logError } from '@/core/logging';
+import { SmsReviewPanel } from './SmsReviewPanel';
 
 export interface SmsInboxSheetProps {
   isOpen: boolean;
@@ -30,253 +11,29 @@ export interface SmsInboxSheetProps {
 }
 
 export const SmsInboxSheet: React.FC<SmsInboxSheetProps> = ({ isOpen, onClose }) => {
-  const {
-    items,
-    repaymentSuggestions,
-    openLoans,
-    accounts,
-    categories,
-    autoAddEnabled,
-    scanning,
-    permissionStatus,
-    showPermissionModal,
-    setShowPermissionModal,
-    smsAccessBlocked,
-    requestSmsAccessAndScan,
-    approveItem,
-    rejectItem,
-    bulkApprove,
-    recordRepayment,
-    rescanInbox,
-    toggleAutoAdd,
-    addPastedMessage,
-    possibleDuplicateIds,
-  } = useSmsInbox();
-
-  const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
-  const [isBulkApproving, setIsBulkApproving] = useState(false);
-
-  // Auto-add was tapped before SMS access was allowed
-  const wantsAutoAdd = useRef(false);
-
-  const smsOff = permissionStatus !== 'granted';
-  // Foreign-currency payments and possible duplicates are left for a tap each.
-  const pendingDebits = items.filter(
-    (i) => i.direction === 'debit' && !foreignCurrencyOf(i) && !possibleDuplicateIds.has(i.id)
-  );
-  const activeSuggestions = repaymentSuggestions.filter(
-    (s) => !dismissedSuggestions.has(s.smsItem.id)
-  );
-  // A message shown as a repayment match isn't listed a second time below.
-  const suggestedIds = new Set(activeSuggestions.map((s) => s.smsItem.id));
-  const listItems = items.filter((i) => !suggestedIds.has(i.id));
-
-  const handleDismissSuggestion = (smsId: string) => {
-    setDismissedSuggestions((prev) => new Set(prev).add(smsId));
-  };
-
-  const handleBulkApprove = async () => {
-    try {
-      setIsBulkApproving(true);
-      await bulkApprove();
-    } catch (err) {
-      void logError('PLUGIN_SMS', err, { where: 'SmsInboxSheet.handleBulkApprove' });
-    } finally {
-      setIsBulkApproving(false);
-    }
-  };
-
-  const handleRescanClick = async () => {
-    if (permissionStatus !== 'granted') {
-      setShowPermissionModal(true);
-      return;
-    }
-    await rescanInbox();
-  };
-
-  const handlePermissionConfirm = async () => {
-    setShowPermissionModal(false);
-    const granted = await requestSmsAccessAndScan();
-    if (!granted) {
-      wantsAutoAdd.current = false;
-      toast.show('SMS access is off. You can still add expenses yourself.', { variant: 'info' });
-      return;
-    }
-    if (wantsAutoAdd.current) {
-      wantsAutoAdd.current = false;
-      await toggleAutoAdd(true);
-    }
-  };
+  const inbox = useSmsInbox();
+  const count = inbox.items.length;
 
   return (
-    <>
-      <BottomSheet
-        isOpen={isOpen}
-        onClose={onClose}
-        title={
-          <div className="flex items-center gap-2">
-            <span className="type-headline font-bold text-[var(--text-primary)]">SMS inbox</span>
-            {items.length > 0 && (
-              <span className="px-2 py-0.5 type-caption font-semibold rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] font-tabular">
-                {items.length}
-              </span>
-            )}
-          </div>
-        }
-        description="From your bank and UPI SMS"
-        maxHeight="92vh"
-      >
-        <div className="space-y-4 pb-4">
-          {/* Controls: auto-add switch and rescan */}
-          <div className="px-4 py-2 rounded-[24px] glass-flat flex items-center justify-between gap-3 min-h-[60px]">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                  autoAddEnabled
-                    ? 'bg-[var(--accent-subtle)] text-[var(--accent)]'
-                    : 'bg-[var(--bg-glass-elevated)] text-[var(--text-secondary)]'
-                }`}
-              >
-                <Lightning size={18} weight={autoAddEnabled ? 'fill' : 'regular'} />
-              </div>
-              <div className="min-w-0">
-                <div className="type-subhead font-semibold text-[var(--text-primary)] truncate">Auto-add</div>
-                <p className="type-caption text-[var(--text-secondary)]">
-                  {autoAddEnabled ? 'Clear bank payments are added. Check them now and then.' : 'Off. You approve each one.'}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <Switch
-                checked={autoAddEnabled}
-                ariaLabel="Auto-add"
-                onChange={(next) => {
-                  if (next && permissionStatus !== 'granted') {
-                    wantsAutoAdd.current = true;
-                    setShowPermissionModal(true);
-                    return;
-                  }
-                  toggleAutoAdd(next);
-                }}
-              />
-
-              <button
-                type="button"
-                onClick={handleRescanClick}
-                disabled={scanning}
-                aria-label="Rescan"
-                className="w-11 h-11 rounded-full glass-flat flex items-center justify-center text-[var(--text-primary)] active:scale-95 transition-transform"
-              >
-                <ArrowClockwise size={18} weight="bold" className={scanning ? 'animate-spin' : ''} />
-              </button>
-            </div>
-          </div>
-
-          {/* Repayment Suggestions (Pinned at top) */}
-          {activeSuggestions.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between type-caption font-medium text-[var(--text-secondary)] px-1">
-                <span className="flex items-center gap-1 font-semibold">
-                  Repayment matches
-                </span>
-              </div>
-
-              {activeSuggestions.map((suggestion) => (
-                <RepaymentSuggestionCard
-                  key={suggestion.smsItem.id}
-                  suggestion={suggestion}
-                  onRecordPayment={recordRepayment}
-                  onDismiss={() => handleDismissSuggestion(suggestion.smsItem.id)}
-                />
-              ))}
-            </div>
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title={
+        <div className="flex items-center gap-2">
+          <span className="type-headline font-bold text-[var(--text-primary)]">SMS inbox</span>
+          {count > 0 && (
+            <span className="px-2 py-0.5 type-caption font-semibold rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] font-tabular">
+              {count}
+            </span>
           )}
-
-          {/* Bulk Approve Header when multiple debits exist */}
-          {pendingDebits.length > 1 && (
-            <div className="flex items-center justify-between px-1 pt-1">
-              <span className="type-footnote font-medium text-[var(--text-secondary)]">
-                {pendingDebits.length} to review
-              </span>
-
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleBulkApprove}
-                isLoading={isBulkApproving}
-                leftIcon={<Checks size={20} weight="regular" />}
-                className="type-footnote min-h-[44px] px-3.5 rounded-[16px]"
-              >
-                Approve all ({pendingDebits.length})
-              </Button>
-            </div>
-          )}
-
-          {/* Detected Transaction List */}
-          {listItems.length > 0 ? (
-            <div className="space-y-3">
-              {listItems.map((item) => (
-                <SmsItemCard
-                  key={item.id}
-                  item={item}
-                  accounts={accounts}
-                  categories={categories}
-                  onApprove={approveItem}
-                  onReject={rejectItem}
-                  openLoans={openLoans}
-                  mayBeDuplicate={possibleDuplicateIds.has(item.id)}
-                  onRecordRepayment={recordRepayment}
-                />
-              ))}
-            </div>
-          ) : activeSuggestions.length > 0 ? null : (
-            /* Empty State */
-            <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-4 rounded-[24px] glass-flat">
-              <div className="w-14 h-14 rounded-full bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">
-                <Tray size={24} weight="regular" />
-              </div>
-
-              <div className="max-w-xs space-y-1">
-                <h3 className="type-headline font-semibold text-[var(--text-primary)]">
-                  {smsOff ? 'SMS import is off' : 'All caught up'}
-                </h3>
-                <p className="type-caption text-[var(--text-secondary)] leading-relaxed">
-                  {smsOff
-                    ? 'Turn it on to find payments in your bank and UPI messages.'
-                    : 'No bank or UPI messages to review.'}
-                </p>
-              </div>
-
-              <div className="pt-2 flex flex-col sm:flex-row gap-2.5 w-full max-w-xs">
-                <Button
-                  variant="primary"
-                  onClick={handleRescanClick}
-                  isLoading={scanning}
-                  leftIcon={smsOff ? undefined : <ArrowClockwise size={20} weight="regular" />}
-                  className="w-full min-h-[44px] rounded-[16px]"
-                >
-                  {smsOff ? 'Turn on SMS import' : 'Check again'}
-                </Button>
-              </div>
-            </div>
-          )}
-
-          <PasteMessageBox onCheck={addPastedMessage} />
         </div>
-      </BottomSheet>
-
-      {/* Permission Rationale Modal */}
-      <PermissionRationaleModal
-        isOpen={showPermissionModal}
-        permission="sms"
-        isPermanentlyDenied={smsAccessBlocked}
-        onConfirm={handlePermissionConfirm}
-        onCancel={() => {
-          wantsAutoAdd.current = false;
-          setShowPermissionModal(false);
-        }}
-      />
-    </>
+      }
+      description="From your bank and UPI SMS"
+      maxHeight="92vh"
+    >
+      <div className="pb-4">
+        <SmsReviewPanel inbox={inbox} />
+      </div>
+    </BottomSheet>
   );
 };

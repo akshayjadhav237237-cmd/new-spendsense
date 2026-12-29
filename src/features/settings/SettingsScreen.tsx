@@ -563,7 +563,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               title="Bank SMS"
               subtitle={
                 getSetting('sms_auto_add') === '1'
-                  ? 'Auto-add is on: bank payments are added for you'
+                  ? 'Auto-add is on: payments to shops are added for you'
                   : 'Turn bank messages into expenses. You check each one first.'
               }
               onClick={() => {

@@ -156,7 +156,7 @@ export interface SmsSyncDependencies {
   };
   runInTransaction<T>(fn: (txDb: SQLiteDBConnection) => Promise<T>): Promise<T>;
   emitDataChange(
-    event: 'expenses:changed' | 'accounts:changed' | 'lendings:changed' | 'payments:changed',
+    event: 'expenses:changed' | 'accounts:changed' | 'lendings:changed' | 'payments:changed' | 'sms:changed',
     payload?: unknown
   ): void;
 }
@@ -460,7 +460,11 @@ class OpenLoans {
   }
 }
 
-function emitAutoAddChanges(deps: SmsSyncDependencies, autoAdded: number, autoRepaid: number): void {
+function emitImportChanges(
+  deps: SmsSyncDependencies,
+  { inserted, autoAdded, autoRepaid }: { inserted: number; autoAdded: number; autoRepaid: number }
+): void {
+  if (inserted > 0) deps.emitDataChange('sms:changed');
   if (autoAdded > 0) {
     deps.emitDataChange('expenses:changed');
     deps.emitDataChange('accounts:changed');
@@ -679,7 +683,7 @@ class SmsImporter {
       return;
     }
 
-    // Never auto-add a debit that looks like money going to a person (could be a loan).
+    // Money to a person may be a loan, so only clear shop payments are added on their own.
     const maybePerson =
       item.direction === 'debit' &&
       looksLikePersonTransfer(item.merchant, await this.getKnownPeople()).isPerson;
@@ -782,7 +786,7 @@ export async function importPastedSms(
   const hash = hashSms(PASTED_SENDER, body, 0);
   const parsed: ParsedSmsResult = { ...read, id: hash, hash, legacyHash: undefined };
 
-  return deps.runInTransaction(async (txDb): Promise<PasteResult> => {
+  const result = await deps.runInTransaction(async (txDb): Promise<PasteResult> => {
     const existing = await deps.smsInboxRepo.findDuplicate(duplicateCandidate(parsed), txDb);
     if (existing) {
       if (existing.status !== 'rejected') {
@@ -799,6 +803,8 @@ export async function importPastedSms(
     await deps.smsInboxRepo.insert(item, 'pending', txDb);
     return { status: 'added' };
   });
+  if (result.status === 'added') deps.emitDataChange('sms:changed');
+  return result;
 }
 
 /** Imports messages handed over directly (tests and the browser preview's samples). */
@@ -813,7 +819,7 @@ export async function importRawMessages(
     for (const item of valid) await imp.add(item);
     return imp;
   });
-  emitAutoAddChanges(deps, importer.autoAdded, importer.autoRepaid);
+  emitImportChanges(deps, importer);
   return importer;
 }
 
@@ -868,7 +874,7 @@ export async function drainPendingSmsQueue(
     await deps.bridge.ackPendingQueue(processedQueueIds, processedHashes);
   }
 
-  emitAutoAddChanges(deps, autoAdded, autoRepaid);
+  emitImportChanges(deps, { inserted, autoAdded, autoRepaid });
 
   return {
     drained: rawQueue.length,
@@ -946,7 +952,7 @@ export async function scanNativeSmsInbox(
     return importer;
   });
 
-  emitAutoAddChanges(deps, autoAdded, autoRepaid);
+  emitImportChanges(deps, { inserted, autoAdded, autoRepaid });
 
   return {
     scanned,

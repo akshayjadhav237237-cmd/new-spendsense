@@ -6,12 +6,9 @@
 // Public Components
 export { SmsInboxSheet } from './components/SmsInboxSheet';
 export type { SmsInboxSheetProps } from './components/SmsInboxSheet';
-export { SmsActivityView } from './components/SmsActivityView';
-export type { SmsActivityViewProps } from './components/SmsActivityView';
 export { RepaymentSuggestionCard } from './components/RepaymentSuggestionCard';
 export { SmsItemCard } from './components/SmsItemCard';
 export {
-  ignoreSmsEntry,
   moveSmsEntryToExpense,
   moveSmsEntryToLending,
   moveSmsEntryToRepayment,
