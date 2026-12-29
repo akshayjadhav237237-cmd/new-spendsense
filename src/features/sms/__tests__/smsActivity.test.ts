@@ -206,7 +206,7 @@ async function run() {
   ];
   for (const payee of asks) check(looksLikePersonTransfer(payee, people).isPerson, `Asks about ${payee || 'a missing payee'}`);
   const shops = [
-    'SWIGGY', 'ZOMATO LTD', 'UBER INDIA', 'AMAZON PAY', 'RELIANCE DIGITAL', 'SHARMA KIRANA STORE', 'BLUE TOKAI', 'APOLLO PHARMACY',
+    'SWIGGY', 'ZOMATO LTD', 'UBER INDIA', 'AMAZON PAY', 'RELIANCE DIGITAL', 'SHARMA KIRANA STORE', 'BLUE TOKAI', 'APOLLO PHARMACY', 'Corner Grocers', 'GUPTA AND SONS',
     'paytmqr281005@paytm', 'q123456789@ybl', 'swiggystores@icici', 'bharatpe.90012@fbpe', 'airtel.payments@icici',
   ];
   for (const payee of shops) check(!looksLikePersonTransfer(payee, people).isPerson, `Adds ${payee} on its own`);

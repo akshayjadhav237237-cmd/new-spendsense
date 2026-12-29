@@ -2,6 +2,8 @@
 
 Written 28 December 2026. Read sections 1 and 2 before touching any code.
 
+> **Update, 29 December 2026.** Sections 3 and 6 are done, except item 18 (the phone test). The current state is in [docs/LAUNCH_REPORT.md](docs/LAUNCH_REPORT.md). Sections 2 to 6 below are kept as history. Sections 7 and 8 still apply.
+
 ## 1. Where things stand
 
 - Offline Android app for expenses and money lent to friends. React 18, TypeScript, Vite, Tailwind 3.4, Capacitor 7, SQLite.

@@ -192,7 +192,7 @@ export async function seedShowcaseData(page: Page) {
     }
 
     await db.run("INSERT INTO chat (id, role, content, metadata, created_at) VALUES ('c1', 'user', 'How much did I spend this month?', NULL, ?);", [now - 600000]);
-    await db.run("INSERT INTO chat (id, role, content, metadata, created_at) VALUES ('c2', 'assistant', 'So far this month you''ve spent **₹15,928** across 12 expenses.\n\nWhere it went:\n• Food: ₹4,660 (29%)\n• Shopping: ₹4,298 (27%)\n• Gym: ₹2,100 (13%)', NULL, ?);", [now - 500000]);
+    await db.run("INSERT INTO chat (id, role, content, metadata, created_at) VALUES ('c2', 'assistant', 'So far this month you''ve spent **₹14,338** across 12 expenses.\n\nWhere it went:\n• Shopping: ₹4,298 (30%)\n• Food: ₹3,070 (21%)\n• Gym: ₹2,100 (15%)', NULL, ?);", [now - 500000]);
 
     const todayStr = new Date(now).toISOString().slice(0, 10);
     await db.run(

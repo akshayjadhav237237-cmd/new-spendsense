@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { hapticImpact } from '@/core/haptics';
 import type { ExpenseWithDetails } from '@/db';
 import { SegmentedControl } from '@/ui/SegmentedControl';
-import { ExpensesList } from './ExpensesList';
+import { EXPENSES_HEADER_CLASS, ExpensesList } from './ExpensesList';
 import { useErrorInjection } from '@/core/test/errorInjection';
 import { subscribeDataChange } from '@/core/data/dataEvents';
 import { logError } from '@/core/logging';
@@ -120,49 +120,50 @@ export const ExpensesScreen: React.FC = () => {
     setViewingReceiptExpense(null);
   }, []);
 
+  const viewSwitch = (
+    <SegmentedControl<ExpensesSubView>
+      ariaLabel="Expenses view"
+      value={subView}
+      onChange={(next) => {
+        setSubView(next);
+        if (next === 'expenses') {
+          setSmsFocusSection(undefined);
+          setSmsHighlightIds([]);
+        }
+      }}
+      options={[
+        { value: 'expenses', label: 'Expenses' },
+        {
+          value: 'sms',
+          label: 'SMS',
+          ariaLabel: pendingSmsCount > 0 ? `SMS, ${pendingSmsCount} to review` : 'SMS',
+          badge:
+            pendingSmsCount > 0 ? (
+              <span className="inline-flex min-w-[20px] items-center justify-center rounded-full border border-current px-1.5 type-caption font-semibold font-tabular">
+                {pendingSmsCount}
+              </span>
+            ) : undefined,
+        },
+      ]}
+    />
+  );
+
   return (
     <div className="relative flex min-h-full flex-col text-[var(--text-primary)]">
       <h1 className="sr-only">Daily spending</h1>
 
-      <div className="px-4 pt-3 pb-1">
-        <SegmentedControl<ExpensesSubView>
-          ariaLabel="Expenses view"
-          value={subView}
-          onChange={(next) => {
-            setSubView(next);
-            if (next === 'expenses') {
-              setSmsFocusSection(undefined);
-              setSmsHighlightIds([]);
-            }
-          }}
-          options={[
-            { value: 'expenses', label: 'Expenses' },
-            {
-              value: 'sms',
-              label: 'SMS',
-              ariaLabel: pendingSmsCount > 0 ? `SMS, ${pendingSmsCount} to review` : 'SMS',
-              badge:
-                pendingSmsCount > 0 ? (
-                  <span className="inline-flex min-w-[20px] items-center justify-center rounded-full border border-current px-1.5 type-caption font-semibold font-tabular">
-                    {pendingSmsCount}
-                  </span>
-                ) : undefined,
-            },
-          ]}
-        />
-      </div>
-
       {/* Expenses List or SMS Activity View */}
       <main className="flex-1">
         {subView === 'sms' ? (
-          <Suspense fallback={null}>
-            <LazySmsActivityView
-              focusSection={smsFocusSection}
-              highlightIds={smsHighlightIds}
-            />
-          </Suspense>
+          <>
+            <div className={EXPENSES_HEADER_CLASS}>{viewSwitch}</div>
+            <Suspense fallback={null}>
+              <LazySmsActivityView focusSection={smsFocusSection} highlightIds={smsHighlightIds} />
+            </Suspense>
+          </>
         ) : (
           <ExpensesList
+            viewSwitch={viewSwitch}
             onAddExpense={handleOpenAdd}
             onEditExpense={handleEditExpense}
             onViewReceipt={handleViewReceipt}

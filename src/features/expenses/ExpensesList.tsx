@@ -29,7 +29,13 @@ const LazySplitBillSheet = lazy(() =>
   import('@/features/split/SplitBillSheet').then((m) => ({ default: m.SplitBillSheet }))
 );
 
+/** Sticky top bar of the Expenses tab. Leaves room for the status bar. */
+export const EXPENSES_HEADER_CLASS =
+  'glass-strong sticky top-0 z-20 -mt-px space-y-2 overflow-hidden rounded-b-[28px] border-t-0 px-4 pb-2 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]';
+
 export interface ExpensesListProps {
+  /** The Expenses / SMS switch, shown at the top of the header. */
+  viewSwitch?: React.ReactNode;
   onAddExpense: () => void;
   onEditExpense: (expense: ExpenseWithDetails) => void;
   onViewReceipt: (expense: ExpenseWithDetails) => void;
@@ -37,6 +43,7 @@ export interface ExpensesListProps {
 }
 
 export const ExpensesList: React.FC<ExpensesListProps> = ({
+  viewSwitch,
   onAddExpense,
   onEditExpense,
   onViewReceipt,
@@ -346,7 +353,8 @@ export const ExpensesList: React.FC<ExpensesListProps> = ({
   return (
     <div className="flex flex-col min-h-full">
       {/* Sticky glass header: month, actions, search, category filters */}
-      <div className="glass-strong sticky top-0 z-20 -mt-px space-y-2 overflow-hidden rounded-b-[28px] border-t-0 px-4 pb-2 pt-[calc(var(--ss-inset-top,env(safe-area-inset-top,0px))+0.5rem)]">
+      <div className={EXPENSES_HEADER_CLASS}>
+        {viewSwitch}
         <div className="flex items-center justify-between gap-1">
           <div className="flex min-w-0 items-center">
             <IconButton

@@ -437,6 +437,20 @@ check('Money received is never offered as an expense, and shops can be added tog
   await phone.close();
 });
 
+check('The Expenses / SMS switch stays below the status bar', async (qa) => {
+  const phone = await qa.openPhone();
+  await phone.page.evaluate(() => document.documentElement.style.setProperty('--ss-inset-top', '40px'));
+  await phone.tab('expenses');
+  const bar = phone.page.locator('[role="tablist"][aria-label="Expenses view"]');
+  for (const view of ['Expenses', 'SMS']) {
+    await bar.locator(`[role="tab"]:has-text("${view}")`).click();
+    await sleep(300);
+    const box = (await bar.boundingBox())!;
+    assert.ok(box.y >= 40 && box.y < 60, `${view}: switch at ${box.y}px`);
+  }
+  await phone.close();
+});
+
 async function main() {
   const only = process.argv[2];
   const qa = await QaBrowser.start(4186);

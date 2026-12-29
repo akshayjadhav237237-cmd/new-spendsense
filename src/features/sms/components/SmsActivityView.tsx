@@ -157,7 +157,7 @@ export const SmsActivityView: React.FC<SmsActivityViewProps> = ({ focusSection, 
   }, [focusSection, highlightIds, highlighted, loading]);
 
   return (
-    <div className="space-y-6 px-4 pb-8 pt-2">
+    <div className="space-y-6 px-4 pb-8 pt-4">
       <section aria-labelledby="sms-review-title" className="space-y-3">
         <h2 id="sms-review-title" className="type-headline font-bold text-[var(--text-primary)] px-1">
           To review
@@ -165,7 +165,7 @@ export const SmsActivityView: React.FC<SmsActivityViewProps> = ({ focusSection, 
         <SmsReviewPanel inbox={inbox} />
       </section>
 
-      <section ref={addedRef} aria-labelledby="sms-added-title" className="space-y-3 scroll-mt-4">
+      <section ref={addedRef} aria-labelledby="sms-added-title" className="space-y-3 scroll-mt-28">
         <h2 id="sms-added-title" className="type-headline font-bold text-[var(--text-primary)] px-1">
           Added from SMS
         </h2>
