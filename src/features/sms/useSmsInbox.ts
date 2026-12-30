@@ -35,6 +35,8 @@ import {
   syncNativeSms,
   syncNativeSmsAfterResume,
   SMS_AUTO_ADD_SINCE_SETTING_KEY,
+  SMS_ENABLED_AT_SETTING_KEY,
+  SMS_LAST_SCAN_SETTING_KEY,
   type PasteResult,
   type SmsSyncDependencies,
 } from './smsQueueSync';
@@ -91,6 +93,7 @@ export interface UseSmsInboxResult {
   approveItem: (item: SmsInboxItem, overrides?: ApproveItemOverrides) => Promise<void>;
   rejectItem: (id: string) => Promise<void>;
   bulkApprove: (itemsToApprove?: SmsInboxItem[]) => Promise<number>;
+  bulkReject: (ids?: string[]) => Promise<number>;
   recordRepayment: (smsItem: SmsInboxItem, lendingId: string) => Promise<void>;
   /** Saves a message as a loan, replacing whatever it had added before. */
   saveAsLoan: (item: SmsInboxItem, input: MoveToLendingInput) => Promise<void>;
@@ -365,6 +368,23 @@ export function useSmsInbox(): UseSmsInboxResult {
   );
 
   /**
+   * Dismisses all pending items (or the provided IDs) from the review queue atomically.
+   */
+  const bulkReject = useCallback(
+    async (ids?: string[]): Promise<number> => {
+      const targetIds = ids ?? items.map((i) => i.id);
+      if (targetIds.length === 0) return 0;
+      const count = await runInTransaction((txDb) => smsInboxRepo.rejectPending(targetIds, txDb));
+      if (count > 0) {
+        emitDataChange('sms:changed');
+      }
+      await refresh();
+      return count;
+    },
+    [items, refresh]
+  );
+
+  /**
    * Bulk approves pending debits in a single transaction. Leaves out the ones that need a
    * decision: foreign currency, payments that may already be in the app, and money that
    * may have gone to a person.
@@ -498,10 +518,21 @@ export function useSmsInbox(): UseSmsInboxResult {
         const wasEnabled = prev === '1' || prev === 'true';
         await settingsRepo.set('sms_auto_add', enabled ? '1' : '0', txDb);
         if (enabled) {
-          const since = Number(await settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb));
-          // Only messages that arrive from now on; earlier ones still go to the review list.
+          const [sinceRaw, enabledAtRaw, lastScanRaw] = await Promise.all([
+            settingsRepo.get(SMS_AUTO_ADD_SINCE_SETTING_KEY, txDb),
+            settingsRepo.get(SMS_ENABLED_AT_SETTING_KEY, txDb),
+            settingsRepo.get(SMS_LAST_SCAN_SETTING_KEY, txDb),
+          ]);
+          const since = Number(sinceRaw);
+          // Only messages that arrive from now on; earlier ones are never backfilled or auto-added.
           if (!wasEnabled || !(since > 0)) {
             await settingsRepo.set(SMS_AUTO_ADD_SINCE_SETTING_KEY, now, txDb);
+          }
+          if (!(Number(enabledAtRaw) > 0) && !(Number(lastScanRaw) > 0)) {
+            await settingsRepo.set(SMS_ENABLED_AT_SETTING_KEY, now, txDb);
+          }
+          if (!(Number(lastScanRaw) > 0)) {
+            await settingsRepo.set(SMS_LAST_SCAN_SETTING_KEY, now, txDb);
           }
         }
       });
@@ -529,9 +560,23 @@ export function useSmsInbox(): UseSmsInboxResult {
     }
     setSmsAccessBlocked(false);
     setPermissionStatus('granted');
+    const [lastScanRaw, enabledAtRaw] = await Promise.all([
+      settingsRepo.get(SMS_LAST_SCAN_SETTING_KEY),
+      settingsRepo.get(SMS_ENABLED_AT_SETTING_KEY),
+    ]);
+    const isFirstEnable = !(Number(lastScanRaw) > 0) && !(Number(enabledAtRaw) > 0);
+    if (isFirstEnable) {
+      const now = String(Date.now());
+      await runInTransaction(async (txDb) => {
+        await settingsRepo.set(SMS_ENABLED_AT_SETTING_KEY, now, txDb);
+        await settingsRepo.set(SMS_LAST_SCAN_SETTING_KEY, now, txDb);
+      });
+      await refresh();
+      return true;
+    }
     await rescanInbox();
     return true;
-  }, [rescanInbox]);
+  }, [refresh, rescanInbox]);
 
   return {
     items,
@@ -554,6 +599,7 @@ export function useSmsInbox(): UseSmsInboxResult {
     approveItem,
     rejectItem,
     bulkApprove,
+    bulkReject,
     recordRepayment,
     saveAsLoan,
     undoItem,

@@ -6,6 +6,7 @@
 import React, { useRef, useState } from 'react';
 import { ArrowClockwise, Tray, Lightning, Checks } from '@/ui/icons';
 import { Button } from '../../../ui/button';
+import { ConfirmDialog } from '../../../ui/ConfirmDialog';
 import { Switch } from '../../../ui/Switch';
 import { toast } from '../../../ui/useToast';
 import { PermissionRationaleModal } from '../../../core/permissions/PermissionRationaleModal';
@@ -36,6 +37,7 @@ export const SmsReviewPanel: React.FC<{ inbox: UseSmsInboxResult }> = ({ inbox }
     approveItem,
     rejectItem,
     bulkApprove,
+    bulkReject,
     recordRepayment,
     saveAsLoan,
     rescanInbox,
@@ -46,6 +48,8 @@ export const SmsReviewPanel: React.FC<{ inbox: UseSmsInboxResult }> = ({ inbox }
 
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
   const [isBulkApproving, setIsBulkApproving] = useState(false);
+  const [isDismissAllOpen, setIsDismissAllOpen] = useState(false);
+  const [isDismissingAll, setIsDismissingAll] = useState(false);
 
   // Auto-add was tapped before SMS access was allowed
   const wantsAutoAdd = useRef(false);
@@ -78,6 +82,23 @@ export const SmsReviewPanel: React.FC<{ inbox: UseSmsInboxResult }> = ({ inbox }
       void logError('PLUGIN_SMS', err, { where: 'SmsReviewPanel.handleBulkApprove' });
     } finally {
       setIsBulkApproving(false);
+    }
+  };
+
+  const handleConfirmDismissAll = async () => {
+    try {
+      setIsDismissingAll(true);
+      const count = await bulkReject(items.map((i) => i.id));
+      setDismissedSuggestions(new Set());
+      setIsDismissAllOpen(false);
+      if (count > 0) {
+        toast.show(`Dismissed ${count} ${count === 1 ? 'message' : 'messages'}.`, { variant: 'info' });
+      }
+    } catch (err) {
+      void logError('PLUGIN_SMS', err, { where: 'SmsReviewPanel.handleConfirmDismissAll' });
+      toast.show("Couldn't dismiss messages. Try again.", { variant: 'error' });
+    } finally {
+      setIsDismissingAll(false);
     }
   };
 
@@ -171,23 +192,42 @@ export const SmsReviewPanel: React.FC<{ inbox: UseSmsInboxResult }> = ({ inbox }
         </div>
       )}
 
-      {/* Bulk Approve Header when multiple debits exist */}
-      {pendingDebits.length > 1 && (
-        <div className="flex items-center justify-between px-1 pt-1">
+      {/* Bulk actions when multiple messages are waiting */}
+      {(pendingDebits.length > 1 || items.length > 1) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
           <span className="type-footnote font-medium text-[var(--text-secondary)]">
-            {pendingDebits.length} from shops
+            {pendingDebits.length > 1
+              ? `${pendingDebits.length} from shops`
+              : `${items.length} to review`}
           </span>
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleBulkApprove}
-            isLoading={isBulkApproving}
-            leftIcon={<Checks size={20} weight="regular" />}
-            className="type-footnote min-h-[44px] px-3.5 rounded-[16px]"
-          >
-            Add all as expenses
-          </Button>
+          <div className="flex items-center gap-2">
+            {items.length > 1 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsDismissAllOpen(true)}
+                disabled={isBulkApproving || isDismissingAll}
+                className="type-footnote min-h-[44px] px-3 rounded-[16px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Dismiss all
+              </Button>
+            )}
+
+            {pendingDebits.length > 1 && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleBulkApprove}
+                isLoading={isBulkApproving}
+                disabled={isDismissingAll}
+                leftIcon={<Checks size={20} weight="regular" />}
+                className="type-footnote min-h-[44px] px-3.5 rounded-[16px]"
+              >
+                Add all as expenses
+              </Button>
+            )}
+          </div>
         </div>
       )}
 
@@ -254,6 +294,19 @@ export const SmsReviewPanel: React.FC<{ inbox: UseSmsInboxResult }> = ({ inbox }
           wantsAutoAdd.current = false;
           setShowPermissionModal(false);
         }}
+      />
+
+      <ConfirmDialog
+        isOpen={isDismissAllOpen}
+        onClose={() => {
+          if (!isDismissingAll) setIsDismissAllOpen(false);
+        }}
+        onConfirm={handleConfirmDismissAll}
+        title={`Dismiss ${items.length} ${items.length === 1 ? 'message' : 'messages'}?`}
+        description="They won't be added to your expenses or loans."
+        confirmText="Dismiss all"
+        cancelText="Cancel"
+        isLoading={isDismissingAll}
       />
     </div>
   );

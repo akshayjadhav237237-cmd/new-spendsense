@@ -354,6 +354,27 @@ export class SmsInboxRepository {
   }
 
   /**
+   * Marks the given pending items as rejected in bounded batches so large review queues work safely.
+   */
+  async rejectPending(ids: string[], txDb?: SQLiteDBConnection): Promise<number> {
+    const unique = Array.from(new Set(ids.filter(Boolean)));
+    if (unique.length === 0) return 0;
+    const db = await this.getClient(txDb);
+    let updated = 0;
+    const chunkSize = 400;
+    for (let i = 0; i < unique.length; i += chunkSize) {
+      const chunk = unique.slice(i, i + chunkSize);
+      const placeholders = chunk.map(() => '?').join(', ');
+      const res = await db.run(
+        `UPDATE sms_inbox SET status = 'rejected' WHERE status = 'pending' AND id IN (${placeholders});`,
+        chunk
+      );
+      updated += res.changes?.changes ?? 0;
+    }
+    return updated;
+  }
+
+  /**
    * Updates an item's status and linked ledger record atomically.
    */
   async setLink(

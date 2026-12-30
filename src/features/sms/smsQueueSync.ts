@@ -29,6 +29,7 @@ import { SMS_PAYMENT_NOTE } from '../statement/ledgerCalculator';
 import { autoRepaymentTarget, looksLikePersonTransfer } from './repaymentMatch';
 
 export const SMS_LAST_SCAN_SETTING_KEY = 'sms_last_scan_ts';
+export const SMS_ENABLED_AT_SETTING_KEY = 'sms_enabled_at';
 export const SMS_AUTO_ADD_SINCE_SETTING_KEY = 'sms_auto_add_since';
 export const DEFAULT_SCAN_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
 export const INCREMENTAL_SCAN_OVERLAP_MS = 5 * 60 * 1000;
@@ -908,13 +909,28 @@ export async function scanNativeSmsInbox(
   }
 
   const now = options.nowMs ?? Date.now();
-  const lastScanRaw = await deps.settingsRepo.get(SMS_LAST_SCAN_SETTING_KEY);
+  const [lastScanRaw, enabledAtRaw] = await Promise.all([
+    deps.settingsRepo.get(SMS_LAST_SCAN_SETTING_KEY),
+    deps.settingsRepo.get(SMS_ENABLED_AT_SETTING_KEY),
+  ]);
   const lastScanTs = lastScanRaw ? parseInt(lastScanRaw, 10) : NaN;
+  const enabledAtTs = enabledAtRaw ? parseInt(enabledAtRaw, 10) : NaN;
+  const hasLastScan = Number.isFinite(lastScanTs) && lastScanTs > 0;
+  const hasEnabledAt = Number.isFinite(enabledAtTs) && enabledAtTs > 0;
 
-  const since =
-    options.forceFullWindow || !Number.isFinite(lastScanTs) || lastScanTs <= 0
-      ? Math.max(0, now - DEFAULT_SCAN_LOOKBACK_MS)
-      : Math.max(0, lastScanTs - INCREMENTAL_SCAN_OVERLAP_MS);
+  // First time SMS import runs after install: start from now instead of pulling 30 days of old messages.
+  if (!hasLastScan && !hasEnabledAt) {
+    await deps.runInTransaction(async (txDb) => {
+      await deps.settingsRepo.set(SMS_ENABLED_AT_SETTING_KEY, String(now), txDb);
+      await deps.settingsRepo.set(SMS_LAST_SCAN_SETTING_KEY, String(now), txDb);
+    });
+    return { scanned: 0, inserted: 0, duplicates: 0, autoAdded: 0, autoRepaid: 0, autoAddedIds: [], autoRepaidIds: [] };
+  }
+
+  const baseSince = options.forceFullWindow
+    ? Math.max(0, now - DEFAULT_SCAN_LOOKBACK_MS)
+    : Math.max(0, (hasLastScan ? lastScanTs : enabledAtTs) - INCREMENTAL_SCAN_OVERLAP_MS);
+  const since = hasEnabledAt ? Math.max(baseSince, enabledAtTs) : baseSince;
 
   // Pages run newest to oldest. The next page starts at the oldest time seen so far, and
   // ids drop the messages that share it.

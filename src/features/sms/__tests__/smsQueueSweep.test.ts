@@ -25,6 +25,7 @@ import {
   queuedMetadataToParsedResult,
   sanitizeQueuedMetadataForStorage,
   SMS_LAST_SCAN_SETTING_KEY,
+  SMS_ENABLED_AT_SETTING_KEY,
   SMS_AUTO_ADD_SINCE_SETTING_KEY,
   INCREMENTAL_SCAN_OVERLAP_MS,
   type SmsNativeBridge,
@@ -401,6 +402,17 @@ class SimulatedSqliteDb {
             created_at: Date.now(),
           } as SmsInboxItem);
           return { changes: { changes: 1 } };
+        }
+        if (normalized.startsWith("UPDATE sms_inbox SET status = 'rejected' WHERE status = 'pending' AND id IN (")) {
+          const ids = new Set(params.map(String));
+          let updated = 0;
+          for (const row of db.smsInbox) {
+            if (row.status === 'pending' && ids.has(row.id)) {
+              row.status = 'rejected';
+              updated++;
+            }
+          }
+          return { changes: { changes: updated } };
         }
         return { changes: { changes: 0 } };
       },
@@ -851,6 +863,7 @@ async function main() {
     ];
 
     const db = new SimulatedSqliteDb();
+    db.settings[SMS_LAST_SCAN_SETTING_KEY] = String(ts1 - 60_000);
     const { deps } = db.createDeps(
       storage.createBridge({ readPermission: true, inboxMessages })
     );
@@ -884,6 +897,7 @@ async function main() {
     };
 
     const db = new SimulatedSqliteDb();
+    db.settings[SMS_LAST_SCAN_SETTING_KEY] = String(t1 - 60_000);
     const { deps } = db.createDeps(
       storage.createBridge({ readPermission: true, inboxMessages: [msg1, msg2] })
     );
@@ -944,6 +958,7 @@ async function main() {
     };
 
     const db = new SimulatedSqliteDb();
+    db.settings[SMS_LAST_SCAN_SETTING_KEY] = String(1700004900000);
     const { deps } = db.createDeps(spyBridge);
 
     const drainRes = await drainPendingSmsQueue(deps);
@@ -981,6 +996,7 @@ async function main() {
     const db = new SimulatedSqliteDb();
     db.settings['sms_auto_add'] = '1';
     db.settings[SMS_AUTO_ADD_SINCE_SETTING_KEY] = '1';
+    db.settings[SMS_LAST_SCAN_SETTING_KEY] = '1700005900000';
     const storage = new SimulatedDeviceStorage();
     const { deps } = db.createDeps(
       storage.createBridge({
@@ -1004,8 +1020,8 @@ async function main() {
     assertEqual(unknown?.status, 'pending', 'credit from someone who owes nothing stays for review');
   });
 
-  // 17. First sync with auto-add on must NOT auto-add old SMS, keeps them pending, and auto-adds newer SMS
-  await runTest('Auto-add skips 10-day-old debit on first sync, keeps it pending, and auto-adds messages after enable time', async () => {
+  // 17. First sync on fresh install must NOT fetch or auto-add old SMS, even on manual rescan
+  await runTest('First enable skips 10-day-old SMS completely (even on full rescan) and catches newer SMS', async () => {
     const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
     const now = Date.UTC(2026, 11, 20, 12, 0, 0);
     const oldTs = now - TEN_DAYS_MS;
@@ -1024,11 +1040,18 @@ async function main() {
     );
 
     const firstRes = await scanNativeSmsInbox(deps, { nowMs: now });
+    assertEqual(firstRes.scanned, 0, '(a) fresh install does not scan old inbox messages');
+    assertEqual(firstRes.inserted, 0, '(a) 10-day-old debit SMS is NOT inserted on first sync');
     assertEqual(firstRes.autoAdded, 0, '(a) 10-day-old debit SMS is NOT auto-added on first sync');
     assertEqual(db.expenses.length, 0, 'no expense created for old SMS');
-    assertEqual(db.settings[SMS_AUTO_ADD_SINCE_SETTING_KEY], String(now), 'auto-add enable timestamp saved');
-    assertEqual(db.smsInbox.length, 1, '(c) old SMS still lands in inbox');
-    assertEqual(db.smsInbox[0].status, 'pending', '(c) old SMS lands as pending for manual review');
+    assertEqual(db.settings[SMS_ENABLED_AT_SETTING_KEY], String(now), 'sms_enabled_at saved');
+    assertEqual(db.settings[SMS_LAST_SCAN_SETTING_KEY], String(now), 'sms_last_scan_ts saved');
+    assertEqual(db.smsInbox.length, 0, 'inbox remains empty on first enable');
+
+    // Manual full-window rescan right after fresh install must still ignore pre-install SMS
+    const rescanOld = await scanNativeSmsInbox(deps, { forceFullWindow: true, nowMs: now + 5_000 });
+    assertEqual(rescanOld.inserted, 0, 'manual rescan still skips messages older than sms_enabled_at');
+    assertEqual(db.smsInbox.length, 0, 'still zero pre-install messages after rescan');
 
     const { deps: deps2 } = db.createDeps(
       storage.createBridge({
@@ -1041,13 +1064,34 @@ async function main() {
     );
 
     const secondRes = await scanNativeSmsInbox(deps2, { nowMs: newTs + 1000 });
-    assertEqual(secondRes.autoAdded, 1, '(b) debit received after auto-add enable IS auto-added');
+    assertEqual(secondRes.inserted, 1, '(b) only the new message after enable is fetched');
+    assertEqual(secondRes.autoAdded, 1, '(b) debit received after enable IS auto-added');
     assertEqual(db.expenses.length, 1, 'one expense created for new SMS');
     assertEqual(db.expenses[0].amount, 220, 'new SMS expense amount matches');
-    const oldItem = db.smsInbox.find((i) => i.amount === 450);
-    const newItem = db.smsInbox.find((i) => i.amount === 220);
-    assertEqual(oldItem?.status, 'pending', 'old SMS remains pending');
-    assertEqual(newItem?.status, 'auto_added', 'new SMS marked auto_added');
+    assertEqual(db.smsInbox.length, 1, 'only new SMS stored in sms_inbox');
+    assertEqual(db.smsInbox[0].status, 'auto_added', 'new SMS marked auto_added');
+  });
+
+  // 18. Dismiss all rejects only pending rows and leaves approved/auto-added entries untouched
+  await runTest('rejectPending dismisses all pending review items without touching already-added rows', async () => {
+    const db = new SimulatedSqliteDb();
+    const storage = new SimulatedDeviceStorage();
+    const { repo } = db.createDeps(storage.createBridge({ readPermission: false }));
+    const conn = db.getConnectionMock();
+
+    const p1 = parseSms({ sender: 'VM-HDFCBK', body: 'Rs. 120.00 debited from A/c **1234 to SWIGGY.', date: 1700007000000 });
+    const p2 = parseSms({ sender: 'VM-HDFCBK', body: 'Rs. 500.00 credited to A/c **1234 from Ravi.', date: 1700007100000 });
+    const p3 = parseSms({ sender: 'VM-HDFCBK', body: 'Rs. 250.00 debited from A/c **1234 to ZOMATO.', date: 1700007200000 });
+
+    await repo.insert(p1, 'pending', conn);
+    await repo.insert(p2, 'pending', conn);
+    await repo.insert(p3, 'auto_added', conn);
+
+    const dismissed = await repo.rejectPending([p1.id, p2.id, p3.id], conn);
+    assertEqual(dismissed, 2, 'only pending rows rejected');
+    assertEqual(db.smsInbox.find((r) => r.id === p1.id)?.status, 'rejected', 'debit pending rejected');
+    assertEqual(db.smsInbox.find((r) => r.id === p2.id)?.status, 'rejected', 'credit pending rejected');
+    assertEqual(db.smsInbox.find((r) => r.id === p3.id)?.status, 'auto_added', 'auto_added row untouched');
   });
 
   // Report summary
