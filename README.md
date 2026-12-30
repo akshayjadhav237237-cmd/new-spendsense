@@ -4,11 +4,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Network Isolation](https://img.shields.io/badge/Network-0%20INTERNET%20Permission-green.svg)](PRIVACY.md)
 
-**An Android expense tracker that turns bank and UPI SMS into expenses you approve, and keeps a private record of money you lend to friends. It has no internet permission, no account and no ads.**
+**I built Sovane to track expenses and money I lend to friends. The Android app runs offline (`android.permission.INTERNET` is removed from the manifest). It turns bank and UPI SMS into expenses you approve, with no account and no ads.**
 
 Sovane was called SpendSense until version 2.13.1. The Android app ID is now `com.sovane.app`, so it installs as a separate app and starts empty. [Move your data with a backup file](INSTALL.md#moving-from-the-old-app).
 
-> The pictures below were captured in a desktop browser with demo data. They are from older versions and may still show the old name.
+> **Note:** The screenshots and GIF are **browser mockups**. I recorded them in headless Chrome at `430x932` with sample data and simulated status bars. They are from older versions and may still show the old name.
 
 <table>
   <tr>
@@ -42,8 +42,8 @@ Sovane was called SpendSense until version 2.13.1. The Android app ID is now `co
 ### Bank and UPI SMS
 - Finds payment alerts on the phone and lists them for you to approve. Recognises 11 Indian banks and four payment apps by name, and reads other senders that use a similar format.
 - Checks new messages as they arrive, even when the app is closed. Auto-add is off until you turn it on.
-- Debits that look like payments to a person (someone in Lend, a personal UPI ID, or a plain name) wait in **Needs review** instead of being added as expenses.
-- Open **Expenses -> SMS** to see **Needs review** and **Added automatically**, move entries between Expenses and Lend without double counting, or undo them.
+- Auto-add only adds payments to clear shops. Money sent to a person, or to a payee the app doesn't recognise, waits for you.
+- Open **Expenses → SMS** to save a message as an expense, a loan or a repayment. You can move or undo it later without counting it twice.
 - Ignores personal phone numbers, OTPs and offers. The message text is never stored.
 - No SMS permission? Paste a bank message instead.
 
