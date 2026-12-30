@@ -4,9 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Network Isolation](https://img.shields.io/badge/Network-0%20INTERNET%20Permission-green.svg)](PRIVACY.md)
 
-**A personal expense and peer-lending manager for Android with zero internet permission (`android.permission.INTERNET` removed in manifest).**
+**I built SpendSense to track expenses and money I lend to friends. The Android app runs offline (`android.permission.INTERNET` is removed from the manifest).**
 
-> **Note:** The preview images and walkthrough GIF below are **synthetic mockup / browser recording** captures rendered in headless Chrome at `430x932` with seeded demo data and synthetic status bars.
+> **Note:** The screenshots and GIF are **browser mockups**. I recorded them in headless Chrome at `430x932` with sample data and simulated status bars.
 
 <table>
   <tr>
